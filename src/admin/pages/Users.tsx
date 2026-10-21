@@ -51,7 +51,8 @@ export function UsersPage() {
   const status = filters.value("status");
   const subscription = filters.value("subscription_status");
   const sort = filters.value("sort", "created_at");
-  const order = (filters.value("order", "desc")) as "asc" | "desc";
+  // Only the two values the server accepts; anything else in the URL reads as the default.
+  const order = filters.value("order") === "asc" ? "asc" : "desc";
   const page = filters.number("page", 1);
 
   const query = useQuery({

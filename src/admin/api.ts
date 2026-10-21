@@ -1,4 +1,8 @@
-// Typed client for every /admin/* backend endpoint the portal uses.
+// Typed client for the portal's core /admin/* endpoints: dashboard, users,
+// admins, audit, leagues, commerce, plans, coupons, CMS content, support,
+// notifications and system settings. The adaptive-learning, proficiency,
+// speech and catalog-import endpoints have their own clients beside this file
+// (learningApi.ts, proficiencyApi.ts, speechApi.ts, catalogImportApi.ts).
 // All requests go through src/lib/http.ts (Bearer auth + auto refresh).
 import { http } from "../lib/http";
 import type { ImageCrop } from "../lib/imageCrop";
@@ -811,6 +815,8 @@ export interface AdminCourse {
 interface AdminCourseWrite {
   title?: string;
   description?: string;
+  /** On an update the server ignores null (it keeps the cover), unlike a
+   *  series' or lesson's thumbnail; the editor offers no way to clear it. */
   cover_image_url?: string | null;
   /** Replaces every translation when sent. */
   translations?: CatalogTranslation[];
@@ -1158,6 +1164,14 @@ export interface SettingField {
   updated_at: string | null;
   updated_by: string | null;
 }
+/**
+ * One line of a connection test's `details`. The AI tester reports each
+ * provider's own result (`provider` / `ok` / `message`); the local Whisper and
+ * LiveKit testers report plain facts (`label` / `value`) with no verdict.
+ */
+export type ConnectionDetail =
+  | { provider: string; ok: boolean; message: string; error_code?: string }
+  | { label: string; value: string };
 export interface IntegrationCheck {
   ok: boolean;
   message: string;
@@ -1165,7 +1179,7 @@ export interface IntegrationCheck {
   checked_at: string;
   checked_by: string | null;
   used_unsaved_values: boolean;
-  details?: { provider: string; ok: boolean; message: string }[] | null;
+  details?: ConnectionDetail[] | null;
 }
 export interface IntegrationSettings {
   id: string;
@@ -1256,7 +1270,7 @@ export interface ConnectionTestResult {
   ok: boolean;
   message: string;
   latency_ms: number;
-  details: { provider: string; ok: boolean; message: string; error_code?: string }[];
+  details: ConnectionDetail[];
   used_unsaved_values: boolean;
 }
 

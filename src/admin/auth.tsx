@@ -68,7 +68,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       },
       onExpired: () => hardSignOut(),
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Wired once: the handlers read the session through the ref, never a closure.
   }, []);
 
   function applyTokens(t: TokenPair) {
@@ -174,7 +174,6 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const value = useMemo<AdminAuthCtx>(
@@ -185,7 +184,8 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       logout,
       can: (scope: string) => me?.scopes.includes(scope) ?? false,
     }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // login/logout only close over refs and setters, so status and me are the
+    // only inputs that change what this value means.
     [status, me],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

@@ -260,6 +260,38 @@ describe("SystemSettingsPage", () => {
     expect(api.saveIntegration).not.toHaveBeenCalled();
   });
 
+  it("prints a tester's plain facts as label and value, not as a provider verdict", async () => {
+    // The local Whisper and LiveKit testers report `{label, value}` rows; only
+    // the AI tester reports `{provider, ok, message}`. The box once printed the
+    // former as "✕ undefined: undefined".
+    api.systemSettings.mockResolvedValue(
+      page(
+        sendgrid({
+          last_check: {
+            ok: true,
+            message: "LiveKit 서버가 응답했습니다 (12 ms).",
+            latency_ms: 12,
+            checked_at: "2026-09-29T00:00:00Z",
+            checked_by: "관리자",
+            used_unsaved_values: false,
+            details: [
+              { label: "주소", value: "ws://127.0.0.1:7880" },
+              { label: "열린 방", value: "2" },
+              { provider: "OpenAI · gpt-4o", ok: false, message: "키 거부" },
+            ],
+          },
+        }),
+      ),
+    );
+    renderPage();
+    const d = await detail();
+    const box = within(d).getByRole("region", { name: "연결 확인" });
+    expect(box).toHaveTextContent("주소: ws://127.0.0.1:7880");
+    expect(box).toHaveTextContent("열린 방: 2");
+    expect(box).toHaveTextContent("✕ OpenAI · gpt-4o: 키 거부");
+    expect(box).not.toHaveTextContent("undefined");
+  });
+
   it("a stored test of unsaved values does not paint the saved setup as failing", async () => {
     api.systemSettings.mockResolvedValue(
       page(

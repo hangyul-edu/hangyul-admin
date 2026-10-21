@@ -10,7 +10,7 @@
  * relabelled, and a zero-decimal amount is not quietly divided by a hundred.
  */
 import { describe, expect, it } from "vitest";
-import { formatMoney, toMajorUnits } from "./format";
+import { formatMoney, moneyInputValue, parseMoneyInput, toMajorUnits } from "./format";
 
 describe("formatMoney in USD", () => {
   it("reads cents back as dollars behind US$", () => {
@@ -62,5 +62,32 @@ describe("toMajorUnits", () => {
     expect(toMajorUnits(1299, "USD")).toBe(12.99);
     expect(toMajorUnits(1299, "usd")).toBe(12.99);
     expect(toMajorUnits(1299, "JPY")).toBe(1299);
+  });
+});
+
+describe("money inputs", () => {
+  it("reads won as whole numbers and dollars with cents", () => {
+    expect(parseMoneyInput("12,900", "KRW")).toBe(12900);
+    expect(parseMoneyInput("12900.5", "KRW")).toBeNull();
+    expect(parseMoneyInput("12.99", "USD")).toBe(1299);
+    expect(parseMoneyInput("12.9", "USD")).toBe(1290);
+    expect(parseMoneyInput("12", "USD")).toBe(1200);
+    expect(parseMoneyInput("0.1", "USD")).toBe(10);
+    expect(parseMoneyInput("12.999", "USD")).toBeNull();
+    expect(parseMoneyInput("-1", "USD")).toBeNull();
+    expect(parseMoneyInput("", "KRW")).toBeNull();
+    // Zero is an amount; callers that need a positive one add that rule.
+    expect(parseMoneyInput("0", "USD")).toBe(0);
+  });
+
+  it("reads cents as digits, never as a float product", () => {
+    // 1.15 * 100 is 114.99999999999999 in floating point.
+    expect(parseMoneyInput("1.15", "USD")).toBe(115);
+  });
+
+  it("writes an amount back the way it is typed", () => {
+    expect(moneyInputValue(1299, "USD")).toBe("12.99");
+    expect(moneyInputValue(9900, "KRW")).toBe("9900");
+    expect(moneyInputValue(null, "KRW")).toBe("");
   });
 });

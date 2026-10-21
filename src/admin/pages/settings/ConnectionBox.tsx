@@ -1,5 +1,5 @@
 import { CheckCircle2, Info, PlugZap, XCircle } from "lucide-react";
-import type { IntegrationCheck } from "../../api";
+import type { ConnectionDetail, IntegrationCheck } from "../../api";
 import { Button } from "../../components/kit";
 import { formatDateTime } from "../../lib/format";
 import type { TestResult } from "./useIntegrationForm";
@@ -11,7 +11,7 @@ type Shown = {
   latency: number;
   at: string;
   unsaved: boolean;
-  details: { provider: string; ok: boolean; message: string }[];
+  details: ConnectionDetail[];
   by: string | null;
 };
 
@@ -90,11 +90,18 @@ export function ConnectionBox({
             </div>
             {shown.details.length > 0 ? (
               <ul className="hgadm-cfg__conn-details">
-                {shown.details.map((d) => (
-                  <li key={d.provider}>
-                    {d.ok ? "✓" : "✕"} {d.provider}: {d.message}
-                  </li>
-                ))}
+                {shown.details.map((d, i) =>
+                  "provider" in d ? (
+                    <li key={`${d.provider}-${i}`}>
+                      {d.ok ? "✓" : "✕"} {d.provider}: {d.message}
+                    </li>
+                  ) : (
+                    // A plain fact (the Whisper and LiveKit testers): no verdict mark.
+                    <li key={`${d.label}-${i}`}>
+                      {d.label}: {d.value}
+                    </li>
+                  ),
+                )}
               </ul>
             ) : (
               <div className="hgadm-cfg__conn-msg">{shown.message}</div>

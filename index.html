@@ -42,7 +42,10 @@
             "<p>스크립트가 차단되었거나 로드에 실패했습니다. 다음을 확인해 주세요.</p>" +
             "<ul>" +
             "<li>광고 차단 확장 프로그램(uBlock, AdGuard 등)을 이 사이트에서 <b>끄고</b> 새로고침</li>" +
-            "<li>주소창이 <b>http://</b> 로 시작하는지 확인 (https 자동 전환 시 개발 서버에 연결되지 않습니다)</li>" +
+            // Only on a dev/preview server (it has a port): the deployed portal is https.
+            (location.port
+              ? "<li>주소창이 <b>http://</b> 로 시작하는지 확인 (https 자동 전환 시 개발 서버에 연결되지 않습니다)</li>"
+              : "") +
             "<li>개발자 도구(F12) → Console/Network 탭에서 빨간 오류 확인</li>" +
             "</ul>" +
             (blocked.length

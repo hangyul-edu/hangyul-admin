@@ -11,7 +11,7 @@ import { errorMessage } from "../../../lib/http";
 import { Facts } from "./Facts";
 import { MOCK_WARNING, formatMs, providerLabel, reasonText } from "./labels";
 
-export const STATUS_KEY = ["admin", "speech", "status"];
+const STATUS_KEY = ["admin", "speech", "status"];
 
 type Tone = "success" | "warning" | "danger" | "neutral";
 

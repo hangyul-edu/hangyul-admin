@@ -67,3 +67,7 @@ class TestIntersectionObserver {
   }
 }
 globalThis.IntersectionObserver = TestIntersectionObserver as unknown as typeof IntersectionObserver;
+
+// jsdom has no layout, so `window.scrollTo` only logs "Not implemented". Pages
+// scroll to the top on navigation; nothing under test depends on the offset.
+window.scrollTo = () => {};

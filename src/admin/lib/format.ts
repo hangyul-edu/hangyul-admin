@@ -143,6 +143,35 @@ export function toMajorUnits(cents: number, currency: string): number {
   return ZERO_DECIMAL.has(currency.toUpperCase()) ? cents : cents / 100;
 }
 
+/**
+ * What an admin typed for an amount → minor units, or null when it is not a
+ * valid amount in that currency: whole won for KRW, dollars with up to two
+ * decimals for USD. Thousands separators are allowed. The cents are read as
+ * digits rather than multiplied, so `12.99` is exactly 1299.
+ *
+ * Shared by every money input (plan prices, refunds) so they cannot disagree
+ * about the shape of an amount; a caller adds its own range rule on top.
+ */
+export function parseMoneyInput(raw: string, currency: string): number | null {
+  const text = raw.trim().replace(/,/g, "");
+  let minor: number;
+  if (isZeroDecimal(currency)) {
+    if (!/^\d+$/.test(text)) return null;
+    minor = Number(text);
+  } else {
+    if (!/^\d+(\.\d{1,2})?$/.test(text)) return null;
+    const [whole, frac = ""] = text.split(".");
+    minor = Number(whole) * 100 + Number(frac.padEnd(2, "0"));
+  }
+  return Number.isSafeInteger(minor) ? minor : null;
+}
+
+/** The inverse: minor units → what the admin types (`"12.99"`, `"9900"`); null → empty. */
+export function moneyInputValue(cents: number | null, currency: string): string {
+  if (cents === null) return "";
+  return isZeroDecimal(currency) ? String(cents) : (cents / 100).toFixed(2);
+}
+
 /** Symbols that name their currency unambiguously: USD is always "US$". */
 const UNAMBIGUOUS_SYMBOL: Record<string, string> = { KRW: "₩", USD: "US$" };
 

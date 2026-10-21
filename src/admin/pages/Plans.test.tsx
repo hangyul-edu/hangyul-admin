@@ -31,7 +31,7 @@ vi.mock("../api", async () => {
 });
 vi.mock("../auth", () => ({ useAdminAuth: () => ({ can: () => true }) }));
 
-const { PlansPage, monthlyEquivalent, parseAmount, toInput } = await import("./Plans");
+const { PlansPage, monthlyEquivalent } = await import("./Plans");
 
 function price(
   currency: string,
@@ -125,21 +125,6 @@ beforeEach(() => {
   updatePlan.mockReset();
   listPlans.mockResolvedValue(list([MONTHLY, YEARLY]));
   updatePlan.mockResolvedValue(MONTHLY);
-});
-
-describe("amount input", () => {
-  it("reads won as whole numbers and dollars with cents", () => {
-    expect(parseAmount("12,900", "KRW")).toBe(12900);
-    expect(parseAmount("12900.5", "KRW")).toBeNull();
-    expect(parseAmount("12.99", "USD")).toBe(1299);
-    expect(parseAmount("12.9", "USD")).toBe(1290);
-    expect(parseAmount("12", "USD")).toBe(1200);
-    expect(parseAmount("12.999", "USD")).toBeNull();
-    expect(parseAmount("-1", "USD")).toBeNull();
-    expect(toInput(1299, "USD")).toBe("12.99");
-    expect(toInput(9900, "KRW")).toBe("9900");
-    expect(toInput(null, "KRW")).toBe("");
-  });
 });
 
 describe("요금제 관리", () => {

@@ -31,6 +31,7 @@ import {
   formatDateTime,
   formatMoney,
   isZeroDecimal,
+  parseMoneyInput,
   toMajorUnits,
 } from "../lib/format";
 import type { Column } from "../components/kit";
@@ -42,14 +43,11 @@ function refundableCents(p: AdminPaymentRow): number {
 
 /**
  * The admin's typed amount (major units: won, or dollars with up to two
- * decimals) as minor units, or null when it is not a valid amount.
+ * decimals) as minor units, or null when it is not a valid, positive amount.
  */
 export function parseRefundAmount(input: string, currency: string): number | null {
-  const text = input.trim().replace(/,/g, "");
-  const pattern = isZeroDecimal(currency) ? /^\d+$/ : /^\d+(\.\d{1,2})?$/;
-  if (!pattern.test(text)) return null;
-  const minor = isZeroDecimal(currency) ? Number(text) : Math.round(Number(text) * 100);
-  return Number.isSafeInteger(minor) && minor > 0 ? minor : null;
+  const minor = parseMoneyInput(input, currency);
+  return minor !== null && minor > 0 ? minor : null;
 }
 
 /** Operator-facing sentence for a refund the server did not complete. */

@@ -10,7 +10,7 @@ import { errorMessage } from "../../../lib/http";
 import { Facts } from "./Facts";
 import { formatConfidence, formatMs, formatSeconds, providerLabel } from "./labels";
 
-export const MAX_RECORD_MS = 15_000;
+const MAX_RECORD_MS = 15_000;
 
 /** The first container this browser can record, in the order the server prefers. */
 const CANDIDATES: { mime: string; ext: string }[] = [

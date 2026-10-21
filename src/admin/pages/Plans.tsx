@@ -7,7 +7,7 @@ import { useToast, useToastError } from "../../hooks/toast";
 import { useAdminAuth } from "../auth";
 import { Badge, Button, DataTable, ErrorState, Field, Input, LoadingState, Modal, Switch } from "../components/kit";
 import type { Column } from "../components/kit";
-import { formatMoney, isZeroDecimal } from "../lib/format";
+import { formatMoney, isZeroDecimal, moneyInputValue, parseMoneyInput } from "../lib/format";
 
 /**
  * 요금제 관리 — the monthly and the yearly plan the app's purchase screen sells.
@@ -41,22 +41,6 @@ export function monthlyEquivalent(cents: number, interval: Plan["interval"]): nu
 function discountPercent(price: number, discounted: number | null): number {
   if (discounted === null || price <= 0 || discounted >= price) return 0;
   return Math.round((1 - discounted / price) * 100);
-}
-
-/** Minor units → what the admin types: whole won, or dollars with cents. */
-export function toInput(cents: number | null, currency: string): string {
-  if (cents === null) return "";
-  return isZeroDecimal(currency) ? String(cents) : (cents / 100).toFixed(2);
-}
-
-/** What the admin typed → minor units, or null when it is not a valid amount
- *  (won: a whole number; dollars: up to two decimals). */
-export function parseAmount(raw: string, currency: string): number | null {
-  const s = raw.trim().replace(/,/g, "");
-  if (isZeroDecimal(currency)) return /^\d+$/.test(s) ? Number(s) : null;
-  if (!/^\d+(\.\d{1,2})?$/.test(s)) return null;
-  const [whole, frac = ""] = s.split(".");
-  return Number(whole) * 100 + Number(frac.padEnd(2, "0"));
 }
 
 /**
@@ -235,10 +219,10 @@ function priceDraftOf(price: PlanPrice | undefined, currency: string): PriceDraf
   if (!price) return { sold: false, price: "", promo: "", new_member_on: false, new_member: "" };
   return {
     sold: true,
-    price: toInput(price.price_cents, currency),
-    promo: toInput(price.promo_price_cents, currency),
+    price: moneyInputValue(price.price_cents, currency),
+    promo: moneyInputValue(price.promo_price_cents, currency),
     new_member_on: price.new_member_price_cents !== null,
-    new_member: toInput(price.new_member_price_cents, currency),
+    new_member: moneyInputValue(price.new_member_price_cents, currency),
   };
 }
 
@@ -267,9 +251,9 @@ function badgeOf(d: Draft, presets: BadgePreset[]): PlanBadge {
 
 /** A currency's draft as the API takes it, or null when it is not valid. */
 function priceInputOf(p: PriceDraft, currency: string): PlanPriceInput | null {
-  const price = parseAmount(p.price, currency);
-  const promo = p.promo.trim() === "" ? null : parseAmount(p.promo, currency);
-  const newMember = p.new_member_on ? parseAmount(p.new_member, currency) : null;
+  const price = parseMoneyInput(p.price, currency);
+  const promo = p.promo.trim() === "" ? null : parseMoneyInput(p.promo, currency);
+  const newMember = p.new_member_on ? parseMoneyInput(p.new_member, currency) : null;
   if (price === null || (p.promo.trim() !== "" && promo === null) || (p.new_member_on && newMember === null)) return null;
   return { price_cents: price, promo_price_cents: promo, new_member_price_cents: newMember };
 }
@@ -278,9 +262,9 @@ function priceProblems(p: PriceDraft, currency: string): string[] {
   if (!p.sold) return [];
   const unit = isZeroDecimal(currency) ? "원 단위 정수" : "달러 (소수점 둘째 자리까지)";
   const problems: string[] = [];
-  const price = parseAmount(p.price, currency);
-  const promo = p.promo.trim() === "" ? null : parseAmount(p.promo, currency);
-  const newMember = parseAmount(p.new_member, currency);
+  const price = parseMoneyInput(p.price, currency);
+  const promo = p.promo.trim() === "" ? null : parseMoneyInput(p.promo, currency);
+  const newMember = parseMoneyInput(p.new_member, currency);
   if (price === null) problems.push(`${currency} 정가를 ${unit}로 입력하세요.`);
   if (p.promo.trim() !== "" && promo === null) problems.push(`${currency} 할인가를 ${unit}로 입력하세요.`);
   if (price !== null && promo !== null && promo > price) problems.push(`${currency} 할인가는 정가보다 클 수 없어요.`);
@@ -328,9 +312,9 @@ function CurrencyEditor({
   const isYear = plan.interval === "year";
   const per = isYear ? "년" : "월";
   const unit = isZeroDecimal(currency) ? "원" : "US$";
-  const price = parseAmount(draft.price, currency);
-  const promo = draft.promo.trim() === "" ? null : parseAmount(draft.promo, currency);
-  const newMember = draft.new_member_on ? parseAmount(draft.new_member, currency) : null;
+  const price = parseMoneyInput(draft.price, currency);
+  const promo = draft.promo.trim() === "" ? null : parseMoneyInput(draft.promo, currency);
+  const newMember = draft.new_member_on ? parseMoneyInput(draft.new_member, currency) : null;
   const money = (cents: number) => formatMoney(cents, currency);
   const describe = (cents: number) =>
     `${money(cents)} / ${per}${isYear ? ` · 월 환산 ${money(monthlyEquivalent(cents, "year"))}` : ""}${

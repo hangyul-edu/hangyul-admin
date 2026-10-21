@@ -9,13 +9,13 @@ import { speechApi } from "../../speechApi";
 import type { AgentMessage, GradeVerdict, SpeechSession, TranscriptStatus, TranscriptView } from "../../speechApi";
 import { ApiError, errorMessage } from "../../../lib/http";
 
-export type Phase = "idle" | "opening" | "connecting" | "listening" | "speaking" | "transcribing" | "error";
+type Phase = "idle" | "opening" | "connecting" | "listening" | "speaking" | "transcribing" | "error";
 
 /**
  * After 중지, how long to wait for the agent to close the utterance in flight
  * and deliver its transcript before leaving the room.
  */
-export const STOP_WAIT_MS = 8_000;
+const STOP_WAIT_MS = 8_000;
 
 export const PHASE_TEXT: Record<Phase, string> = {
   idle: "대기",
@@ -48,13 +48,13 @@ export interface TranscriptRow {
   grade: { state: "pending" } | { state: "done"; verdict: GradeVerdict; explanation: string } | { state: "failed"; message: string } | null;
 }
 
-export interface ErrorEntry {
+interface ErrorEntry {
   at: string;
   message: string;
 }
 
 /** The 503 the session endpoint answers when LiveKit is unconfigured or unreachable. */
-export function isRealtimeUnavailable(error: unknown): boolean {
+function isRealtimeUnavailable(error: unknown): boolean {
   return error instanceof ApiError && error.code === "speech.realtime_unavailable";
 }
 
