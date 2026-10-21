@@ -13,7 +13,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MemoryRouter } from "react-router-dom";
+import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { ToastProvider } from "../../../hooks/toast";
 import { adminApi, type AdminCourse, type AdminLecture, type AdminSeries } from "../../api";
 import { LectureFormModal } from "./LectureFormModal";
@@ -86,14 +86,16 @@ const LECTURE: AdminLecture = {
   translations: [],
 };
 
+// The data router (as in the app): the form's unsaved-changes guard needs it.
 function renderForm(lecture: AdminLecture | null, onSaved = vi.fn()) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const router = createMemoryRouter([
+    { path: "/", element: <LectureFormModal lecture={lecture} onClose={() => {}} onSaved={onSaved} /> },
+  ]);
   render(
     <QueryClientProvider client={qc}>
       <ToastProvider>
-        <MemoryRouter>
-          <LectureFormModal lecture={lecture} onClose={() => {}} onSaved={onSaved} />
-        </MemoryRouter>
+        <RouterProvider router={router} />
       </ToastProvider>
     </QueryClientProvider>,
   );

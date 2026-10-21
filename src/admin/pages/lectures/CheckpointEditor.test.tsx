@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { ToastProvider } from "../../../hooks/toast";
 import { adminApi, type AdminCheckpoint, type AdminLecture } from "../../api";
 import { CheckpointEditor } from "./CheckpointEditor";
@@ -94,12 +95,14 @@ const QUESTION: AdminCheckpoint = {
   content_detail: null,
 };
 
+// The data router (as in the app): the draft's unsaved-changes guard needs it.
 function renderEditor(lecture: AdminLecture = CONVERSATION, canWrite = true) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const router = createMemoryRouter([{ path: "/", element: <CheckpointEditor lecture={lecture} canWrite={canWrite} /> }]);
   return render(
     <QueryClientProvider client={qc}>
       <ToastProvider>
-        <CheckpointEditor lecture={lecture} canWrite={canWrite} />
+        <RouterProvider router={router} />
       </ToastProvider>
     </QueryClientProvider>,
   );

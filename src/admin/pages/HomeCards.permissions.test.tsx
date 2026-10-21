@@ -10,7 +10,7 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../hooks/toast";
 import { BannersPage } from "./HomeCards";
@@ -32,15 +32,15 @@ vi.mock("../api", async () => {
   return { ...actual, adminApi: { ...actual.adminApi, listBanners: vi.fn() } };
 });
 
+// The data router (as in the app): the editor's unsaved-changes guard needs it.
 function renderPage() {
   vi.mocked(adminApi.listBanners).mockResolvedValue({ items: [] } as never);
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const router = createMemoryRouter([{ path: "/home-cards", element: <BannersPage /> }], { initialEntries: ["/home-cards"] });
   return render(
     <QueryClientProvider client={qc}>
       <ToastProvider>
-        <MemoryRouter initialEntries={["/home-cards"]}>
-          <BannersPage />
-        </MemoryRouter>
+        <RouterProvider router={router} />
       </ToastProvider>
     </QueryClientProvider>,
   );

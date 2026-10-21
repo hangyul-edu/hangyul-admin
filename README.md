@@ -122,8 +122,10 @@ hangyul-admin/
    ├─ admin/               # the portal: main.tsx, App.tsx (router, at the domain root),
    │                       #   auth.tsx (admin session + scopes), api clients,
    │                       #   components/, pages/, lib/, styles/ (hgadm-*, hgins-* and hg-* classes),
-   │                       #   hooks/ (useUnsavedChangesGuard: a page with unsaved edits — 연동·환경 설정,
-   │                       #   알림 발송, 알림 설정 — asks before any route change and warns on tab close)
+   │                       #   hooks/ (useUnsavedChangesGuard + useDirtyBaseline + useGuardedClose: unsaved
+   │                       #   edits — 연동·환경 설정, 알림 발송, 알림 설정, and the 공지 / FAQ / 배너 modal
+   │                       #   editors, the lecture's 기본 정보 form and checkpoint draft — ask before a
+   │                       #   route change, a modal dismissal (backdrop, Esc, 취소) and warn on tab close)
    ├─ lib/                 # http client (Bearer auth, refresh, error wording),
    │                       #   config, image crop, leagues, levels, HTML sanitizer…
    ├─ i18n/                # Korean error wording (operator catalog apiErrors.admin.ko.ts

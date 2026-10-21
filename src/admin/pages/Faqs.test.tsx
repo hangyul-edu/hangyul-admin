@@ -9,7 +9,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../hooks/toast";
 import type { AdminFaq } from "../api";
@@ -57,14 +57,14 @@ const KO_ONLY: AdminFaq = {
   translations: [{ locale: "ko", question: "한국어만", answer: "한국어 답변입니다" }],
 };
 
+// The data router (as in the app): the editor's unsaved-changes guard needs it.
 function renderPage() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const router = createMemoryRouter([{ path: "/faqs", element: <FaqsPage /> }], { initialEntries: ["/faqs"] });
   return render(
     <QueryClientProvider client={qc}>
       <ToastProvider>
-        <MemoryRouter initialEntries={["/faqs"]}>
-          <FaqsPage />
-        </MemoryRouter>
+        <RouterProvider router={router} />
       </ToastProvider>
     </QueryClientProvider>,
   );

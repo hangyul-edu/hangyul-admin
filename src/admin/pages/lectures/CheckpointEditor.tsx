@@ -6,6 +6,7 @@ import { StreamVideo } from "../../../components/StreamVideo";
 import { errorMessage } from "../../../lib/http";
 import { useToast, useToastError } from "../../../hooks/toast";
 import { Button, ConfirmDialog, ErrorState, LoadingState } from "../../components/kit";
+import { useDirtyBaseline, useGuardedClose } from "../../hooks/useUnsavedChangesGuard";
 import { formatPrecise, roundTime } from "../../lib/videoFile";
 import {
   KIND_COPY,
@@ -69,6 +70,10 @@ function useCheckpointMutations(lecture: AdminLecture, kind: ContentKind, { onSa
  * before it and stops on it, as the learner will meet it. Checkpoints must be
  * at least 1s apart (checked here and by the server), inside the video, and
  * are flagged when the video they were placed on has since been replaced.
+ *
+ * An open draft is kept safe until saved: closing it, opening another
+ * checkpoint over it, switching tab (the URL changes), leaving the page and
+ * closing the tab all ask first while it differs from what it opened with.
  */
 export function CheckpointEditor({ lecture, canWrite }: { lecture: AdminLecture; canWrite: boolean }) {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -103,15 +108,21 @@ export function CheckpointEditor({ lecture, canWrite }: { lecture: AdminLecture;
     },
   });
 
+  // The baseline follows the checkpoint being edited: opening another one
+  // (allowed once the current draft is clean or given up) starts afresh.
+  const { dirty } = useDirtyBaseline(draft, { key: draft?.checkpointId ?? "new" });
+  const guard = useGuardedClose(dirty, () => setDraft(null));
+
   const startAdd = () => {
     player.pause();
     setDraft(newDraft(kind, player.now));
   };
-  const select = (checkpoint: AdminCheckpoint) => {
-    player.pause();
-    player.seek(checkpoint.at_second);
-    setDraft(draftFromCheckpoint(checkpoint, kind));
-  };
+  const select = (checkpoint: AdminCheckpoint) =>
+    guard.confirmDiscard(() => {
+      player.pause();
+      player.seek(checkpoint.at_second);
+      setDraft(draftFromCheckpoint(checkpoint, kind));
+    });
   /** Move the draft's time, and the preview with it, so the frame is in view. */
   const moveDraft = (to: number) => {
     if (!draft) return;
@@ -211,7 +222,7 @@ export function CheckpointEditor({ lecture, canWrite }: { lecture: AdminLecture;
               onMove={moveDraft}
               onPreview={() => player.previewTo(draft.at)}
               onSave={() => save.mutate(draft)}
-              onCancel={() => setDraft(null)}
+              onCancel={guard.requestClose}
               onDelete={
                 draft.checkpointId
                   ? () => setDeleting(items.find((c) => c.checkpoint_id === draft.checkpointId) ?? null)
@@ -236,6 +247,7 @@ export function CheckpointEditor({ lecture, canWrite }: { lecture: AdminLecture;
         onConfirm={() => deleting && remove.mutate(deleting)}
         onCancel={() => setDeleting(null)}
       />
+      {guard.dialog}
     </div>
   );
 }
