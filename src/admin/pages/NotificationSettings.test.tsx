@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { Link, RouterProvider, createMemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../hooks/toast";
 import { NotificationSettingsPage, validateReminderTime } from "./NotificationSettings";
@@ -48,14 +48,31 @@ const DEFAULTS = {
   updated_by_admin_id: null,
 };
 
+// The data router (as in the app): the unsaved-changes guard blocks its
+// navigations. A link stands in for the sidebar.
 function renderPage() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const router = createMemoryRouter(
+    [
+      {
+        path: "/notification-settings",
+        element: (
+          <>
+            <nav aria-label="사이드바">
+              <Link to="/users">사용자</Link>
+            </nav>
+            <NotificationSettingsPage />
+          </>
+        ),
+      },
+      { path: "/users", element: <h1>사용자 목록</h1> },
+    ],
+    { initialEntries: ["/notification-settings"] },
+  );
   return render(
     <QueryClientProvider client={qc}>
       <ToastProvider>
-        <MemoryRouter initialEntries={["/notification-settings"]}>
-          <NotificationSettingsPage />
-        </MemoryRouter>
+        <RouterProvider router={router} />
       </ToastProvider>
     </QueryClientProvider>,
   );
@@ -175,6 +192,29 @@ describe("NotificationSettingsPage", () => {
     expect(screen.getByText("시(HH)는 00~23 사이여야 합니다.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "저장" })).toBeDisabled();
     expect(updateDailyReminder).not.toHaveBeenCalled();
+  });
+
+  it("asks before leaving with an unsaved time, and not once it is saved", async () => {
+    const user = userEvent.setup();
+    getDailyReminder.mockResolvedValue(DEFAULTS);
+    updateDailyReminder.mockResolvedValue({ ...DEFAULTS, daily_reminder_time: "21:30" });
+    renderPage();
+    await waitFor(() => expect(timeInput().value).toBe("19:00"));
+
+    await user.clear(timeInput());
+    await user.type(timeInput(), "21:30");
+    await user.click(screen.getByRole("link", { name: "사용자" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveTextContent("저장하지 않은 변경이 있습니다");
+    await user.click(screen.getByRole("button", { name: "계속 편집" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(timeInput().value).toBe("21:30");
+
+    await user.click(screen.getByRole("button", { name: "저장" }));
+    expect(await screen.findByText(/21:30으로 변경했어요/)).toBeInTheDocument();
+    await user.click(screen.getByRole("link", { name: "사용자" }));
+    expect(await screen.findByRole("heading", { name: "사용자 목록" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("keeps save disabled until the value actually changes", async () => {

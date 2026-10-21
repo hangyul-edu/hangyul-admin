@@ -43,7 +43,12 @@ export function useIntegrationForm(integration: IntegrationSettings, onDirtyChan
   const changeCount = Object.keys(changes).length;
   const dirty = changeCount > 0;
 
-  useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
+  // The page guards leaving with unsaved edits; a form that goes away (another
+  // item opened, back to the overview) takes its edits with it.
+  useEffect(() => {
+    onDirtyChange(dirty);
+    return () => onDirtyChange(false);
+  }, [dirty, onDirtyChange]);
 
   const replace = (next: IntegrationSettings) => {
     qc.setQueryData<SettingsPageData>(QUERY_KEY, (page) =>

@@ -12,6 +12,7 @@ import {
   Input,
   Textarea,
 } from "../components/kit";
+import { useUnsavedChangesGuard } from "../hooks/useUnsavedChangesGuard";
 
 type Kind = "push" | "notice" | "announcement";
 
@@ -58,6 +59,9 @@ export function NotificationsPage() {
   const [lastResult, setLastResult] = useState<string | null>(null);
 
   const meta = KINDS.find((k) => k.key === kind)!;
+  // A draft that was typed but not sent is lost on the way out: ask first.
+  // A send that succeeds clears every field, which releases the guard.
+  const guard = useUnsavedChangesGuard([title, body, deepLink, imageUrl, dedupKey].some((v) => v.trim() !== ""));
 
   function switchKind(next: Kind) {
     if (next === kind) return;
@@ -257,6 +261,7 @@ export function NotificationsPage() {
         onConfirm={() => send.mutate(kind)}
         onCancel={() => setConfirming(false)}
       />
+      {guard.dialog}
     </div>
   );
 }

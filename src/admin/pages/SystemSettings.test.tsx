@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, useLocation } from "react-router-dom";
+import { Link, RouterProvider, createMemoryRouter, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../hooks/toast";
 import { SystemSettingsPage, toChanges } from "./SystemSettings";
@@ -104,15 +104,32 @@ function Where() {
   return <div data-testid="where">{loc.search}</div>;
 }
 
+// The data router (as in the app): the unsaved-changes guard blocks its
+// navigations. A link stands in for the sidebar.
 function renderPage(entry = "/settings?item=sendgrid") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const router = createMemoryRouter(
+    [
+      {
+        path: "/settings",
+        element: (
+          <>
+            <nav aria-label="사이드바">
+              <Link to="/users">사용자</Link>
+            </nav>
+            <SystemSettingsPage />
+            <Where />
+          </>
+        ),
+      },
+      { path: "/users", element: <h1>사용자 목록</h1> },
+    ],
+    { initialEntries: [entry] },
+  );
   return render(
     <QueryClientProvider client={qc}>
       <ToastProvider>
-        <MemoryRouter initialEntries={[entry]}>
-          <SystemSettingsPage />
-          <Where />
-        </MemoryRouter>
+        <RouterProvider router={router} />
       </ToastProvider>
     </QueryClientProvider>,
   );
@@ -314,9 +331,83 @@ describe("SystemSettingsPage", () => {
     await userEvent.click(within(screen.getByRole("navigation", { name: "설정 항목" })).getByRole("button", { name: /SMTP 이메일/ }));
     const dialog = await screen.findByRole("dialog");
     expect(dialog).toHaveTextContent("저장하지 않은 변경이 있습니다");
-    await userEvent.click(within(dialog).getByRole("button", { name: "취소" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "계속 편집" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(screen.getByTestId("where")).toHaveTextContent("?item=sendgrid");
     expect(within(d).getByDisplayValue("Hangyulx")).toBeInTheDocument();
+  });
+
+  it("'나가기' on that question drops the edits and opens the other item", async () => {
+    renderPage();
+    const d = await detail();
+    await userEvent.type(within(d).getByLabelText("보내는 이름"), "x");
+    await userEvent.click(within(screen.getByRole("navigation", { name: "설정 항목" })).getByRole("button", { name: /SMTP 이메일/ }));
+    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "나가기" }));
+    expect(await screen.findByRole("form", { name: "SMTP 이메일" })).toBeInTheDocument();
+    expect(screen.getByTestId("where")).toHaveTextContent("?item=smtp");
+    // The edits went with the item; the next item switch is not questioned.
+    await userEvent.click(within(screen.getByRole("navigation", { name: "설정 항목" })).getByRole("button", { name: /SendGrid 이메일/ }));
+    expect(await screen.findByRole("form", { name: "SendGrid 이메일" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("asks before a sidebar navigation with unsaved changes; '계속 편집' stays, '나가기' leaves", async () => {
+    renderPage();
+    const d = await detail();
+    await userEvent.type(within(d).getByLabelText("보내는 이름"), "x");
+    await userEvent.click(screen.getByRole("link", { name: "사용자" }));
+    let dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveTextContent("저장하지 않은 변경이 있습니다");
+    await userEvent.click(within(dialog).getByRole("button", { name: "계속 편집" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(within(d).getByDisplayValue("Hangyulx")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("link", { name: "사용자" }));
+    dialog = await screen.findByRole("dialog");
+    await userEvent.click(within(dialog).getByRole("button", { name: "나가기" }));
+    expect(await screen.findByRole("heading", { name: "사용자 목록" })).toBeInTheDocument();
+  });
+
+  it("lets a sidebar navigation through when nothing changed, and after a save", async () => {
+    api.saveIntegration.mockResolvedValue({
+      message: "저장했습니다.",
+      applied: { "sendgrid.from_name": "live" },
+      integration: sendgrid({ fields: [field({}), field({ key: "sendgrid.from_name", label: "보내는 이름", kind: "text", required: false, secret: null, value: "Hangyulx", env_var: "SENDGRID_FROM_NAME" })] }),
+    });
+    const { unmount } = renderPage();
+    let d = await detail();
+    await userEvent.click(screen.getByRole("link", { name: "사용자" }));
+    expect(await screen.findByRole("heading", { name: "사용자 목록" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    unmount();
+
+    renderPage();
+    d = await detail();
+    await userEvent.type(within(d).getByLabelText("보내는 이름"), "x");
+    await userEvent.click(saveButton(d));
+    await waitFor(() => expect(api.saveIntegration).toHaveBeenCalled());
+    await screen.findByText("저장했습니다.");
+    await userEvent.click(screen.getByRole("link", { name: "사용자" }));
+    expect(await screen.findByRole("heading", { name: "사용자 목록" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("warns on tab close only while an item has unsaved changes", async () => {
+    const add = vi.spyOn(window, "addEventListener");
+    const remove = vi.spyOn(window, "removeEventListener");
+    const unloads = (spy: typeof add) => spy.mock.calls.filter(([type]) => type === "beforeunload").length;
+    const { unmount } = renderPage();
+    const d = await detail();
+    expect(unloads(add)).toBe(0);
+    await userEvent.type(within(d).getByLabelText("보내는 이름"), "x");
+    expect(unloads(add)).toBe(1);
+    await userEvent.click(within(d).getByRole("button", { name: "취소" }));
+    expect(unloads(remove)).toBe(1);
+    await userEvent.type(within(d).getByLabelText("보내는 이름"), "y");
+    expect(unloads(add)).toBe(2);
+    unmount();
+    expect(unloads(remove)).toBe(2);
+    vi.restoreAllMocks();
   });
 
   it("flags settings that wait for a restart", async () => {

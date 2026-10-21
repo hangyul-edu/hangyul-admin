@@ -5,56 +5,35 @@ import { AlertTriangle } from "lucide-react";
 import { adminApi } from "../../api";
 import { useAdminAuth } from "../../auth";
 import { errorMessage } from "../../../lib/http";
-import { ConfirmDialog, ErrorState, LoadingState } from "../../components/kit";
+import { ErrorState, LoadingState } from "../../components/kit";
+import { useUnsavedChangesGuard } from "../../hooks/useUnsavedChangesGuard";
 import { IntegrationDetail } from "./IntegrationDetail";
 import { IntegrationList } from "./IntegrationList";
 import { QUERY_KEY } from "./model";
 import { Overview } from "./Overview";
 
-/**
- * Which item is open (in the URL, so it can be linked), and a guard on leaving
- * it with unsaved edits: switching items asks first, and so does closing the tab.
- */
-function useSelectedItemWithGuard() {
+/** Which item is open — in the URL, so it can be linked. */
+function useSelectedItem() {
   const [params, setParams] = useSearchParams();
   const selectedId = params.get("item");
-  const dirtyRef = useRef(false);
-  // undefined: no question pending; otherwise the item (or null = overview) asked for.
-  const [pendingNav, setPendingNav] = useState<string | null | undefined>(undefined);
 
+  // A new item opens at the top of the page (once it is actually open: the
+  // unsaved-changes guard may hold the switch first).
+  const shown = useRef(selectedId);
   useEffect(() => {
-    const warn = (e: BeforeUnloadEvent) => {
-      if (dirtyRef.current) e.preventDefault();
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, []);
-
-  const go = (id: string | null) => {
-    const next = new URLSearchParams(params);
-    if (id) next.set("item", id);
-    else next.delete("item");
-    dirtyRef.current = false;
-    setParams(next);
+    if (shown.current === selectedId) return;
+    shown.current = selectedId;
     window.scrollTo({ top: 0 });
-  };
+  }, [selectedId]);
 
   return {
     selectedId,
-    pendingNav,
-    request: (id: string | null) => {
+    select: (id: string | null) => {
       if (id === selectedId) return;
-      if (dirtyRef.current) setPendingNav(id);
-      else go(id);
-    },
-    setDirty: (dirty: boolean) => {
-      dirtyRef.current = dirty;
-    },
-    cancel: () => setPendingNav(undefined),
-    confirm: () => {
-      const target = pendingNav;
-      setPendingNav(undefined);
-      go(target ?? null);
+      const next = new URLSearchParams(params);
+      if (id) next.set("item", id);
+      else next.delete("item");
+      setParams(next);
     },
   };
 }
@@ -63,7 +42,11 @@ export function SystemSettingsPage() {
   const { can } = useAdminAuth();
   const canEdit = can("settings:write");
   const query = useQuery({ queryKey: QUERY_KEY, queryFn: adminApi.systemSettings });
-  const nav = useSelectedItemWithGuard();
+  const nav = useSelectedItem();
+  // Leaving an item with unsaved edits — another item, another page, the
+  // browser's back button or the tab itself — asks first.
+  const [dirty, setDirty] = useState(false);
+  const guard = useUnsavedChangesGuard(dirty);
 
   const all = useMemo(() => query.data?.groups.flatMap((g) => g.integrations) ?? [], [query.data]);
   const selected = all.find((i) => i.id === nav.selectedId) ?? null;
@@ -97,33 +80,25 @@ export function SystemSettingsPage() {
             </div>
           )}
           <div className={`hgadm-cfg__layout ${selected ? "has-selection" : ""}`}>
-            <IntegrationList data={query.data} selectedId={selected?.id ?? null} onSelect={nav.request} />
+            <IntegrationList data={query.data} selectedId={selected?.id ?? null} onSelect={nav.select} />
             <div className="hgadm-cfg__detail">
               {selected ? (
                 <IntegrationDetail
                   key={selected.id}
                   integration={selected}
                   canEdit={canEdit}
-                  onBack={() => nav.request(null)}
-                  onDirtyChange={nav.setDirty}
+                  onBack={() => nav.select(null)}
+                  onDirtyChange={setDirty}
                 />
               ) : (
-                <Overview data={query.data} canEdit={canEdit} onSelect={nav.request} />
+                <Overview data={query.data} canEdit={canEdit} onSelect={nav.select} />
               )}
             </div>
           </div>
         </>
       )}
 
-      <ConfirmDialog
-        open={nav.pendingNav !== undefined}
-        title="저장하지 않은 변경이 있습니다"
-        message="이동하면 입력한 내용이 사라집니다. 저장하려면 '취소'를 누른 뒤 '저장'을 누르세요."
-        confirmLabel="변경 버리고 이동"
-        danger
-        onCancel={nav.cancel}
-        onConfirm={nav.confirm}
-      />
+      {guard.dialog}
     </div>
   );
 }

@@ -14,6 +14,7 @@ import {
   Input,
   LoadingState,
 } from "../components/kit";
+import { useUnsavedChangesGuard } from "../hooks/useUnsavedChangesGuard";
 import {
   formatDateTime,
 } from "../lib/format";
@@ -62,6 +63,8 @@ export function NotificationSettingsPage() {
 
   const error = touched ? validateReminderTime(time) : null;
   const dirty = touched && time !== saved;
+  // A changed time that was not saved is lost on the way out: ask first.
+  const guard = useUnsavedChangesGuard(dirty);
 
   const save = useMutation({
     mutationFn: () => adminApi.updateDailyReminder({ daily_reminder_time: time }),
@@ -227,6 +230,7 @@ export function NotificationSettingsPage() {
           </div>
         </div>
       </div>
+      {guard.dialog}
     </div>
   );
 }

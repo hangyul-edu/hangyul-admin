@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { Link, RouterProvider, createMemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../hooks/toast";
 import { NotificationsPage } from "./Notifications";
@@ -12,14 +12,31 @@ vi.mock("../api", async () => {
   return { ...actual, adminApi: { ...actual.adminApi, sendMarketingPush: vi.fn(), sendMarketingNotice } };
 });
 
+// The data router (as in the app): the unsaved-changes guard blocks its
+// navigations. A link stands in for the sidebar.
 function renderPage() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const router = createMemoryRouter(
+    [
+      {
+        path: "/notifications",
+        element: (
+          <>
+            <nav aria-label="사이드바">
+              <Link to="/users">사용자</Link>
+            </nav>
+            <NotificationsPage />
+          </>
+        ),
+      },
+      { path: "/users", element: <h1>사용자 목록</h1> },
+    ],
+    { initialEntries: ["/notifications"] },
+  );
   return render(
     <QueryClientProvider client={qc}>
       <ToastProvider>
-        <MemoryRouter initialEntries={["/notifications"]}>
-          <NotificationsPage />
-        </MemoryRouter>
+        <RouterProvider router={router} />
       </ToastProvider>
     </QueryClientProvider>,
   );
@@ -63,6 +80,27 @@ describe("notification preview", () => {
     expect(preview().textContent).not.toContain("알림 제목");
   });
 
+  it("asks before leaving with a draft typed but not sent; a clean form leaves at once", async () => {
+    const user = userEvent.setup();
+    const { unmount } = renderPage();
+    await user.click(screen.getByRole("link", { name: "사용자" }));
+    expect(await screen.findByRole("heading", { name: "사용자 목록" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    unmount();
+
+    renderPage();
+    await user.type(screen.getByLabelText(/제목/), "점검 안내");
+    await user.click(screen.getByRole("link", { name: "사용자" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveTextContent("저장하지 않은 변경이 있습니다");
+    await user.click(screen.getByRole("button", { name: "계속 편집" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.getByLabelText(/제목/)).toHaveValue("점검 안내");
+
+    await user.click(screen.getByRole("link", { name: "사용자" }));
+    await user.click(screen.getByRole("button", { name: "나가기" }));
+    expect(await screen.findByRole("heading", { name: "사용자 목록" })).toBeInTheDocument();
+  });
 });
 
 describe("inbox broadcast", () => {

@@ -640,6 +640,7 @@ export function ConfirmDialog({
   title,
   message,
   confirmLabel = "확인",
+  cancelLabel = "취소",
   danger,
   icon,
   loading,
@@ -651,6 +652,8 @@ export function ConfirmDialog({
   title: string;
   message: ReactNode;
   confirmLabel?: string;
+  /** The way out that changes nothing; "취소" unless staying has a better name. */
+  cancelLabel?: string;
   danger?: boolean;
   /** Contextual glyph shown in the badge; defaults to a heads-up icon. */
   icon?: ReactNode;
@@ -670,7 +673,7 @@ export function ConfirmDialog({
       footer={
         <>
           <Button variant="ghost" onClick={onCancel} disabled={loading} block>
-            취소
+            {cancelLabel}
           </Button>
           <Button
             variant={danger ? "danger" : "primary"}
