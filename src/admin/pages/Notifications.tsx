@@ -65,8 +65,10 @@ export function NotificationsPage() {
     setAutoKey(randomUuid());
   }
 
+  // The kind is a mutation variable, so a tab switch during a send does not
+  // relabel the result or the failure of the send already in flight.
   const send = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (kind: Kind) => {
       if (kind === "push") {
         return adminApi.sendMarketingPush({
           title,
@@ -85,7 +87,7 @@ export function NotificationsPage() {
         ? adminApi.sendMarketingNotice(payload)
         : adminApi.sendAnnouncement(payload);
     },
-    onSuccess: (result) => {
+    onSuccess: (result, kind) => {
       const count =
         "sent_count" in result ? result.sent_count : (result as { created: number }).created;
       setLastResult(
@@ -103,7 +105,7 @@ export function NotificationsPage() {
       setPushFailed(false);
       toast.success("발송이 완료되었어요.");
     },
-    onError: (e) => {
+    onError: (e, kind) => {
       setConfirming(false);
       if (kind === "push") setPushFailed(true);
       toast.error(errorMessage(e));
@@ -252,7 +254,7 @@ export function NotificationsPage() {
         danger
         confirmLabel="발송"
         loading={send.isPending}
-        onConfirm={() => send.mutate()}
+        onConfirm={() => send.mutate(kind)}
         onCancel={() => setConfirming(false)}
       />
     </div>

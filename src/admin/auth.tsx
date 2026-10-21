@@ -140,12 +140,13 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         setStatus("signed-out");
         return;
       }
+      let timer: ReturnType<typeof setTimeout> | undefined;
       try {
         const profile = await Promise.race([
           http.get<AdminMe>("/admin/me"),
-          new Promise<never>((_, reject) =>
-            setTimeout(() => reject(new SessionCheckTimeout("session check timed out")), 10_000),
-          ),
+          new Promise<never>((_, reject) => {
+            timer = setTimeout(() => reject(new SessionCheckTimeout("session check timed out")), 10_000);
+          }),
         ]);
         if (!cancelled) {
           setMe(profile);
@@ -169,6 +170,8 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
           // refreshed): drop it everywhere.
           hardSignOut();
         }
+      } finally {
+        clearTimeout(timer); // the race settled; the time-box is done
       }
     })();
     return () => {
