@@ -19,6 +19,24 @@ const CANDIDATES: { mime: string; ext: string }[] = [
   { mime: "audio/mp4", ext: "m4a" },
 ];
 
+/**
+ * How long the take has run, to a tenth of a second. Its own component, so
+ * the five ticks a second re-render this one span and not the whole section.
+ */
+function RecordingClock({ startedAt }: { startedAt: number }) {
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    setElapsed(0);
+    const id = window.setInterval(() => setElapsed(Date.now() - startedAt), 200);
+    return () => window.clearInterval(id);
+  }, [startedAt]);
+  return (
+    <span className="hgadm-speech__elapsed hgadm-tabular" role="timer" aria-live="off">
+      <span className="hgadm-speech__rec-dot" aria-hidden /> {(elapsed / 1000).toFixed(1)}초 / 15초
+    </span>
+  );
+}
+
 function pickContainer(): { mime: string; ext: string } | null {
   if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") return null;
   return CANDIDATES.find((c) => MediaRecorder.isTypeSupported(c.mime)) ?? null;
@@ -33,12 +51,10 @@ type State =
 
 export function UploadTest({ canWrite }: { canWrite: boolean }) {
   const [state, setState] = useState<State>({ kind: "idle" });
-  const [elapsed, setElapsed] = useState(0);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const stopTimer = useRef<number | null>(null);
-  const tickTimer = useRef<number | null>(null);
   const mounted = useRef(true);
 
   const supported =
@@ -48,9 +64,7 @@ export function UploadTest({ canWrite }: { canWrite: boolean }) {
 
   const clearTimers = () => {
     if (stopTimer.current !== null) window.clearTimeout(stopTimer.current);
-    if (tickTimer.current !== null) window.clearInterval(tickTimer.current);
     stopTimer.current = null;
-    tickTimer.current = null;
   };
 
   const releaseStream = () => {
@@ -129,10 +143,8 @@ export function UploadTest({ canWrite }: { canWrite: boolean }) {
       void upload(blob, container.ext);
     };
     const startedAt = Date.now();
-    setElapsed(0);
     setState({ kind: "recording", startedAt });
     recorder.start(250);
-    tickTimer.current = window.setInterval(() => setElapsed(Date.now() - startedAt), 200);
     stopTimer.current = window.setTimeout(() => stopRecording(), MAX_RECORD_MS);
   };
 
@@ -179,11 +191,7 @@ export function UploadTest({ canWrite }: { canWrite: boolean }) {
                 <Mic size={15} aria-hidden /> 녹음 시작
               </Button>
             )}
-            {recording && (
-              <span className="hgadm-speech__elapsed hgadm-tabular" role="timer" aria-live="off">
-                <span className="hgadm-speech__rec-dot" aria-hidden /> {(elapsed / 1000).toFixed(1)}초 / 15초
-              </span>
-            )}
+            {state.kind === "recording" && <RecordingClock startedAt={state.startedAt} />}
             {state.kind === "uploading" && (
               <span className="hgadm-muted hgadm-text-sm">
                 <Upload size={14} aria-hidden /> 업로드하고 인식하는 중…
