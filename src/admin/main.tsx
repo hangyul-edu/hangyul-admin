@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ApiError } from "../lib/http";
+import { installChunkReload } from "../lib/chunkReload";
 import { ToastProvider } from "../hooks/toast";
 import { AdminAuthProvider } from "./auth";
 import { AdminErrorBoundary } from "./components/ErrorBoundary";
@@ -11,6 +12,9 @@ import "./styles/admin.css";
 import "./styles/insights.css";
 import "./styles/bulkImport.css";
 import "./styles/checkpointContent.css";
+
+// A page chunk left behind by a deploy reloads the tab into the new build.
+installChunkReload();
 
 const queryClient = new QueryClient({
   defaultOptions: {

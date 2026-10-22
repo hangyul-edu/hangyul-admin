@@ -11,6 +11,7 @@ import { LoginPage } from "./pages/Login";
 import { DashboardPage } from "./pages/Dashboard";
 import { InsightsShell } from "./components/insights";
 import { homeFallback } from "./lib/homeFallback";
+import { clearChunkReloadMark } from "../lib/chunkReload";
 
 /**
  * Every page but the dashboard is its own chunk, fetched the first time its
@@ -24,7 +25,12 @@ function lazyPage<M extends Record<K, ComponentType>, K extends string>(
   load: () => Promise<M>,
   name: K,
 ): ComponentType {
-  const Page = lazy<ComponentType>(() => load().then((m) => ({ default: m[name] })));
+  const Page = lazy<ComponentType>(() =>
+    load().then((m) => {
+      clearChunkReloadMark();
+      return { default: m[name] };
+    }),
+  );
   return function LazyPage() {
     return (
       <Suspense fallback={<LoadingState />}>
