@@ -32,17 +32,14 @@ export function FaqsPage() {
   const { can } = useAdminAuth();
   const canWrite = can("ops:write");
   const [category, setCategory] = useState("");
-  const [draft, setDraft] = useState<FaqDraft | null>(null);
-  // The row being edited (null for a new FAQ), for working out which
-  // languages were cleared.
-  const [editing, setEditing] = useState<AdminFaq | null>(null);
+  // The open editor: the row being edited (null for a new FAQ, and used for
+  // working out which languages were cleared) and the draft it opens with.
+  // The editor keeps the draft itself.
+  const [editor, setEditor] = useState<{ editing: AdminFaq | null; initial: FaqDraft } | null>(null);
   const [deleting, setDeleting] = useState<AdminFaq | null>(null);
 
   const query = useFaqList();
-  const closeEditor = () => {
-    setDraft(null);
-    setEditing(null);
-  };
+  const closeEditor = () => setEditor(null);
   const { save, togglePublish, remove } = useFaqMutations({ onSaved: closeEditor, onDeleted: () => setDeleting(null) });
 
   const items = query.data?.items ?? [];
@@ -125,13 +122,7 @@ export function FaqsPage() {
         canWrite ? (
           <div className="hgadm-row" onClick={(e) => e.stopPropagation()}>
             <Switch checked={f.published} onChange={() => togglePublish.mutate(f)} label="게시 여부" />
-            <Button
-              size="sm"
-              onClick={() => {
-                setEditing(f);
-                setDraft(draftFrom(f));
-              }}
-            >
+            <Button size="sm" onClick={() => setEditor({ editing: f, initial: draftFrom(f) })}>
               수정
             </Button>
             <Button size="sm" variant="danger-soft" onClick={() => setDeleting(f)}>
@@ -154,13 +145,7 @@ export function FaqsPage() {
         </div>
         {canWrite && (
           <div className="hgadm-page-head__actions">
-            <Button
-              variant="primary"
-              onClick={() => {
-                setEditing(null);
-                setDraft(emptyFaqDraft());
-              }}
-            >
+            <Button variant="primary" onClick={() => setEditor({ editing: null, initial: emptyFaqDraft() })}>
               + FAQ 추가
             </Button>
           </div>
@@ -188,14 +173,15 @@ export function FaqsPage() {
         )}
       </div>
 
-      <FaqEditor
-        draft={draft}
-        isNew={editing === null}
-        saving={save.isPending}
-        onChange={setDraft}
-        onClose={closeEditor}
-        onSave={(d) => save.mutate({ editing, draft: d })}
-      />
+      {editor && (
+        <FaqEditor
+          initial={editor.initial}
+          isNew={editor.editing === null}
+          saving={save.isPending}
+          onClose={closeEditor}
+          onSave={(d) => save.mutate({ editing: editor.editing, draft: d })}
+        />
+      )}
 
       <ConfirmDialog
         open={deleting !== null}

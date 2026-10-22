@@ -15,16 +15,14 @@ import { useNoticeList, useNoticeMutations } from "./useNotices";
 export function NoticesPage() {
   const { can } = useAdminAuth();
   const canWrite = can("ops:write");
-  const [draft, setDraft] = useState<NoticeDraft | null>(null);
-  const [editingId, setEditingId] = useState<string | null>(null);
+  // The open editor: the notice being edited (null for a new one) and the
+  // draft it opens with. The editor keeps the draft itself.
+  const [editor, setEditor] = useState<{ id: string | null; initial: NoticeDraft } | null>(null);
   const [deleting, setDeleting] = useState<AdminNotice | null>(null);
 
   const { query, reorder, groupIds } = useNoticeList();
   const { save, togglePublish, remove } = useNoticeMutations({
-    onSaved: () => {
-      setDraft(null);
-      setEditingId(null);
-    },
+    onSaved: () => setEditor(null),
     onDeleted: () => setDeleting(null),
   });
 
@@ -84,13 +82,7 @@ export function NoticesPage() {
         canWrite ? (
           <div className="hgadm-row" onClick={(e) => e.stopPropagation()}>
             <Switch checked={n.published} onChange={() => togglePublish.mutate(n)} label="게시 여부" />
-            <Button
-              size="sm"
-              onClick={() => {
-                setEditingId(n.notice_id);
-                setDraft(draftFromNotice(n));
-              }}
-            >
+            <Button size="sm" onClick={() => setEditor({ id: n.notice_id, initial: draftFromNotice(n) })}>
               수정
             </Button>
             <Button size="sm" variant="danger-soft" onClick={() => setDeleting(n)}>
@@ -113,13 +105,7 @@ export function NoticesPage() {
         </div>
         {canWrite && (
           <div className="hgadm-page-head__actions">
-            <Button
-              variant="primary"
-              onClick={() => {
-                setEditingId(null);
-                setDraft(emptyNoticeDraft());
-              }}
-            >
+            <Button variant="primary" onClick={() => setEditor({ id: null, initial: emptyNoticeDraft() })}>
               + 공지 작성
             </Button>
           </div>
@@ -136,13 +122,15 @@ export function NoticesPage() {
         )}
       </div>
 
-      <NoticeEditor
-        draft={draft}
-        setDraft={setDraft}
-        editing={editingId !== null}
-        saving={save.isPending}
-        onSave={(d) => save.mutate({ id: editingId, draft: d })}
-      />
+      {editor && (
+        <NoticeEditor
+          initial={editor.initial}
+          editing={editor.id !== null}
+          saving={save.isPending}
+          onClose={() => setEditor(null)}
+          onSave={(d) => save.mutate({ id: editor.id, draft: d })}
+        />
+      )}
 
       <ConfirmDialog
         open={deleting !== null}

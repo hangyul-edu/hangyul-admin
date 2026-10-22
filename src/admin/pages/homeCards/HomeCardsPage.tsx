@@ -32,16 +32,14 @@ export function BannersPage() {
      image (reorder, visibility, delete, editing the text of a banner that
      already has one) still needs only ops:write. */
   const canUploadImage = can("content:write");
-  const [draft, setDraft] = useState<BannerDraft | null>(null);
-  const [editingId, setEditingId] = useState<string | null>(null);
+  // The open editor: the banner being edited (null for a new one) and the
+  // draft it opens with. The editor keeps the draft itself.
+  const [editor, setEditor] = useState<{ id: string | null; initial: BannerDraft } | null>(null);
   const [deleting, setDeleting] = useState<AdminBanner | null>(null);
 
   const query = useBannerList();
   const { save, toggleActive, reorder, remove } = useBannerMutations({
-    onSaved: () => {
-      setDraft(null);
-      setEditingId(null);
-    },
+    onSaved: () => setEditor(null),
     onDeleted: () => setDeleting(null),
   });
 
@@ -57,13 +55,7 @@ export function BannersPage() {
         </div>
         {canWrite && canUploadImage && (
           <div className="hgadm-page-head__actions">
-            <Button
-              variant="primary"
-              onClick={() => {
-                setEditingId(null);
-                setDraft(emptyBannerDraft());
-              }}
-            >
+            <Button variant="primary" onClick={() => setEditor({ id: null, initial: emptyBannerDraft() })}>
               + 배너 추가
             </Button>
           </div>
@@ -126,10 +118,7 @@ export function BannersPage() {
                   <Switch checked={banner.is_active} onChange={() => toggleActive.mutate(banner)} label="노출 여부" />
                   <Button
                     size="sm"
-                    onClick={() => {
-                      setEditingId(banner.banner_id);
-                      setDraft(draftFromBanner(banner));
-                    }}
+                    onClick={() => setEditor({ id: banner.banner_id, initial: draftFromBanner(banner) })}
                   >
                     수정
                   </Button>
@@ -143,14 +132,16 @@ export function BannersPage() {
         </div>
       )}
 
-      <BannerEditor
-        draft={draft}
-        setDraft={setDraft}
-        editing={editingId !== null}
-        canUploadImage={canUploadImage}
-        saving={save.isPending}
-        onSave={(d) => save.mutate({ id: editingId, draft: d })}
-      />
+      {editor && (
+        <BannerEditor
+          initial={editor.initial}
+          editing={editor.id !== null}
+          canUploadImage={canUploadImage}
+          saving={save.isPending}
+          onClose={() => setEditor(null)}
+          onSave={(d) => save.mutate({ id: editor.id, draft: d })}
+        />
+      )}
 
       <ConfirmDialog
         open={deleting !== null}
