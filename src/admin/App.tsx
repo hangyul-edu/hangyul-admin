@@ -1,5 +1,6 @@
 import { Navigate, Route, createBrowserRouter, createRoutesFromElements, RouterProvider } from "react-router-dom";
-import type { ReactNode } from "react";
+import { Suspense, lazy } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { Compass, Lock } from "lucide-react";
 import { useAdminAuth } from "./auth";
 import { normalizeLegacyAddress } from "./lib/legacyPath";
@@ -8,47 +9,72 @@ import { AdminLayout } from "./components/Layout";
 import { LoadingState, EmptyState } from "./components/kit";
 import { LoginPage } from "./pages/Login";
 import { DashboardPage } from "./pages/Dashboard";
-import { UsersPage } from "./pages/Users";
-import { UserDetailPage } from "./pages/UserDetail";
-import { AdminsPage } from "./pages/Admins";
-import { AuditLogsPage } from "./pages/AuditLogs";
-import { LeagueDetailPage, LeaguesPage, UnassignedMembersPage } from "./pages/Leagues";
-import { PlansPage } from "./pages/Plans";
-import { CouponsPage } from "./pages/Coupons";
-import { SubscriptionsPage } from "./pages/Subscriptions";
-import { PaymentsPage } from "./pages/Payments";
-import { OperationsPage } from "./pages/Operations";
+import { InsightsShell } from "./components/insights";
+import { homeFallback } from "./lib/homeFallback";
+
+/**
+ * Every page but the dashboard is its own chunk, fetched the first time its
+ * route is opened: the first load ships the shell (login, layout, dashboard)
+ * instead of every screen of the portal. The page module's named export is
+ * picked here, so the pages keep their plain named exports (and their tests
+ * keep importing them directly). A page shows the shared loading state while
+ * its chunk is on the way, inside the layout like the page's own loading.
+ */
+function lazyPage<M extends Record<K, ComponentType>, K extends string>(
+  load: () => Promise<M>,
+  name: K,
+): ComponentType {
+  const Page = lazy<ComponentType>(() => load().then((m) => ({ default: m[name] })));
+  return function LazyPage() {
+    return (
+      <Suspense fallback={<LoadingState />}>
+        <Page />
+      </Suspense>
+    );
+  };
+}
+
+const UsersPage = lazyPage(() => import("./pages/Users"), "UsersPage");
+const UserDetailPage = lazyPage(() => import("./pages/UserDetail"), "UserDetailPage");
+const AdminsPage = lazyPage(() => import("./pages/Admins"), "AdminsPage");
+const AuditLogsPage = lazyPage(() => import("./pages/AuditLogs"), "AuditLogsPage");
+const LeaguesPage = lazyPage(() => import("./pages/Leagues"), "LeaguesPage");
+const LeagueDetailPage = lazyPage(() => import("./pages/Leagues"), "LeagueDetailPage");
+const UnassignedMembersPage = lazyPage(() => import("./pages/Leagues"), "UnassignedMembersPage");
+const PlansPage = lazyPage(() => import("./pages/Plans"), "PlansPage");
+const CouponsPage = lazyPage(() => import("./pages/Coupons"), "CouponsPage");
+const SubscriptionsPage = lazyPage(() => import("./pages/Subscriptions"), "SubscriptionsPage");
+const PaymentsPage = lazyPage(() => import("./pages/Payments"), "PaymentsPage");
+const OperationsPage = lazyPage(() => import("./pages/Operations"), "OperationsPage");
 // NOTE: the banner-management page lives in pages/homeCards (via
 // HomeCards.tsx) — in dev mode every source file is a browser-visible URL, and
 // a path containing "banner" gets blocked by common adblocker lists, which
 // kills the whole module graph.
-import { BannersPage } from "./pages/HomeCards";
-import { NoticesPage } from "./pages/Notices";
-import { FaqsPage } from "./pages/Faqs";
-import { NotificationsPage } from "./pages/Notifications";
-import { NotificationSettingsPage } from "./pages/NotificationSettings";
-import { CoursesPage } from "./pages/Courses";
-import { LecturesPage } from "./pages/Lectures";
-import { LectureWorkspacePage } from "./pages/LectureWorkspace";
-import { SentencesPage } from "./pages/Sentences";
-import { QuizzesPage } from "./pages/Quizzes";
-import { AiContentPage } from "./pages/AiContent";
-import { InsightsShell } from "./components/insights";
-import { LearningOverviewPage } from "./pages/learning/Overview";
-import { LearnersPage } from "./pages/learning/Learners";
-import { LearnerDetailPage } from "./pages/learning/LearnerDetail";
-import { ProficiencyLearnersPage } from "./pages/learning/Proficiency";
-import { ProficiencyDetailPage } from "./pages/learning/ProficiencyDetail";
-import { ProficiencyPolicyPage } from "./pages/learning/ProficiencyPolicy";
-import { CohortsPage } from "./pages/learning/Cohorts";
-import { ContentQualityPage } from "./pages/learning/ContentQuality";
-import { RecommendationsPage } from "./pages/learning/Recommendations";
-import { AiOpsPage } from "./pages/learning/AiOps";
-import { DataHealthPage } from "./pages/learning/DataHealth";
-import { CatalogImportPage } from "./pages/CatalogImport";
-import { SystemSettingsPage } from "./pages/SystemSettings";
-import { SpeechTestPage } from "./pages/speech/SpeechTestPage";
-import { homeFallback } from "./lib/homeFallback";
+const BannersPage = lazyPage(() => import("./pages/HomeCards"), "BannersPage");
+const NoticesPage = lazyPage(() => import("./pages/Notices"), "NoticesPage");
+const FaqsPage = lazyPage(() => import("./pages/Faqs"), "FaqsPage");
+const NotificationsPage = lazyPage(() => import("./pages/Notifications"), "NotificationsPage");
+const NotificationSettingsPage = lazyPage(() => import("./pages/NotificationSettings"), "NotificationSettingsPage");
+const CoursesPage = lazyPage(() => import("./pages/Courses"), "CoursesPage");
+const LecturesPage = lazyPage(() => import("./pages/Lectures"), "LecturesPage");
+const LectureWorkspacePage = lazyPage(() => import("./pages/LectureWorkspace"), "LectureWorkspacePage");
+const SentencesPage = lazyPage(() => import("./pages/Sentences"), "SentencesPage");
+const QuizzesPage = lazyPage(() => import("./pages/Quizzes"), "QuizzesPage");
+const AiContentPage = lazyPage(() => import("./pages/AiContent"), "AiContentPage");
+const LearningOverviewPage = lazyPage(() => import("./pages/learning/Overview"), "LearningOverviewPage");
+const LearnersPage = lazyPage(() => import("./pages/learning/Learners"), "LearnersPage");
+const LearnerDetailPage = lazyPage(() => import("./pages/learning/LearnerDetail"), "LearnerDetailPage");
+const ProficiencyLearnersPage = lazyPage(() => import("./pages/learning/Proficiency"), "ProficiencyLearnersPage");
+const ProficiencyDetailPage = lazyPage(() => import("./pages/learning/ProficiencyDetail"), "ProficiencyDetailPage");
+const ProficiencyPolicyPage = lazyPage(() => import("./pages/learning/ProficiencyPolicy"), "ProficiencyPolicyPage");
+const CohortsPage = lazyPage(() => import("./pages/learning/Cohorts"), "CohortsPage");
+const ContentQualityPage = lazyPage(() => import("./pages/learning/ContentQuality"), "ContentQualityPage");
+const RecommendationsPage = lazyPage(() => import("./pages/learning/Recommendations"), "RecommendationsPage");
+const AiOpsPage = lazyPage(() => import("./pages/learning/AiOps"), "AiOpsPage");
+const DataHealthPage = lazyPage(() => import("./pages/learning/DataHealth"), "DataHealthPage");
+const CatalogImportPage = lazyPage(() => import("./pages/CatalogImport"), "CatalogImportPage");
+const SystemSettingsPage = lazyPage(() => import("./pages/SystemSettings"), "SystemSettingsPage");
+const SpeechTestPage = lazyPage(() => import("./pages/speech/SpeechTestPage"), "SpeechTestPage");
 
 function RequireAdmin({ children }: { children: ReactNode }) {
   const { status } = useAdminAuth();
