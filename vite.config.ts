@@ -31,6 +31,15 @@ export default defineConfig(({ mode }) => {
       outDir: "dist",
       emptyOutDir: true,
       sourcemap: mode !== "production",
+      rollupOptions: {
+        output: {
+          // Pages are loaded on demand (src/admin/App.tsx). A helper shared by
+          // two pages would otherwise become a chunk of a few hundred bytes —
+          // one more request per page — so small ones are folded into the
+          // chunks that load them.
+          experimentalMinChunkSize: 10_000,
+        },
+      },
     },
   };
 });
