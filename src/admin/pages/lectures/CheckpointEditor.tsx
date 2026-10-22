@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { adminApi } from "../../api";
 import type { AdminCheckpoint, AdminLecture } from "../../api";
@@ -127,6 +127,12 @@ export function CheckpointEditor({ lecture, canWrite }: { lecture: AdminLecture;
       player.seek(checkpoint.at_second);
       setDraft(draftFromCheckpoint(checkpoint, kind));
     });
+  // The list's callbacks, stable across the preview's time updates (they
+  // read the current `select` and player through a ref).
+  const latest = useRef({ select, previewTo: player.previewTo });
+  latest.current = { select, previewTo: player.previewTo };
+  const selectFromList = useCallback((c: AdminCheckpoint) => latest.current.select(c), []);
+  const previewFromList = useCallback((c: AdminCheckpoint) => latest.current.previewTo(c.at_second), []);
   /** Move the draft's time, and the preview with it, so the frame is in view. */
   const moveDraft = (to: number) => {
     if (!draft) return;
@@ -240,8 +246,8 @@ export function CheckpointEditor({ lecture, canWrite }: { lecture: AdminLecture;
               items={items}
               kind={kind}
               copy={copy}
-              onSelect={select}
-              onPreview={(c) => player.previewTo(c.at_second)}
+              onSelect={selectFromList}
+              onPreview={previewFromList}
             />
           )}
         </aside>

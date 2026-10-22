@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { Play } from "lucide-react";
 import type { AdminCheckpoint } from "../../../api";
@@ -93,7 +93,11 @@ export function Timeline({
   );
 }
 
-export function CheckpointList({
+/**
+ * Memoised: the preview's time updates re-render the editor several times a
+ * second while the video plays, and the list does not depend on the time.
+ */
+export const CheckpointList = memo(function CheckpointList({
   items,
   kind,
   copy,
@@ -153,7 +157,7 @@ export function CheckpointList({
       })}
     </ul>
   );
-}
+});
 
 export function DraftPanel({
   draft,
