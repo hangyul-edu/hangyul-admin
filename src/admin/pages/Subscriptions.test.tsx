@@ -48,8 +48,8 @@ function row(overrides: Partial<AdminSubscriptionRow> = {}): AdminSubscriptionRo
 
 /** Every plan, the catalogue's order, whatever the filters (older plans still renew). */
 const PLAN_OPTIONS: AdminPlanOption[] = [
-  { plan_id: "plan_monthly", name: "프리미엄 월간" },
-  { plan_id: "plan_old", name: "구 요금제" },
+  { plan_id: "plan_monthly", name: "프리미엄 월간", on_sale: true },
+  { plan_id: "plan_old", name: "구 요금제", on_sale: false },
 ];
 
 function page(items: AdminSubscriptionRow[]) {
@@ -140,7 +140,7 @@ describe("구독 현황", () => {
     expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
       "요금제: 전체",
       "프리미엄 월간",
-      "구 요금제",
+      "구 요금제 (이전 요금제)",
     ]);
     await user.click(screen.getByRole("option", { name: "프리미엄 월간" }));
     for (const resolve of pending) resolve(page([]));
@@ -186,9 +186,9 @@ describe("구독 현황", () => {
     expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
       "요금제: 전체",
       "프리미엄 월간",
-      "구 요금제",
+      "구 요금제 (이전 요금제)",
     ]);
-    await user.click(screen.getByRole("option", { name: "구 요금제" }));
+    await user.click(screen.getByRole("option", { name: "구 요금제 (이전 요금제)" }));
     await waitFor(() =>
       expect(listSubscriptions).toHaveBeenLastCalledWith(
         expect.objectContaining({ status: "grace_period", plan_id: "plan_old" }),

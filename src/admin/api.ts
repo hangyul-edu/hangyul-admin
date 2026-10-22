@@ -586,6 +586,8 @@ export interface AdminSubscriptionRow {
 export interface AdminPlanOption {
   plan_id: string;
   name: string;
+  /** One of the offer slots members can buy today; false for an older plan that only renews. */
+  on_sale: boolean;
 }
 
 /**

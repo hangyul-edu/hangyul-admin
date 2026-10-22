@@ -156,6 +156,7 @@ export function SubscriptionsPage() {
             {planOptions.map((p) => (
               <option key={p.plan_id} value={p.plan_id}>
                 {p.name}
+                {p.on_sale ? "" : " (이전 요금제)"}
               </option>
             ))}
           </Select>
