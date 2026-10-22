@@ -31,6 +31,14 @@ export default defineConfig(({ mode }) => {
       outDir: "dist",
       emptyOutDir: true,
       sourcemap: mode !== "production",
+      // The portal's own chunks are all under 400 kB (pages load on demand,
+      // src/admin/App.tsx). Only two third-party libraries exceed Vite's
+      // 500 kB default, each fetched only when first needed and not
+      // splittable further: hls.js (~593 kB, video preview on browsers
+      // without native HLS) and livekit-client (~587 kB, the speech test).
+      // The limit sits just above them so a new oversized app chunk still
+      // warns.
+      chunkSizeWarningLimit: 600,
       rollupOptions: {
         output: {
           // Pages are loaded on demand (src/admin/App.tsx). An icon or a
