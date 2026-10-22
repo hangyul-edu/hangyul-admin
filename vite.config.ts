@@ -33,11 +33,15 @@ export default defineConfig(({ mode }) => {
       sourcemap: mode !== "production",
       rollupOptions: {
         output: {
-          // Pages are loaded on demand (src/admin/App.tsx). A helper shared by
-          // two pages would otherwise become a chunk of a few hundred bytes —
-          // one more request per page — so small ones are folded into the
-          // chunks that load them.
-          experimentalMinChunkSize: 10_000,
+          // Pages are loaded on demand (src/admin/App.tsx). An icon or a
+          // query hook used by two pages but not the dashboard would
+          // otherwise be a chunk of a few hundred bytes, one more request
+          // per page open; they travel with the entry instead.
+          manualChunks: (id) => {
+            if (id.includes("/node_modules/lucide-react/")) return "icons";
+            if (id.includes("/node_modules/@tanstack/")) return "query";
+            return undefined;
+          },
         },
       },
     },
