@@ -899,6 +899,14 @@ export interface AdminLecture {
   translations: CatalogTranslation[];
 }
 
+/** One lecture (`GET /admin/lectures/{id}`): a list item plus its place in its series. */
+export interface AdminLectureDetail extends AdminLecture {
+  /** 1-based, in the order the series lists its lessons; null without a series. */
+  series_position: number | null;
+  /** How many lessons that series has; null without a series. */
+  series_lecture_count: number | null;
+}
+
 /**
  * The lecture fields an admin edits; kind and length come from the video, and
  * its position is set by reordering the series, never typed.
@@ -1397,6 +1405,8 @@ export const adminApi = {
     http.patch<AdminSeries>(`/admin/series/${seriesId}`, body),
   deleteSeries: (seriesId: string) => http.del<void>(`/admin/series/${seriesId}`),
   listLectures: (params: Query) => http.get<Page<AdminLecture>>("/admin/lectures", params),
+  /** One lecture with its place in its series; 404 (`lecture_not_found`) for an unknown id. */
+  getLecture: (lectureId: string) => http.get<AdminLectureDetail>(`/admin/lectures/${lectureId}`),
   // A lecture is always a video and its length is read from the video, so
   // neither kind nor duration is ever sent (the server refuses both). Its
   // course and track come from the series it is filed under.

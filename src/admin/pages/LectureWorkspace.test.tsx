@@ -4,11 +4,12 @@
  * the URL so a reload or a shared link lands on the same step.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
-import { adminApi, type AdminLecture } from "../api";
+import { adminApi, type AdminLectureDetail } from "../api";
+import { ApiError } from "../../lib/http";
 import { LectureWorkspacePage } from "./LectureWorkspace";
 
 vi.mock("../auth", () => ({ useAdminAuth: () => ({ can: () => true }) }));
@@ -16,10 +17,13 @@ vi.mock("./lectures/LectureVideoPanel", () => ({ LectureVideoPanel: () => <div>v
 vi.mock("./lectures/CheckpointEditor", () => ({ CheckpointEditor: () => <div>checkpoint-editor</div> }));
 vi.mock("../api", async () => {
   const actual = await vi.importActual<typeof import("../api")>("../api");
-  return { ...actual, adminApi: { ...actual.adminApi, listLectures: vi.fn(), listCourses: vi.fn() } };
+  return {
+    ...actual,
+    adminApi: { ...actual.adminApi, getLecture: vi.fn(), listLectures: vi.fn(), listCourses: vi.fn() },
+  };
 });
 
-const LECTURE: AdminLecture = {
+const LECTURE: AdminLectureDetail = {
   lecture_id: "lec_1",
   track_id: "track_conversation",
   course_id: "crs_1",
@@ -37,6 +41,8 @@ const LECTURE: AdminLecture = {
   checkpoint_count: 2,
   description: "",
   translations: [],
+  series_position: 1,
+  series_lecture_count: 1,
 };
 
 function Where() {
@@ -44,10 +50,10 @@ function Where() {
   return <output aria-label="search">{search}</output>;
 }
 
-function renderAt(url: string, lecture: AdminLecture = LECTURE) {
-  vi.mocked(adminApi.listLectures).mockResolvedValue({ items: [lecture], total: 1, page: 1, page_size: 5 } as never);
+function renderAt(url: string, lecture: AdminLectureDetail = LECTURE) {
+  vi.mocked(adminApi.getLecture).mockResolvedValue(lecture);
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
+  const view = render(
     <QueryClientProvider client={qc}>
       <MemoryRouter initialEntries={[url]}>
         <Routes>
@@ -64,9 +70,12 @@ function renderAt(url: string, lecture: AdminLecture = LECTURE) {
       </MemoryRouter>
     </QueryClientProvider>,
   );
+  return { ...view, qc };
 }
 
 beforeEach(() => {
+  vi.mocked(adminApi.getLecture).mockReset();
+  vi.mocked(adminApi.listLectures).mockReset();
   vi.mocked(adminApi.listCourses).mockResolvedValue({ items: [] } as never);
 });
 
@@ -76,7 +85,7 @@ describe("LectureWorkspacePage", () => {
     expect(await screen.findByRole("tab", { name: /기본 정보/, selected: true })).toBeInTheDocument();
     // Its place in the series as the app lists it, never a typed number.
     expect(screen.getByText("시리즈 안 순서")).toBeInTheDocument();
-    expect(await screen.findByText(/1번째 \/ 1개/)).toBeInTheDocument();
+    expect(screen.getByText(/1번째 \/ 1개/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "순서 바꾸기 →" })).toHaveAttribute(
       "href",
       "/lectures?course_id=crs_1&series_id=ser_1",
@@ -119,10 +128,64 @@ describe("LectureWorkspacePage", () => {
   });
 });
 
+describe("LectureWorkspacePage requests", () => {
+  it("reads the lecture and its place in the series from the detail endpoint alone", async () => {
+    renderAt("/lectures/lec_1?tab=info", { ...LECTURE, series_position: 3, series_lecture_count: 7 });
+    expect(await screen.findByText(/3번째 \/ 7개/)).toBeInTheDocument();
+    expect(adminApi.getLecture).toHaveBeenCalledTimes(1);
+    expect(adminApi.getLecture).toHaveBeenCalledWith("lec_1");
+    // Neither the lecture nor its series is looked up through the list.
+    expect(adminApi.listLectures).not.toHaveBeenCalled();
+  });
+
+  it("shows no position for a lecture outside any series", async () => {
+    renderAt("/lectures/lec_1?tab=info", {
+      ...LECTURE,
+      series_id: null,
+      series_title: null,
+      series_position: null,
+      series_lecture_count: null,
+    });
+    await screen.findByRole("tab", { name: /기본 정보/ });
+    expect(screen.queryByText(/번째/)).toBeNull();
+    expect(screen.getByText(/시리즈가 없어요/)).toBeInTheDocument();
+  });
+
+  it("refetches the detail — and so the position — when a reorder invalidates the lecture", async () => {
+    const { qc } = renderAt("/lectures/lec_1?tab=info", { ...LECTURE, series_position: 1, series_lecture_count: 2 });
+    expect(await screen.findByText(/1번째 \/ 2개/)).toBeInTheDocument();
+    vi.mocked(adminApi.getLecture).mockResolvedValue({ ...LECTURE, series_position: 2, series_lecture_count: 2 });
+    // What LessonOrder and the lecture list's reorder do after saving an order
+    // (useReorder's alsoRefresh): the prefix of every open workspace's key.
+    await qc.invalidateQueries({ queryKey: ["admin", "lecture"] });
+    expect(await screen.findByText(/2번째 \/ 2개/)).toBeInTheDocument();
+    expect(adminApi.getLecture).toHaveBeenCalledTimes(2);
+    expect(adminApi.listLectures).not.toHaveBeenCalled();
+  });
+
+  it("says the lecture is missing on a 404", async () => {
+    vi.mocked(adminApi.getLecture).mockRejectedValue(
+      new ApiError(404, "not_found", "Unknown lecture_id 'lec_gone'.", { reason: "lecture_not_found" }),
+    );
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter initialEntries={["/lectures/lec_gone"]}>
+          <Routes>
+            <Route path="/lectures/:lectureId" element={<LectureWorkspacePage />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("강의를 찾을 수 없습니다.")).toBeInTheDocument();
+    await waitFor(() => expect(adminApi.getLecture).toHaveBeenCalledWith("lec_gone"));
+  });
+});
+
 describe("LectureWorkspacePage back link", () => {
   it("returns to the list as it was filtered when the lecture was opened", async () => {
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    vi.mocked(adminApi.listLectures).mockResolvedValue({ items: [LECTURE], total: 1, page: 1, page_size: 5 } as never);
+    vi.mocked(adminApi.getLecture).mockResolvedValue(LECTURE);
     render(
       <QueryClientProvider client={qc}>
         <MemoryRouter

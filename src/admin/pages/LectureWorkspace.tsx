@@ -5,14 +5,13 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { adminApi } from "../api";
 import { useAdminAuth } from "../auth";
-import { errorMessage } from "../../lib/http";
+import { ApiError, errorMessage } from "../../lib/http";
 import { Badge, Button, Dl, ErrorState, LoadingState, statusLabel, statusTone, Thumb } from "../components/kit";
 import { formatClock } from "../lib/videoFile";
 import { LectureFormModal } from "./lectures/LectureFormModal";
 import { TRACK_LABEL } from "../lib/tracks";
 import { LectureVideoPanel } from "./lectures/LectureVideoPanel";
 import { CheckpointEditor } from "./lectures/CheckpointEditor";
-import { seriesLessonsKey } from "./courses/LessonOrder";
 import { StandInBadge, koreanTitle } from "../components/LanguageFields";
 
 type StepState = "done" | "active" | "waiting";
@@ -53,19 +52,23 @@ export function LectureWorkspacePage() {
   const location = useLocation();
   const [openedFrom] = useState(() => (location.state as { listSearch?: string } | null)?.listSearch ?? null);
 
+  // Everything the workspace shows of the lecture itself — metadata, video
+  // status, checkpoint count and its place in its series ("n번째 / N개") —
+  // comes in this one detail call. Reordering a series (LessonOrder, the
+  // lecture list) invalidates ["admin", "lecture"], so the position shown
+  // here follows the new order.
   const lecture = useQuery({
     queryKey: ["admin", "lecture", lectureId],
-    // The list endpoint matches a lecture_id exactly, which is all the detail
-    // view needs (metadata, video status and checkpoint count).
     queryFn: async () => {
-      const page = await adminApi.listLectures({ q: lectureId, page: 1, page_size: 5 });
-      const found = page.items.find((l) => l.lecture_id === lectureId);
-      if (!found) throw new Error("강의를 찾을 수 없습니다.");
-      return found;
+      try {
+        return await adminApi.getLecture(lectureId);
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 404) throw new Error("강의를 찾을 수 없습니다.");
+        throw e;
+      }
     },
   });
 
-  // The lesson's series, in the app's order, for "n번째" in 기본 정보.
   const seriesId = lecture.data?.series_id ?? "";
   // Back link target: the list it was opened from, else (a reload, a pasted
   // link) this lecture's own series — whose list leads back to its course.
@@ -77,16 +80,11 @@ export function LectureWorkspacePage() {
           ...(seriesId ? { series_id: seriesId } : {}),
         }).toString()}`
       : "");
-  const siblings = useQuery({
-    queryKey: seriesLessonsKey(seriesId),
-    queryFn: () => adminApi.listLectures({ series_id: seriesId, page_size: 100 }),
-    enabled: !!seriesId,
-  });
-  const position = (siblings.data?.items.findIndex((s) => s.lecture_id === lectureId) ?? -1) + 1;
 
   const refreshLecture = useCallback(() => {
     void qc.invalidateQueries({ queryKey: ["admin", "lecture", lectureId] });
     void qc.invalidateQueries({ queryKey: ["admin", "lectures"] });
+    // The series panel's lesson list (LessonOrder) shows this lecture's title.
     void qc.invalidateQueries({ queryKey: ["admin", "series-lessons"] });
     void qc.invalidateQueries({ queryKey: ["admin", "lecture-checkpoints", lectureId] });
   }, [qc, lectureId]);
@@ -210,7 +208,7 @@ export function LectureWorkspacePage() {
                   "시리즈 안 순서",
                   l.series_id ? (
                     <span>
-                      {position > 0 ? `${position}번째 / ${siblings.data?.items.length ?? "—"}개` : "—"}{" "}
+                      {l.series_position ? `${l.series_position}번째 / ${l.series_lecture_count ?? "—"}개` : "—"}{" "}
                       <Link to={`/lectures?course_id=${l.course_id ?? ""}&series_id=${l.series_id}`}>
                         순서 바꾸기 →
                       </Link>
