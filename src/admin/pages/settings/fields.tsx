@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useCallback, useState } from "react";
 import type { ReactNode } from "react";
 import { AlertTriangle, Eye, EyeOff, RotateCcw } from "lucide-react";
 import type { AiPurpose, SettingField } from "../../api";
@@ -105,8 +105,13 @@ function PendingChange({
   );
 }
 
-/** One setting: label and provenance, its control, then warnings or help. */
-export function FieldRow({
+/**
+ * One setting: label and provenance, its control, then warnings or help.
+ *
+ * Memoised, with the callbacks keyed by field: a keystroke in one of an
+ * integration's fields re-renders that row, not every row of the form.
+ */
+export const FieldRow = memo(function FieldRow({
   field,
   edit,
   error,
@@ -115,7 +120,7 @@ export function FieldRow({
   models,
   provider,
   onProvider,
-  onEdit,
+  onEdit: onEditField,
 }: {
   field: SettingField;
   edit: Edit | undefined;
@@ -126,9 +131,10 @@ export function FieldRow({
   /** For a model field: the provider selected for its purpose (pending or saved). */
   provider: string;
   /** For a provider field: change it (and move the model along). */
-  onProvider: (next: string) => void;
-  onEdit: OnEdit;
+  onProvider: (key: string, next: string) => void;
+  onEdit: (key: string, edit: Edit | null) => void;
 }) {
+  const onEdit = useCallback<OnEdit>((next) => onEditField(field.key, next), [onEditField, field.key]);
   const inputId = `setting-${field.key.replace(/[^a-z0-9]/gi, "-")}`;
   const hintId = `${inputId}-hint`;
   const secret = field.kind === "secret" || field.kind === "multiline_secret";
@@ -157,7 +163,7 @@ export function FieldRow({
           value={current}
           data={models.data}
           disabled={disabled}
-          onChange={onProvider}
+          onChange={(next) => onProvider(field.key, next)}
         />
         {resettable && <ResetButton disabled={disabled} onEdit={onEdit} />}
       </div>
@@ -225,7 +231,7 @@ export function FieldRow({
       )}
     </div>
   );
-}
+});
 
 type ControlProps = {
   field: SettingField;

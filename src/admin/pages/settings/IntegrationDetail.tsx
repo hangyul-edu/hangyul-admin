@@ -113,8 +113,8 @@ export function IntegrationDetail({
             restartPending={integration.restart_pending.includes(field.key)}
             models={form.modelsState}
             provider={field.kind === "model" ? form.valueOf(field.key.replace(/_model$/, "_provider")) : ""}
-            onProvider={(next) => form.setProvider(field.key, next)}
-            onEdit={(edit) => form.setEdit(field.key, edit)}
+            onProvider={form.setProvider}
+            onEdit={form.setEdit}
           />
         ))}
       </div>

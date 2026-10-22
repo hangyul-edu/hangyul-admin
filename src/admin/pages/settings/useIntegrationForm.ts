@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   adminApi,
@@ -123,7 +123,9 @@ export function useIntegrationForm(integration: IntegrationSettings, onDirtyChan
     },
   });
 
-  const setEdit = (key: string, edit: Edit | null) => {
+  // Stable (they only use the setters), so the memoised field rows keep
+  // their callbacks across keystrokes.
+  const setEdit = useCallback((key: string, edit: Edit | null) => {
     setOutcome(null);
     setErrors((e) => {
       const rest = { ...e };
@@ -136,7 +138,7 @@ export function useIntegrationForm(integration: IntegrationSettings, onDirtyChan
       else next[key] = edit;
       return next;
     });
-  };
+  }, []);
 
   // The value a field has in the form: its pending edit, else the saved one.
   const valueOf = (key: string): string => {
@@ -145,23 +147,33 @@ export function useIntegrationForm(integration: IntegrationSettings, onDirtyChan
     return savedValue(integration.fields, key);
   };
 
+  // What the provider change below reads at call time, so the callback itself
+  // does not change with every edit.
+  const latest = useRef({ edits, models: models.data });
+  latest.current = { edits, models: models.data };
+
   // Changing a purpose's provider also moves its model to that provider's best
   // fit, so the pair never ends up mismatched (the admin can still pick
   // another model).
-  const setProvider = (providerKey: string, next: string) => {
-    setEdit(providerKey, next === savedValue(integration.fields, providerKey) ? null : { kind: "value", value: next });
-    const modelKey = providerKey.replace(/_provider$/, "_model");
-    const purpose: AiPurpose = modelKey.includes("generation") ? "generation" : "reasoning";
-    const current = valueOf(modelKey);
-    const fits =
-      (current && guessProvider(current) === next) ||
-      (models.data?.models ?? []).some((m) => m.provider === next && m.id === current && m.compatible);
-    if (!fits) {
-      const suggestion = suggestedModel(next, purpose, models.data);
-      const savedModel = savedValue(integration.fields, modelKey);
-      if (suggestion) setEdit(modelKey, suggestion === savedModel ? null : { kind: "value", value: suggestion });
-    }
-  };
+  const setProvider = useCallback(
+    (providerKey: string, next: string) => {
+      const { fields } = integration;
+      setEdit(providerKey, next === savedValue(fields, providerKey) ? null : { kind: "value", value: next });
+      const modelKey = providerKey.replace(/_provider$/, "_model");
+      const purpose: AiPurpose = modelKey.includes("generation") ? "generation" : "reasoning";
+      const edit = latest.current.edits[modelKey];
+      const current = edit?.kind === "value" ? String(edit.value) : savedValue(fields, modelKey);
+      const fits =
+        (current && guessProvider(current) === next) ||
+        (latest.current.models?.models ?? []).some((m) => m.provider === next && m.id === current && m.compatible);
+      if (!fits) {
+        const suggestion = suggestedModel(next, purpose, latest.current.models);
+        const savedModel = savedValue(fields, modelKey);
+        if (suggestion) setEdit(modelKey, suggestion === savedModel ? null : { kind: "value", value: suggestion });
+      }
+    },
+    [integration, setEdit],
+  );
 
   const discard = () => {
     setEdits({});
@@ -169,7 +181,10 @@ export function useIntegrationForm(integration: IntegrationSettings, onDirtyChan
     setOutcome(null);
   };
 
-  const modelsState: ModelsState = { data: models.data, loading: models.isPending };
+  const modelsState: ModelsState = useMemo(
+    () => ({ data: models.data, loading: models.isPending }),
+    [models.data, models.isPending],
+  );
 
   return {
     edits,
