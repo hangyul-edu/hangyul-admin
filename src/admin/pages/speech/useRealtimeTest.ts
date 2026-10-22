@@ -4,7 +4,7 @@
 // missed data message still shows up.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Room, RoomEvent } from "livekit-client";
+import type { Room } from "livekit-client";
 import { speechApi } from "../../speechApi";
 import type { AgentMessage, GradeVerdict, SpeechSession, TranscriptStatus, TranscriptView } from "../../speechApi";
 import { ApiError, errorMessage } from "../../../lib/http";
@@ -67,6 +67,15 @@ function stopMessage(): Uint8Array<ArrayBuffer> {
   return new Uint8Array(new TextEncoder().encode(JSON.stringify({ type: "stop" })));
 }
 
+/**
+ * livekit-client is the portal's largest dependency and only this test uses
+ * it, so it is fetched on first use here (listing microphones, joining a
+ * room) rather than shipped with every page of the portal.
+ */
+function loadLiveKit() {
+  return import("livekit-client");
+}
+
 function parseMessage(payload: Uint8Array): AgentMessage | null {
   try {
     const parsed = JSON.parse(new TextDecoder().decode(payload));
@@ -112,6 +121,7 @@ export function useRealtimeTest() {
   const refreshDevices = useCallback(
     async (requestPermissions = false) => {
       try {
+        const { Room } = await loadLiveKit();
         const list = await Room.getLocalDevices("audioinput", requestPermissions);
         if (mounted.current) setDevices(list ?? []);
       } catch (e) {
@@ -294,8 +304,9 @@ export function useRealtimeTest() {
     seenKeys.current.clear();
 
     let opened: SpeechSession;
+    let livekit: Awaited<ReturnType<typeof loadLiveKit>>;
     try {
-      opened = await speechApi.openSession();
+      [opened, livekit] = await Promise.all([speechApi.openSession(), loadLiveKit()]);
     } catch (e) {
       if (!mounted.current) return;
       if (isRealtimeUnavailable(e)) setRealtimeUnavailable(true);
@@ -314,6 +325,7 @@ export function useRealtimeTest() {
       logError("STT 에이전트가 오프라인입니다. 마이크는 연결되지만 인식 결과가 오지 않을 수 있습니다.");
     setPhase("connecting");
 
+    const { Room, RoomEvent } = livekit;
     const room = new Room();
     roomRef.current = room;
     room.on(RoomEvent.DataReceived, (payload, _participant, _kind, topic) =>
