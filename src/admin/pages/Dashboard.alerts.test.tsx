@@ -91,8 +91,18 @@ const OVERVIEW = {
 const KRW_BY_MONTH: Record<string, number> = { "2026-08": 2_000_000, "2026-09": 1_234_000 };
 
 const MONTHS = [
-  "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03",
-  "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09",
+  "2025-10",
+  "2025-11",
+  "2025-12",
+  "2026-01",
+  "2026-02",
+  "2026-03",
+  "2026-04",
+  "2026-05",
+  "2026-06",
+  "2026-07",
+  "2026-08",
+  "2026-09",
 ];
 
 const MONTHLY: MonthlyRevenueResponse = {
@@ -126,7 +136,9 @@ const MONTHLY: MonthlyRevenueResponse = {
 function renderPage(overview: MetricsOverview = OVERVIEW) {
   vi.mocked(adminApi.metricsOverview).mockResolvedValue(overview);
   vi.mocked(adminApi.metricsTimeseries).mockResolvedValue({
-    metric: "signups", range: "30d", points: [],
+    metric: "signups",
+    range: "30d",
+    points: [],
   } as never);
   vi.mocked(adminApi.metricsMonthlyRevenue).mockResolvedValue(MONTHLY);
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });

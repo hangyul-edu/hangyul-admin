@@ -43,9 +43,7 @@ describe("IP addresses stay on one line", () => {
   it("is the mono class that would otherwise break it apart", () => {
     // Guards the premise: if .hgadm-cell-mono ever stopped breaking, .hgadm-ip
     // would be pointless and this test would be reassuring about nothing.
-    expect(styleOf('<span id="t" class="hgadm-cell-mono">usr_1</span>', "t").wordBreak).toBe(
-      "break-all",
-    );
+    expect(styleOf('<span id="t" class="hgadm-cell-mono">usr_1</span>', "t").wordBreak).toBe("break-all");
   });
 
   it("still renders an IP in the monospace face", () => {

@@ -21,9 +21,17 @@ vi.mock("../api", async () => {
 vi.mock("../auth", () => ({
   useAdminAuth: () => ({
     status: "signed-in",
-    me: { user_id: "u", email: "a@b.co", name: "관리자", nickname: "adm",
-          admin_role: "super_admin", scopes: ["content:read", "content:write"] },
-    login: vi.fn(), logout: vi.fn(), can: () => true,
+    me: {
+      user_id: "u",
+      email: "a@b.co",
+      name: "관리자",
+      nickname: "adm",
+      admin_role: "super_admin",
+      scopes: ["content:read", "content:write"],
+    },
+    login: vi.fn(),
+    logout: vi.fn(),
+    can: () => true,
   }),
 }));
 
@@ -41,7 +49,15 @@ function renderPage() {
       <ToastProvider>
         <MemoryRouter initialEntries={["/sentences"]}>
           <Routes>
-            <Route path="/sentences" element={<><SentencesPage /><Loc /></>} />
+            <Route
+              path="/sentences"
+              element={
+                <>
+                  <SentencesPage />
+                  <Loc />
+                </>
+              }
+            />
           </Routes>
         </MemoryRouter>
       </ToastProvider>
@@ -53,9 +69,7 @@ function renderPage() {
 function filterOrder(): string[] {
   const toolbar = document.querySelector(".hgadm-toolbar") as HTMLElement;
   // Each Select renders its current option's text in the trigger.
-  return [...toolbar.querySelectorAll(".hgadm-select-trigger > span")].map(
-    (el) => el.textContent ?? "",
-  );
+  return [...toolbar.querySelectorAll(".hgadm-select-trigger > span")].map((el) => el.textContent ?? "");
 }
 
 describe("SentencesPage filters", () => {
@@ -99,7 +113,10 @@ describe("SentencesPage filters", () => {
 
   it("names the topic being typed, or says it is new", async () => {
     const user = userEvent.setup();
-    sentenceTopics.mockResolvedValue({ topics: ["cafe"], labels: { cafe: "카페", sustainability: "지속 가능한 생활" } } as never);
+    sentenceTopics.mockResolvedValue({
+      topics: ["cafe"],
+      labels: { cafe: "카페", sustainability: "지속 가능한 생활" },
+    } as never);
     renderPage();
     await waitFor(() => expect(filterOrder().length).toBe(3));
     await user.click(screen.getByRole("button", { name: /문장 추가/ }));
@@ -121,12 +138,8 @@ describe("SentencesPage filters", () => {
     await user.click(await screen.findByRole("option", { name: "레벨 3" }));
 
     // The move is layout only: same param, and the page resets as before.
-    await waitFor(() =>
-      expect(screen.getByTestId("loc").textContent).toContain("level=3"),
-    );
-    await waitFor(() =>
-      expect(listSentences).toHaveBeenCalledWith(expect.objectContaining({ level: "3" })),
-    );
+    await waitFor(() => expect(screen.getByTestId("loc").textContent).toContain("level=3"));
+    await waitFor(() => expect(listSentences).toHaveBeenCalledWith(expect.objectContaining({ level: "3" })));
   });
 
   it("leaves the source filter's behaviour untouched", async () => {
@@ -138,9 +151,7 @@ describe("SentencesPage filters", () => {
     await user.click(within(toolbar).getByText("출처: 전체"));
     await user.click(await screen.findByRole("option", { name: "AI 생성" }));
 
-    await waitFor(() =>
-      expect(screen.getByTestId("loc").textContent).toContain("is_ai_generated=true"),
-    );
+    await waitFor(() => expect(screen.getByTestId("loc").textContent).toContain("is_ai_generated=true"));
   });
 });
 
@@ -187,9 +198,7 @@ describe("SentencesPage editor", () => {
     // study history and speech attempts; the copy must not claim more.
     renderPage();
     await userEvent.click(await screen.findByRole("button", { name: "삭제" }));
-    expect(
-      await screen.findByText(/저장한 문장 기록은 삭제되고, 학습 이력·발음 시도는 남지만/),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/저장한 문장 기록은 삭제되고, 학습 이력·발음 시도는 남지만/)).toBeInTheDocument();
     expect(screen.queryByText(/학습 이력·저장 기록도 함께 삭제됩니다/)).not.toBeInTheDocument();
   });
 });

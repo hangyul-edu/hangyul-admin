@@ -51,7 +51,11 @@ function price(
     current_monthly_cents: interval === "year" ? Math.round(current / 12) : current,
     original_monthly_cents: interval === "year" ? Math.round(price_cents / 12) : price_cents,
     new_member_monthly_cents:
-      new_member_price_cents === null ? null : interval === "year" ? Math.round(new_member_price_cents / 12) : new_member_price_cents,
+      new_member_price_cents === null
+        ? null
+        : interval === "year"
+          ? Math.round(new_member_price_cents / 12)
+          : new_member_price_cents,
     discount_percent: 0,
   };
 }
@@ -148,7 +152,9 @@ describe("요금제 관리", () => {
   it("says the phone number's calling code decides the currency and card", async () => {
     renderPage();
     await screen.findByText("Monthly");
-    expect(screen.getByText(/\+82 번호는 원화\(KRW\)로 국내 카드,\s+그 밖의 번호는 미국 달러\(USD\)로 해외 카드/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/\+82 번호는 원화\(KRW\)로 국내 카드,\s+그 밖의 번호는 미국 달러\(USD\)로 해외 카드/),
+    ).toBeInTheDocument();
     expect(screen.queryByText(/결제 국가/)).not.toBeInTheDocument();
   });
 

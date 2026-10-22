@@ -85,11 +85,17 @@ export function NoticeEditor({
                 상단 고정
               </label>
               <label className="hgadm-checkbox">
-                <input type="checkbox" checked={draft.published} onChange={(e) => patch({ published: e.target.checked })} />
+                <input
+                  type="checkbox"
+                  checked={draft.published}
+                  onChange={(e) => patch({ published: e.target.checked })}
+                />
                 저장과 동시에 게시
               </label>
             </div>
-            {!editing && <p className="hgadm-field__hint">새 공지는 목록의 맨 뒤에 놓여요. 순서는 목록에서 ↑ / ↓ 로 바꿔요.</p>}
+            {!editing && (
+              <p className="hgadm-field__hint">새 공지는 목록의 맨 뒤에 놓여요. 순서는 목록에서 ↑ / ↓ 로 바꿔요.</p>
+            )}
           </div>
         )}
       </Modal>

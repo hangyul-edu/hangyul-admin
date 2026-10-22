@@ -111,8 +111,7 @@ body {
   min-height: 100%;
   background:
     radial-gradient(1100px 560px at 100% -8%, rgba(37, 99, 235, 0.055), transparent 62%),
-    radial-gradient(900px 500px at -5% 0%, rgba(99, 102, 241, 0.04), transparent 60%),
-    var(--bg);
+    radial-gradient(900px 500px at -5% 0%, rgba(99, 102, 241, 0.04), transparent 60%), var(--bg);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -207,7 +206,9 @@ body {
   background: transparent;
   color: var(--ink-muted);
   cursor: pointer;
-  transition: background 0.14s ease, color 0.14s ease;
+  transition:
+    background 0.14s ease,
+    color 0.14s ease;
 }
 .hgadm-sidebar__collapse:hover {
   background: var(--hgadm-neutral-soft);
@@ -316,7 +317,9 @@ body {
   float: right;
   margin-top: 1px;
   opacity: 0;
-  transition: transform 0.15s ease, opacity 0.12s ease;
+  transition:
+    transform 0.15s ease,
+    opacity 0.12s ease;
 }
 .hgadm-nav__group:hover .hgadm-nav__group-caret,
 .hgadm-nav__group:focus-visible .hgadm-nav__group-caret,
@@ -349,7 +352,9 @@ body {
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
-  transition: background 0.14s ease, color 0.14s ease;
+  transition:
+    background 0.14s ease,
+    color 0.14s ease;
 }
 /* The one rule that hides nav text. Both collapse triggers flip the property
    above rather than each hiding the label themselves. */
@@ -605,7 +610,10 @@ body {
   padding: 17px 18px;
   box-shadow: var(--hgadm-shadow-card);
   overflow: hidden;
-  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    border-color 0.16s ease;
 }
 .hgadm-stat::before {
   content: "";
@@ -691,7 +699,11 @@ body {
   font-size: 13.5px;
   padding: 8px 14px;
   cursor: pointer;
-  transition: background 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s;
+  transition:
+    background 0.12s,
+    border-color 0.12s,
+    color 0.12s,
+    box-shadow 0.12s;
   white-space: nowrap;
   text-decoration: none;
   background: none;
@@ -710,10 +722,14 @@ body {
 .hgadm-btn--primary {
   background: var(--brand-gradient);
   color: #fff;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 .hgadm-btn--primary:hover:not(:disabled) {
-  box-shadow: var(--shadow-brand), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  box-shadow:
+    var(--shadow-brand),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
   filter: brightness(1.03);
 }
 .hgadm-btn--secondary {
@@ -1035,7 +1051,9 @@ body {
   border-radius: 10px;
   background: var(--surface);
   font-size: 13.5px;
-  transition: border-color 0.12s, box-shadow 0.12s;
+  transition:
+    border-color 0.12s,
+    box-shadow 0.12s;
 }
 .hgadm-input:focus,
 .hgadm-select:focus,
@@ -1604,7 +1622,9 @@ body {
   color: var(--ink-2);
   font-size: 13.5px;
   cursor: pointer;
-  transition: border-color 0.12s, background 0.12s;
+  transition:
+    border-color 0.12s,
+    background 0.12s;
 }
 .hgadm-dropzone:hover,
 .hgadm-dropzone.drag {
@@ -1694,8 +1714,28 @@ body {
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(to right, transparent calc(33.33% - 0.5px), rgba(255, 255, 255, 0.45) 0, rgba(255, 255, 255, 0.45) calc(33.33% + 0.5px), transparent 0, transparent calc(66.66% - 0.5px), rgba(255, 255, 255, 0.45) 0, rgba(255, 255, 255, 0.45) calc(66.66% + 0.5px), transparent 0),
-    linear-gradient(to bottom, transparent calc(33.33% - 0.5px), rgba(255, 255, 255, 0.45) 0, rgba(255, 255, 255, 0.45) calc(33.33% + 0.5px), transparent 0, transparent calc(66.66% - 0.5px), rgba(255, 255, 255, 0.45) 0, rgba(255, 255, 255, 0.45) calc(66.66% + 0.5px), transparent 0);
+    linear-gradient(
+      to right,
+      transparent calc(33.33% - 0.5px),
+      rgba(255, 255, 255, 0.45) 0,
+      rgba(255, 255, 255, 0.45) calc(33.33% + 0.5px),
+      transparent 0,
+      transparent calc(66.66% - 0.5px),
+      rgba(255, 255, 255, 0.45) 0,
+      rgba(255, 255, 255, 0.45) calc(66.66% + 0.5px),
+      transparent 0
+    ),
+    linear-gradient(
+      to bottom,
+      transparent calc(33.33% - 0.5px),
+      rgba(255, 255, 255, 0.45) 0,
+      rgba(255, 255, 255, 0.45) calc(33.33% + 0.5px),
+      transparent 0,
+      transparent calc(66.66% - 0.5px),
+      rgba(255, 255, 255, 0.45) 0,
+      rgba(255, 255, 255, 0.45) calc(66.66% + 0.5px),
+      transparent 0
+    );
 }
 .hgadm-crop__handle {
   position: absolute;
@@ -1905,7 +1945,9 @@ body {
   background: var(--surface);
   color: inherit;
   text-decoration: none;
-  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+  transition:
+    border-color 0.14s ease,
+    box-shadow 0.14s ease;
 }
 .hgadm-lookup__league:hover {
   border-color: var(--brand-300);
@@ -2487,46 +2529,115 @@ a.hgadm-recent--link:hover {
    sizes are the portal's three body sizes. Layout and visual identity still
    belong in component classes — these are only for nudges. Each one stands in
    for an inline style, so it wins the cascade the way that style did. */
-.hgadm-mt-4 { margin-top: 4px !important; }
-.hgadm-mt-8 { margin-top: 8px !important; }
-.hgadm-mt-12 { margin-top: 12px !important; }
-.hgadm-mt-16 { margin-top: 16px !important; }
-.hgadm-mt-20 { margin-top: 20px !important; }
-.hgadm-mb-4 { margin-bottom: 4px !important; }
-.hgadm-mb-8 { margin-bottom: 8px !important; }
-.hgadm-mb-12 { margin-bottom: 12px !important; }
-.hgadm-mb-16 { margin-bottom: 16px !important; }
-.hgadm-m-0 { margin: 0 !important; }
-.hgadm-text-xs { font-size: 12.5px !important; }
-.hgadm-text-sm { font-size: 13px !important; }
-.hgadm-text-md { font-size: 13.5px !important; }
-.hgadm-fw-600 { font-weight: 600 !important; }
-.hgadm-fw-700 { font-weight: 700 !important; }
-.hgadm-text-left { text-align: left !important; }
-.hgadm-text-right { text-align: right !important; }
-.hgadm-text-center { text-align: center !important; }
-.hgadm-tabular { font-variant-numeric: tabular-nums !important; }
-.hgadm-pre-wrap { white-space: pre-wrap !important; }
+.hgadm-mt-4 {
+  margin-top: 4px !important;
+}
+.hgadm-mt-8 {
+  margin-top: 8px !important;
+}
+.hgadm-mt-12 {
+  margin-top: 12px !important;
+}
+.hgadm-mt-16 {
+  margin-top: 16px !important;
+}
+.hgadm-mt-20 {
+  margin-top: 20px !important;
+}
+.hgadm-mb-4 {
+  margin-bottom: 4px !important;
+}
+.hgadm-mb-8 {
+  margin-bottom: 8px !important;
+}
+.hgadm-mb-12 {
+  margin-bottom: 12px !important;
+}
+.hgadm-mb-16 {
+  margin-bottom: 16px !important;
+}
+.hgadm-m-0 {
+  margin: 0 !important;
+}
+.hgadm-text-xs {
+  font-size: 12.5px !important;
+}
+.hgadm-text-sm {
+  font-size: 13px !important;
+}
+.hgadm-text-md {
+  font-size: 13.5px !important;
+}
+.hgadm-fw-600 {
+  font-weight: 600 !important;
+}
+.hgadm-fw-700 {
+  font-weight: 700 !important;
+}
+.hgadm-text-left {
+  text-align: left !important;
+}
+.hgadm-text-right {
+  text-align: right !important;
+}
+.hgadm-text-center {
+  text-align: center !important;
+}
+.hgadm-tabular {
+  font-variant-numeric: tabular-nums !important;
+}
+.hgadm-pre-wrap {
+  white-space: pre-wrap !important;
+}
 .hgadm-ellipsis {
   overflow: hidden !important;
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
 }
-.hgadm-min-w-0 { min-width: 0 !important; }
-.hgadm-row--tight { gap: 4px !important; }
-.hgadm-mt-0 { margin-top: 0 !important; }
-.hgadm-mb-0 { margin-bottom: 0 !important; }
-.hgadm-text-lg { font-size: 17px !important; }
-.hgadm-text-danger { color: var(--hgadm-danger) !important; }
-.hgadm-shrink-0 { flex-shrink: 0 !important; }
-.hgadm-flex-1 { flex: 1 !important; }
-.hgadm-mono { font-family: var(--font-mono, monospace) !important; }
+.hgadm-min-w-0 {
+  min-width: 0 !important;
+}
+.hgadm-row--tight {
+  gap: 4px !important;
+}
+.hgadm-mt-0 {
+  margin-top: 0 !important;
+}
+.hgadm-mb-0 {
+  margin-bottom: 0 !important;
+}
+.hgadm-text-lg {
+  font-size: 17px !important;
+}
+.hgadm-text-danger {
+  color: var(--hgadm-danger) !important;
+}
+.hgadm-shrink-0 {
+  flex-shrink: 0 !important;
+}
+.hgadm-flex-1 {
+  flex: 1 !important;
+}
+.hgadm-mono {
+  font-family: var(--font-mono, monospace) !important;
+}
 /* Control widths: short numbers, short words, a sentence. */
-.hgadm-w-xs { width: 72px !important; }
-.hgadm-w-sm { width: 96px !important; }
-.hgadm-w-md { width: 150px !important; }
-.hgadm-w-lg { width: 360px !important; max-width: 100% !important; }
-.hgadm-w-full { width: 100% !important; }
+.hgadm-w-xs {
+  width: 72px !important;
+}
+.hgadm-w-sm {
+  width: 96px !important;
+}
+.hgadm-w-md {
+  width: 150px !important;
+}
+.hgadm-w-lg {
+  width: 360px !important;
+  max-width: 100% !important;
+}
+.hgadm-w-full {
+  width: 100% !important;
+}
 
 /* ---------- Small shared patterns ---------- */
 /* A vertical stack of blocks with even spacing. */
@@ -2596,12 +2707,27 @@ a.hgadm-recent--link:hover {
   line-height: 1.6;
   color: var(--ink-2);
 }
-.hgadm-row--end { justify-content: flex-end; }
-.hgadm-row--spacious { gap: 22px; }
-.hgadm-checkbox--block { display: flex; }
-.hgadm-scroll-140 { max-height: 140px; overflow: auto; }
-.hgadm-plain-list { list-style: none; margin: 0; padding: 0; }
-.hgadm-icon-inline { vertical-align: -2px; }
+.hgadm-row--end {
+  justify-content: flex-end;
+}
+.hgadm-row--spacious {
+  gap: 22px;
+}
+.hgadm-checkbox--block {
+  display: flex;
+}
+.hgadm-scroll-140 {
+  max-height: 140px;
+  overflow: auto;
+}
+.hgadm-plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.hgadm-icon-inline {
+  vertical-align: -2px;
+}
 /* Tags in a cell that wrap onto more lines rather than widen it. */
 .hgadm-chip-row {
   display: inline-flex;
@@ -2671,7 +2797,9 @@ a.hgadm-recent--link:hover {
   font-size: 13px;
   flex-shrink: 0;
   overflow: hidden;
-  box-shadow: var(--shadow-brand), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  box-shadow:
+    var(--shadow-brand),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 .hgadm-avatar img {
   width: 100%;
@@ -2968,7 +3096,9 @@ a.hgadm-recent--link:hover {
   font-size: 13.5px;
   text-align: left;
   cursor: pointer;
-  transition: background 0.12s ease, color 0.12s ease;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
 }
 .hgadm-cfg__item:hover {
   background: var(--hgadm-neutral-soft);
@@ -5244,13 +5374,19 @@ img.hgadm-cover-preview {
   box-shadow: var(--hgadm-shadow-card);
 }
 .hgadm-speech__tile--success {
-  box-shadow: inset 3px 0 0 var(--hgadm-success), var(--hgadm-shadow-card);
+  box-shadow:
+    inset 3px 0 0 var(--hgadm-success),
+    var(--hgadm-shadow-card);
 }
 .hgadm-speech__tile--warning {
-  box-shadow: inset 3px 0 0 #f59e0b, var(--hgadm-shadow-card);
+  box-shadow:
+    inset 3px 0 0 #f59e0b,
+    var(--hgadm-shadow-card);
 }
 .hgadm-speech__tile--danger {
-  box-shadow: inset 3px 0 0 var(--hgadm-danger), var(--hgadm-shadow-card);
+  box-shadow:
+    inset 3px 0 0 var(--hgadm-danger),
+    var(--hgadm-shadow-card);
 }
 .hgadm-speech__tile-head {
   display: flex;
@@ -5377,7 +5513,9 @@ img.hgadm-cover-preview {
   border: 1px solid var(--border);
   border-radius: var(--hgadm-radius);
   background: var(--surface-2);
-  transition: border-color 0.16s ease, background 0.16s ease;
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease;
 }
 .hgadm-speech__live.is-speaking {
   border-color: var(--hgadm-success);

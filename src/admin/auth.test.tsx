@@ -61,7 +61,14 @@ function renderProvider() {
   };
 }
 
-const ME = { user_id: "u", email: "a@talkhangyul.co.kr", name: "관리자", nickname: null, admin_role: "super_admin", scopes: [] };
+const ME = {
+  user_id: "u",
+  email: "a@talkhangyul.co.kr",
+  name: "관리자",
+  nickname: null,
+  admin_role: "super_admin",
+  scopes: [],
+};
 
 beforeEach(() => {
   vi.clearAllMocks();

@@ -27,7 +27,8 @@ function DailyGoals({ learning }: { learning: User["learning"] }) {
     return `${chosen} (적용: ${effective})`;
   };
   const capped =
-    learning.effective_daily_sentence_goal !== null && learning.effective_daily_sentence_goal !== learning.daily_sentence_goal;
+    learning.effective_daily_sentence_goal !== null &&
+    learning.effective_daily_sentence_goal !== learning.daily_sentence_goal;
   return (
     <div>
       <div>
@@ -35,7 +36,9 @@ function DailyGoals({ learning }: { learning: User["learning"] }) {
         {" · "}
         문제 {part(learning.daily_question_goal, learning.effective_daily_question_goal)}
       </div>
-      {capped && <div className="hgadm-cell-sub">일반 회원은 목표가 5로 제한됩니다. 구독 시 선택값이 그대로 적용됩니다.</div>}
+      {capped && (
+        <div className="hgadm-cell-sub">일반 회원은 목표가 5로 제한됩니다. 구독 시 선택값이 그대로 적용됩니다.</div>
+      )}
     </div>
   );
 }
@@ -99,7 +102,9 @@ export function OverviewTab({ user, back }: { user: User; back: BackTarget }) {
       </div>
       {/* Only for a person with more than one account: for everyone else it
           would be this account again, in a table. */}
-      {user.accounts.length > 1 && <AccountHistory accounts={user.accounts} count={user.reregistration_count} back={back} />}
+      {user.accounts.length > 1 && (
+        <AccountHistory accounts={user.accounts} count={user.reregistration_count} back={back} />
+      )}
     </>
   );
 }
@@ -115,13 +120,18 @@ export function OnboardingTab({ user }: { user: User }) {
               ["학습 목적", String(answers.purpose ?? "—")],
               ["말하기 수준", String(answers.speaking_level ?? "—")],
               ["TOPIK 목표", String(answers.topik_target ?? "—")],
-              ["일일 목표 (선택값)", `문장 ${answers.daily_sentence_goal ?? "—"} · 문제 ${answers.daily_question_goal ?? "—"}`],
+              [
+                "일일 목표 (선택값)",
+                `문장 ${answers.daily_sentence_goal ?? "—"} · 문제 ${answers.daily_question_goal ?? "—"}`,
+              ],
             ]}
           />
           {/* These are the answers given at signup, kept as a record. What the
               learner is actually held to now is on 학습·게임 — the two drift
               apart as soon as they change a setting. */}
-          <p className="hgadm-cell-sub hgadm-mt-12">가입 시 응답한 내용입니다. 현재 적용 중인 값은 학습·게임 탭에서 확인하세요.</p>
+          <p className="hgadm-cell-sub hgadm-mt-12">
+            가입 시 응답한 내용입니다. 현재 적용 중인 값은 학습·게임 탭에서 확인하세요.
+          </p>
         </>
       ) : (
         <span className="hgadm-muted">온보딩을 완료하지 않았습니다.</span>
@@ -133,7 +143,11 @@ export function OnboardingTab({ user }: { user: User }) {
 const INVOICE_COLUMNS: Column<User["recent_invoices"][number]>[] = [
   { key: "plan", header: "요금제", render: (inv) => inv.plan_name },
   { key: "amount", header: "금액", numeric: true, render: (inv) => formatMoney(inv.total_cents, inv.currency) },
-  { key: "status", header: "상태", render: (inv) => <Badge tone={statusTone(inv.status)}>{statusLabel(inv.status)}</Badge> },
+  {
+    key: "status",
+    header: "상태",
+    render: (inv) => <Badge tone={statusTone(inv.status)}>{statusLabel(inv.status)}</Badge>,
+  },
   { key: "paid", header: "결제일", render: (inv) => formatDateTime(inv.paid_at) },
 ];
 
@@ -185,7 +199,12 @@ export function BillingTab({ user }: { user: User }) {
         )}
       </Card>
       <Card title="최근 청구서" flush>
-        <DataTable columns={INVOICE_COLUMNS} rows={user.recent_invoices} rowKey={(inv) => inv.invoice_id} empty="청구서가 없습니다." />
+        <DataTable
+          columns={INVOICE_COLUMNS}
+          rows={user.recent_invoices}
+          rowKey={(inv) => inv.invoice_id}
+          empty="청구서가 없습니다."
+        />
       </Card>
     </div>
   );
@@ -259,7 +278,12 @@ export function MiscTab({ user }: { user: User }) {
   return (
     <div className="hgadm-grid-2">
       <Card title="쿠폰 지급 내역" flush>
-        <DataTable columns={COUPON_COLUMNS} rows={user.coupons} rowKey={(c) => c.grant_id} empty="쿠폰 사용 이력이 없습니다." />
+        <DataTable
+          columns={COUPON_COLUMNS}
+          rows={user.coupons}
+          rowKey={(c) => c.grant_id}
+          empty="쿠폰 사용 이력이 없습니다."
+        />
       </Card>
       <Card title="등록 기기" flush aside={<Badge tone="neutral">미읽음 알림 {user.notifications_unread}</Badge>}>
         <DataTable
@@ -300,7 +324,11 @@ function AccountHistory({
               {a.email} <Badge tone="brand">현재 보는 계정</Badge>
             </div>
           ) : (
-            <Link className="hgadm-cell-main" to={`/users/${a.user_id}`} state={{ from: back } satisfies NavigationState}>
+            <Link
+              className="hgadm-cell-main"
+              to={`/users/${a.user_id}`}
+              state={{ from: back } satisfies NavigationState}
+            >
               {a.email}
             </Link>
           )}
@@ -318,8 +346,16 @@ function AccountHistory({
       ),
     },
     { key: "created", header: "가입일시", render: (a) => <Timestamp at={a.created_at} /> },
-    { key: "deactivated", header: "탈퇴일시", render: (a) => (a.deactivated_at ? <Timestamp at={a.deactivated_at} /> : "—") },
-    { key: "phone", header: "전화번호", render: (a) => <span className="hgadm-cell-mono">{a.phone_masked ?? "—"}</span> },
+    {
+      key: "deactivated",
+      header: "탈퇴일시",
+      render: (a) => (a.deactivated_at ? <Timestamp at={a.deactivated_at} /> : "—"),
+    },
+    {
+      key: "phone",
+      header: "전화번호",
+      render: (a) => <span className="hgadm-cell-mono">{a.phone_masked ?? "—"}</span>,
+    },
     { key: "logins", header: "로그인 수단", render: (a) => a.social_logins.map(providerLabel).join(", ") || "—" },
     { key: "study", header: "학습 시간", numeric: true, render: (a) => formatDuration(a.study_minutes * 60) },
     { key: "points", header: "포인트", numeric: true, render: (a) => `${a.points_total.toLocaleString()}P` },

@@ -110,7 +110,10 @@ export function LearnerDetailPage() {
   const f = useUrlFilters();
   const track = f.value("track", "conversation");
 
-  const detail = useQuery({ queryKey: ["admin", "learning", "learner", userId], queryFn: () => learningApi.learner(userId) });
+  const detail = useQuery({
+    queryKey: ["admin", "learning", "learner", userId],
+    queryFn: () => learningApi.learner(userId),
+  });
 
   if (detail.isLoading) return <LoadingState />;
   if (detail.isError) return <ErrorState message={errorMessage(detail.error)} onRetry={() => detail.refetch()} />;
@@ -126,7 +129,8 @@ export function LearnerDetailPage() {
           <h1>{d.nickname ?? "(닉네임 없음)"}</h1>
           <div className="hgadm-page-head__desc">
             {d.email_masked} · 가입 {formatDateTime(d.created_at)} · 학습 데이터 수집 시작{" "}
-            {d.data_coverage_start ? formatDateTime(d.data_coverage_start) : "기록 없음"} · 학습자 모델 {d.learner_model_version}
+            {d.data_coverage_start ? formatDateTime(d.data_coverage_start) : "기록 없음"} · 학습자 모델{" "}
+            {d.learner_model_version}
           </div>
         </div>
       </div>
@@ -169,15 +173,46 @@ export function LearnerDetailPage() {
               {TRACK_LABEL[t.track]} · 현재 레벨 {t.band ?? "미설정"}
             </h3>
             <div className="hgadm-cell-sub">
-              배치 방법 {t.placement_method ?? "—"} · 불확실성 {t.placement_uncertainty === "high" ? "높음 (자기 보고)" : (t.placement_uncertainty ?? "—")}
+              배치 방법 {t.placement_method ?? "—"} · 불확실성{" "}
+              {t.placement_uncertainty === "high" ? "높음 (자기 보고)" : (t.placement_uncertainty ?? "—")}
             </div>
             <DataTable
               columns={[
-                { key: "skill", header: "기술", render: (s) => <div><div>{s.name_ko}</div><div className="hgadm-cell-sub">{dimension(s.dimension)}</div></div> },
-                { key: "mastery", header: "숙달 추정치", numeric: true, render: (s) => <span title="규칙 기반 추정치이며 보정된 확률이 아닙니다">{pct(s.mastery, 0)}</span> },
+                {
+                  key: "skill",
+                  header: "기술",
+                  render: (s) => (
+                    <div>
+                      <div>{s.name_ko}</div>
+                      <div className="hgadm-cell-sub">{dimension(s.dimension)}</div>
+                    </div>
+                  ),
+                },
+                {
+                  key: "mastery",
+                  header: "숙달 추정치",
+                  numeric: true,
+                  render: (s) => <span title="규칙 기반 추정치이며 보정된 확률이 아닙니다">{pct(s.mastery, 0)}</span>,
+                },
                 { key: "prior", header: "배치 초기값", numeric: true, render: (s) => pct(s.prior, 0) },
                 { key: "evidence", header: "증거", numeric: true, render: (s) => `${s.evidence_count}건` },
-                { key: "strength", header: "증거 강도", render: (s) => <Badge tone={s.evidence_strength === "high" ? "success" : s.evidence_strength === "medium" ? "info" : "neutral"}>{STRENGTH_LABEL[s.evidence_strength]}</Badge> },
+                {
+                  key: "strength",
+                  header: "증거 강도",
+                  render: (s) => (
+                    <Badge
+                      tone={
+                        s.evidence_strength === "high"
+                          ? "success"
+                          : s.evidence_strength === "medium"
+                            ? "info"
+                            : "neutral"
+                      }
+                    >
+                      {STRENGTH_LABEL[s.evidence_strength]}
+                    </Badge>
+                  ),
+                },
                 { key: "next", header: "다음 복습", render: (s) => <Timestamp at={s.next_review_at} /> },
               ]}
               rows={t.skills}
@@ -198,8 +233,8 @@ export function LearnerDetailPage() {
                   <ul>
                     {t.review_queue.map((r) => (
                       <li key={r.review_id}>
-                        {r.skill_name ?? UNNAMED_SKILL} · {r.kind === "retention_check" ? "유지 확인" : "복습"} · {formatDateTime(r.due_at)}{" "}
-                        {r.overdue && <Badge tone="warning">기한 지남</Badge>}
+                        {r.skill_name ?? UNNAMED_SKILL} · {r.kind === "retention_check" ? "유지 확인" : "복습"} ·{" "}
+                        {formatDateTime(r.due_at)} {r.overdue && <Badge tone="warning">기한 지남</Badge>}
                       </li>
                     ))}
                   </ul>
@@ -213,7 +248,8 @@ export function LearnerDetailPage() {
                   <ul>
                     {t.recent_miss_patterns.map((m) => (
                       <li key={m.skill_id}>
-                        {m.skill_name ?? UNNAMED_SKILL}: {m.independent_misses_30d}회 (마지막 {formatDateTime(m.last_miss_at)})
+                        {m.skill_name ?? UNNAMED_SKILL}: {m.independent_misses_30d}회 (마지막{" "}
+                        {formatDateTime(m.last_miss_at)})
                       </li>
                     ))}
                   </ul>
@@ -252,7 +288,11 @@ export function LearnerDetailPage() {
             columns={[
               { key: "started", header: "시작", render: (s) => <Timestamp at={s.started_at} /> },
               { key: "track", header: "트랙", render: (s) => TRACK_LABEL[s.track] },
-              { key: "status", header: "상태", render: (s) => <Badge tone="neutral">{codeLabel(SESSION_STATUS_LABEL, s.status)}</Badge> },
+              {
+                key: "status",
+                header: "상태",
+                render: (s) => <Badge tone="neutral">{codeLabel(SESSION_STATUS_LABEL, s.status)}</Badge>,
+              },
               { key: "rev", header: "수정 버전", numeric: true, render: (s) => s.current_revision },
               { key: "short", header: "짧아진 이유", render: (s) => codeLabel(SHORTFALL_LABEL, s.shortfall_reason) },
             ]}
@@ -284,7 +324,15 @@ function skillOptions(
   return [...byId].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name, "ko"));
 }
 
-function GrowthPanel({ userId, track, onSkill }: { userId: string; track: string; onSkill: (skill: string, name: string | null) => void }) {
+function GrowthPanel({
+  userId,
+  track,
+  onSkill,
+}: {
+  userId: string;
+  track: string;
+  onSkill: (skill: string, name: string | null) => void;
+}) {
   const f = useUrlFilters();
   const params = {
     track,
@@ -293,11 +341,20 @@ function GrowthPanel({ userId, track, onSkill }: { userId: string; track: string
     current_start: f.value("current_start") || undefined,
     current_end: f.value("current_end") || undefined,
   };
-  const q = useQuery({ queryKey: ["admin", "learning", "growth", userId, params], queryFn: () => learningApi.growth(userId, params) });
+  const q = useQuery({
+    queryKey: ["admin", "learning", "growth", userId, params],
+    queryFn: () => learningApi.growth(userId, params),
+  });
   const date = (name: string, label: string) => (
     <label className="hgadm-window-field">
       <span className="hgadm-cell-sub">{label}</span>
-      <Input className="hgadm-w-md" type="date" aria-label={label} value={f.value(name)} onChange={(e) => f.patch({ [name]: e.target.value || null })} />
+      <Input
+        className="hgadm-w-md"
+        type="date"
+        aria-label={label}
+        value={f.value(name)}
+        onChange={(e) => f.patch({ [name]: e.target.value || null })}
+      />
     </label>
   );
   return (
@@ -327,16 +384,33 @@ function GrowthView({ g, onSkill }: { g: Growth; onSkill: (skill: string, name: 
         </div>
       ),
     },
-    { key: "base", header: "기준", numeric: true, render: (s) => (s.baseline_mastery === null ? "—" : `${pct(s.baseline_mastery, 0)} (${s.baseline_evidence_count}건)`) },
-    { key: "cur", header: "현재", numeric: true, render: (s) => `${pct(s.current_mastery, 0)} (${s.current_evidence_count}건)` },
+    {
+      key: "base",
+      header: "기준",
+      numeric: true,
+      render: (s) =>
+        s.baseline_mastery === null ? "—" : `${pct(s.baseline_mastery, 0)} (${s.baseline_evidence_count}건)`,
+    },
+    {
+      key: "cur",
+      header: "현재",
+      numeric: true,
+      render: (s) => `${pct(s.current_mastery, 0)} (${s.current_evidence_count}건)`,
+    },
     {
       key: "change",
       header: "변화",
       render: (s) =>
         s.status === "ok" && s.change_pp !== null ? (
-          <strong>{s.change_pp > 0 ? "+" : ""}{s.change_pp.toFixed(1)}%p</strong>
+          <strong>
+            {s.change_pp > 0 ? "+" : ""}
+            {s.change_pp.toFixed(1)}%p
+          </strong>
         ) : (
-          <span className="hgadm-cell-sub">{statusText(s.status)}{s.note ? ` — ${s.note}` : ""}</span>
+          <span className="hgadm-cell-sub">
+            {statusText(s.status)}
+            {s.note ? ` — ${s.note}` : ""}
+          </span>
         ),
     },
     { key: "strength", header: "증거 강도", render: (s) => STRENGTH_LABEL[s.evidence_strength] ?? s.evidence_strength },
@@ -345,18 +419,29 @@ function GrowthView({ g, onSkill }: { g: Growth; onSkill: (skill: string, name: 
       header: "변화 원인 (현재 기간)",
       render: (s) =>
         Object.keys(s.change_causes).length
-          ? Object.entries(s.change_causes).map(([k, n]) => `${codeLabel(STATE_CAUSE_LABEL, k)} ${n}`).join(", ")
+          ? Object.entries(s.change_causes)
+              .map(([k, n]) => `${codeLabel(STATE_CAUSE_LABEL, k)} ${n}`)
+              .join(", ")
           : "—",
     },
-    { key: "drill", header: "", render: (s) => <Button size="sm" variant="ghost" onClick={() => onSkill(s.skill_id, s.skill_name)}>근거 보기</Button> },
+    {
+      key: "drill",
+      header: "",
+      render: (s) => (
+        <Button size="sm" variant="ghost" onClick={() => onSkill(s.skill_id, s.skill_name)}>
+          근거 보기
+        </Button>
+      ),
+    },
   ];
   const ia = g.independent_accuracy;
   return (
     <>
       <div className="hgadm-card">
         <div className="hgadm-cell-sub">
-          기준 {g.baseline_window.start} ~ {g.baseline_window.end} · 현재 {g.current_window.start} ~ {g.current_window.end} ·{" "}
-          {g.current_window.timezone} · 학습자 모델 {g.learner_model_version} · 도움 기준: {g.assistance_policy}
+          기준 {g.baseline_window.start} ~ {g.baseline_window.end} · 현재 {g.current_window.start} ~{" "}
+          {g.current_window.end} · {g.current_window.timezone} · 학습자 모델 {g.learner_model_version} · 도움 기준:{" "}
+          {g.assistance_policy}
         </div>
         <table className="hgadm-table hgadm-mt-12">
           <caption className="hgadm-cell-sub hgadm-text-left">활동·수행·복습은 서로 다른 측정입니다</caption>
@@ -371,15 +456,29 @@ function GrowthView({ g, onSkill }: { g: Growth; onSkill: (skill: string, name: 
           <tbody>
             <tr>
               <th scope="row">활동 (세션 시작/완료 · 채점 시도)</th>
-              <td>{g.activity.baseline.sessions_started}/{g.activity.baseline.sessions_completed} · {g.activity.baseline.attempts}</td>
-              <td>{g.activity.current.sessions_started}/{g.activity.current.sessions_completed} · {g.activity.current.attempts}</td>
+              <td>
+                {g.activity.baseline.sessions_started}/{g.activity.baseline.sessions_completed} ·{" "}
+                {g.activity.baseline.attempts}
+              </td>
+              <td>
+                {g.activity.current.sessions_started}/{g.activity.current.sessions_completed} ·{" "}
+                {g.activity.current.attempts}
+              </td>
               <td className="hgadm-cell-sub">활동량은 성장 지표가 아님</td>
             </tr>
             <tr>
-              <th scope="row"><MetricLabel metric={ia.metric} /></th>
-              <td><RatioView ratio={ia.baseline} /></td>
-              <td><RatioView ratio={ia.current} /></td>
-              <td><ChangeView change={ia} /></td>
+              <th scope="row">
+                <MetricLabel metric={ia.metric} />
+              </th>
+              <td>
+                <RatioView ratio={ia.baseline} />
+              </td>
+              <td>
+                <RatioView ratio={ia.current} />
+              </td>
+              <td>
+                <ChangeView change={ia} />
+              </td>
             </tr>
             <tr>
               <th scope="row">평균 문항 수준</th>
@@ -389,28 +488,53 @@ function GrowthView({ g, onSkill }: { g: Growth; onSkill: (skill: string, name: 
             </tr>
             <tr>
               <th scope="row">도움 사용 (힌트 / 정답 공개)</th>
-              <td><RatioView ratio={g.assistance.baseline.hint} compact /> / <RatioView ratio={g.assistance.baseline.reveal} compact /></td>
-              <td><RatioView ratio={g.assistance.current.hint} compact /> / <RatioView ratio={g.assistance.current.reveal} compact /></td>
+              <td>
+                <RatioView ratio={g.assistance.baseline.hint} compact /> /{" "}
+                <RatioView ratio={g.assistance.baseline.reveal} compact />
+              </td>
+              <td>
+                <RatioView ratio={g.assistance.current.hint} compact /> /{" "}
+                <RatioView ratio={g.assistance.current.reveal} compact />
+              </td>
               <td />
             </tr>
             <tr>
-              <th scope="row"><MetricLabel metric={g.reviews.current.review_success.metric} /></th>
-              <td><RatioView ratio={g.reviews.baseline.review_success} /></td>
-              <td><RatioView ratio={g.reviews.current.review_success} /></td>
+              <th scope="row">
+                <MetricLabel metric={g.reviews.current.review_success.metric} />
+              </th>
+              <td>
+                <RatioView ratio={g.reviews.baseline.review_success} />
+              </td>
+              <td>
+                <RatioView ratio={g.reviews.current.review_success} />
+              </td>
               <td className="hgadm-cell-sub">현재 기한 지난 복습 {g.reviews.current.reviews_overdue_now}개</td>
             </tr>
             <tr>
-              <th scope="row"><MetricLabel metric={g.reviews.current.delayed_retention.metric} /></th>
-              <td><RatioView ratio={g.reviews.baseline.delayed_retention} /></td>
-              <td><RatioView ratio={g.reviews.current.delayed_retention} /></td>
+              <th scope="row">
+                <MetricLabel metric={g.reviews.current.delayed_retention.metric} />
+              </th>
+              <td>
+                <RatioView ratio={g.reviews.baseline.delayed_retention} />
+              </td>
+              <td>
+                <RatioView ratio={g.reviews.current.delayed_retention} />
+              </td>
               <td className="hgadm-cell-sub">
-                참여 {g.reviews.current.retention_participation.completed_on_time}/{g.reviews.current.retention_participation.due_in_window}
+                참여 {g.reviews.current.retention_participation.completed_on_time}/
+                {g.reviews.current.retention_participation.due_in_window}
               </td>
             </tr>
             <tr>
-              <th scope="row"><MetricLabel metric={g.reviews.current.transfer.metric} /></th>
-              <td><RatioView ratio={g.reviews.baseline.transfer} /></td>
-              <td><RatioView ratio={g.reviews.current.transfer} /></td>
+              <th scope="row">
+                <MetricLabel metric={g.reviews.current.transfer.metric} />
+              </th>
+              <td>
+                <RatioView ratio={g.reviews.baseline.transfer} />
+              </td>
+              <td>
+                <RatioView ratio={g.reviews.current.transfer} />
+              </td>
               <td />
             </tr>
           </tbody>
@@ -418,7 +542,12 @@ function GrowthView({ g, onSkill }: { g: Growth; onSkill: (skill: string, name: 
       </div>
       <div className="hgadm-card">
         <h3>기술별 숙달도 변화</h3>
-        <DataTable columns={skillColumns} rows={g.skills} rowKey={(s) => `${s.skill_id}:${s.dimension}`} empty="비교할 기술 기록이 없습니다." />
+        <DataTable
+          columns={skillColumns}
+          rows={g.skills}
+          rowKey={(s) => `${s.skill_id}:${s.dimension}`}
+          empty="비교할 기술 기록이 없습니다."
+        />
         <ul className="hgadm-cell-sub hgadm-mt-8">
           {g.limitations.map((l) => (
             <li key={l}>{l}</li>
@@ -449,28 +578,37 @@ function EvidencePanel({
   });
   const columns: Column<EvidenceRow>[] = [
     { key: "at", header: "시각", render: (e) => <Timestamp at={e.occurred_at} /> },
-    { key: "skill", header: "기술", render: (e) => `${e.skill_name ?? UNNAMED_SKILL} (${e.role === "primary" ? "주" : "보조"})` },
+    {
+      key: "skill",
+      header: "기술",
+      render: (e) => `${e.skill_name ?? UNNAMED_SKILL} (${e.role === "primary" ? "주" : "보조"})`,
+    },
     { key: "outcome", header: "결과", render: (e) => (e.outcome >= 0.5 ? "정답" : "오답") },
     {
       key: "policy",
       header: "반영 방식",
       render: (e) => (
         <span>
-          <Badge tone={e.policy === "independent" ? "success" : e.policy === "assisted" ? "info" : "neutral"}>{EVIDENCE_POLICY_LABEL[e.policy] ?? e.policy}</Badge>
+          <Badge tone={e.policy === "independent" ? "success" : e.policy === "assisted" ? "info" : "neutral"}>
+            {EVIDENCE_POLICY_LABEL[e.policy] ?? e.policy}
+          </Badge>
           {e.invalidated_at && <Badge tone="danger">콘텐츠 정정으로 무효</Badge>}
         </span>
       ),
     },
     { key: "weight", header: "가중치", numeric: true, render: (e) => e.weight.toFixed(2) },
-    { key: "delta", header: "숙달도", render: (e) => (e.mastery_after === null ? "반영 안 됨" : `${pct(e.mastery_before, 0)} → ${pct(e.mastery_after, 0)}`) },
+    {
+      key: "delta",
+      header: "숙달도",
+      render: (e) =>
+        e.mastery_after === null ? "반영 안 됨" : `${pct(e.mastery_before, 0)} → ${pct(e.mastery_after, 0)}`,
+    },
     {
       key: "content",
       header: "콘텐츠",
       render: (e) => (
         <div className="hgadm-cell-text hgadm-cell-text--narrow">
-          <div className="hgadm-cell-main hgadm-ellipsis">
-            {e.content_preview || UNNAMED_CONTENT}
-          </div>
+          <div className="hgadm-cell-main hgadm-ellipsis">{e.content_preview || UNNAMED_CONTENT}</div>
           <div className="hgadm-cell-sub">
             v{e.content_version_no} · L{e.item_band}
             {e.content_review_status === "legacy_unreviewed" ? " · 미검수(레거시)" : ""}
@@ -504,10 +642,23 @@ function EvidencePanel({
       {q.isError && <ErrorState message={errorMessage(q.error)} onRetry={() => q.refetch()} />}
       {q.data && (
         <>
-          <DataTable columns={columns} rows={q.data.items} rowKey={(e) => e.evidence_id} empty="해당 조건의 학습 증거가 없습니다." />
+          <DataTable
+            columns={columns}
+            rows={q.data.items}
+            rowKey={(e) => e.evidence_id}
+            empty="해당 조건의 학습 증거가 없습니다."
+          />
           <div className="hgadm-toolbar">
-            {before && <Button size="sm" variant="ghost" onClick={() => setBefore(undefined)}>처음으로</Button>}
-            {q.data.next_before && <Button size="sm" variant="ghost" onClick={() => setBefore(q.data!.next_before!)}>이전 기록 더 보기</Button>}
+            {before && (
+              <Button size="sm" variant="ghost" onClick={() => setBefore(undefined)}>
+                처음으로
+              </Button>
+            )}
+            {q.data.next_before && (
+              <Button size="sm" variant="ghost" onClick={() => setBefore(q.data!.next_before!)}>
+                이전 기록 더 보기
+              </Button>
+            )}
           </div>
         </>
       )}
@@ -545,10 +696,23 @@ function TimelinePanel({ userId, onSession }: { userId: string; onSession: (sess
       {q.isError && <ErrorState message={errorMessage(q.error)} onRetry={() => q.refetch()} />}
       {q.data && (
         <>
-          <DataTable columns={columns} rows={q.data.items} rowKey={(r) => String(r.seq)} empty="기록된 학습 사건이 없습니다." />
+          <DataTable
+            columns={columns}
+            rows={q.data.items}
+            rowKey={(r) => String(r.seq)}
+            empty="기록된 학습 사건이 없습니다."
+          />
           <div className="hgadm-toolbar">
-            {beforeSeq && <Button size="sm" variant="ghost" onClick={() => setBeforeSeq(undefined)}>최신으로</Button>}
-            {q.data.next_before_seq && <Button size="sm" variant="ghost" onClick={() => setBeforeSeq(q.data!.next_before_seq!)}>이전 기록 더 보기</Button>}
+            {beforeSeq && (
+              <Button size="sm" variant="ghost" onClick={() => setBeforeSeq(undefined)}>
+                최신으로
+              </Button>
+            )}
+            {q.data.next_before_seq && (
+              <Button size="sm" variant="ghost" onClick={() => setBeforeSeq(q.data!.next_before_seq!)}>
+                이전 기록 더 보기
+              </Button>
+            )}
           </div>
         </>
       )}
@@ -571,7 +735,10 @@ function summarize(row: TimelineRow): string {
 }
 
 function TraceModal({ userId, sessionId, onClose }: { userId: string; sessionId: string; onClose: () => void }) {
-  const q = useQuery({ queryKey: ["admin", "learning", "trace", userId, sessionId], queryFn: () => learningApi.sessionTrace(userId, sessionId) });
+  const q = useQuery({
+    queryKey: ["admin", "learning", "trace", userId, sessionId],
+    queryFn: () => learningApi.sessionTrace(userId, sessionId),
+  });
   return (
     <Modal open onClose={onClose} title="세션 추천 근거" size="xl">
       {q.isLoading && <LoadingState />}
@@ -592,7 +759,8 @@ function describeSnapshot(snapshot: Record<string, unknown>, t: SessionTrace): s
   if (typeof snapshot.band === "number") parts.push(`레벨 ${snapshot.band}`);
   const due = Array.isArray(snapshot.due_skills) ? (snapshot.due_skills as string[]) : [];
   if (due.length) parts.push(`복습 예정: ${due.map(skill).join(", ")}`);
-  const mastery = snapshot.mastery && typeof snapshot.mastery === "object" ? (snapshot.mastery as Record<string, number | null>) : {};
+  const mastery =
+    snapshot.mastery && typeof snapshot.mastery === "object" ? (snapshot.mastery as Record<string, number | null>) : {};
   const known = Object.entries(mastery).filter(([, v]) => typeof v === "number");
   if (known.length) parts.push(`숙달도: ${known.map(([id, v]) => `${skill(id)} ${pct(v as number, 0)}`).join(", ")}`);
   if (typeof snapshot.recent_family_count === "number") parts.push(`최근 문항군 ${snapshot.recent_family_count}개`);
@@ -610,33 +778,54 @@ function TraceView({ t }: { t: SessionTrace }) {
           ["트랙 · 레벨", `${TRACK_LABEL[t.track]} · ${t.learner_band}`],
           ["정책", `${t.blueprint_version} · ${t.ranking_policy_version}`],
           ["짧아진 이유", codeLabel(SHORTFALL_LABEL, t.shortfall_reason)],
-          ["수정 이력", t.revisions.map((r) => `r${r.revision_no}(${codeLabel(REVISION_CAUSE_LABEL, r.cause)})`).join(" → ")],
+          [
+            "수정 이력",
+            t.revisions.map((r) => `r${r.revision_no}(${codeLabel(REVISION_CAUSE_LABEL, r.cause)})`).join(" → "),
+          ],
         ]}
       />
       {t.traces.map((tr) => (
         <div className="hgadm-card" key={tr.trace_id}>
           <h4>
-            {tr.kind === "customization" ? "맞춤화" : "구성"} · 후보 {tr.candidates_considered} → 적격 {tr.candidates_eligible} → 선택 {tr.selected.length}
+            {tr.kind === "customization" ? "맞춤화" : "구성"} · 후보 {tr.candidates_considered} → 적격{" "}
+            {tr.candidates_eligible} → 선택 {tr.selected.length}
           </h4>
           <div className="hgadm-cell-sub">
-            제외 사유: {Object.entries(tr.excluded_by_reason).map(([k, n]) => `${k} ${n}`).join(", ") || "없음"} · 학습자 모델 {tr.learner_model_version} ·
-            사용한 학습자 상태: {describeSnapshot(tr.learner_snapshot, t)}
+            제외 사유:{" "}
+            {Object.entries(tr.excluded_by_reason)
+              .map(([k, n]) => `${k} ${n}`)
+              .join(", ") || "없음"}{" "}
+            · 학습자 모델 {tr.learner_model_version} · 사용한 학습자 상태: {describeSnapshot(tr.learner_snapshot, t)}
           </div>
           <DataTable
             columns={[
               {
                 key: "item",
                 header: "콘텐츠",
+                render: (s) => <span className="hgadm-truncate">{s.preview || UNNAMED_CONTENT}</span>,
+              },
+              {
+                key: "phase",
+                header: "단계",
+                render: (s) => `${s.phase}${s.review_kind !== "none" ? ` (${s.review_kind})` : ""}`,
+              },
+              {
+                key: "skill",
+                header: "기술",
+                render: (s) => (s.primary_skill_id ? (s.primary_skill_name ?? UNNAMED_SKILL) : "—"),
+              },
+              { key: "score", header: "점수", numeric: true, render: (s) => s.score.toFixed(3) },
+              {
+                key: "why",
+                header: "점수 구성",
                 render: (s) => (
-                  <span className="hgadm-truncate">
-                    {s.preview || UNNAMED_CONTENT}
+                  <span className="hgadm-cell-sub hgadm-cell-mono">
+                    {Object.entries(s.components)
+                      .map(([k, v]) => `${k}=${v}`)
+                      .join(" ")}
                   </span>
                 ),
               },
-              { key: "phase", header: "단계", render: (s) => `${s.phase}${s.review_kind !== "none" ? ` (${s.review_kind})` : ""}` },
-              { key: "skill", header: "기술", render: (s) => (s.primary_skill_id ? s.primary_skill_name ?? UNNAMED_SKILL : "—") },
-              { key: "score", header: "점수", numeric: true, render: (s) => s.score.toFixed(3) },
-              { key: "why", header: "점수 구성", render: (s) => <span className="hgadm-cell-sub hgadm-cell-mono">{Object.entries(s.components).map(([k, v]) => `${k}=${v}`).join(" ")}</span> },
             ]}
             rows={tr.selected}
             rowKey={(s) => s.version_id}
@@ -648,8 +837,16 @@ function TraceView({ t }: { t: SessionTrace }) {
         columns={[
           { key: "at", header: "시각", render: (a) => <Timestamp at={a.graded_at} /> },
           { key: "no", header: "회차", numeric: true, render: (a) => a.attempt_no },
-          { key: "correct", header: "결과", render: (a) => (a.correct === null ? "루브릭" : a.correct ? "정답" : "오답") },
-          { key: "policy", header: "반영", render: (a) => EVIDENCE_POLICY_LABEL[a.evidence_policy] ?? a.evidence_policy },
+          {
+            key: "correct",
+            header: "결과",
+            render: (a) => (a.correct === null ? "루브릭" : a.correct ? "정답" : "오답"),
+          },
+          {
+            key: "policy",
+            header: "반영",
+            render: (a) => EVIDENCE_POLICY_LABEL[a.evidence_policy] ?? a.evidence_policy,
+          },
           { key: "answer", header: "답안", render: (a) => a.answer ?? "—" },
         ]}
         rows={t.attempts}

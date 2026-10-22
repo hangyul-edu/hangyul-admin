@@ -54,7 +54,8 @@ export function PickStep({
           {state.checking ? "파일을 확인하는 중…" : "JSON 파일을 여기에 끌어다 놓거나, 눌러서 고르세요"}
         </span>
         <span className="hgbulk-drop__hint">
-          {noun} 목록이 담긴 .json 파일 · 한 번에 최대 {MAX_ITEMS.toLocaleString()}건 · 올리면 저장 전에 한 줄씩 확인해요
+          {noun} 목록이 담긴 .json 파일 · 한 번에 최대 {MAX_ITEMS.toLocaleString()}건 · 올리면 저장 전에 한 줄씩
+          확인해요
         </span>
       </label>
       {state.parseError && (
@@ -68,7 +69,9 @@ export function PickStep({
           <Download size={15} strokeWidth={2} aria-hidden />
           예시 파일 받기
         </Button>
-        <span className="hgins-cta__hint">예시 파일을 열어 같은 모양으로 채운 뒤 올리면 돼요. 각 항목의 뜻은 아래 설명에 있어요.</span>
+        <span className="hgins-cta__hint">
+          예시 파일을 열어 같은 모양으로 채운 뒤 올리면 돼요. 각 항목의 뜻은 아래 설명에 있어요.
+        </span>
       </div>
 
       <details className="hgins-more">

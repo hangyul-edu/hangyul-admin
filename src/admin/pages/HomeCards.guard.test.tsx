@@ -56,7 +56,15 @@ function renderPage() {
           </>
         ),
       },
-      { path: "/users", element: <><h1>사용자 목록</h1><Where /></> },
+      {
+        path: "/users",
+        element: (
+          <>
+            <h1>사용자 목록</h1>
+            <Where />
+          </>
+        ),
+      },
     ],
     { initialEntries: ["/home-cards"] },
   );
@@ -85,7 +93,9 @@ async function openEditor() {
 }
 
 beforeEach(() => {
-  vi.mocked(adminApi.listBanners).mockReset().mockResolvedValue({ items: [BANNER] } as never);
+  vi.mocked(adminApi.listBanners)
+    .mockReset()
+    .mockResolvedValue({ items: [BANNER] } as never);
   vi.mocked(adminApi.updateBanner).mockReset().mockResolvedValue(BANNER);
 });
 

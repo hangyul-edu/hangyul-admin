@@ -22,9 +22,12 @@ import {
 import { CheckpointList, DraftPanel, Timeline } from "./checkpoints/parts";
 import { useEditorKeys, usePreviewPlayer } from "./checkpoints/usePreviewPlayer";
 
-
 /** Saving and deleting a checkpoint; the lecture's counts refresh with it. */
-function useCheckpointMutations(lecture: AdminLecture, kind: ContentKind, { onSaved, onDeleted }: { onSaved: () => void; onDeleted: () => void }) {
+function useCheckpointMutations(
+  lecture: AdminLecture,
+  kind: ContentKind,
+  { onSaved, onDeleted }: { onSaved: () => void; onDeleted: () => void },
+) {
   const qc = useQueryClient();
   const toast = useToast();
   const toastError = useToastError();
@@ -47,7 +50,8 @@ function useCheckpointMutations(lecture: AdminLecture, kind: ContentKind, { onSa
     onError: toastError,
   });
   const remove = useMutation({
-    mutationFn: (checkpoint: AdminCheckpoint) => adminApi.deleteCheckpoint(lecture.lecture_id, checkpoint.checkpoint_id),
+    mutationFn: (checkpoint: AdminCheckpoint) =>
+      adminApi.deleteCheckpoint(lecture.lecture_id, checkpoint.checkpoint_id),
     onSuccess: () => {
       toast.success("체크포인트를 삭제했어요.");
       onDeleted();
@@ -151,8 +155,8 @@ export function CheckpointEditor({ lecture, canWrite }: { lecture: AdminLecture;
     <div className="hgadm-cpe">
       {review > 0 && (
         <div className="hgadm-cpe__warn" role="alert">
-          확인이 필요한 체크포인트가 {review}개 있어요. 영상이 바뀌었거나 강의 종류와 맞지 않는 항목이에요 — 눌러서 시점과
-          내용을 확인하고 저장해 주세요.
+          확인이 필요한 체크포인트가 {review}개 있어요. 영상이 바뀌었거나 강의 종류와 맞지 않는 항목이에요 — 눌러서
+          시점과 내용을 확인하고 저장해 주세요.
         </div>
       )}
 
@@ -195,7 +199,9 @@ export function CheckpointEditor({ lecture, canWrite }: { lecture: AdminLecture;
             }}
             onSelect={select}
           />
-          <p className="hgadm-cpe__keys">Space 재생/정지 · ←/→ 1초 · Shift+←/→ 0.1초 · 마커를 누르면 그 체크포인트로 이동</p>
+          <p className="hgadm-cpe__keys">
+            Space 재생/정지 · ←/→ 1초 · Shift+←/→ 0.1초 · 마커를 누르면 그 체크포인트로 이동
+          </p>
 
           {canWrite && !draft && (
             <div className="hgadm-cpe__add">
@@ -230,7 +236,13 @@ export function CheckpointEditor({ lecture, canWrite }: { lecture: AdminLecture;
               }
             />
           ) : (
-            <CheckpointList items={items} kind={kind} copy={copy} onSelect={select} onPreview={(c) => player.previewTo(c.at_second)} />
+            <CheckpointList
+              items={items}
+              kind={kind}
+              copy={copy}
+              onSelect={select}
+              onPreview={(c) => player.previewTo(c.at_second)}
+            />
           )}
         </aside>
       </div>
@@ -239,7 +251,9 @@ export function CheckpointEditor({ lecture, canWrite }: { lecture: AdminLecture;
         open={deleting !== null}
         title="체크포인트 삭제"
         message={`${deleting ? formatPrecise(deleting.at_second) : ""} 지점의 체크포인트를 삭제할까요? ${
-          deleting?.content_owned ? "이 체크포인트에서 만든 문장·문제도 함께 보관 처리돼요." : "연결된 공용 문장·문제는 그대로 남아요."
+          deleting?.content_owned
+            ? "이 체크포인트에서 만든 문장·문제도 함께 보관 처리돼요."
+            : "연결된 공용 문장·문제는 그대로 남아요."
         }`}
         danger
         confirmLabel="삭제"

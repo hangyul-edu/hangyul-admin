@@ -81,7 +81,11 @@ export function ChangeView({ change }: { change: Change | undefined }) {
     );
   }
   const sign = change.absolute_pp > 0 ? "+" : "";
-  const trend = trendOf(change.absolute_pp, metricGuide(change.metric)?.good ?? "neutral", `${sign}${change.absolute_pp.toFixed(1)}%p`);
+  const trend = trendOf(
+    change.absolute_pp,
+    metricGuide(change.metric)?.good ?? "neutral",
+    `${sign}${change.absolute_pp.toFixed(1)}%p`,
+  );
   return (
     <span className="hgins-change">
       {trend && <TrendChip trend={trend} />}
@@ -224,7 +228,8 @@ export function StaleNotice({ stale, lastSuccess, lag }: { stale: boolean; lastS
   return (
     <Notice tone="warn" title="통계가 최신이 아니에요">
       마지막 집계 {lastSuccess ? formatDateTime(lastSuccess) : "기록 없음"}
-      {lag > 0 ? ` · 아직 반영되지 않은 활동 ${lag.toLocaleString()}건` : ""}. 활동·재방문 수치는 실제보다 늦게 보일 수 있어요.
+      {lag > 0 ? ` · 아직 반영되지 않은 활동 ${lag.toLocaleString()}건` : ""}. 활동·재방문 수치는 실제보다 늦게 보일 수
+      있어요.
     </Notice>
   );
 }
@@ -234,7 +239,11 @@ export const TRACK_LABEL: Record<string, string> = { conversation: "회화", top
 export const STRENGTH_LABEL: Record<string, string> = { low: "근거 적음", medium: "근거 보통", high: "근거 충분" };
 
 /** A skill's dimension, in words. */
-export const DIMENSION_LABEL: Record<string, string> = { recognition: "인식", comprehension: "이해", production: "산출" };
+export const DIMENSION_LABEL: Record<string, string> = {
+  recognition: "인식",
+  comprehension: "이해",
+  production: "산출",
+};
 
 export async function downloadExport(exportId: string, filename: string): Promise<void> {
   const csv = await learningApi.downloadExport(exportId);

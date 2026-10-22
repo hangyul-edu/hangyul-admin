@@ -33,8 +33,14 @@ let scopes: string[] = ["users:read", "users:write", "admins:manage"];
 vi.mock("../auth", () => ({
   useAdminAuth: () => ({
     status: "signed-in",
-    me: { user_id: "usr_me", email: "me@talkhangyul.co.kr", name: "나", nickname: "me",
-          admin_role: "super_admin", scopes },
+    me: {
+      user_id: "usr_me",
+      email: "me@talkhangyul.co.kr",
+      name: "나",
+      nickname: "me",
+      admin_role: "super_admin",
+      scopes,
+    },
     login: vi.fn(),
     logout: vi.fn(),
     can: (scope: string) => scopes.includes(scope),
@@ -48,24 +54,46 @@ const grantAdmin = vi.mocked(adminApi.grantAdmin);
  *  reads carry meaningful values; the rest are the empty shape it renders. */
 function member(overrides: Record<string, unknown> = {}) {
   return {
-    user_id: "usr_target", email: "target@talkhangyul.co.kr", name: "대상",
-    nickname: "target", phone_masked: null, phone_verified: false,
-    nationality: "KR", role: "member", admin_role: null, status: "active",
-    age_consent: true, marketing_opt_in: false, social_providers: [],
-    has_password: true, created_at: "2026-01-01T00:00:00Z",
-    deactivated_at: null, onboarding: null, subscription: null,
+    user_id: "usr_target",
+    email: "target@talkhangyul.co.kr",
+    name: "대상",
+    nickname: "target",
+    phone_masked: null,
+    phone_verified: false,
+    nationality: "KR",
+    role: "member",
+    admin_role: null,
+    status: "active",
+    age_consent: true,
+    marketing_opt_in: false,
+    social_providers: [],
+    has_password: true,
+    created_at: "2026-01-01T00:00:00Z",
+    deactivated_at: null,
+    onboarding: null,
+    subscription: null,
     recent_invoices: [],
     learning: {
-      current_streak: 0, best_streak: 0, last_active_date: null,
-      total_minutes: 0, sessions_30d: 0, tracks: [],
-      daily_sentence_goal: null, daily_question_goal: null,
+      current_streak: 0,
+      best_streak: 0,
+      last_active_date: null,
+      total_minutes: 0,
+      sessions_30d: 0,
+      tracks: [],
+      daily_sentence_goal: null,
+      daily_question_goal: null,
     },
     gamification: {
-      points_total: 0, season_points: 0, league_tier: null,
-      league_season_id: null, attendance_days_30d: 0,
+      points_total: 0,
+      season_points: 0,
+      league_tier: null,
+      league_season_id: null,
+      attendance_days_30d: 0,
     },
     coupons: [],
-    person_id: "usr_target", reregistration_count: 0, accounts: [],
+    person_id: "usr_target",
+    reregistration_count: 0,
+    accounts: [],
     ...overrides,
   } as never;
 }
@@ -157,9 +185,14 @@ describe("performing the promotion", () => {
     const user = userEvent.setup();
     userDetail.mockResolvedValue(member());
     grantAdmin.mockResolvedValue({
-      user_id: "usr_target", email: "target@talkhangyul.co.kr", name: "대상",
-      nickname: "target", admin_role: "support_agent", granted_by: "usr_me",
-      note: null, granted_at: "2026-09-10T00:00:00Z",
+      user_id: "usr_target",
+      email: "target@talkhangyul.co.kr",
+      name: "대상",
+      nickname: "target",
+      admin_role: "support_agent",
+      granted_by: "usr_me",
+      note: null,
+      granted_at: "2026-09-10T00:00:00Z",
     } as never);
     renderPage();
 
@@ -192,9 +225,7 @@ describe("performing the promotion", () => {
   it("surfaces a server refusal instead of claiming success", async () => {
     const user = userEvent.setup();
     userDetail.mockResolvedValue(member());
-    grantAdmin.mockRejectedValue(
-      Object.assign(new Error("이미 관리자입니다."), { status: 409 }),
-    );
+    grantAdmin.mockRejectedValue(Object.assign(new Error("이미 관리자입니다."), { status: 409 }));
     renderPage();
 
     await user.click(await screen.findByRole("button", { name: "관리자로 승격" }));
@@ -209,9 +240,14 @@ describe("performing the promotion", () => {
     const user = userEvent.setup();
     userDetail.mockResolvedValueOnce(member());
     grantAdmin.mockResolvedValue({
-      user_id: "usr_target", email: "target@talkhangyul.co.kr", name: "대상",
-      nickname: "target", admin_role: "viewer", granted_by: "usr_me",
-      note: null, granted_at: "2026-09-10T00:00:00Z",
+      user_id: "usr_target",
+      email: "target@talkhangyul.co.kr",
+      name: "대상",
+      nickname: "target",
+      admin_role: "viewer",
+      granted_by: "usr_me",
+      note: null,
+      granted_at: "2026-09-10T00:00:00Z",
     } as never);
     // What the refetch triggered by the promotion returns.
     userDetail.mockResolvedValue(member({ role: "admin", admin_role: "viewer" }));

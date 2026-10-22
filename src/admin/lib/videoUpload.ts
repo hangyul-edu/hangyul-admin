@@ -30,8 +30,7 @@ export function tusUploadToUrl(
       // for resuming later would only pile up.
       storeFingerprintForResuming: false,
       onError: (error) => reject(error),
-      onProgress: (sent, total) =>
-        onProgress(total > 0 ? Math.round((sent / total) * 100) : 0),
+      onProgress: (sent, total) => onProgress(total > 0 ? Math.round((sent / total) * 100) : 0),
       onSuccess: () => resolve(),
     });
     upload.start();

@@ -21,11 +21,7 @@
 import type { BadgeTone } from "../components/kit";
 
 /** The values `users.status` can hold. */
-type AccountStatus =
-  | "active"
-  | "suspended"
-  | "deactivated"
-  | "pending_verification";
+type AccountStatus = "active" | "suspended" | "deactivated" | "pending_verification";
 
 interface AccountStatusMeta {
   /** The one word this status is called, everywhere in the portal. */
@@ -90,17 +86,14 @@ const META: Record<AccountStatus, AccountStatusMeta> = {
        state that never occurs only invites an admin to look for it. */
     label: "인증 대기",
     tone: "warning",
-    description:
-      "가입 인증을 마치지 않은 상태입니다. 현재 서비스에서는 사용되지 않습니다.",
+    description: "가입 인증을 마치지 않은 상태입니다. 현재 서비스에서는 사용되지 않습니다.",
     documented: false,
   },
 };
 
 /** The statuses shown to admins as states an account can be in, in the order
  *  an account moves through them. */
-export const DOCUMENTED_ACCOUNT_STATUSES = (
-  Object.keys(META) as AccountStatus[]
-).filter((s) => META[s].documented);
+export const DOCUMENTED_ACCOUNT_STATUSES = (Object.keys(META) as AccountStatus[]).filter((s) => META[s].documented);
 
 function meta(status: string | null | undefined): AccountStatusMeta | null {
   if (!status) return null;
@@ -124,8 +117,6 @@ export function accountStatusTone(status: string | null | undefined): BadgeTone 
 }
 
 /** The admin-facing explanation, or `null` for a status with none. */
-export function accountStatusDescription(
-  status: string | null | undefined,
-): string | null {
+export function accountStatusDescription(status: string | null | undefined): string | null {
   return meta(status)?.description ?? null;
 }

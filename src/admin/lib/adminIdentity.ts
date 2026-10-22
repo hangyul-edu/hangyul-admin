@@ -41,7 +41,7 @@ export function personName(person: NamedPerson | null | undefined): string {
 }
 
 /** The label for an account with neither a name nor an email. */
-const UNNAMED_ACCOUNT ="(이름 없는 계정)";
+const UNNAMED_ACCOUNT = "(이름 없는 계정)";
 
 /**
  * `Name (email@example.com)` — the identifier plus its proof.
@@ -64,7 +64,5 @@ export function personNameWithEmail(person: NamedPerson | null | undefined): str
  */
 export function personDetails(person: NamedPerson & { nickname?: string | null }): string[] {
   const label = personName(person);
-  return [person.nickname, person.email].filter(
-    (part): part is string => Boolean(part?.trim()) && part !== label,
-  );
+  return [person.nickname, person.email].filter((part): part is string => Boolean(part?.trim()) && part !== label);
 }

@@ -109,8 +109,8 @@ export function SentencesPage() {
         <div>
           <h1>문장 관리</h1>
           <div className="hgadm-page-head__desc">
-            학습 문장 목록입니다. 오디오는 TTS가 자동 생성하므로 별도 업로드가 필요 없습니다. 삭제 시 사용자의 저장 기록도 함께
-            삭제되고, 학습 이력은 남지만 이 문장과의 연결이 끊어집니다.
+            학습 문장 목록입니다. 오디오는 TTS가 자동 생성하므로 별도 업로드가 필요 없습니다. 삭제 시 사용자의 저장
+            기록도 함께 삭제되고, 학습 이력은 남지만 이 문장과의 연결이 끊어집니다.
           </div>
         </div>
         {canWrite && (
@@ -157,7 +157,11 @@ export function SentencesPage() {
 
       <div className="hgadm-card">
         <div className="hgadm-toolbar">
-          <SearchBox value={q} placeholder="한국어·번역 검색" onSearch={(next) => filters.patch({ q: next, page: null })} />
+          <SearchBox
+            value={q}
+            placeholder="한국어·번역 검색"
+            onSearch={(next) => filters.patch({ q: next, page: null })}
+          />
           <Select value={topic} onChange={(e) => filters.patch({ topic: e.target.value, page: null })}>
             <option value="">주제: 전체</option>
             {topics.map((t) => (
@@ -186,7 +190,12 @@ export function SentencesPage() {
           <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />
         ) : (
           <>
-            <DataTable columns={columns} rows={query.data.items} rowKey={(s) => s.sentence_id} empty="조건에 맞는 문장이 없습니다." />
+            <DataTable
+              columns={columns}
+              rows={query.data.items}
+              rowKey={(s) => s.sentence_id}
+              empty="조건에 맞는 문장이 없습니다."
+            />
             <Pagination
               page={query.data.page}
               pageSize={query.data.page_size}

@@ -21,7 +21,10 @@ const REASON_TEXT: Record<SttReason, { text: string; warn: boolean }> = {
   auto_no_external_key: { text: "자동 선택: 외부 서비스 키가 없어 로컬 Whisper를 사용합니다.", warn: false },
   google_key_missing: { text: "Google Cloud STT가 지정되었지만 키가 없어 대체 인식기를 사용합니다.", warn: true },
   mock_allowed: { text: "모의 인식기가 허용된 환경이라 모의 인식기를 사용합니다.", warn: false },
-  mock_refused: { text: "모의 인식기가 지정되었지만 이 환경에서는 허용되지 않아 대체 인식기를 사용합니다.", warn: true },
+  mock_refused: {
+    text: "모의 인식기가 지정되었지만 이 환경에서는 허용되지 않아 대체 인식기를 사용합니다.",
+    warn: true,
+  },
   unknown_provider: { text: "알 수 없는 인식기가 지정되어 기본 인식기를 사용합니다.", warn: true },
 };
 

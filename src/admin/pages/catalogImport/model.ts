@@ -36,17 +36,24 @@ export function n(value: number | undefined): string {
 }
 
 /** Why the latest preview cannot be applied, or null when it can. */
-export function importBlocker(plan: CatalogJob | undefined, overview: CatalogImportOverview, now = Date.now()): string | null {
+export function importBlocker(
+  plan: CatalogJob | undefined,
+  overview: CatalogImportOverview,
+  now = Date.now(),
+): string | null {
   if (!plan) return "먼저 미리보기로 바뀌는 내용을 확인하세요.";
   if (plan.status !== "succeeded") return "미리보기가 성공해야 반영할 수 있어요.";
   const summary = plan.result.plan as PlanSummary | undefined;
   if (!summary?.ok) return "미리보기에서 충돌이나 빠진 연결이 발견되어 반영할 수 없어요.";
-  const newer = overview.jobs.find((j) => j.kind === "import" && j.status === "succeeded" && j.created_at > plan.created_at);
+  const newer = overview.jobs.find(
+    (j) => j.kind === "import" && j.status === "succeeded" && j.created_at > plan.created_at,
+  );
   if (newer) return "이 미리보기 뒤에 이미 반영이 실행됐어요. 미리보기를 다시 하세요.";
   // Before the age check: a preview that found nothing to do says the app is
   // up to date, which matters more than that the preview has aged.
   const needsSeed = Boolean(plan.result.target?.skills_missing);
-  if (changesIn(summary.counts) === 0 && !needsSeed) return "반영할 내용이 없어요. 앱에 이미 이 패키지가 들어가 있어요.";
+  if (changesIn(summary.counts) === 0 && !needsSeed)
+    return "반영할 내용이 없어요. 앱에 이미 이 패키지가 들어가 있어요.";
   if (!plan.finished_at || now - new Date(plan.finished_at).getTime() > PLAN_VALID_MS)
     return "미리보기는 1시간 동안만 유효해요. 미리보기를 다시 하세요.";
   return null;
@@ -67,10 +74,12 @@ export function updateState(d: CatalogImportOverview) {
   const needsSeed = Boolean(latestPlan?.result.target?.skills_missing);
   const revisionOk =
     db.expected_revisions == null ||
-    (db.revisions.length === db.expected_revisions.length && db.revisions.every((r) => db.expected_revisions!.includes(r)));
+    (db.revisions.length === db.expected_revisions.length &&
+      db.revisions.every((r) => db.expected_revisions!.includes(r)));
 
   const applied = db.previous_imports.find((p) => p.status === "applied") ?? db.previous_imports[0];
-  const importDone = latestImport?.status === "succeeded" && (!latestPlan || latestImport.created_at > latestPlan.created_at);
+  const importDone =
+    latestImport?.status === "succeeded" && (!latestPlan || latestImport.created_at > latestPlan.created_at);
   const upToDate =
     !d.package_error &&
     applied?.package_version === d.package.version &&
@@ -80,5 +89,17 @@ export function updateState(d: CatalogImportOverview) {
   const current: 1 | 2 | 3 = active?.kind === "import" ? 2 : active ? 1 : finished ? 3 : blocker === null ? 2 : 1;
   const doneSteps = finished ? [1, 2, 3] : current === 2 ? [1] : [];
 
-  return { active, latestPlan, latestImport, blocker, plan, needsSeed, revisionOk, applied, upToDate: Boolean(upToDate), current, doneSteps };
+  return {
+    active,
+    latestPlan,
+    latestImport,
+    blocker,
+    plan,
+    needsSeed,
+    revisionOk,
+    applied,
+    upToDate: Boolean(upToDate),
+    current,
+    doneSteps,
+  };
 }

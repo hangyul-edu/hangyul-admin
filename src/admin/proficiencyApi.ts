@@ -3,7 +3,7 @@ import { http } from "../lib/http";
 /** Admin: evidence-based proficiency (`/admin/proficiency`). */
 
 type Query = Record<string, string | number | boolean | undefined>;
-type Bi ={ ko: string; en: string };
+type Bi = { ko: string; en: string };
 export type ProficiencyTrack = "conversation" | "topik";
 
 export interface ProficiencyRow {
@@ -43,7 +43,14 @@ export interface DecisionView {
   framework_version: string;
   gates: { gate: string; passed: boolean; detail?: Record<string, unknown> }[];
   blocking: string[];
-  explanation: Bi & { missing_capabilities?: { capability_id: string; status: string; missing: string[]; independent_successes: number }[] };
+  explanation: Bi & {
+    missing_capabilities?: {
+      capability_id: string;
+      status: string;
+      missing: string[];
+      independent_successes: number;
+    }[];
+  };
   reward_points: number;
   actor_id: string | null;
   reason: string | null;
@@ -98,14 +105,17 @@ interface TopikView {
   provisional_grade: number | null;
   target_grade: number | null;
   basis: string | null;
-  readiness: Record<"I" | "II", {
-    status: string;
-    grade: number | null;
-    basis: string;
-    reasons: string[];
-    weak_sections: string[];
-    latest_section_scores: Record<string, number | null>;
-  }>;
+  readiness: Record<
+    "I" | "II",
+    {
+      status: string;
+      grade: number | null;
+      basis: string;
+      reasons: string[];
+      weak_sections: string[];
+      latest_section_scores: Record<string, number | null>;
+    }
+  >;
   mocks_taken: number;
 }
 
@@ -113,11 +123,40 @@ export interface ProficiencyDetail {
   user: { user_id: string; nickname: string | null; email: string };
   conversation: ConversationView;
   topik: TopikView;
-  states: Record<string, { status: string; confirmed_level: number | null; provisional_level: number | null; confirmed_at: string | null; policy_version: string | null }>;
+  states: Record<
+    string,
+    {
+      status: string;
+      confirmed_level: number | null;
+      provisional_level: number | null;
+      confirmed_at: string | null;
+      policy_version: string | null;
+    }
+  >;
   decisions: DecisionView[];
-  level_history: { track: string; from_level: number; to_level: number; source: string; label: Bi; kind: string; occurred_at: string }[];
-  issues: { technical: number; pending_scoring: number; uncertain: number; integrity_flags: number; performance_gaps: number };
-  dimension_trends: { target_level: number; rubric_version: string; dimension: string; observations: number; series: { at: string; score: number; trusted: boolean }[] }[];
+  level_history: {
+    track: string;
+    from_level: number;
+    to_level: number;
+    source: string;
+    label: Bi;
+    kind: string;
+    occurred_at: string;
+  }[];
+  issues: {
+    technical: number;
+    pending_scoring: number;
+    uncertain: number;
+    integrity_flags: number;
+    performance_gaps: number;
+  };
+  dimension_trends: {
+    target_level: number;
+    rubric_version: string;
+    dimension: string;
+    observations: number;
+    series: { at: string; score: number; trusted: boolean }[];
+  }[];
   how_calculated: { manual: string; policy_version: string; framework_version: string };
   can_correct: boolean;
   can_read_transcripts: boolean;
@@ -147,7 +186,13 @@ export interface EvidenceItem {
   assisted?: boolean;
   invalidated_at?: string | null;
   invalidation_reason?: string | null;
-  scorer?: { provider: string | null; model: string | null; prompt_version: string | null; rubric_version: string; speech_provider: string | null } | null;
+  scorer?: {
+    provider: string | null;
+    model: string | null;
+    prompt_version: string | null;
+    rubric_version: string;
+    speech_provider: string | null;
+  } | null;
   dimension_scores?: Record<string, number | null> | null;
   transcript?: string[] | null;
   spec_version?: string | null;
@@ -172,8 +217,23 @@ export interface GrowthView {
     weekly_rate_pp: number | null;
   };
   series: { at: string; target_level: number; policy_version: string; pct: number; confirmed: number; total: number }[];
-  newly_confirmed: { capability_id: string; level: number; policy_version: string; first_confirmed_at: string; label: Bi | null }[];
-  score_trends: { target_level: number; rubric_version: string; task_kind: string; observations: number; first: number; last: number; change: number | null; limitation: string }[];
+  newly_confirmed: {
+    capability_id: string;
+    level: number;
+    policy_version: string;
+    first_confirmed_at: string;
+    label: Bi | null;
+  }[];
+  score_trends: {
+    target_level: number;
+    rubric_version: string;
+    task_kind: string;
+    observations: number;
+    first: number;
+    last: number;
+    change: number | null;
+    limitation: string;
+  }[];
   delayed_retention: { numerator: number; denominator: number; rate: number | null };
   promotions: DecisionView[];
 }
@@ -257,7 +317,9 @@ const P = "/admin/proficiency";
 export const proficiencyAdminApi = {
   scoringQueue: () => http.get<ScoringQueue>(`${P}/scoring-queue`),
   retryScoring: (attemptId: string) =>
-    http.post<{ attempt_id: string; scoring_status: string; attempts: number }>(`${P}/scoring-queue/${attemptId}/retry`),
+    http.post<{ attempt_id: string; scoring_status: string; attempts: number }>(
+      `${P}/scoring-queue/${attemptId}/retry`,
+    ),
   learners: (params: Query) =>
     http.get<{ items: ProficiencyRow[]; total: number; page: number; page_size: number }>(`${P}/learners`, params),
   learner: (userId: string) => http.get<ProficiencyDetail>(`${P}/learners/${userId}`),
@@ -267,8 +329,10 @@ export const proficiencyAdminApi = {
   cohort: (track: ProficiencyTrack) => http.get<Cohort>(`${P}/cohort`, { track }),
   policy: () => http.get<PolicyView>(`${P}/policy`),
   validation: () => http.get<ValidationReport>(`${P}/validation`),
-  correct: (userId: string, body: { track: ProficiencyTrack; confirmed_level: number | null; provisional_level: number | null; reason: string }) =>
-    http.post<{ decision_id: string }>(`${P}/learners/${userId}/corrections`, body),
+  correct: (
+    userId: string,
+    body: { track: ProficiencyTrack; confirmed_level: number | null; provisional_level: number | null; reason: string },
+  ) => http.post<{ decision_id: string }>(`${P}/learners/${userId}/corrections`, body),
   reprocess: (userId: string, body: { track: ProficiencyTrack; reason: string }) =>
     http.post<{ decisions: string[] }>(`${P}/learners/${userId}/reprocess`, body),
   invalidate: (observationId: string, reason: string) =>

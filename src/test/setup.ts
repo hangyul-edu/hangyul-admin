@@ -11,7 +11,7 @@ class TestRequest {
   signal: unknown;
   headers = new Headers();
   constructor(input: unknown, init: { method?: string; signal?: unknown } = {}) {
-    this.url = typeof input === "string" ? input : (input as { url?: string })?.url ?? "";
+    this.url = typeof input === "string" ? input : ((input as { url?: string })?.url ?? "");
     this.method = init.method ?? "GET";
     this.signal = init.signal;
   }

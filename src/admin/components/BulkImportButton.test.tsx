@@ -25,9 +25,25 @@ const REPORT: BulkCheckResult = {
   duplicates: 1,
   rows: [
     { index: 0, ok: true, summary: "하나", errors: [], warnings: [], duplicate: null, duplicate_of: null },
-    { index: 1, ok: false, summary: "둘", errors: ["번역(translation): 꼭 넣어야 해요"], warnings: [], duplicate: null, duplicate_of: null },
+    {
+      index: 1,
+      ok: false,
+      summary: "둘",
+      errors: ["번역(translation): 꼭 넣어야 해요"],
+      warnings: [],
+      duplicate: null,
+      duplicate_of: null,
+    },
     { index: 2, ok: true, summary: "하나", errors: [], warnings: [], duplicate: "in_file", duplicate_of: 0 },
-    { index: 3, ok: true, summary: "셋", errors: [], warnings: ["알 수 없는 항목은 무시돼요: tranlation"], duplicate: null, duplicate_of: null },
+    {
+      index: 3,
+      ok: true,
+      summary: "셋",
+      errors: [],
+      warnings: ["알 수 없는 항목은 무시돼요: tranlation"],
+      duplicate: null,
+      duplicate_of: null,
+    },
   ],
 };
 
@@ -55,7 +71,9 @@ function setup() {
 }
 
 function jsonFile(content: unknown, name = "sentences.json") {
-  return new File([typeof content === "string" ? content : JSON.stringify(content)], name, { type: "application/json" });
+  return new File([typeof content === "string" ? content : JSON.stringify(content)], name, {
+    type: "application/json",
+  });
 }
 
 async function upload(file: File) {

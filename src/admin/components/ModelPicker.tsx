@@ -35,7 +35,7 @@ export function guessProvider(model: string): "anthropic" | "google" | "openai" 
   return null;
 }
 
-type ModelWarning ={ tone: "danger" | "warning"; text: string };
+type ModelWarning = { tone: "danger" | "warning"; text: string };
 
 /** What an admin should know about a model for a provider before saving it. */
 export function modelWarnings(
@@ -59,14 +59,25 @@ export function modelWarnings(
   if (!data) return [];
   const option = data.models.find((m) => m.id === id && m.provider === provider);
   if (option && !option.compatible) {
-    return [{ tone: "danger", text: `${option.incompatible_reason ?? "텍스트 생성을 지원하지 않는 모델"}이라 쓸 수 없습니다.` }];
+    return [
+      {
+        tone: "danger",
+        text: `${option.incompatible_reason ?? "텍스트 생성을 지원하지 않는 모델"}이라 쓸 수 없습니다.`,
+      },
+    ];
   }
   const out: ModelWarning[] = [];
   const listing = data.providers.find((p) => p.id === provider);
   if (listing && !listing.enabled) {
-    out.push({ tone: "warning", text: `${name} 연동이 꺼져 있어 이 용도는 호출되지 않고 오류로 멈춥니다. ${name} 항목에서 켜세요.` });
+    out.push({
+      tone: "warning",
+      text: `${name} 연동이 꺼져 있어 이 용도는 호출되지 않고 오류로 멈춥니다. ${name} 항목에서 켜세요.`,
+    });
   } else if (listing && !listing.key_configured) {
-    out.push({ tone: "warning", text: `${name} API 키가 없어 이 용도는 호출되지 않고 오류로 멈춥니다. ${name} 항목에서 키를 입력하세요.` });
+    out.push({
+      tone: "warning",
+      text: `${name} API 키가 없어 이 용도는 호출되지 않고 오류로 멈춥니다. ${name} 항목에서 키를 입력하세요.`,
+    });
   }
   const providerModels = data.models.filter((m) => m.provider === provider);
   if (listing?.listing === "live" && !isListed(id, providerModels)) {
@@ -81,7 +92,10 @@ export function modelWarnings(
     });
   }
   if (option && !option.priced) {
-    out.push({ tone: "warning", text: "가격표에 없는 모델이라 높게 잡은 대체 요율로 비용을 계산해 예산에 반영합니다." });
+    out.push({
+      tone: "warning",
+      text: "가격표에 없는 모델이라 높게 잡은 대체 요율로 비용을 계산해 예산에 반영합니다.",
+    });
   }
   return out;
 }
@@ -233,7 +247,11 @@ export function ModelPicker({
           aria-activedescendant={open && rows[active] ? `${listId}-${active}` : undefined}
           aria-describedby={hintId}
           value={shown}
-          placeholder={open && value ? `${value} · ${providerName} 모델 검색 또는 새 이름` : `${providerName} 모델 검색 또는 이름 입력`}
+          placeholder={
+            open && value
+              ? `${value} · ${providerName} 모델 검색 또는 새 이름`
+              : `${providerName} 모델 검색 또는 이름 입력`
+          }
           autoComplete="off"
           spellCheck={false}
           disabled={disabled}
@@ -265,13 +283,17 @@ export function ModelPicker({
                 <Check size={12} strokeWidth={2.5} aria-hidden /> 이 계정에서 쓸 수 있는 모델
               </span>
             ) : (
-              <span className="hgadm-model__group-note">추천 목록 · {listing?.message || "실시간 목록이 아닙니다"}</span>
+              <span className="hgadm-model__group-note">
+                추천 목록 · {listing?.message || "실시간 목록이 아닙니다"}
+              </span>
             )}
           </li>
           {loading && <li className="hgadm-model__note">모델 목록을 불러오는 중…</li>}
           {!loading && rows.length === 0 && incompatible.length === 0 && (
             <li className="hgadm-model__note">
-              {query ? "검색어와 맞는 모델이 없습니다. 이름을 끝까지 입력하면 직접 쓸 수 있습니다." : listing?.message || "표시할 모델이 없습니다."}
+              {query
+                ? "검색어와 맞는 모델이 없습니다. 이름을 끝까지 입력하면 직접 쓸 수 있습니다."
+                : listing?.message || "표시할 모델이 없습니다."}
             </li>
           )}
           {rows.map((row, i) =>
@@ -294,14 +316,20 @@ export function ModelPicker({
                 </span>
                 <span className="hgadm-model__option-main">
                   <span className="hgadm-model__id">{row.option.id}</span>
-                  {row.option.display_name !== row.option.id && <span className="hgadm-model__name">{row.option.display_name}</span>}
+                  {row.option.display_name !== row.option.id && (
+                    <span className="hgadm-model__name">{row.option.display_name}</span>
+                  )}
                 </span>
                 <span className="hgadm-model__badges">
-                  {row.option.id === savedValue && <span className="hgadm-model__badge hgadm-model__badge--current">현재</span>}
+                  {row.option.id === savedValue && (
+                    <span className="hgadm-model__badge hgadm-model__badge--current">현재</span>
+                  )}
                   {row.option.recommended_for.includes(purpose) && (
                     <span className="hgadm-model__badge hgadm-model__badge--fit">{PURPOSE_LABEL[purpose]}</span>
                   )}
-                  {!row.option.priced && <span className="hgadm-model__badge hgadm-model__badge--warn">가격 미확인</span>}
+                  {!row.option.priced && (
+                    <span className="hgadm-model__badge hgadm-model__badge--warn">가격 미확인</span>
+                  )}
                 </span>
               </li>
             ) : (
@@ -325,7 +353,9 @@ export function ModelPicker({
                   <span>
                     <span className="hgadm-model__id">{row.value}</span> 직접 입력해 사용
                   </span>
-                  <span className="hgadm-model__name">목록에 없어도 {providerName}가 지원하는 이름이면 쓸 수 있습니다.</span>
+                  <span className="hgadm-model__name">
+                    목록에 없어도 {providerName}가 지원하는 이름이면 쓸 수 있습니다.
+                  </span>
                 </span>
               </li>
             ),
@@ -346,7 +376,13 @@ export function ModelPicker({
               {showIncompatible && (
                 <ul role="presentation" className="hgadm-model__rows">
                   {incompatible.map((m) => (
-                    <li key={m.id} role="option" aria-disabled="true" aria-selected={false} className="hgadm-model__option is-disabled">
+                    <li
+                      key={m.id}
+                      role="option"
+                      aria-disabled="true"
+                      aria-selected={false}
+                      className="hgadm-model__option is-disabled"
+                    >
                       <span className="hgadm-model__check" aria-hidden>
                         <CircleSlash size={13} strokeWidth={2} />
                       </span>
@@ -430,16 +466,23 @@ export function ModelOverview({
           <Sparkles size={15} strokeWidth={2} aria-hidden /> 현재 사용 중인 모델
         </h3>
         <button type="button" className="hgadm-cfg__textbtn" onClick={onRefresh} disabled={refreshing || loading}>
-          <RefreshCw size={13} strokeWidth={2} aria-hidden className={refreshing ? "hgadm-models__spin" : ""} /> 모델 목록 새로고침
+          <RefreshCw size={13} strokeWidth={2} aria-hidden className={refreshing ? "hgadm-models__spin" : ""} /> 모델
+          목록 새로고침
         </button>
       </div>
-      {!aiEnabled && <p className="hgadm-models__off">AI가 꺼져 있어 지금은 아래 모델 대신 미리 준비된 모의 응답을 씁니다.</p>}
+      {!aiEnabled && (
+        <p className="hgadm-models__off">AI가 꺼져 있어 지금은 아래 모델 대신 미리 준비된 모의 응답을 씁니다.</p>
+      )}
       {loading ? (
         <p className="hgadm-models__muted">불러오는 중…</p>
       ) : error ? (
         <p className="hgadm-models__muted">모델 정보를 불러오지 못했습니다: {error}</p>
       ) : (
-        <div className="hgadm-models__tiers">{data?.tiers.map((tier) => <TierCard key={tier.key} tier={tier} />)}</div>
+        <div className="hgadm-models__tiers">
+          {data?.tiers.map((tier) => (
+            <TierCard key={tier.key} tier={tier} />
+          ))}
+        </div>
       )}
     </section>
   );
@@ -447,9 +490,7 @@ export function ModelOverview({
 
 function TierCard({ tier }: { tier: AiTierModel }) {
   const checks: { ok: boolean | null; text: string; icon?: "key" | "power" | "tag" }[] = [
-    tier.problem
-      ? { ok: false, text: tier.problem }
-      : { ok: true, text: `${tier.provider_name} 모델로 확인` },
+    tier.problem ? { ok: false, text: tier.problem } : { ok: true, text: `${tier.provider_name} 모델로 확인` },
     !tier.provider_enabled
       ? { ok: false, text: `${tier.provider_name} 연동 꺼짐 · 호출 안 됨`, icon: "power" }
       : tier.key_configured
@@ -479,7 +520,11 @@ function TierCard({ tier }: { tier: AiTierModel }) {
             ) : c.ok === null ? (
               <CircleSlash size={13} strokeWidth={2} aria-hidden />
             ) : c.ok ? (
-              c.icon === "key" ? <KeyRound size={13} strokeWidth={2} aria-hidden /> : <Check size={13} strokeWidth={2.5} aria-hidden />
+              c.icon === "key" ? (
+                <KeyRound size={13} strokeWidth={2} aria-hidden />
+              ) : (
+                <Check size={13} strokeWidth={2.5} aria-hidden />
+              )
             ) : c.icon === "power" ? (
               <Power size={13} strokeWidth={2} aria-hidden />
             ) : (

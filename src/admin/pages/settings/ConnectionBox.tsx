@@ -119,8 +119,8 @@ export function ConnectionBox({
               <PlugZap size={16} strokeWidth={2} aria-hidden /> 연결 테스트
             </div>
             <div className="hgadm-cfg__conn-msg">
-              아직 테스트하지 않았습니다. 실제 서비스에 읽기 전용 요청을 한 번 보내 키가 맞는지 확인합니다 (메일·문자·푸시는 보내지
-              않고, 결제도 일어나지 않습니다).
+              아직 테스트하지 않았습니다. 실제 서비스에 읽기 전용 요청을 한 번 보내 키가 맞는지 확인합니다
+              (메일·문자·푸시는 보내지 않고, 결제도 일어나지 않습니다).
             </div>
           </>
         )}

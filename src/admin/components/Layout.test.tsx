@@ -9,8 +9,14 @@ let denied: string[] = [];
 vi.mock("../auth", () => ({
   useAdminAuth: () => ({
     status: "signed-in",
-    me: { user_id: "u", email: "a@b.co", name: "관리자", nickname: "adm",
-          admin_role: "super_admin", scopes: ["users:read", "ops:read", "audit:read"] },
+    me: {
+      user_id: "u",
+      email: "a@b.co",
+      name: "관리자",
+      nickname: "adm",
+      admin_role: "super_admin",
+      scopes: ["users:read", "ops:read", "audit:read"],
+    },
     login: vi.fn(),
     logout: vi.fn(),
     can: (scope: string) => !denied.includes(scope),
@@ -48,7 +54,10 @@ function viewport(width: number) {
     addEventListener: (_: string, fn: () => void) => listeners.add(fn),
     removeEventListener: (_: string, fn: () => void) => listeners.delete(fn),
   };
-  vi.stubGlobal("matchMedia", vi.fn(() => query));
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn(() => query),
+  );
   return {
     resize(next: number) {
       width = next;
@@ -174,8 +183,7 @@ describe("admin sidebar", () => {
     await user.click(toggle());
     // The active class drives both the background and the left bar, so the
     // current page stays identifiable with no text on screen.
-    expect(within(sidebar()).getByRole("link", { name: "사용자 관리" }).className)
-      .toContain("active");
+    expect(within(sidebar()).getByRole("link", { name: "사용자 관리" }).className).toContain("active");
   });
 
   it("lights one item only, when a menu item sits under another", () => {
@@ -187,8 +195,7 @@ describe("admin sidebar", () => {
 
     expect(nav.getByRole("link", { name: "리그 미배정 회원" }).className).toContain("active");
     expect(nav.getByRole("link", { name: "진행 중인 리그" }).className).not.toContain("active");
-    expect(nav.getAllByRole("link").filter((l) => l.getAttribute("aria-current") === "page"))
-      .toHaveLength(1);
+    expect(nav.getAllByRole("link").filter((l) => l.getAttribute("aria-current") === "page")).toHaveLength(1);
   });
 
   it("keeps a section lit for its own sub-pages", () => {
@@ -377,12 +384,8 @@ describe("content nav labels", () => {
     // The pair has to disambiguate together: a bare "문장" beside "문제(TOPIK)"
     // left the conversation track unnamed, which is what these two labels fix.
     const nav = sidebar();
-    expect(within(nav).getByRole("link", { name: "문장(회화)" })).toHaveAttribute(
-      "href", "/sentences",
-    );
-    expect(within(nav).getByRole("link", { name: "문제(TOPIK)" })).toHaveAttribute(
-      "href", "/quizzes",
-    );
+    expect(within(nav).getByRole("link", { name: "문장(회화)" })).toHaveAttribute("href", "/sentences");
+    expect(within(nav).getByRole("link", { name: "문제(TOPIK)" })).toHaveAttribute("href", "/quizzes");
     expect(within(nav).queryByRole("link", { name: "문장" })).toBeNull();
   });
 

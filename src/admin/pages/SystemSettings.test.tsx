@@ -72,7 +72,15 @@ function sendgrid(over: Partial<IntegrationSettings> = {}): IntegrationSettings 
     last_check: null,
     fields: [
       field({}),
-      field({ key: "sendgrid.from_name", label: "보내는 이름", kind: "text", required: false, secret: null, value: "Hangyul", env_var: "SENDGRID_FROM_NAME" }),
+      field({
+        key: "sendgrid.from_name",
+        label: "보내는 이름",
+        kind: "text",
+        required: false,
+        secret: null,
+        value: "Hangyul",
+        env_var: "SENDGRID_FROM_NAME",
+      }),
     ],
     ...over,
   };
@@ -85,7 +93,9 @@ const smtp: IntegrationSettings = {
   status: "not_configured",
   status_label: "미설정",
   toggle: { enabled: false, source: "env" },
-  fields: [field({ key: "email.host", label: "메일 서버 주소", kind: "text", secret: null, value: "", env_var: "SMTP_HOST" })],
+  fields: [
+    field({ key: "email.host", label: "메일 서버 주소", kind: "text", secret: null, value: "", env_var: "SMTP_HOST" }),
+  ],
 };
 
 function page(integration = sendgrid(), over: Partial<SettingsPageData> = {}): SettingsPageData {
@@ -166,8 +176,15 @@ describe("SystemSettingsPage", () => {
   });
 
   it("typing a new key and saving sends it as a secret, and says it was applied", async () => {
-    const after = { ...sendgrid(), fields: [field({ source: "admin", secret: { is_set: true, hint: "••••ABCD" } }), sendgrid().fields[1]] };
-    api.saveIntegration.mockResolvedValue({ integration: after, applied: { "sendgrid.api_key": "live" }, message: "저장했습니다. 바로 적용되었습니다." });
+    const after = {
+      ...sendgrid(),
+      fields: [field({ source: "admin", secret: { is_set: true, hint: "••••ABCD" } }), sendgrid().fields[1]],
+    };
+    api.saveIntegration.mockResolvedValue({
+      integration: after,
+      applied: { "sendgrid.api_key": "live" },
+      message: "저장했습니다. 바로 적용되었습니다.",
+    });
     renderPage();
     const d = await detail();
     api.systemSettings.mockResolvedValue(page(after));
@@ -185,19 +202,29 @@ describe("SystemSettingsPage", () => {
   });
 
   it("Enter in a field saves", async () => {
-    api.saveIntegration.mockResolvedValue({ integration: sendgrid(), applied: { "sendgrid.from_name": "live" }, message: "저장했습니다. 바로 적용되었습니다." });
+    api.saveIntegration.mockResolvedValue({
+      integration: sendgrid(),
+      applied: { "sendgrid.from_name": "live" },
+      message: "저장했습니다. 바로 적용되었습니다.",
+    });
     renderPage();
     const d = await detail();
     const name = within(d).getByLabelText("보내는 이름");
     await userEvent.clear(name);
     await userEvent.type(name, "한귤{Enter}");
     await waitFor(() =>
-      expect(api.saveIntegration).toHaveBeenCalledWith("sendgrid", { changes: [{ key: "sendgrid.from_name", action: "set", value: "한귤" }] }),
+      expect(api.saveIntegration).toHaveBeenCalledWith("sendgrid", {
+        changes: [{ key: "sendgrid.from_name", action: "set", value: "한귤" }],
+      }),
     );
   });
 
   it("a restart-only save says it applies after a restart", async () => {
-    api.saveIntegration.mockResolvedValue({ integration: sendgrid(), applied: { "sendgrid.from_name": "restart" }, message: "저장했습니다. 서버를 다시 시작하면 적용됩니다." });
+    api.saveIntegration.mockResolvedValue({
+      integration: sendgrid(),
+      applied: { "sendgrid.from_name": "restart" },
+      message: "저장했습니다. 서버를 다시 시작하면 적용됩니다.",
+    });
     renderPage();
     const d = await detail();
     await userEvent.type(within(d).getByLabelText("보내는 이름"), "!{Enter}");
@@ -215,7 +242,11 @@ describe("SystemSettingsPage", () => {
   });
 
   it("removing a key needs a confirmation and then a save", async () => {
-    api.saveIntegration.mockResolvedValue({ integration: sendgrid(), applied: {}, message: "저장했습니다. 바로 적용되었습니다." });
+    api.saveIntegration.mockResolvedValue({
+      integration: sendgrid(),
+      applied: {},
+      message: "저장했습니다. 바로 적용되었습니다.",
+    });
     renderPage();
     const d = await detail();
     await userEvent.click(within(d).getByRole("button", { name: "삭제" }));
@@ -224,13 +255,17 @@ describe("SystemSettingsPage", () => {
     expect(api.saveIntegration).not.toHaveBeenCalled();
     await userEvent.click(saveButton(d));
     await waitFor(() =>
-      expect(api.saveIntegration).toHaveBeenCalledWith("sendgrid", { changes: [{ key: "sendgrid.api_key", action: "clear" }] }),
+      expect(api.saveIntegration).toHaveBeenCalledWith("sendgrid", {
+        changes: [{ key: "sendgrid.api_key", action: "clear" }],
+      }),
     );
   });
 
   it("shows the server's message next to the field that failed, and keeps what was typed", async () => {
     api.saveIntegration.mockRejectedValue(
-      new ApiError(422, "settings.invalid", "입력값을 확인하세요.", { fields: { "sendgrid.from_name": "너무 깁니다." } }),
+      new ApiError(422, "settings.invalid", "입력값을 확인하세요.", {
+        fields: { "sendgrid.from_name": "너무 깁니다." },
+      }),
     );
     renderPage();
     const d = await detail();
@@ -245,7 +280,11 @@ describe("SystemSettingsPage", () => {
 
   it("turning off asks first and says the key is kept", async () => {
     const off = sendgrid({ status: "off", status_label: "꺼짐", toggle: { enabled: false, source: "admin" } });
-    api.saveIntegration.mockResolvedValue({ integration: off, applied: { "toggle:sendgrid": "live" }, message: "저장했습니다. 바로 적용되었습니다." });
+    api.saveIntegration.mockResolvedValue({
+      integration: off,
+      applied: { "toggle:sendgrid": "live" },
+      message: "저장했습니다. 바로 적용되었습니다.",
+    });
     renderPage();
     const d = await detail();
     api.systemSettings.mockResolvedValue(page(off));
@@ -270,7 +309,10 @@ describe("SystemSettingsPage", () => {
     await userEvent.type(within(d).getByLabelText(/^API 키/), "SG.try-this");
     await userEvent.click(within(d).getByRole("button", { name: /입력한 값으로 테스트/ }));
     await waitFor(() =>
-      expect(api.testIntegration).toHaveBeenCalledWith("sendgrid", { values: {}, secrets: { "sendgrid.api_key": "SG.try-this" } }),
+      expect(api.testIntegration).toHaveBeenCalledWith("sendgrid", {
+        values: {},
+        secrets: { "sendgrid.api_key": "SG.try-this" },
+      }),
     );
     expect(await within(d).findByText("연결 실패")).toBeInTheDocument();
     expect(within(d).getByText(/거부했습니다/)).toBeInTheDocument();
@@ -313,7 +355,14 @@ describe("SystemSettingsPage", () => {
     api.systemSettings.mockResolvedValue(
       page(
         sendgrid({
-          last_check: { ok: false, message: "거부", latency_ms: 300, checked_at: "2026-09-29T00:00:00Z", checked_by: "관리자", used_unsaved_values: true },
+          last_check: {
+            ok: false,
+            message: "거부",
+            latency_ms: 300,
+            checked_at: "2026-09-29T00:00:00Z",
+            checked_by: "관리자",
+            used_unsaved_values: true,
+          },
         }),
       ),
     );
@@ -328,7 +377,9 @@ describe("SystemSettingsPage", () => {
     renderPage();
     const d = await detail();
     await userEvent.type(within(d).getByLabelText("보내는 이름"), "x");
-    await userEvent.click(within(screen.getByRole("navigation", { name: "설정 항목" })).getByRole("button", { name: /SMTP 이메일/ }));
+    await userEvent.click(
+      within(screen.getByRole("navigation", { name: "설정 항목" })).getByRole("button", { name: /SMTP 이메일/ }),
+    );
     const dialog = await screen.findByRole("dialog");
     expect(dialog).toHaveTextContent("저장하지 않은 변경이 있습니다");
     await userEvent.click(within(dialog).getByRole("button", { name: "계속 편집" }));
@@ -341,12 +392,16 @@ describe("SystemSettingsPage", () => {
     renderPage();
     const d = await detail();
     await userEvent.type(within(d).getByLabelText("보내는 이름"), "x");
-    await userEvent.click(within(screen.getByRole("navigation", { name: "설정 항목" })).getByRole("button", { name: /SMTP 이메일/ }));
+    await userEvent.click(
+      within(screen.getByRole("navigation", { name: "설정 항목" })).getByRole("button", { name: /SMTP 이메일/ }),
+    );
     await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "나가기" }));
     expect(await screen.findByRole("form", { name: "SMTP 이메일" })).toBeInTheDocument();
     expect(screen.getByTestId("where")).toHaveTextContent("?item=smtp");
     // The edits went with the item; the next item switch is not questioned.
-    await userEvent.click(within(screen.getByRole("navigation", { name: "설정 항목" })).getByRole("button", { name: /SendGrid 이메일/ }));
+    await userEvent.click(
+      within(screen.getByRole("navigation", { name: "설정 항목" })).getByRole("button", { name: /SendGrid 이메일/ }),
+    );
     expect(await screen.findByRole("form", { name: "SendGrid 이메일" })).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).toBeNull();
   });
@@ -372,7 +427,20 @@ describe("SystemSettingsPage", () => {
     api.saveIntegration.mockResolvedValue({
       message: "저장했습니다.",
       applied: { "sendgrid.from_name": "live" },
-      integration: sendgrid({ fields: [field({}), field({ key: "sendgrid.from_name", label: "보내는 이름", kind: "text", required: false, secret: null, value: "Hangyulx", env_var: "SENDGRID_FROM_NAME" })] }),
+      integration: sendgrid({
+        fields: [
+          field({}),
+          field({
+            key: "sendgrid.from_name",
+            label: "보내는 이름",
+            kind: "text",
+            required: false,
+            secret: null,
+            value: "Hangyulx",
+            env_var: "SENDGRID_FROM_NAME",
+          }),
+        ],
+      }),
     });
     const { unmount } = renderPage();
     let d = await detail();
@@ -451,7 +519,14 @@ describe("SystemSettingsPage — AI models", () => {
           { value: "google", label: "Google Gemini" },
         ],
       }),
-      field({ key: "ai.reasoning_model", label: "추론용 모델", kind: "model", secret: null, value: "claude-sonnet-5", env_var: "AI_REASONING_MODEL" }),
+      field({
+        key: "ai.reasoning_model",
+        label: "추론용 모델",
+        kind: "model",
+        secret: null,
+        value: "claude-sonnet-5",
+        env_var: "AI_REASONING_MODEL",
+      }),
     ],
   };
 
@@ -491,8 +566,24 @@ describe("SystemSettingsPage — AI models", () => {
         },
       ],
       providers: [
-        { id: "anthropic", name: "Anthropic", supported: true, enabled: true, key_configured: true, listing: "live", message: "" },
-        { id: "openai", name: "OpenAI", supported: true, enabled: true, key_configured: true, listing: "live", message: "" },
+        {
+          id: "anthropic",
+          name: "Anthropic",
+          supported: true,
+          enabled: true,
+          key_configured: true,
+          listing: "live",
+          message: "",
+        },
+        {
+          id: "openai",
+          name: "OpenAI",
+          supported: true,
+          enabled: true,
+          key_configured: true,
+          listing: "live",
+          message: "",
+        },
       ],
       models: [
         model("claude-sonnet-5", "anthropic", ["reasoning"]),
@@ -504,7 +595,11 @@ describe("SystemSettingsPage — AI models", () => {
   });
 
   it("switching the provider moves the model to that provider's pick and saves both", async () => {
-    api.saveIntegration.mockResolvedValue({ integration: ai, applied: {}, message: "저장했습니다. 바로 적용되었습니다." });
+    api.saveIntegration.mockResolvedValue({
+      integration: ai,
+      applied: {},
+      message: "저장했습니다. 바로 적용되었습니다.",
+    });
     renderPage("/settings?item=ai");
     const d = await screen.findByRole("form", { name: "AI 사용·모델 선택" });
     await within(d).findByRole("region", { name: "현재 사용 중인 모델" });
@@ -523,7 +618,11 @@ describe("SystemSettingsPage — AI models", () => {
   });
 
   it("shows the configured model per purpose and saves a model picked from the list", async () => {
-    api.saveIntegration.mockResolvedValue({ integration: ai, applied: { "ai.reasoning_model": "live" }, message: "저장했습니다. 바로 적용되었습니다." });
+    api.saveIntegration.mockResolvedValue({
+      integration: ai,
+      applied: { "ai.reasoning_model": "live" },
+      message: "저장했습니다. 바로 적용되었습니다.",
+    });
     renderPage("/settings?item=ai");
     const d = await screen.findByRole("form", { name: "AI 사용·모델 선택" });
     const summary = await within(d).findByRole("region", { name: "현재 사용 중인 모델" });
@@ -552,7 +651,9 @@ describe("SystemSettingsPage — AI models", () => {
     );
     await userEvent.click(within(summary).getByRole("button", { name: /모델 목록 새로고침/ }));
     expect(
-      await within(summary).findByText("모델 정보를 불러오지 못했습니다: AI 제공사에 연결하지 못했어요: 제공사 응답 없음"),
+      await within(summary).findByText(
+        "모델 정보를 불러오지 못했습니다: AI 제공사에 연결하지 못했어요: 제공사 응답 없음",
+      ),
     ).toBeInTheDocument();
     expect(api.aiModels).toHaveBeenLastCalledWith(true);
   });
@@ -607,7 +708,12 @@ describe("payment provider cards", () => {
     description: "카드를 등록해 빌링키를 발급받고 매 주기 자동으로 결제합니다.",
     note: "연결 테스트는 조회만 하며 결제는 일어나지 않습니다.",
     fields: [
-      field({ key: "toss_payments.card_secret_key", label: "시크릿 키", env_var: "TOSS_CARD_SECRET_KEY", secret: { is_set: true, hint: "••••G5Rk" } }),
+      field({
+        key: "toss_payments.card_secret_key",
+        label: "시크릿 키",
+        env_var: "TOSS_CARD_SECRET_KEY",
+        secret: { is_set: true, hint: "••••G5Rk" },
+      }),
     ],
     ...over,
   });

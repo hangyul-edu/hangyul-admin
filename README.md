@@ -9,11 +9,11 @@ served at the **root of its own domain** (`/users`, `/operations`, …).
 
 Hangyul is three repositories that work together:
 
-| Repository | What it is |
-|---|---|
-| [hangyul-learn-app](https://github.com/hangyul-edu/hangyul-learn-app) | The member web app |
-| **hangyul-admin** (this one) | The admin portal |
-| hangyul-api | The backend API both apps call; it owns admin roles, scopes and the audit log (`docs/admin-portal.md` there) |
+| Repository                                                            | What it is                                                                                                   |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| [hangyul-learn-app](https://github.com/hangyul-edu/hangyul-learn-app) | The member web app                                                                                           |
+| **hangyul-admin** (this one)                                          | The admin portal                                                                                             |
+| hangyul-api                                                           | The backend API both apps call; it owns admin roles, scopes and the audit log (`docs/admin-portal.md` there) |
 
 ---
 
@@ -39,11 +39,11 @@ Clone it next to `hangyul-api` and `hangyul-learn-app` in the same parent
 folder: the API's tests check this repository's wording catalog and audit
 labels there.
 
-| Variable | Purpose | Default |
-|---|---|---|
-| `VITE_API_BASE_URL` | API base URL. **Leave empty** for local development → the portal calls `/api`, which the dev server proxies. Deployed builds **must** set the API's https URL, e.g. `https://api.talkhangyul.com` (see §5). | *(empty → `/api`)* |
-| `VITE_DEV_BACKEND` | Where the dev server forwards `/api` (dev only). | `http://127.0.0.1:8000` |
-| `VITE_MEMBER_APP_URL` | The member app's address, for the "멤버 앱으로 돌아가기" link on the access-denied screen. Optional. | *(empty → no link)* |
+| Variable              | Purpose                                                                                                                                                                                                     | Default                 |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| `VITE_API_BASE_URL`   | API base URL. **Leave empty** for local development → the portal calls `/api`, which the dev server proxies. Deployed builds **must** set the API's https URL, e.g. `https://api.talkhangyul.com` (see §5). | _(empty → `/api`)_      |
+| `VITE_DEV_BACKEND`    | Where the dev server forwards `/api` (dev only).                                                                                                                                                            | `http://127.0.0.1:8000` |
+| `VITE_MEMBER_APP_URL` | The member app's address, for the "멤버 앱으로 돌아가기" link on the access-denied screen. Optional.                                                                                                        | _(empty → no link)_     |
 
 `VITE_*` values are inlined at build time: change one, rebuild.
 
@@ -88,23 +88,23 @@ is a current address and is never rewritten.
 
 ### Vercel project
 
-| Setting | Value |
-|---|---|
-| Git repository | `hangyul-edu/hangyul-admin` |
-| Root Directory | the repository root |
-| Framework preset | Vite — `vercel.json` sets build `npm run build`, output `dist`, every route → `index.html` (real files such as `/assets/*` are served first), and the `/admin/…` redirects above |
-| Node.js | 20.19+ or 22.12+ (`engines` in `package.json`) |
-| `VITE_API_BASE_URL` | **Required.** The API's https URL, no `/api` suffix, e.g. `https://api.talkhangyul.com`. A Vercel build without an https value fails on purpose: the `/api` default would call the portal's own domain |
-| `VITE_MEMBER_APP_URL` | Optional — the member app's address, e.g. `https://talkhangyul.com` (the access-denied screen links to it) |
-| Domain | the portal's domain, e.g. `admin.talkhangyul.com`; the portal opens at `https://<admin-domain>/` |
+| Setting               | Value                                                                                                                                                                                                  |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Git repository        | `hangyul-edu/hangyul-admin`                                                                                                                                                                            |
+| Root Directory        | the repository root                                                                                                                                                                                    |
+| Framework preset      | Vite — `vercel.json` sets build `npm run build`, output `dist`, every route → `index.html` (real files such as `/assets/*` are served first), and the `/admin/…` redirects above                       |
+| Node.js               | 20.19+ or 22.12+ (`engines` in `package.json`)                                                                                                                                                         |
+| `VITE_API_BASE_URL`   | **Required.** The API's https URL, no `/api` suffix, e.g. `https://api.talkhangyul.com`. A Vercel build without an https value fails on purpose: the `/api` default would call the portal's own domain |
+| `VITE_MEMBER_APP_URL` | Optional — the member app's address, e.g. `https://talkhangyul.com` (the access-denied screen links to it)                                                                                             |
+| Domain                | the portal's domain, e.g. `admin.talkhangyul.com`; the portal opens at `https://<admin-domain>/`                                                                                                       |
 
 `VITE_*` values are inlined at build time: change one, redeploy with the build
 cache cleared.
 
 ### What the API needs to know about the portal
 
-| API setting | Value | Why |
-|---|---|---|
+| API setting         | Value                                                     | Why                                                                                                                                                                                                                                       |
+| ------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ADMIN_WEB_APP_URL` | the portal's origin, e.g. `https://admin.talkhangyul.com` | Allows the portal's cross-origin calls (Bearer token, no cookies). It is environment-only on purpose: the CORS list on the portal's settings page can be edited, and leaving the portal out there would otherwise lock every operator out |
 
 The portal signs in with email and password only, so it needs no social-login

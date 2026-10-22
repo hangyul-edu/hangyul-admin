@@ -85,8 +85,7 @@ function renderPage() {
   );
 }
 
-const detailLinks = () =>
-  screen.queryAllByRole("link", { name: "자세히 보기" }).map((a) => a.getAttribute("href"));
+const detailLinks = () => screen.queryAllByRole("link", { name: "자세히 보기" }).map((a) => a.getAttribute("href"));
 
 beforeEach(() => {
   vi.mocked(learningApi.overview).mockResolvedValue(OVERVIEW);
@@ -106,8 +105,13 @@ describe("LearningOverviewPage drill-down links", () => {
   it("judges a change by the metric's good direction, not by its sign", async () => {
     scopes = ["analytics:read"];
     const change = (metric: string, pp: number) => ({
-      metric: `${metric}@1`, status: "ok" as const, baseline: ratio(metric), current: ratio(metric),
-      absolute_pp: pp, relative_pct: pp * 2, note: null,
+      metric: `${metric}@1`,
+      status: "ok" as const,
+      baseline: ratio(metric),
+      current: ratio(metric),
+      absolute_pp: pp,
+      relative_pct: pp * 2,
+      note: null,
     });
     vi.mocked(learningApi.overview).mockResolvedValue({
       ...OVERVIEW,

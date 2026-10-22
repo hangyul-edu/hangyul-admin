@@ -15,11 +15,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../hooks/toast";
 import { LeagueDetailPage, LeaguesPage } from "./Leagues";
 import { adminApi } from "../api";
-import type {
-  AdminLeagueMember,
-  AdminLeagueSeasonContext,
-  AdminLeagueSummary,
-} from "../api";
+import type { AdminLeagueMember, AdminLeagueSeasonContext, AdminLeagueSummary } from "../api";
 
 vi.mock("../api", async () => {
   const actual = await vi.importActual<typeof import("../api")>("../api");
@@ -83,11 +79,7 @@ function member(overrides: Partial<AdminLeagueMember> = {}): AdminLeagueMember {
   };
 }
 
-function renderList(
-  items: AdminLeagueSummary[],
-  total = items.length,
-  seasons: AdminLeagueSeasonContext[] = [SEASON],
-) {
+function renderList(items: AdminLeagueSummary[], total = items.length, seasons: AdminLeagueSeasonContext[] = [SEASON]) {
   listActiveLeagues.mockResolvedValue({ items, total, page: 1, page_size: 25, seasons });
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
@@ -192,11 +184,7 @@ describe("the active leagues list", () => {
     await user.click(screen.getByText("등급: 전체"));
     await user.click(await screen.findByRole("option", { name: "Golden" }));
 
-    await waitFor(() =>
-      expect(listActiveLeagues).toHaveBeenCalledWith(
-        expect.objectContaining({ tier: "golden" }),
-      ),
-    );
+    await waitFor(() => expect(listActiveLeagues).toHaveBeenCalledWith(expect.objectContaining({ tier: "golden" })));
   });
 
   it("no longer offers a league-name search", () => {
@@ -210,9 +198,7 @@ describe("the active leagues list", () => {
     renderList([]);
 
     expect(await screen.findByText("진행 중인 리그가 없습니다")).toBeInTheDocument();
-    expect(
-      screen.getByText("시즌이 시작되고 참가자가 배정되면 여기에 표시됩니다."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("시즌이 시작되고 참가자가 배정되면 여기에 표시됩니다.")).toBeInTheDocument();
   });
 
   it("distinguishes an empty filter from an empty league table", async () => {
@@ -223,7 +209,11 @@ describe("the active leagues list", () => {
     await screen.findByText("Yellow 리그 1그룹");
 
     listActiveLeagues.mockResolvedValue({
-      items: [], total: 0, page: 1, page_size: 25, seasons: [SEASON],
+      items: [],
+      total: 0,
+      page: 1,
+      page_size: 25,
+      seasons: [SEASON],
     });
     await user.click(screen.getByText("등급: 전체"));
     await user.click(await screen.findByRole("option", { name: "Golden" }));
@@ -338,22 +328,17 @@ describe("the league detail", () => {
   });
 
   it("falls back to the email, then the id, when a name is missing", async () => {
-    renderDetail([
-      member({ user_id: "usr_9", name: null, nickname: null, email: "only@talkhangyul.co.kr" }),
-    ]);
+    renderDetail([member({ user_id: "usr_9", name: null, nickname: null, email: "only@talkhangyul.co.kr" })]);
 
     // Shown once, as the primary label — not repeated on the line below it.
     expect(await screen.findByText("only@talkhangyul.co.kr")).toHaveClass("hgadm-cell-main");
-    expect(screen.queryByText("only@talkhangyul.co.kr", { selector: ".hgadm-truncate" }))
-      .not.toBeInTheDocument();
+    expect(screen.queryByText("only@talkhangyul.co.kr", { selector: ".hgadm-truncate" })).not.toBeInTheDocument();
   });
 
   it("still lists a member whose account has been deleted", async () => {
     // The standing row outlives the account; dropping them would renumber the
     // league and make the ranks disagree with the app.
-    renderDetail([
-      member({ user_id: "usr_gone", name: null, nickname: null, email: null, account_status: null }),
-    ]);
+    renderDetail([member({ user_id: "usr_gone", name: null, nickname: null, email: null, account_status: null })]);
 
     expect(await screen.findByText("(이름 없는 계정)")).toHaveClass("hgadm-cell-main");
     expect(screen.queryByText("usr_gone")).toBeNull();
@@ -387,9 +372,7 @@ describe("the league detail", () => {
     });
     await user.type(screen.getByPlaceholderText("이름·닉네임·이메일 검색"), "김하늘{Enter}");
 
-    await waitFor(() =>
-      expect(getLeague).toHaveBeenCalledWith("2026-W37", "grp-7f3a", { q: "김하늘" }),
-    );
+    await waitFor(() => expect(getLeague).toHaveBeenCalledWith("2026-W37", "grp-7f3a", { q: "김하늘" }));
     expect(await screen.findByText(/1명 표시 \/ 전체 2명/)).toBeInTheDocument();
   });
 });
@@ -436,9 +419,7 @@ describe("the cycle above the list", () => {
     expect(headers).not.toContain("시즌");
     expect(headers).not.toContain("기간");
     // What is left is what actually differs between leagues.
-    expect(headers).toEqual(
-      expect.arrayContaining(["리그", "등급", "참가자", "포인트", "상태"]),
-    );
+    expect(headers).toEqual(expect.arrayContaining(["리그", "등급", "참가자", "포인트", "상태"]));
     // And the period appears once — in the header, not per row.
     expect(document.querySelectorAll(".hgadm-schedule")).toHaveLength(1);
   });
@@ -539,7 +520,10 @@ describe("the promotion and relegation zones", () => {
     // A fifth of three rounds to zero, but at least one moves each way.
     getLeague.mockResolvedValue({
       league: league({
-        participants: 3, tier: "lime", promote_cutoff_rank: 1, demote_cutoff_rank: 3,
+        participants: 3,
+        tier: "lime",
+        promote_cutoff_rank: 1,
+        demote_cutoff_rank: 3,
       }),
       season: SEASON,
       members: [member()],
@@ -572,7 +556,10 @@ describe("the promotion and relegation zones", () => {
     // Golden cannot promote — the only case where a zone is genuinely empty.
     getLeague.mockResolvedValue({
       league: league({
-        tier: "golden", participants: 30, promote_cutoff_rank: 0, demote_cutoff_rank: 25,
+        tier: "golden",
+        participants: 30,
+        promote_cutoff_rank: 0,
+        demote_cutoff_rank: 25,
       }),
       season: SEASON,
       members: [member({ band: "maintain" })],

@@ -25,13 +25,23 @@ export function ReviewStep({
   return (
     <div className="hgbulk">
       <div className="hgins-cta__hint hgadm-mb-12">
-        <FileJson className="hgadm-icon-inline" size={14} strokeWidth={2} aria-hidden /> {state.source} · 아직 저장하지 않았어요
+        <FileJson className="hgadm-icon-inline" size={14} strokeWidth={2} aria-hidden /> {state.source} · 아직 저장하지
+        않았어요
       </div>
       <div className="hgins-facts hgadm-mb-12">
         <Fact label={`전체 ${noun}`} value={report.total} />
         <Fact label="추가할 수 있음" value={report.ready} tone={report.ready ? "good" : undefined} />
-        <Fact label="오류" value={report.invalid} tone={report.invalid ? "bad" : undefined} hint={report.invalid ? "고쳐야 추가돼요" : "없음"} />
-        <Fact label="중복" value={report.duplicates} hint={report.duplicates ? "파일 안이나 이미 등록된 것과 같아요" : "없음"} />
+        <Fact
+          label="오류"
+          value={report.invalid}
+          tone={report.invalid ? "bad" : undefined}
+          hint={report.invalid ? "고쳐야 추가돼요" : "없음"}
+        />
+        <Fact
+          label="중복"
+          value={report.duplicates}
+          hint={report.duplicates ? "파일 안이나 이미 등록된 것과 같아요" : "없음"}
+        />
       </div>
 
       <div className="hgbulk-bar">
@@ -51,14 +61,17 @@ export function ReviewStep({
         </div>
         {report.duplicates > 0 && (
           <label className="hgadm-checkbox">
-            <input type="checkbox" checked={skipDuplicates} onChange={(e) => setSkipDuplicates(e.target.checked)} /> 중복은 건너뛰기
+            <input type="checkbox" checked={skipDuplicates} onChange={(e) => setSkipDuplicates(e.target.checked)} />{" "}
+            중복은 건너뛰기
           </label>
         )}
         {failed.length > 0 && (
           <Button
             size="sm"
             variant="ghost"
-            onClick={() => downloadJson(JSON.stringify(failed, null, 2), `${templateFilename.replace(/\.json$/, "")}-오류.json`)}
+            onClick={() =>
+              downloadJson(JSON.stringify(failed, null, 2), `${templateFilename.replace(/\.json$/, "")}-오류.json`)
+            }
           >
             <Download size={15} strokeWidth={2} aria-hidden />
             오류 {failed.length}건 내려받기
@@ -101,7 +114,8 @@ export function ReviewStep({
       </div>
       {report.invalid > 0 && (
         <p className="hgins-cta__hint hgadm-mt-12">
-          오류가 있는 {report.invalid.toLocaleString()}건은 추가되지 않아요. "오류 내려받기"로 그 줄만 받아 고친 뒤 다시 올리면 돼요.
+          오류가 있는 {report.invalid.toLocaleString()}건은 추가되지 않아요. "오류 내려받기"로 그 줄만 받아 고친 뒤 다시
+          올리면 돼요.
         </p>
       )}
     </div>

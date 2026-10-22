@@ -100,9 +100,12 @@ describe("money (fractional axis)", () => {
     expectWellFormed(scale, 0.75);
     expect(scale.ticks).toEqual([0, 0.25, 0.5, 0.75]);
     expect(scale.decimals).toBe(2);
-    expect(scale.ticks.map((t) => formatTick(t, { decimals: scale.decimals, symbol: "$" }))).toEqual(
-      ["$0.00", "$0.25", "$0.50", "$0.75"],
-    );
+    expect(scale.ticks.map((t) => formatTick(t, { decimals: scale.decimals, symbol: "$" }))).toEqual([
+      "$0.00",
+      "$0.25",
+      "$0.50",
+      "$0.75",
+    ]);
   });
 
   it("has no drift in a tick built from 2.5 × 0.1", () => {

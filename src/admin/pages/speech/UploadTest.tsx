@@ -217,7 +217,9 @@ function UploadResult({ result, bytes }: { result: TranscribeResult; bytes: numb
           녹음에서 말소리를 찾지 못했습니다. 마이크 입력 장치와 음량을 확인하세요.
         </Notice>
       ) : (
-        <blockquote className="hgadm-speech__quote">{result.text || <span className="hgadm-muted">(빈 결과)</span>}</blockquote>
+        <blockquote className="hgadm-speech__quote">
+          {result.text || <span className="hgadm-muted">(빈 결과)</span>}
+        </blockquote>
       )}
       <Facts
         label="인식 결과 정보"
@@ -225,7 +227,9 @@ function UploadResult({ result, bytes }: { result: TranscribeResult; bytes: numb
           [
             "인식기",
             <>
-              <Badge tone={result.provider === "mock" ? "danger" : "success"} dot>{providerLabel(result.provider)}</Badge>
+              <Badge tone={result.provider === "mock" ? "danger" : "success"} dot>
+                {providerLabel(result.provider)}
+              </Badge>
               {result.model && <span className="hgadm-cell-mono">{result.model}</span>}
             </>,
           ],

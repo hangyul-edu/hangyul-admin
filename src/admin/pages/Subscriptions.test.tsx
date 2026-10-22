@@ -97,7 +97,14 @@ describe("구독 현황", () => {
           provider: "naver_pay",
           cancel_at_period_end: true,
         }),
-        row({ subscription_id: "sub_3", user_email: null, plan_id: "plan_unknown", provider: null, status: "expired", cancel_at_period_end: true }),
+        row({
+          subscription_id: "sub_3",
+          user_email: null,
+          plan_id: "plan_unknown",
+          provider: null,
+          status: "expired",
+          cancel_at_period_end: true,
+        }),
       ]),
     );
     renderPage();
@@ -125,7 +132,13 @@ describe("구독 현황", () => {
     const user = userEvent.setup();
     renderPage("/subscriptions?status=canceling");
     await screen.findByText("member@talkhangyul.co.kr");
-    expect(listSubscriptions).toHaveBeenLastCalledWith({ q: undefined, status: "canceling", plan_id: undefined, page: 1, page_size: 25 });
+    expect(listSubscriptions).toHaveBeenLastCalledWith({
+      q: undefined,
+      status: "canceling",
+      plan_id: undefined,
+      page: 1,
+      page_size: 25,
+    });
 
     await user.click(screen.getByRole("button", { name: "상태" }));
     const options = screen.getAllByRole("option").map((o) => o.textContent);
@@ -146,10 +159,16 @@ describe("구독 현황", () => {
     );
 
     await user.click(screen.getByRole("button", { name: "요금제" }));
-    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["요금제: 전체", "프리미엄 월간", "구 요금제 (이전 요금제)"]);
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
+      "요금제: 전체",
+      "프리미엄 월간",
+      "구 요금제 (이전 요금제)",
+    ]);
     await user.click(screen.getByRole("option", { name: "구 요금제 (이전 요금제)" }));
     await waitFor(() =>
-      expect(listSubscriptions).toHaveBeenLastCalledWith(expect.objectContaining({ status: "grace_period", plan_id: "plan_old" })),
+      expect(listSubscriptions).toHaveBeenLastCalledWith(
+        expect.objectContaining({ status: "grace_period", plan_id: "plan_old" }),
+      ),
     );
   });
 

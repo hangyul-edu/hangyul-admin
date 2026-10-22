@@ -62,52 +62,54 @@ export const StreamVideo = forwardRef<HTMLVideoElement, StreamVideoProps>(functi
     }
     let destroyed = false;
     let detach: (() => void) | undefined;
-    import("hls.js").then(({ default: Hls }) => {
-      if (destroyed) return;
-      if (!Hls.isSupported()) {
-        // No MSE (iOS Safari): the browser's own HLS player.
-        video.src = src;
-        return;
-      }
-      const hls = new Hls();
-      hlsActiveRef.current = true;
-      let networkRetried = false;
-      let mediaRetried = false;
-      // A segment arriving again means the last blip is over: the next one
-      // gets its own retry instead of going straight to a new URL.
-      hls.on(Hls.Events.FRAG_LOADED, () => {
-        networkRetried = false;
-      });
-      hls.on(Hls.Events.ERROR, (_event, data) => {
-        if (!data.fatal) return;
-        const status = data.response?.code;
-        const expired = status === 401 || status === 403;
-        if (data.type === Hls.ErrorTypes.NETWORK_ERROR && !expired && !networkRetried) {
-          networkRetried = true;
-          hls.startLoad();
+    import("hls.js")
+      .then(({ default: Hls }) => {
+        if (destroyed) return;
+        if (!Hls.isSupported()) {
+          // No MSE (iOS Safari): the browser's own HLS player.
+          video.src = src;
           return;
         }
-        if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !mediaRetried) {
-          mediaRetried = true;
-          hls.recoverMediaError();
-          return;
-        }
-        hls.destroy();
-        hlsActiveRef.current = false;
-        detach = undefined;
-        onStreamErrorRef.current?.();
+        const hls = new Hls();
+        hlsActiveRef.current = true;
+        let networkRetried = false;
+        let mediaRetried = false;
+        // A segment arriving again means the last blip is over: the next one
+        // gets its own retry instead of going straight to a new URL.
+        hls.on(Hls.Events.FRAG_LOADED, () => {
+          networkRetried = false;
+        });
+        hls.on(Hls.Events.ERROR, (_event, data) => {
+          if (!data.fatal) return;
+          const status = data.response?.code;
+          const expired = status === 401 || status === 403;
+          if (data.type === Hls.ErrorTypes.NETWORK_ERROR && !expired && !networkRetried) {
+            networkRetried = true;
+            hls.startLoad();
+            return;
+          }
+          if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !mediaRetried) {
+            mediaRetried = true;
+            hls.recoverMediaError();
+            return;
+          }
+          hls.destroy();
+          hlsActiveRef.current = false;
+          detach = undefined;
+          onStreamErrorRef.current?.();
+        });
+        hls.loadSource(src);
+        hls.attachMedia(video);
+        detach = () => {
+          hls.destroy();
+          hlsActiveRef.current = false;
+        };
+      })
+      .catch(() => {
+        // The player chunk failed to load (offline, or a deploy replaced it):
+        // let the owner retry rather than leave a blank player.
+        if (!destroyed) onStreamErrorRef.current?.();
       });
-      hls.loadSource(src);
-      hls.attachMedia(video);
-      detach = () => {
-        hls.destroy();
-        hlsActiveRef.current = false;
-      };
-    }).catch(() => {
-      // The player chunk failed to load (offline, or a deploy replaced it):
-      // let the owner retry rather than leave a blank player.
-      if (!destroyed) onStreamErrorRef.current?.();
-    });
     return () => {
       destroyed = true;
       detach?.();

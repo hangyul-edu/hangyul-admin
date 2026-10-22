@@ -478,7 +478,7 @@ interface AdminMemberLookupPage {
  * put them, because every league in their tier is full and fewer than five are
  * waiting to open another. Nothing the member does changes that.
  */
-type AdminUnassignedState ="DORMANT" | "WAITING_FOR_ALLOCATION";
+type AdminUnassignedState = "DORMANT" | "WAITING_FOR_ALLOCATION";
 
 /** One member with no league this week. */
 export interface AdminUnassignedMember {
@@ -1132,8 +1132,8 @@ interface DailyReminderSettings {
 type Query = Record<string, string | number | boolean | undefined | null>;
 
 /* ---- Settings page (/admin/system-settings) ---- */
-type SettingSource ="admin" | "env" | "default" | "unreadable";
-type IntegrationStatus ="active" | "incomplete" | "off" | "not_configured" | "settings";
+type SettingSource = "admin" | "env" | "default" | "unreadable";
+type IntegrationStatus = "active" | "incomplete" | "off" | "not_configured" | "settings";
 type SettingFieldKind =
   | "secret"
   | "multiline_secret"
@@ -1288,10 +1288,8 @@ export const adminApi = {
     http.get<MonthlyRevenueResponse>("/admin/metrics/monthly-revenue", { months }),
 
   // Users
-  listUsers: (params: UserListParams) =>
-    http.get<Page<AdminUserSummary>>("/admin/users", params as Query),
-  userDetail: (userId: string) =>
-    http.get<AdminUserDetail>(`/admin/users/${userId}`),
+  listUsers: (params: UserListParams) => http.get<Page<AdminUserSummary>>("/admin/users", params as Query),
+  userDetail: (userId: string) => http.get<AdminUserDetail>(`/admin/users/${userId}`),
   updateUser: (
     userId: string,
     body: {
@@ -1319,16 +1317,12 @@ export const adminApi = {
   revokeAdmin: (userId: string) => http.del<void>(`/admin/admins/${userId}`),
 
   // Audit
-  listAuditLogs: (params: Query) =>
-    http.get<Page<AuditLogEntry>>("/admin/audit-logs", params),
+  listAuditLogs: (params: Query) => http.get<Page<AuditLogEntry>>("/admin/audit-logs", params),
 
   // Leagues
-  listActiveLeagues: (params: Query) =>
-    http.get<AdminLeaguesPage>("/admin/leagues", params),
-  lookupMemberLeague: (params: Query) =>
-    http.get<AdminMemberLookupPage>("/admin/leagues/member-lookup", params),
-  listUnassignedMembers: (params: Query) =>
-    http.get<AdminUnassignedMembersPage>("/admin/leagues/unassigned", params),
+  listActiveLeagues: (params: Query) => http.get<AdminLeaguesPage>("/admin/leagues", params),
+  lookupMemberLeague: (params: Query) => http.get<AdminMemberLookupPage>("/admin/leagues/member-lookup", params),
+  listUnassignedMembers: (params: Query) => http.get<AdminUnassignedMembersPage>("/admin/leagues/unassigned", params),
   getLeague: (seasonId: string, groupId: string, params?: Query) =>
     http.get<AdminLeagueDetail>(
       `/admin/leagues/${encodeURIComponent(seasonId)}/${encodeURIComponent(groupId)}`,
@@ -1336,62 +1330,35 @@ export const adminApi = {
     ),
 
   // Commerce
-  listSubscriptions: (params: Query) =>
-    http.get<Page<AdminSubscriptionRow>>("/admin/commerce/subscriptions", params),
-  listInvoices: (params: Query) =>
-    http.get<Page<AdminInvoiceRow>>("/admin/commerce/invoices", params),
-  listPayments: (params: Query) =>
-    http.get<Page<AdminPaymentRow>>("/admin/commerce/payments", params),
+  listSubscriptions: (params: Query) => http.get<Page<AdminSubscriptionRow>>("/admin/commerce/subscriptions", params),
+  listInvoices: (params: Query) => http.get<Page<AdminInvoiceRow>>("/admin/commerce/invoices", params),
+  listPayments: (params: Query) => http.get<Page<AdminPaymentRow>>("/admin/commerce/payments", params),
   refundPayment: (paymentId: string, body: AdminRefundRequest) =>
-    http.post<AdminRefundResult>(
-      `/admin/commerce/payments/${encodeURIComponent(paymentId)}/refund`,
-      body,
-    ),
+    http.post<AdminRefundResult>(`/admin/commerce/payments/${encodeURIComponent(paymentId)}/refund`, body),
   invoiceRetryEligibility: (invoiceId: string) =>
-    http.get<AdminRetryEligibility>(
-      `/admin/commerce/invoices/${encodeURIComponent(invoiceId)}/retry-eligibility`,
-    ),
+    http.get<AdminRetryEligibility>(`/admin/commerce/invoices/${encodeURIComponent(invoiceId)}/retry-eligibility`),
   retryInvoice: (invoiceId: string) =>
     http.post<AdminRetryResult>(`/admin/commerce/invoices/${encodeURIComponent(invoiceId)}/retry`, {}),
 
   // Plans
   /** The monthly and yearly plans, then older plans still renewing. */
-  listPlans: () =>
-    http.get<PlanList>("/admin/subscriptions/plans"),
-  updatePlan: (planId: string, body: PlanUpdate) =>
-    http.patch<Plan>(`/admin/subscriptions/plans/${planId}`, body),
+  listPlans: () => http.get<PlanList>("/admin/subscriptions/plans"),
+  updatePlan: (planId: string, body: PlanUpdate) => http.patch<Plan>(`/admin/subscriptions/plans/${planId}`, body),
 
   // Coupons
   listCouponBatches: (params: Query) =>
-    http.get<{ items: CouponBatch[]; total: number; limit: number; offset: number }>(
-      "/admin/coupons/batches",
-      params,
-    ),
-  generateCouponBatch: (body: {
-    name: string;
-    duration_days: number;
-    quantity: number;
-    valid_until?: string | null;
-  }) =>
-    http.post<{ batch: CouponBatch; generated: number; sample_codes: string[] }>(
-      "/admin/coupons/batches",
-      body,
-    ),
-  revokeCouponBatch: (batchId: string) =>
-    http.post<CouponBatch>(`/admin/coupons/batches/${batchId}/revoke`),
+    http.get<{ items: CouponBatch[]; total: number; limit: number; offset: number }>("/admin/coupons/batches", params),
+  generateCouponBatch: (body: { name: string; duration_days: number; quantity: number; valid_until?: string | null }) =>
+    http.post<{ batch: CouponBatch; generated: number; sample_codes: string[] }>("/admin/coupons/batches", body),
+  revokeCouponBatch: (batchId: string) => http.post<CouponBatch>(`/admin/coupons/batches/${batchId}/revoke`),
   searchCoupons: (params: Query) =>
-    http.get<{ items: CouponRow[]; total: number; limit: number; offset: number }>(
-      "/admin/coupons",
-      params,
-    ),
-  revokeCoupon: (couponId: string) =>
-    http.post<CouponRow>(`/admin/coupons/${couponId}/revoke`),
+    http.get<{ items: CouponRow[]; total: number; limit: number; offset: number }>("/admin/coupons", params),
+  revokeCoupon: (couponId: string) => http.post<CouponRow>(`/admin/coupons/${couponId}/revoke`),
 
   // Banners — served at /admin/home-cards: ad blockers block request URLs
   // that say "banner".
   listBanners: () => http.get<{ items: AdminBanner[] }>("/admin/home-cards"),
-  createBanner: (body: Partial<AdminBanner>) =>
-    http.post<AdminBanner>("/admin/home-cards", body),
+  createBanner: (body: Partial<AdminBanner>) => http.post<AdminBanner>("/admin/home-cards", body),
   updateBanner: (bannerId: string, body: Partial<AdminBanner>) =>
     http.patch<AdminBanner>(`/admin/home-cards/${bannerId}`, body),
   reorderBanners: (bannerIds: string[]) =>
@@ -1404,15 +1371,11 @@ export const adminApi = {
   uploadMedia: (file: File) => {
     const form = new FormData();
     form.append("file", file);
-    return http.upload<{ key: string; url: string; bytes: number }>(
-      "/admin/media",
-      form,
-    );
+    return http.upload<{ key: string; url: string; bytes: number }>("/admin/media", form);
   },
 
   // Courses / lectures
-  listCourses: (trackId?: string) =>
-    http.get<{ items: AdminCourse[] }>("/admin/courses", { track_id: trackId }),
+  listCourses: (trackId?: string) => http.get<{ items: AdminCourse[] }>("/admin/courses", { track_id: trackId }),
   // A new course goes to the end of its track; order is changed by reordering.
   createCourse: (body: AdminCourseWrite & { track_id: string; title: string }) =>
     http.post<AdminCourse>("/admin/courses", body),
@@ -1427,15 +1390,13 @@ export const adminApi = {
   reorderSeriesLectures: (seriesId: string, lectureIds: string[]) =>
     http.post<{ items: AdminLecture[] }>(`/admin/series/${seriesId}/lectures/reorder`, { lecture_ids: lectureIds }),
   // Series: a course's rows of lessons, each with its own thumbnail.
-  listSeries: (courseId: string) =>
-    http.get<{ items: AdminSeries[] }>(`/admin/courses/${courseId}/series`),
+  listSeries: (courseId: string) => http.get<{ items: AdminSeries[] }>(`/admin/courses/${courseId}/series`),
   createSeries: (courseId: string, body: AdminSeriesWrite & { title: string }) =>
     http.post<AdminSeries>(`/admin/courses/${courseId}/series`, body),
   updateSeries: (seriesId: string, body: AdminSeriesWrite) =>
     http.patch<AdminSeries>(`/admin/series/${seriesId}`, body),
   deleteSeries: (seriesId: string) => http.del<void>(`/admin/series/${seriesId}`),
-  listLectures: (params: Query) =>
-    http.get<Page<AdminLecture>>("/admin/lectures", params),
+  listLectures: (params: Query) => http.get<Page<AdminLecture>>("/admin/lectures", params),
   // A lecture is always a video and its length is read from the video, so
   // neither kind nor duration is ever sent (the server refuses both). Its
   // course and track come from the series it is filed under.
@@ -1443,11 +1404,9 @@ export const adminApi = {
     http.post<AdminLecture>("/admin/lectures", body),
   updateLecture: (lectureId: string, body: AdminLectureFields) =>
     http.patch<AdminLecture>(`/admin/lectures/${lectureId}`, body),
-  deleteLecture: (lectureId: string) =>
-    http.del<void>(`/admin/lectures/${lectureId}`),
+  deleteLecture: (lectureId: string) => http.del<void>(`/admin/lectures/${lectureId}`),
   // Checkpoints: where the player pauses for a conversation / TOPIK modal.
-  listCheckpoints: (lectureId: string) =>
-    http.get<AdminCheckpointList>(`/admin/lectures/${lectureId}/checkpoints`),
+  listCheckpoints: (lectureId: string) => http.get<AdminCheckpointList>(`/admin/lectures/${lectureId}/checkpoints`),
   createCheckpoint: (lectureId: string, body: AdminCheckpointWrite) =>
     http.post<AdminCheckpoint>(`/admin/lectures/${lectureId}/checkpoints`, body),
   replaceCheckpoint: (lectureId: string, checkpointId: string, body: AdminCheckpointWrite) =>
@@ -1455,9 +1414,7 @@ export const adminApi = {
   deleteCheckpoint: (lectureId: string, checkpointId: string) =>
     http.del<void>(`/admin/lectures/${lectureId}/checkpoints/${checkpointId}`),
   listLectureVideos: (lectureId: string) =>
-    http.get<{ lecture_id: string; items: AdminLectureVideo[] }>(
-      `/admin/lectures/${lectureId}/videos`,
-    ),
+    http.get<{ lecture_id: string; items: AdminLectureVideo[] }>(`/admin/lectures/${lectureId}/videos`),
   // Provision a direct (browser → Cloudflare) resumable upload session. The
   // backend returns a one-time upload URL; our Cloudflare token never leaves it.
   createVideoUploadSession: (
@@ -1469,11 +1426,7 @@ export const adminApi = {
       /** Length the browser read from the file; the provider's measurement replaces it. */
       duration_seconds?: number;
     },
-  ) =>
-    http.post<UploadSession>(
-      `/admin/lectures/${lectureId}/video/upload-session`,
-      body,
-    ),
+  ) => http.post<UploadSession>(`/admin/lectures/${lectureId}/video/upload-session`, body),
   /** Send the file for an `api`-protocol session (the offline provider). */
   sendOfflineVideoFile: (videoId: string, file: File) => {
     const form = new FormData();
@@ -1485,14 +1438,11 @@ export const adminApi = {
     http.get<{ video_id: string; url: string; duration_seconds: number; expires_at: string }>(
       `/admin/lectures/${lectureId}/video/playback`,
     ),
-  refreshLectureVideo: (videoId: string) =>
-    http.post<AdminLectureVideo>(`/admin/lectures/videos/${videoId}/refresh`),
-  deleteLectureVideo: (videoId: string) =>
-    http.del<void>(`/admin/lectures/videos/${videoId}`),
+  refreshLectureVideo: (videoId: string) => http.post<AdminLectureVideo>(`/admin/lectures/videos/${videoId}/refresh`),
+  deleteLectureVideo: (videoId: string) => http.del<void>(`/admin/lectures/videos/${videoId}`),
 
   // Sentences
-  listSentences: (params: Query) =>
-    http.get<Page<AdminSentence>>("/admin/sentences", params),
+  listSentences: (params: Query) => http.get<Page<AdminSentence>>("/admin/sentences", params),
   /** `labels`: Korean names of the topics the curriculum defines; others show as their code. */
   sentenceTopics: () => http.get<{ topics: string[]; labels?: Record<string, string> }>("/admin/sentences/topics"),
   createSentence: (body: Partial<AdminSentence> & { korean: string; translation: string }) =>
@@ -1506,17 +1456,12 @@ export const adminApi = {
     http.post<BulkCheckResult>("/admin/sentences/batch/check", { items }),
   updateSentence: (sentenceId: string, body: Partial<AdminSentence>) =>
     http.patch<AdminSentence>(`/admin/sentences/${sentenceId}`, body),
-  deleteSentence: (sentenceId: string) =>
-    http.del<void>(`/admin/sentences/${sentenceId}`),
+  deleteSentence: (sentenceId: string) => http.del<void>(`/admin/sentences/${sentenceId}`),
 
   // Quizzes
   listQuizzes: (params: Query) =>
-    http.get<{ items: AdminQuiz[]; total: number; limit: number; offset: number }>(
-      "/admin/quizzes",
-      params,
-    ),
-  createQuiz: (body: Record<string, unknown>) =>
-    http.post<AdminQuiz>("/admin/quizzes", body),
+    http.get<{ items: AdminQuiz[]; total: number; limit: number; offset: number }>("/admin/quizzes", params),
+  createQuiz: (body: Record<string, unknown>) => http.post<AdminQuiz>("/admin/quizzes", body),
   createQuizzesBatch: (items: Record<string, unknown>[]) =>
     http.post<{ created: number; items: AdminQuiz[] }>("/admin/quizzes/batch", {
       items,
@@ -1524,8 +1469,7 @@ export const adminApi = {
   /** Per-row check of an upload; saves nothing. */
   checkQuizzesBatch: (items: Record<string, unknown>[]) =>
     http.post<BulkCheckResult>("/admin/quizzes/batch/check", { items }),
-  replaceQuiz: (quizId: string, body: Record<string, unknown>) =>
-    http.put<AdminQuiz>(`/admin/quizzes/${quizId}`, body),
+  replaceQuiz: (quizId: string, body: Record<string, unknown>) => http.put<AdminQuiz>(`/admin/quizzes/${quizId}`, body),
   /** A listening question's MP3 (what members hear); `durationMs` as the browser measured it. */
   // The server checks the file is a decodable MP3 and sets the audio length
   // from the decoded audio; a rejected file comes back as a 422 message.
@@ -1537,37 +1481,29 @@ export const adminApi = {
   deleteQuiz: (quizId: string) => http.del<void>(`/admin/quizzes/${quizId}`),
 
   // Content cleanup (super-admin only; destructive bulk reset)
-  previewSentenceCleanup: () =>
-    http.get<SentenceCleanupCounts>("/admin/content/sentences/cleanup-preview"),
+  previewSentenceCleanup: () => http.get<SentenceCleanupCounts>("/admin/content/sentences/cleanup-preview"),
   clearSentences: () =>
     http.del<{ success: boolean; deleted: SentenceCleanupCounts }>("/admin/content/sentences", {
       body: { confirmation: "DELETE_ALL_SENTENCES" },
     }),
-  previewTopikCleanup: () =>
-    http.get<TopikCleanupCounts>("/admin/content/topik-questions/cleanup-preview"),
+  previewTopikCleanup: () => http.get<TopikCleanupCounts>("/admin/content/topik-questions/cleanup-preview"),
   clearTopik: () =>
     http.del<{ success: boolean; deleted: TopikCleanupCounts }>("/admin/content/topik-questions", {
       body: { confirmation: "DELETE_ALL_TOPIK_QUESTIONS" },
     }),
 
   // Generated content
-  listGenerated: (params: Query) =>
-    http.get<Page<GeneratedSummary>>("/admin/generated-content", params),
-  getGenerated: (contentId: string) =>
-    http.get<GeneratedDetail>(`/admin/generated-content/${contentId}`),
-  reviewGenerated: (
-    contentId: string,
-    body: { review_status: "approved" | "rejected" | "pending"; note?: string },
-  ) => http.post<GeneratedDetail>(`/admin/generated-content/${contentId}/review`, body),
-  deleteGenerated: (contentId: string) =>
-    http.del<void>(`/admin/generated-content/${contentId}`),
+  listGenerated: (params: Query) => http.get<Page<GeneratedSummary>>("/admin/generated-content", params),
+  getGenerated: (contentId: string) => http.get<GeneratedDetail>(`/admin/generated-content/${contentId}`),
+  reviewGenerated: (contentId: string, body: { review_status: "approved" | "rejected" | "pending"; note?: string }) =>
+    http.post<GeneratedDetail>(`/admin/generated-content/${contentId}/review`, body),
+  deleteGenerated: (contentId: string) => http.del<void>(`/admin/generated-content/${contentId}`),
 
   // Support
   listFaqs: () => http.get<{ items: AdminFaq[] }>("/admin/support/faqs"),
   createFaq: (body: AdminFaqBody & { category: string; translations: FaqTranslation[] }) =>
     http.post<AdminFaq>("/admin/support/faqs", body),
-  updateFaq: (faqId: string, body: AdminFaqBody) =>
-    http.patch<AdminFaq>(`/admin/support/faqs/${faqId}`, body),
+  updateFaq: (faqId: string, body: AdminFaqBody) => http.patch<AdminFaq>(`/admin/support/faqs/${faqId}`, body),
   deleteFaq: (faqId: string) => http.del<void>(`/admin/support/faqs/${faqId}`),
   /** Sets the order of one category's FAQs. */
   reorderFaqs: (category: string, faqIds: string[]) =>
@@ -1578,11 +1514,8 @@ export const adminApi = {
     http.del<AdminFaq>(`/admin/support/faqs/${faqId}/translations/${locale}`),
   listNotices: () => http.get<{ items: AdminNotice[] }>("/admin/support/notices"),
   // A new notice goes to the end of the list; order is changed by reordering.
-  createNotice: (body: {
-    translations: NoticeTranslation[];
-    pinned?: boolean;
-    published?: boolean;
-  }) => http.post<AdminNotice>("/admin/support/notices", body),
+  createNotice: (body: { translations: NoticeTranslation[]; pinned?: boolean; published?: boolean }) =>
+    http.post<AdminNotice>("/admin/support/notices", body),
   updateNotice: (
     noticeId: string,
     body: {
@@ -1591,32 +1524,18 @@ export const adminApi = {
       published?: boolean;
     },
   ) => http.patch<AdminNotice>(`/admin/support/notices/${noticeId}`, body),
-  deleteNotice: (noticeId: string) =>
-    http.del<void>(`/admin/support/notices/${noticeId}`),
+  deleteNotice: (noticeId: string) => http.del<void>(`/admin/support/notices/${noticeId}`),
   deleteNoticeTranslation: (noticeId: string, locale: string) =>
     http.del<AdminNotice>(`/admin/support/notices/${noticeId}/translations/${locale}`),
 
   // Notifications
-  sendMarketingPush: (body: {
-    title: string;
-    body?: string;
-    image_url?: string;
-    deep_link?: string;
-  }) => http.post<{ sent_count: number }>("/admin/notifications/marketing-push", body),
-  sendMarketingNotice: (body: {
-    title: string;
-    body?: string;
-    deep_link?: string;
-    dedup_key?: string;
-  }) => http.post<{ created: number }>("/admin/notifications/marketing-notice", body),
-  sendAnnouncement: (body: {
-    title: string;
-    body?: string;
-    deep_link?: string;
-    dedup_key?: string;
-  }) => http.post<{ created: number }>("/admin/notifications/announcement", body),
-  getDailyReminder: () =>
-    http.get<DailyReminderSettings>("/admin/notifications/daily-reminder"),
+  sendMarketingPush: (body: { title: string; body?: string; image_url?: string; deep_link?: string }) =>
+    http.post<{ sent_count: number }>("/admin/notifications/marketing-push", body),
+  sendMarketingNotice: (body: { title: string; body?: string; deep_link?: string; dedup_key?: string }) =>
+    http.post<{ created: number }>("/admin/notifications/marketing-notice", body),
+  sendAnnouncement: (body: { title: string; body?: string; deep_link?: string; dedup_key?: string }) =>
+    http.post<{ created: number }>("/admin/notifications/announcement", body),
+  getDailyReminder: () => http.get<DailyReminderSettings>("/admin/notifications/daily-reminder"),
   updateDailyReminder: (body: { daily_reminder_time: string }) =>
     http.put<DailyReminderSettings>("/admin/notifications/daily-reminder", body),
 

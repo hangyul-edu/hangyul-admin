@@ -62,9 +62,7 @@ describe("the legend grid", () => {
 describe("fallbacks", () => {
   it("aligns on a fixed term column where subgrid is unsupported", () => {
     // Safari shipped subgrid late; without this the rows still line up.
-    expect(CSS).toMatch(
-      /@supports not \(grid-template-columns: subgrid\)[\s\S]*?grid-template-columns:\s*92px 1fr/,
-    );
+    expect(CSS).toMatch(/@supports not \(grid-template-columns: subgrid\)[\s\S]*?grid-template-columns:\s*92px 1fr/);
   });
 
   it("stacks the badge above its text on a narrow screen", () => {

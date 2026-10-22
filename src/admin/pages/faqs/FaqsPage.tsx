@@ -3,10 +3,27 @@ import { adminApi } from "../../api";
 import type { AdminFaq } from "../../api";
 import { errorMessage } from "../../../lib/http";
 import { useAdminAuth } from "../../auth";
-import { Badge, Button, ConfirmDialog, DataTable, ErrorState, LoadingState, Select, Switch } from "../../components/kit";
+import {
+  Badge,
+  Button,
+  ConfirmDialog,
+  DataTable,
+  ErrorState,
+  LoadingState,
+  Select,
+  Switch,
+} from "../../components/kit";
 import type { Column } from "../../components/kit";
 import { MoveButtons, OrderNumber, useReorder } from "../../components/ordering";
-import { CATEGORIES, CATEGORY_LABEL, LANGUAGE_LABEL, draftFrom, emptyFaqDraft, registered, type FaqDraft } from "./draft";
+import {
+  CATEGORIES,
+  CATEGORY_LABEL,
+  LANGUAGE_LABEL,
+  draftFrom,
+  emptyFaqDraft,
+  registered,
+  type FaqDraft,
+} from "./draft";
 import { FaqEditor } from "./FaqEditor";
 import { FAQS_KEY, useFaqList, useFaqMutations } from "./useFaqs";
 
@@ -131,8 +148,8 @@ export function FaqsPage() {
         <div>
           <h1>FAQ 관리</h1>
           <div className="hgadm-page-head__desc">
-            자주 묻는 질문을 카테고리별로 관리합니다. 초안은 앱에 노출되지 않습니다. 앱에는 카테고리마다 아래 순서대로 보여요 —
-            ↑ / ↓ 로 바꾸면 바로 저장돼요.
+            자주 묻는 질문을 카테고리별로 관리합니다. 초안은 앱에 노출되지 않습니다. 앱에는 카테고리마다 아래 순서대로
+            보여요 — ↑ / ↓ 로 바꾸면 바로 저장돼요.
           </div>
         </div>
         {canWrite && (

@@ -15,9 +15,17 @@ vi.mock("../api", async () => {
 vi.mock("../auth", () => ({
   useAdminAuth: () => ({
     status: "signed-in",
-    me: { user_id: "u", email: "a@b.co", name: "관리자", nickname: "adm",
-          admin_role: "super_admin", scopes: ["content:read", "content:write"] },
-    login: vi.fn(), logout: vi.fn(), can: () => true,
+    me: {
+      user_id: "u",
+      email: "a@b.co",
+      name: "관리자",
+      nickname: "adm",
+      admin_role: "super_admin",
+      scopes: ["content:read", "content:write"],
+    },
+    login: vi.fn(),
+    logout: vi.fn(),
+    can: () => true,
   }),
 }));
 
@@ -34,7 +42,15 @@ function renderPage() {
       <ToastProvider>
         <MemoryRouter initialEntries={["/quizzes"]}>
           <Routes>
-            <Route path="/quizzes" element={<><QuizzesPage /><Loc /></>} />
+            <Route
+              path="/quizzes"
+              element={
+                <>
+                  <QuizzesPage />
+                  <Loc />
+                </>
+              }
+            />
           </Routes>
         </MemoryRouter>
       </ToastProvider>
@@ -51,8 +67,7 @@ async function choose(user: ReturnType<typeof userEvent.setup>, trigger: string,
 }
 
 /** Params of the most recent request — `.at` is outside this project's TS lib. */
-const lastCall = () =>
-  listQuizzes.mock.calls[listQuizzes.mock.calls.length - 1][0] as Record<string, unknown>;
+const lastCall = () => listQuizzes.mock.calls[listQuizzes.mock.calls.length - 1][0] as Record<string, unknown>;
 
 describe("QuizzesPage source filter", () => {
   beforeEach(() => {
@@ -76,9 +91,7 @@ describe("QuizzesPage source filter", () => {
     await choose(user, "출처: 전체", "AI 생성");
 
     // The URL carries the same parameter name the sentence page uses…
-    await waitFor(() =>
-      expect(screen.getByTestId("loc").textContent).toContain("is_ai_generated=true"),
-    );
+    await waitFor(() => expect(screen.getByTestId("loc").textContent).toContain("is_ai_generated=true"));
     // …and it reaches the API as a boolean, not the raw string.
     await waitFor(() => expect(lastCall().is_ai_generated).toBe(true));
   });
@@ -149,17 +162,37 @@ describe("quiz preview", () => {
     listQuizzes.mockResolvedValue({
       items: [
         {
-          quiz_id: "q_x", answer_format: "single_choice", material_kind: "table",
-          topik_section: "reading", topik_question_type: null, is_ai_generated: true,
-          image_url: null, prompt: "표를 보고 고르십시오.", prompt_translation: null,
+          quiz_id: "q_x",
+          answer_format: "single_choice",
+          material_kind: "table",
+          topik_section: "reading",
+          topik_question_type: null,
+          is_ai_generated: true,
+          image_url: null,
+          prompt: "표를 보고 고르십시오.",
+          prompt_translation: null,
           content_html:
             '<table><tr><td>가격</td></tr></table><img src=x onerror="window.__pwned=1"><script>window.__pwned=2</script>',
-          level: 2, correct_choice: "1", choices: [{ key: "1", text: "하나" }, { key: "2", text: "둘" }],
-          blanks: [], hint: null, explanation: null, has_listening_audio: false, audio_duration_ms: 0,
-          answer_max_length: null, answer_min_length: null, scoring_criteria: [], max_score: null,
+          level: 2,
+          correct_choice: "1",
+          choices: [
+            { key: "1", text: "하나" },
+            { key: "2", text: "둘" },
+          ],
+          blanks: [],
+          hint: null,
+          explanation: null,
+          has_listening_audio: false,
+          audio_duration_ms: 0,
+          answer_max_length: null,
+          answer_min_length: null,
+          scoring_criteria: [],
+          max_score: null,
         },
       ],
-      total: 1, limit: 25, offset: 0,
+      total: 1,
+      limit: 25,
+      offset: 0,
     } as never);
     renderPage();
     await userEvent.click(await screen.findByText("표를 보고 고르십시오."));

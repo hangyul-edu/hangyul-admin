@@ -19,9 +19,12 @@ const CORNERS: CropCorner[] = ["nw", "ne", "sw", "se"];
 export function CardImageSizeHint() {
   return (
     <span>
-      권장 크기 <strong>{CARD_RECOMMENDED_PX.width} × {CARD_RECOMMENDED_PX.height}px</strong> (비율{" "}
-      {CARD_ASPECT_LABEL}, 앱 카드 335 × 178.67의 3배). 이 비율이면 잘리는 부분 없이 그대로 보여요.
-      JPEG/PNG/WebP, 최대 5MB.
+      권장 크기{" "}
+      <strong>
+        {CARD_RECOMMENDED_PX.width} × {CARD_RECOMMENDED_PX.height}px
+      </strong>{" "}
+      (비율 {CARD_ASPECT_LABEL}, 앱 카드 335 × 178.67의 3배). 이 비율이면 잘리는 부분 없이 그대로 보여요. JPEG/PNG/WebP,
+      최대 5MB.
     </span>
   );
 }
@@ -201,8 +204,12 @@ export function ImageCropField({
         </button>
 
         <div className="hgadm-crop__meta">
-          <span>올린 이미지 {natural.width} × {natural.height}px</span>
-          <span>앱에 보이는 영역 {shownPx.width} × {shownPx.height}px</span>
+          <span>
+            올린 이미지 {natural.width} × {natural.height}px
+          </span>
+          <span>
+            앱에 보이는 영역 {shownPx.width} × {shownPx.height}px
+          </span>
           {fits ? (
             <span className="hgadm-crop__ok">권장 비율과 같아 그대로 맞아요.</span>
           ) : (

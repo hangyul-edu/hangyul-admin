@@ -109,8 +109,8 @@ export function CheckpointList({
   if (items.length === 0) {
     return (
       <div className="hgadm-cpe__empty">
-        아직 체크포인트가 없어요. 영상을 재생하거나 타임라인을 끌어 원하는 지점으로 이동한 뒤, ‘{copy.add}’를
-        누르고 그 자리에서 {copy.noun}를 바로 쓰면 돼요. 미리 다른 메뉴에서 만들어 둘 필요가 없어요.
+        아직 체크포인트가 없어요. 영상을 재생하거나 타임라인을 끌어 원하는 지점으로 이동한 뒤, ‘{copy.add}’를 누르고 그
+        자리에서 {copy.noun}를 바로 쓰면 돼요. 미리 다른 메뉴에서 만들어 둘 필요가 없어요.
       </div>
     );
   }
@@ -139,7 +139,12 @@ export function CheckpointList({
                 )}
               </span>
             </button>
-            <Button size="sm" variant="secondary" onClick={() => onPreview(c)} aria-label={`${formatPrecise(c.at_second)} 미리보기`}>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => onPreview(c)}
+              aria-label={`${formatPrecise(c.at_second)} 미리보기`}
+            >
               <Play size={12} strokeWidth={2.25} aria-hidden />
               미리보기
             </Button>
@@ -249,7 +254,9 @@ export function DraftPanel({
         {canWrite && (
           <details className="hgadm-cpc__more">
             <summary>기존 {kind === "sentence" ? "문장" : "문제"}에서 불러오기</summary>
-            <p className="hgadm-field__hint">고르면 내용이 위 칸에 복사돼요. 복사본은 이 강의 전용이고, 원본은 그대로예요.</p>
+            <p className="hgadm-field__hint">
+              고르면 내용이 위 칸에 복사돼요. 복사본은 이 강의 전용이고, 원본은 그대로예요.
+            </p>
             <CopyFromCatalog
               kind={kind}
               onSentence={(s) => onChange({ ...draft, sentence: { ...sentenceFormFrom(s) }, linkedId: null })}
@@ -286,7 +293,15 @@ export function DraftPanel({
  * ("83.45"). Applied on Enter or when the field loses focus — the preview
  * jumps there — and Esc puts back the current time.
  */
-function TimeInput({ value, duration, onCommit }: { value: number; duration: number; onCommit: (seconds: number) => void }) {
+function TimeInput({
+  value,
+  duration,
+  onCommit,
+}: {
+  value: number;
+  duration: number;
+  onCommit: (seconds: number) => void;
+}) {
   const [text, setText] = useState(formatPrecise(value));
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {

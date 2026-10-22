@@ -2,13 +2,31 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 import { proficiencyAdminApi } from "../../proficiencyApi";
-import type { CapabilityView, DecisionView, EvidenceItem, GrowthView, ProficiencyDetail, ProficiencyTrack } from "../../proficiencyApi";
+import type {
+  CapabilityView,
+  DecisionView,
+  EvidenceItem,
+  GrowthView,
+  ProficiencyDetail,
+  ProficiencyTrack,
+} from "../../proficiencyApi";
 import { errorMessage } from "../../../lib/http";
 import { useUrlFilters } from "../../lib/urlFilters";
 import { useBackTarget } from "../../lib/navigation";
 import { formatDateTime } from "../../lib/format";
 import { useToast, useToastError } from "../../../hooks/toast";
-import { Badge, Button, DataTable, Dl, ErrorState, Input, LoadingState, Select, Stat, Timestamp } from "../../components/kit";
+import {
+  Badge,
+  Button,
+  DataTable,
+  Dl,
+  ErrorState,
+  Input,
+  LoadingState,
+  Select,
+  Stat,
+  Timestamp,
+} from "../../components/kit";
 import type { BadgeTone, Column } from "../../components/kit";
 import { GrowthCell, STATUS_LABEL, levelText } from "./Proficiency";
 import {
@@ -73,7 +91,10 @@ function mockResultText(result: Record<string, unknown>): string {
   }
   if (result.eligible === true) parts.push("판정 근거로 인정");
   else if (result.eligible === false) {
-    const why = typeof result.eligibility_reason === "string" ? codeLabel(READINESS_REASON_LABEL, result.eligibility_reason) : null;
+    const why =
+      typeof result.eligibility_reason === "string"
+        ? codeLabel(READINESS_REASON_LABEL, result.eligibility_reason)
+        : null;
     parts.push(why ? `판정 근거 아님(${why})` : "판정 근거 아님");
   }
   return parts.join(" · ") || "—";
@@ -131,7 +152,13 @@ export function ProficiencyDetailPage() {
       </div>
       <div className="hgadm-tabs" role="tablist">
         {tabs.map(([key, label]) => (
-          <button key={key} role="tab" aria-selected={tab === key} className={`hgadm-tab ${tab === key ? "active" : ""}`} onClick={() => setTab(key)}>
+          <button
+            key={key}
+            role="tab"
+            aria-selected={tab === key}
+            className={`hgadm-tab ${tab === key ? "active" : ""}`}
+            onClick={() => setTab(key)}
+          >
             {label}
           </button>
         ))}
@@ -140,7 +167,13 @@ export function ProficiencyDetailPage() {
       {tab === "growth" && <GrowthPanel userId={userId} track={track} />}
       {/* Keyed on the track: a page cursor or a picked level belongs to one track. */}
       {tab === "evidence" && (
-        <EvidencePanel key={track} userId={userId} track={track} canCorrect={d.can_correct} canTranscripts={d.can_read_transcripts} />
+        <EvidencePanel
+          key={track}
+          userId={userId}
+          track={track}
+          canCorrect={d.can_correct}
+          canTranscripts={d.can_read_transcripts}
+        />
       )}
       {tab === "history" && <HistoryPanel d={d} track={track} />}
       {tab === "correct" && d.can_correct && <CorrectionPanel key={track} userId={userId} track={track} />}
@@ -166,8 +199,17 @@ function ConversationOverview({ d }: { d: ProficiencyDetail }) {
   const nl = c.next_level;
   const capColumns: Column<CapabilityView>[] = [
     { key: "cap", header: "필수 역량", render: (r) => <div className="hgadm-cell-main">{r.label.ko}</div> },
-    { key: "status", header: "상태", render: (r) => <Badge tone={CAP_STATUS[r.status].tone}>{CAP_STATUS[r.status].text}</Badge> },
-    { key: "ind", header: "독립 확인", numeric: true, render: (r) => `${r.independent_successes}/${r.required_successes}` },
+    {
+      key: "status",
+      header: "상태",
+      render: (r) => <Badge tone={CAP_STATUS[r.status].tone}>{CAP_STATUS[r.status].text}</Badge>,
+    },
+    {
+      key: "ind",
+      header: "독립 확인",
+      numeric: true,
+      render: (r) => `${r.independent_successes}/${r.required_successes}`,
+    },
     { key: "sit", header: "상황", numeric: true, render: (r) => `${r.situations}/${r.required_situations}` },
     { key: "days", header: "학습일", numeric: true, render: (r) => `${r.study_days}/${r.required_study_days}` },
     {
@@ -182,11 +224,17 @@ function ConversationOverview({ d }: { d: ProficiencyDetail }) {
           <span className="hgadm-cell-sub">첫 성공 전</span>
         ),
     },
-    { key: "fail", header: "최근 반대 증거", numeric: true, render: (r) => (r.valid_failures ? <Badge tone="warning">{r.valid_failures}</Badge> : "0") },
+    {
+      key: "fail",
+      header: "최근 반대 증거",
+      numeric: true,
+      render: (r) => (r.valid_failures ? <Badge tone="warning">{r.valid_failures}</Badge> : "0"),
+    },
     {
       key: "missing",
       header: "남은 조건",
-      render: (r) => (r.missing.length ? r.missing.map((m) => MISSING[m] ?? m).join(", ") : <span className="hgadm-cell-sub">—</span>),
+      render: (r) =>
+        r.missing.length ? r.missing.map((m) => MISSING[m] ?? m).join(", ") : <span className="hgadm-cell-sub">—</span>,
     },
   ];
   return (
@@ -195,7 +243,12 @@ function ConversationOverview({ d }: { d: ProficiencyDetail }) {
         <div className="hgadm-card">
           <Dl
             items={[
-              ["상태", <Badge key="s" tone={STATUS_LABEL[c.status].tone}>{STATUS_LABEL[c.status].text}</Badge>],
+              [
+                "상태",
+                <Badge key="s" tone={STATUS_LABEL[c.status].tone}>
+                  {STATUS_LABEL[c.status].text}
+                </Badge>,
+              ],
               ["확인 레벨", levelText("conversation", c.confirmed_level)],
               ["임시 배치", levelText("conversation", c.provisional_level)],
               ["다음 목표", c.at_maximum ? "최고 레벨(유지)" : levelText("conversation", c.target_level)],
@@ -220,7 +273,11 @@ function ConversationOverview({ d }: { d: ProficiencyDetail }) {
         <div className="hgadm-card">
           <h3 className="hgadm-card__title">레벨 {nl.level} 승급 체크리스트</h3>
           <div className="hgadm-grid-2">
-            <Stat label="필수 역량 확인" value={`${nl.coverage.confirmed}/${nl.coverage.total} (${nl.coverage.pct}%)`} sub="통과 확률이 아닌 확인된 역량 비율" />
+            <Stat
+              label="필수 역량 확인"
+              value={`${nl.coverage.confirmed}/${nl.coverage.total} (${nl.coverage.pct}%)`}
+              sub="통과 확률이 아닌 확인된 역량 비율"
+            />
             <Stat
               label="승급 요건 충족"
               value={`${Math.round(nl.checklist.pct)}%`}
@@ -238,11 +295,20 @@ function ConversationOverview({ d }: { d: ProficiencyDetail }) {
                 {nl.integrative ? nl.integrative.result : "미응시"}
               </Badge>{" "}
               종합 평가 (역할극 2개 + 보완 과제)
-              {nl.integrative?.reasons.length ? <span className="hgadm-cell-sub"> · {nl.integrative.reasons.join(", ")}</span> : null}
+              {nl.integrative?.reasons.length ? (
+                <span className="hgadm-cell-sub"> · {nl.integrative.reasons.join(", ")}</span>
+              ) : null}
             </li>
           </ul>
-          <DataTable columns={capColumns} rows={nl.capabilities} rowKey={(r) => r.capability_id} empty="필수 역량이 없습니다." />
-          {nl.unseen_tasks_left === 0 && <p className="hgadm-cell-sub">이 레벨의 미노출 과제를 모두 사용했습니다 — 과제 보강이 필요합니다.</p>}
+          <DataTable
+            columns={capColumns}
+            rows={nl.capabilities}
+            rowKey={(r) => r.capability_id}
+            empty="필수 역량이 없습니다."
+          />
+          {nl.unseen_tasks_left === 0 && (
+            <p className="hgadm-cell-sub">이 레벨의 미노출 과제를 모두 사용했습니다 — 과제 보강이 필요합니다.</p>
+          )}
         </div>
       )}
       <DimensionTrends d={d} />
@@ -255,28 +321,30 @@ function DimensionTrends({ d }: { d: ProficiencyDetail }) {
   return (
     <div className="hgadm-card">
       <h3 className="hgadm-card__title">루브릭 차원 추이 (같은 목표 레벨·루브릭 안에서만 비교)</h3>
-      <div className="hgadm-table-wrap"><table className="hgadm-table">
-        <thead>
-          <tr>
-            <th>목표</th>
-            <th>차원</th>
-            <th>관찰 수</th>
-            <th>점수 (0–4, 오래된 순)</th>
-          </tr>
-        </thead>
-        <tbody>
-          {d.dimension_trends.map((t) => (
-            <tr key={`${t.target_level}-${t.rubric_version}-${t.dimension}`}>
-              <td>
-                레벨 {t.target_level} · {t.rubric_version}
-              </td>
-              <td>{DIMENSION[t.dimension] ?? t.dimension}</td>
-              <td>{t.observations}</td>
-              <td>{t.series.map((p) => `${p.score}${p.trusted ? "" : "*"}`).join(" → ")}</td>
+      <div className="hgadm-table-wrap">
+        <table className="hgadm-table">
+          <thead>
+            <tr>
+              <th>목표</th>
+              <th>차원</th>
+              <th>관찰 수</th>
+              <th>점수 (0–4, 오래된 순)</th>
             </tr>
-          ))}
-        </tbody>
-      </table></div>
+          </thead>
+          <tbody>
+            {d.dimension_trends.map((t) => (
+              <tr key={`${t.target_level}-${t.rubric_version}-${t.dimension}`}>
+                <td>
+                  레벨 {t.target_level} · {t.rubric_version}
+                </td>
+                <td>{DIMENSION[t.dimension] ?? t.dimension}</td>
+                <td>{t.observations}</td>
+                <td>{t.series.map((p) => `${p.score}${p.trusted ? "" : "*"}`).join(" → ")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p className="hgadm-cell-sub">* 신뢰되지 않은 채점(개발용·모의 채점) — 판정에 쓰이지 않습니다.</p>
     </div>
   );
@@ -289,7 +357,12 @@ function TopikOverview({ d }: { d: ProficiencyDetail }) {
       <div className="hgadm-card">
         <Dl
           items={[
-            ["상태", <Badge key="s" tone={STATUS_LABEL[t.status].tone}>{STATUS_LABEL[t.status].text}</Badge>],
+            [
+              "상태",
+              <Badge key="s" tone={STATUS_LABEL[t.status].tone}>
+                {STATUS_LABEL[t.status].text}
+              </Badge>,
+            ],
             ["확인 준비도", levelText("topik", t.confirmed_grade)],
             ["임시 준비도", levelText("topik", t.provisional_grade)],
             ["목표 급수(학습자 선택)", levelText("topik", t.target_grade)],
@@ -305,7 +378,10 @@ function TopikOverview({ d }: { d: ProficiencyDetail }) {
             <h3 className="hgadm-card__title">TOPIK {lv}</h3>
             <Dl
               items={[
-                ["판정", `${STATUS_LABEL[r.status as keyof typeof STATUS_LABEL]?.text ?? r.status}${r.grade != null ? ` · ${r.grade}급` : ""}`],
+                [
+                  "판정",
+                  `${STATUS_LABEL[r.status as keyof typeof STATUS_LABEL]?.text ?? r.status}${r.grade != null ? ` · ${r.grade}급` : ""}`,
+                ],
                 ["근거 범위", codeLabel(READINESS_BASIS_LABEL, r.basis)],
                 ["사유", r.reasons.map((x) => codeLabel(READINESS_REASON_LABEL, x)).join(", ") || "—"],
                 [
@@ -314,7 +390,10 @@ function TopikOverview({ d }: { d: ProficiencyDetail }) {
                     .map(([s, v]) => `${codeLabel(TOPIK_SECTION_LABEL, s)} ${v ?? "—"}`)
                     .join(" · ") || "—",
                 ],
-                ["보완 영역(지도용 진단)", r.weak_sections.map((s) => codeLabel(TOPIK_SECTION_LABEL, s)).join(", ") || "—"],
+                [
+                  "보완 영역(지도용 진단)",
+                  r.weak_sections.map((s) => codeLabel(TOPIK_SECTION_LABEL, s)).join(", ") || "—",
+                ],
               ]}
             />
           </div>
@@ -338,7 +417,8 @@ function CoverageChart({ series }: { series: GrowthView["series"] }) {
   const t1 = new Date(series[series.length - 1].at).getTime();
   // Left gutter for the axis labels, top band for the segment labels.
   const left = 40;
-  const x = (at: string) => (t1 === t0 ? (w + left) / 2 : ((new Date(at).getTime() - t0) / (t1 - t0)) * (w - left - 16) + left);
+  const x = (at: string) =>
+    t1 === t0 ? (w + left) / 2 : ((new Date(at).getTime() - t0) / (t1 - t0)) * (w - left - 16) + left;
   const y = (pct: number) => h - 10 - (pct / 100) * (h - 34);
   // One line per comparable segment (target level + policy). A change of
   // target or policy is a discontinuity, never drawn as a continuous line.
@@ -349,7 +429,12 @@ function CoverageChart({ series }: { series: GrowthView["series"] }) {
     else segments.push([p]);
   }
   return (
-    <svg className="hgadm-prof-chart" viewBox={`0 0 ${w} ${h}`} role="img" aria-label="필수 역량 확인 비율 추이(목표 레벨별 구간)">
+    <svg
+      className="hgadm-prof-chart"
+      viewBox={`0 0 ${w} ${h}`}
+      role="img"
+      aria-label="필수 역량 확인 비율 추이(목표 레벨별 구간)"
+    >
       {[0, 50, 100].map((g) => (
         <g key={g}>
           <line x1={left} x2={w} y1={y(g)} y2={y(g)} className="hgadm-prof-chart__grid" />
@@ -396,13 +481,24 @@ function GrowthPanel({ userId, track }: { userId: string; track: ProficiencyTrac
           <option value="30">30일</option>
           <option value="90">90일</option>
         </Select>
-        <span className="hgadm-cell-sub">레벨은 순서형이라 레벨 숫자의 변화율은 계산하지 않습니다. 강의·문제 수·포인트는 반영하지 않습니다.</span>
+        <span className="hgadm-cell-sub">
+          레벨은 순서형이라 레벨 숫자의 변화율은 계산하지 않습니다. 강의·문제 수·포인트는 반영하지 않습니다.
+        </span>
       </div>
       <div className="hgadm-grid-2">
         <div className="hgadm-card">
           <Stat
             label="필수 역량 확인 비율 변화"
-            value={<GrowthCell growth={{ period_days: g.period_days, status: cc.status, change_pp: cc.change_pp, segmented: cc.segmented }} />}
+            value={
+              <GrowthCell
+                growth={{
+                  period_days: g.period_days,
+                  status: cc.status,
+                  change_pp: cc.change_pp,
+                  segmented: cc.segmented,
+                }}
+              />
+            }
             sub={
               cc.status === "ok"
                 ? `${cc.baseline_pct}% → ${cc.current_pct}% (레벨 ${cc.target_level}, ${cc.policy_version})${cc.weekly_rate_pp != null ? ` · 주당 ${cc.weekly_rate_pp}%p` : ""}`
@@ -421,7 +517,8 @@ function GrowthPanel({ userId, track }: { userId: string; track: ProficiencyTrac
           <ul className="hgadm-prof-list">
             {g.newly_confirmed.map((n) => (
               <li key={n.capability_id}>
-                레벨 {n.level} · {n.label?.ko ?? n.capability_id} <span className="hgadm-cell-sub">{formatDateTime(n.first_confirmed_at)}</span>
+                레벨 {n.level} · {n.label?.ko ?? n.capability_id}{" "}
+                <span className="hgadm-cell-sub">{formatDateTime(n.first_confirmed_at)}</span>
               </li>
             ))}
             {!g.newly_confirmed.length && <li className="hgadm-cell-sub">없음</li>}
@@ -430,38 +527,42 @@ function GrowthPanel({ userId, track }: { userId: string; track: ProficiencyTrac
       </div>
       <div className="hgadm-card">
         <h3 className="hgadm-card__title">비교 가능한 점수 추이</h3>
-        <div className="hgadm-table-wrap"><table className="hgadm-table">
-          <thead>
-            <tr>
-              <th>목표·루브릭·과제 유형</th>
-              <th>관찰 수</th>
-              <th>처음 → 마지막</th>
-              <th>변화</th>
-            </tr>
-          </thead>
-          <tbody>
-            {g.score_trends.map((t) => (
-              <tr key={`${t.target_level}-${t.rubric_version}-${t.task_kind}`}>
-                <td>
-                  레벨 {t.target_level} · {t.rubric_version} · {t.task_kind}
-                </td>
-                <td>{t.observations}</td>
-                <td>
-                  {t.first.toFixed(2)} → {t.last.toFixed(2)}
-                </td>
-                <td>{t.change == null ? "관찰 1회" : t.change.toFixed(2)}</td>
-              </tr>
-            ))}
-            {!g.score_trends.length && (
+        <div className="hgadm-table-wrap">
+          <table className="hgadm-table">
+            <thead>
               <tr>
-                <td colSpan={4} className="hgadm-cell-sub">
-                  기간 안의 신뢰된 채점이 없습니다.
-                </td>
+                <th>목표·루브릭·과제 유형</th>
+                <th>관찰 수</th>
+                <th>처음 → 마지막</th>
+                <th>변화</th>
               </tr>
-            )}
-          </tbody>
-        </table></div>
-        <p className="hgadm-cell-sub">과제 변형끼리 동등화되지 않았으므로 같은 목표 레벨·루브릭·과제 유형 안에서만 비교합니다.</p>
+            </thead>
+            <tbody>
+              {g.score_trends.map((t) => (
+                <tr key={`${t.target_level}-${t.rubric_version}-${t.task_kind}`}>
+                  <td>
+                    레벨 {t.target_level} · {t.rubric_version} · {t.task_kind}
+                  </td>
+                  <td>{t.observations}</td>
+                  <td>
+                    {t.first.toFixed(2)} → {t.last.toFixed(2)}
+                  </td>
+                  <td>{t.change == null ? "관찰 1회" : t.change.toFixed(2)}</td>
+                </tr>
+              ))}
+              {!g.score_trends.length && (
+                <tr>
+                  <td colSpan={4} className="hgadm-cell-sub">
+                    기간 안의 신뢰된 채점이 없습니다.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <p className="hgadm-cell-sub">
+          과제 변형끼리 동등화되지 않았으므로 같은 목표 레벨·루브릭·과제 유형 안에서만 비교합니다.
+        </p>
       </div>
       <div className="hgadm-card">
         <h3 className="hgadm-card__title">기간 내 승급·배치</h3>
@@ -473,7 +574,17 @@ function GrowthPanel({ userId, track }: { userId: string; track: ProficiencyTrac
 
 /* ----------------------------------------------------------- evidence */
 
-function EvidencePanel({ userId, track, canCorrect, canTranscripts }: { userId: string; track: ProficiencyTrack; canCorrect: boolean; canTranscripts: boolean }) {
+function EvidencePanel({
+  userId,
+  track,
+  canCorrect,
+  canTranscripts,
+}: {
+  userId: string;
+  track: ProficiencyTrack;
+  canCorrect: boolean;
+  canTranscripts: boolean;
+}) {
   const qc = useQueryClient();
   const toast = useToast();
   const toastError = useToastError();
@@ -498,46 +609,77 @@ function EvidencePanel({ userId, track, canCorrect, canTranscripts }: { userId: 
   const nextBefore = q.data!.next_before;
   const pager = (before || nextBefore) && (
     <div className="hgadm-toolbar">
-      {before && <Button size="sm" variant="ghost" onClick={() => setBefore(undefined)}>처음으로</Button>}
-      {nextBefore && <Button size="sm" variant="ghost" onClick={() => setBefore(nextBefore)}>이전 기록 더 보기</Button>}
+      {before && (
+        <Button size="sm" variant="ghost" onClick={() => setBefore(undefined)}>
+          처음으로
+        </Button>
+      )}
+      {nextBefore && (
+        <Button size="sm" variant="ghost" onClick={() => setBefore(nextBefore)}>
+          이전 기록 더 보기
+        </Button>
+      )}
     </div>
   );
   if (track === "topik") {
     return (
       <div className="hgadm-card">
-        <div className="hgadm-table-wrap"><table className="hgadm-table">
-          <thead>
-            <tr>
-              <th>시작</th>
-              <th>양식</th>
-              <th>상태</th>
-              <th>결과</th>
-              <th>출처</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.session_id}>
-                <td>{formatDateTime(r.started_at ?? "")}</td>
-                <td>{r.spec_version}</td>
-                <td>{codeLabel(MOCK_STATUS_LABEL, r.status)}</td>
-                <td>{r.result ? mockResultText(r.result) : "—"}</td>
-                <td>맞춤 학습 · 모의평가</td>
+        <div className="hgadm-table-wrap">
+          <table className="hgadm-table">
+            <thead>
+              <tr>
+                <th>시작</th>
+                <th>양식</th>
+                <th>상태</th>
+                <th>결과</th>
+                <th>출처</th>
               </tr>
-            ))}
-          </tbody>
-        </table></div>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.session_id}>
+                  <td>{formatDateTime(r.started_at ?? "")}</td>
+                  <td>{r.spec_version}</td>
+                  <td>{codeLabel(MOCK_STATUS_LABEL, r.status)}</td>
+                  <td>{r.result ? mockResultText(r.result) : "—"}</td>
+                  <td>맞춤 학습 · 모의평가</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         {pager}
       </div>
     );
   }
   const columns: Column<EvidenceItem>[] = [
-    { key: "at", header: "시각(학습자 날짜)", render: (r) => <div>{formatDateTime(r.occurred_at ?? "")}<div className="hgadm-cell-sub">{r.local_date}</div></div> },
-    { key: "cap", header: "역량", render: (r) => <div>{r.capability_label?.ko ?? r.capability_id}<div className="hgadm-cell-sub">레벨 {r.level} · {r.situation_id}</div></div> },
+    {
+      key: "at",
+      header: "시각(학습자 날짜)",
+      render: (r) => (
+        <div>
+          {formatDateTime(r.occurred_at ?? "")}
+          <div className="hgadm-cell-sub">{r.local_date}</div>
+        </div>
+      ),
+    },
+    {
+      key: "cap",
+      header: "역량",
+      render: (r) => (
+        <div>
+          {r.capability_label?.ko ?? r.capability_id}
+          <div className="hgadm-cell-sub">
+            레벨 {r.level} · {r.situation_id}
+          </div>
+        </div>
+      ),
+    },
     {
       key: "outcome",
       header: "결과",
-      render: (r) => `${(r.outcome && OUTCOME[r.outcome]) ?? r.outcome ?? "—"}${r.rating != null ? ` (${r.rating}/4)` : ""}`,
+      render: (r) =>
+        `${(r.outcome && OUTCOME[r.outcome]) ?? r.outcome ?? "—"}${r.rating != null ? ` (${r.rating}/4)` : ""}`,
     },
     {
       key: "counted",
@@ -563,7 +705,11 @@ function EvidencePanel({ userId, track, canCorrect, canTranscripts }: { userId: 
     },
   ];
   if (canTranscripts) {
-    columns.push({ key: "tr", header: "응답 원문", render: (r) => <span className="hgadm-cell-sub">{(r.transcript ?? []).join(" / ")}</span> });
+    columns.push({
+      key: "tr",
+      header: "응답 원문",
+      render: (r) => <span className="hgadm-cell-sub">{(r.transcript ?? []).join(" / ")}</span>,
+    });
   }
   if (canCorrect) {
     columns.push({
@@ -573,7 +719,11 @@ function EvidencePanel({ userId, track, canCorrect, canTranscripts }: { userId: 
         r.invalidated_at ? (
           <span className="hgadm-cell-sub">무효({r.invalidation_reason})</span>
         ) : (
-          <Button size="sm" disabled={reason.trim().length < 10 || invalidate.isPending} onClick={() => r.observation_id && invalidate.mutate(r.observation_id)}>
+          <Button
+            size="sm"
+            disabled={reason.trim().length < 10 || invalidate.isPending}
+            onClick={() => r.observation_id && invalidate.mutate(r.observation_id)}
+          >
             무효 처리
           </Button>
         ),
@@ -583,13 +733,25 @@ function EvidencePanel({ userId, track, canCorrect, canTranscripts }: { userId: 
     <div className="hgadm-card">
       {canCorrect && (
         <div className="hgadm-toolbar">
-          <Input className="hgadm-w-lg" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="무효 처리 사유(10자 이상)" />
+          <Input
+            className="hgadm-w-lg"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            placeholder="무효 처리 사유(10자 이상)"
+          />
           <span className="hgadm-cell-sub">사유는 감사 기록에 남습니다.</span>
         </div>
       )}
-      <DataTable columns={columns} rows={rows} rowKey={(r) => r.observation_id ?? r.session_id} empty="평가 증거가 없습니다." />
+      <DataTable
+        columns={columns}
+        rows={rows}
+        rowKey={(r) => r.observation_id ?? r.session_id}
+        empty="평가 증거가 없습니다."
+      />
       {pager}
-      <p className="hgadm-cell-sub">맞춤 학습 실력 평가의 관찰만 표시됩니다. 강의·체크포인트·연습 활동은 증거로 기록되지 않습니다.</p>
+      <p className="hgadm-cell-sub">
+        맞춤 학습 실력 평가의 관찰만 표시됩니다. 강의·체크포인트·연습 활동은 증거로 기록되지 않습니다.
+      </p>
     </div>
   );
 }
@@ -605,12 +767,27 @@ function DecisionTable({ rows, track }: { rows: DecisionView[]; track: Proficien
       render: (r) => (
         <div>
           {DECISION_KIND[r.kind] ?? r.kind}
-          {!r.applied && r.kind !== "no_change" && <div className="hgadm-cell-sub">미적용({ROLLOUT_MODE[r.rollout_mode] ?? r.rollout_mode})</div>}
+          {!r.applied && r.kind !== "no_change" && (
+            <div className="hgadm-cell-sub">미적용({ROLLOUT_MODE[r.rollout_mode] ?? r.rollout_mode})</div>
+          )}
         </div>
       ),
     },
-    { key: "level", header: "레벨", render: (r) => `${levelText(track, r.from_level)} → ${levelText(track, r.to_level ?? r.from_level)}` },
-    { key: "why", header: "설명", render: (r) => <span>{r.explanation.ko}{r.reason && <div className="hgadm-cell-sub">사유: {r.reason}</div>}</span> },
+    {
+      key: "level",
+      header: "레벨",
+      render: (r) => `${levelText(track, r.from_level)} → ${levelText(track, r.to_level ?? r.from_level)}`,
+    },
+    {
+      key: "why",
+      header: "설명",
+      render: (r) => (
+        <span>
+          {r.explanation.ko}
+          {r.reason && <div className="hgadm-cell-sub">사유: {r.reason}</div>}
+        </span>
+      ),
+    },
     { key: "policy", header: "정책", render: (r) => <span className="hgadm-cell-sub">{r.policy_version}</span> },
     { key: "reward", header: "보상", numeric: true, render: (r) => (r.reward_points ? `+${r.reward_points}` : "—") },
   ];
@@ -628,35 +805,38 @@ function HistoryPanel({ d, track }: { d: ProficiencyDetail; track: ProficiencyTr
       </div>
       <div className="hgadm-card">
         <h3 className="hgadm-card__title">학습 난이도 변경 이력</h3>
-        <div className="hgadm-table-wrap"><table className="hgadm-table">
-          <thead>
-            <tr>
-              <th>시각</th>
-              <th>변경</th>
-              <th>출처</th>
-            </tr>
-          </thead>
-          <tbody>
-            {legacy.map((e, i) => (
-              <tr key={i}>
-                <td>{formatDateTime(e.occurred_at)}</td>
-                <td>
-                  {e.from_level} → {e.to_level}
-                </td>
-                <td>{e.source === "auto_promote" ? <Badge tone="neutral">{e.label.ko}</Badge> : e.label.ko}</td>
-              </tr>
-            ))}
-            {!legacy.length && (
+        <div className="hgadm-table-wrap">
+          <table className="hgadm-table">
+            <thead>
               <tr>
-                <td colSpan={3} className="hgadm-cell-sub">
-                  변경 기록이 없습니다.
-                </td>
+                <th>시각</th>
+                <th>변경</th>
+                <th>출처</th>
               </tr>
-            )}
-          </tbody>
-        </table></div>
+            </thead>
+            <tbody>
+              {legacy.map((e, i) => (
+                <tr key={i}>
+                  <td>{formatDateTime(e.occurred_at)}</td>
+                  <td>
+                    {e.from_level} → {e.to_level}
+                  </td>
+                  <td>{e.source === "auto_promote" ? <Badge tone="neutral">{e.label.ko}</Badge> : e.label.ko}</td>
+                </tr>
+              ))}
+              {!legacy.length && (
+                <tr>
+                  <td colSpan={3} className="hgadm-cell-sub">
+                    변경 기록이 없습니다.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
         <p className="hgadm-cell-sub">
-          &quot;기존 활동 기반 진급(레거시)&quot;은 폐지된 &quot;5문제 정답&quot; 규칙의 기록이며, 확인된 실력 레벨로 인정하지 않습니다.
+          &quot;기존 활동 기반 진급(레거시)&quot;은 폐지된 &quot;5문제 정답&quot; 규칙의 기록이며, 확인된 실력 레벨로
+          인정하지 않습니다.
         </p>
       </div>
     </>
@@ -703,8 +883,8 @@ function CorrectionPanel({ userId, track }: { userId: string; track: Proficiency
   return (
     <div className="hgadm-card">
       <p className="hgadm-cell-sub">
-        정정은 &quot;관리자 정정&quot; 판정으로 기록되며 평가 증거가 아니고 보상도 지급되지 않습니다. 사유와 함께 감사 기록에 남습니다.
-        일반적인 승급에는 관리자 승인이 필요하지 않습니다.
+        정정은 &quot;관리자 정정&quot; 판정으로 기록되며 평가 증거가 아니고 보상도 지급되지 않습니다. 사유와 함께 감사
+        기록에 남습니다. 일반적인 승급에는 관리자 승인이 필요하지 않습니다.
       </p>
       <div className="hgadm-toolbar">
         <Select aria-label="확인 레벨" value={confirmed} onChange={(e) => setConfirmed(e.target.value)}>
@@ -724,7 +904,12 @@ function CorrectionPanel({ userId, track }: { userId: string; track: Proficiency
           ))}
         </Select>
       </div>
-      <Input className="hgadm-w-full" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="사유(10자 이상)" />
+      <Input
+        className="hgadm-w-full"
+        value={reason}
+        onChange={(e) => setReason(e.target.value)}
+        placeholder="사유(10자 이상)"
+      />
       <div className="hgadm-toolbar">
         <Button variant="primary" disabled={!ok || correct.isPending} onClick={() => correct.mutate()}>
           정정 기록

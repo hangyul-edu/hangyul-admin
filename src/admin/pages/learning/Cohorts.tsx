@@ -63,11 +63,29 @@ export function CohortsPage() {
       header: "회원 수",
       numeric: true,
       render: (c) =>
-        c.size === null ? <span className="hgins-nodata" title="5명 미만은 개인을 특정할 수 없도록 숨겨요">숨김</span> : `${c.size.toLocaleString()}명`,
+        c.size === null ? (
+          <span className="hgins-nodata" title="5명 미만은 개인을 특정할 수 없도록 숨겨요">
+            숨김
+          </span>
+        ) : (
+          `${c.size.toLocaleString()}명`
+        ),
     },
-    { key: "d1", header: "다음 날 재방문", render: (c) => <RetentionCell ratio={c.d1} notYet={c.d1_not_yet_eligible} /> },
-    { key: "d7", header: "7일 뒤 재방문", render: (c) => <RetentionCell ratio={c.d7} notYet={c.d7_not_yet_eligible} /> },
-    { key: "d30", header: "30일 뒤 재방문", render: (c) => <RetentionCell ratio={c.d30} notYet={c.d30_not_yet_eligible} /> },
+    {
+      key: "d1",
+      header: "다음 날 재방문",
+      render: (c) => <RetentionCell ratio={c.d1} notYet={c.d1_not_yet_eligible} />,
+    },
+    {
+      key: "d7",
+      header: "7일 뒤 재방문",
+      render: (c) => <RetentionCell ratio={c.d7} notYet={c.d7_not_yet_eligible} />,
+    },
+    {
+      key: "d30",
+      header: "30일 뒤 재방문",
+      render: (c) => <RetentionCell ratio={c.d30} notYet={c.d30_not_yet_eligible} />,
+    },
   ];
 
   return (
@@ -120,9 +138,19 @@ export function CohortsPage() {
               ))}
             </div>
             <div className="hgins-period__custom">
-              <Input type="date" aria-label="시작일" value={start} onChange={(e) => f.patch({ start: e.target.value || null })} />
+              <Input
+                type="date"
+                aria-label="시작일"
+                value={start}
+                onChange={(e) => f.patch({ start: e.target.value || null })}
+              />
               <span aria-hidden>–</span>
-              <Input type="date" aria-label="종료일" value={end} onChange={(e) => f.patch({ end: e.target.value || null })} />
+              <Input
+                type="date"
+                aria-label="종료일"
+                value={end}
+                onChange={(e) => f.patch({ end: e.target.value || null })}
+              />
             </div>
           </div>
         }
@@ -132,7 +160,9 @@ export function CohortsPage() {
         ) : query.isError ? (
           <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />
         ) : !query.data || query.data.cohorts.length === 0 ? (
-          <EmptyHint title="이 기간에 처음 학습을 시작한 회원이 없어요">기간을 넓히거나 다른 기간을 선택해 보세요.</EmptyHint>
+          <EmptyHint title="이 기간에 처음 학습을 시작한 회원이 없어요">
+            기간을 넓히거나 다른 기간을 선택해 보세요.
+          </EmptyHint>
         ) : (
           <>
             <div className="hgadm-toolbar" aria-label="지표 설명">
@@ -141,13 +171,13 @@ export function CohortsPage() {
               <MetricLabel metric="return_retention_d30" />
             </div>
             <DataTable columns={columns} rows={query.data.cohorts} rowKey={(c) => c.cohort} />
-            <p className="hgins-cta__hint hgadm-mt-12">
-              {query.data.definition}
-            </p>
+            <p className="hgins-cta__hint hgadm-mt-12">{query.data.definition}</p>
           </>
         )}
       </Panel>
-      <p className="hgins-cta__hint">시기끼리 비교해도 원인까지 알 수는 없어요. 시기마다 회원 구성과 학습 조건이 다를 수 있어요.</p>
+      <p className="hgins-cta__hint">
+        시기끼리 비교해도 원인까지 알 수는 없어요. 시기마다 회원 구성과 학습 조건이 다를 수 있어요.
+      </p>
     </div>
   );
 }

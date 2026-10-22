@@ -4,7 +4,16 @@ import type { AdminBanner } from "../../api";
 import { errorMessage } from "../../../lib/http";
 import { croppedImageStyle } from "../../../lib/imageCrop";
 import { useAdminAuth } from "../../auth";
-import { Badge, Button, ConfirmDialog, EmptyState, ErrorState, LoadingState, Switch, Thumb } from "../../components/kit";
+import {
+  Badge,
+  Button,
+  ConfirmDialog,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  Switch,
+  Thumb,
+} from "../../components/kit";
 import { MoveButtons, OrderNumber } from "../../components/ordering";
 import { formatDateTime } from "../../lib/format";
 import { BannerEditor } from "./HomeCardEditor";
@@ -106,7 +115,13 @@ export function BannersPage() {
                     index={index}
                     count={all.length}
                     disabled={reorder.saving}
-                    onMove={(dir) => reorder.move(all.map((b) => b.banner_id), banner.banner_id, dir)}
+                    onMove={(dir) =>
+                      reorder.move(
+                        all.map((b) => b.banner_id),
+                        banner.banner_id,
+                        dir,
+                      )
+                    }
                   />
                   <Switch checked={banner.is_active} onChange={() => toggleActive.mutate(banner)} label="노출 여부" />
                   <Button

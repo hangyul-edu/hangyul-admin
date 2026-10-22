@@ -35,8 +35,9 @@ vi.mock("../api", async () => {
 });
 vi.mock("../auth", () => ({ useAdminAuth: () => ({ can: (s: string) => scopes.has(s) }) }));
 
-const { PaymentsPage, parseRefundAmount, refundErrorMessage, retryBlockedMessage, retryErrorMessage } =
-  await import("./Payments");
+const { PaymentsPage, parseRefundAmount, refundErrorMessage, retryBlockedMessage, retryErrorMessage } = await import(
+  "./Payments"
+);
 
 function row(overrides: Partial<AdminPaymentRow> = {}): AdminPaymentRow {
   return {
@@ -88,7 +89,12 @@ describe("who can refund what", () => {
     listPayments.mockResolvedValue(
       page([
         row(),
-        row({ payment_id: "pay_done", user_email: "full@talkhangyul.co.kr", refunded_amount_cents: 15000, status: "refunded" }),
+        row({
+          payment_id: "pay_done",
+          user_email: "full@talkhangyul.co.kr",
+          refunded_amount_cents: 15000,
+          status: "refunded",
+        }),
       ]),
     );
     renderPage();
@@ -109,8 +115,12 @@ describe("the refund dialog", () => {
   it("refunds the remaining amount after a confirmation, without showing ids", async () => {
     listPayments.mockResolvedValue(page([row({ refunded_amount_cents: 5000 })]));
     refundPayment.mockResolvedValue({
-      payment_id: "pay_7f3a9c2e1b", status: "refunded", amount_cents: 15000,
-      refunded_amount_cents: 15000, refund_amount_cents: 10000, currency: "KRW",
+      payment_id: "pay_7f3a9c2e1b",
+      status: "refunded",
+      amount_cents: 15000,
+      refunded_amount_cents: 15000,
+      refund_amount_cents: 10000,
+      currency: "KRW",
       invoice_status: "refunded",
     });
     const user = userEvent.setup();
@@ -145,8 +155,13 @@ describe("the refund dialog", () => {
   it("sends a partial amount in cents for a USD payment", async () => {
     listPayments.mockResolvedValue(page([row({ amount_cents: 1299, currency: "USD", provider: "toss_intl_card" })]));
     refundPayment.mockResolvedValue({
-      payment_id: "pay_7f3a9c2e1b", status: "succeeded", amount_cents: 1299,
-      refunded_amount_cents: 550, refund_amount_cents: 550, currency: "USD", invoice_status: "paid",
+      payment_id: "pay_7f3a9c2e1b",
+      status: "succeeded",
+      amount_cents: 1299,
+      refunded_amount_cents: 550,
+      refund_amount_cents: 550,
+      currency: "USD",
+      invoice_status: "paid",
     });
     const user = userEvent.setup();
     renderPage();
@@ -202,8 +217,13 @@ describe("retrying after the provider's answer was lost", () => {
     refundPayment
       .mockRejectedValueOnce(new ApiError(502, "payment_method.provider_unavailable", "Toss did not answer"))
       .mockResolvedValueOnce({
-        payment_id: "pay_7f3a9c2e1b", status: "succeeded", amount_cents: 15000,
-        refunded_amount_cents: 5000, refund_amount_cents: 5000, currency: "KRW", invoice_status: "paid",
+        payment_id: "pay_7f3a9c2e1b",
+        status: "succeeded",
+        amount_cents: 15000,
+        refunded_amount_cents: 5000,
+        refund_amount_cents: 5000,
+        currency: "KRW",
+        invoice_status: "paid",
       });
     const user = userEvent.setup();
     renderPage();
@@ -246,7 +266,9 @@ describe("retrying after the provider's answer was lost", () => {
       const dialog = screen.getByRole("dialog", { name: "결제 환불" });
       await user.type(within(dialog).getByLabelText("환불 사유"), "사유");
       await user.click(within(dialog).getByRole("button", { name: "환불하기" }));
-      await user.click(within(screen.getByRole("dialog", { name: "환불할까요?" })).getByRole("button", { name: "환불" }));
+      await user.click(
+        within(screen.getByRole("dialog", { name: "환불할까요?" })).getByRole("button", { name: "환불" }),
+      );
       const again = await screen.findByRole("dialog", { name: "결제 환불" });
       await within(again).findByRole("alert");
       await user.click(within(again).getByRole("button", { name: "취소" }));

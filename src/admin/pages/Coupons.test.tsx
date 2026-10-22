@@ -62,7 +62,12 @@ describe("coupon batches", () => {
 
   it("searches batches by name with the server's filter", async () => {
     vi.mocked(adminApi.listCouponBatches).mockReset();
-    vi.mocked(adminApi.listCouponBatches).mockResolvedValue({ items: [batch("a", "active")], total: 1, limit: 25, offset: 0 });
+    vi.mocked(adminApi.listCouponBatches).mockResolvedValue({
+      items: [batch("a", "active")],
+      total: 1,
+      limit: 25,
+      offset: 0,
+    });
     const user = userEvent.setup();
     renderPage();
     await screen.findByText("발행됨");
@@ -131,6 +136,8 @@ describe("the 발행 묶음 filter's batches", () => {
 
     expect(items).toHaveLength(450);
     expect(items[449].batch_id).toBe("449");
-    expect(vi.mocked(adminApi.listCouponBatches).mock.calls.map((c) => (c[0] as { offset: number }).offset)).toEqual([0, 200, 400]);
+    expect(vi.mocked(adminApi.listCouponBatches).mock.calls.map((c) => (c[0] as { offset: number }).offset)).toEqual([
+      0, 200, 400,
+    ]);
   });
 });

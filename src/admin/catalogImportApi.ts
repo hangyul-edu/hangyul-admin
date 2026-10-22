@@ -4,7 +4,7 @@ import { http } from "../lib/http";
 
 const BASE = "/admin/content-catalog/package-import";
 
-type JobStatus ="queued" | "running" | "succeeded" | "failed";
+type JobStatus = "queued" | "running" | "succeeded" | "failed";
 
 export interface PlanSummary {
   ok: boolean;
@@ -39,7 +39,14 @@ export interface CatalogJob {
   database_name: string;
   plan_job_id: string | null;
   requested_by_email: string | null;
-  package: { package_id?: string; version?: string; manifest_sha256?: string; records?: number; stimuli?: number; forms?: number };
+  package: {
+    package_id?: string;
+    version?: string;
+    manifest_sha256?: string;
+    records?: number;
+    stimuli?: number;
+    forms?: number;
+  };
   result: {
     target?: TargetInfo;
     plan?: PlanSummary | Record<string, number>;

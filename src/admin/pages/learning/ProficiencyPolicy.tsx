@@ -143,16 +143,25 @@ export function ProficiencyPolicyPage() {
           title="회화 평가 점수 비중"
           description={
             <>
-              평가 답변을 채점할 때 항목별 비중이에요 ({p.conversation.rubric_version}). 과제 은행 {p.conversation.bank_version} ·{" "}
+              평가 답변을 채점할 때 항목별 비중이에요 ({p.conversation.rubric_version}). 과제 은행{" "}
+              {p.conversation.bank_version} ·{" "}
               <Badge tone="warning">
-                {p.conversation.bank_validation_status === "unvalidated" ? "교육 전문가 검증 전" : p.conversation.bank_validation_status}
+                {p.conversation.bank_validation_status === "unvalidated"
+                  ? "교육 전문가 검증 전"
+                  : p.conversation.bank_validation_status}
               </Badge>
             </>
           }
         >
-          <BarList rows={p.conversation.rubric.map((r) => ({ label: r.label, value: Math.round(r.weight * 100) }))} unit="%" />
+          <BarList
+            rows={p.conversation.rubric.map((r) => ({ label: r.label, value: Math.round(r.weight * 100) }))}
+            unit="%"
+          />
         </Panel>
-        <Panel title={`TOPIK 준비도 (${p.topik.policy_version})`} description="앱 모의고사 점수로 예상 급수를 보여 줘요. 공식 TOPIK 점수가 아니에요.">
+        <Panel
+          title={`TOPIK 준비도 (${p.topik.policy_version})`}
+          description="앱 모의고사 점수로 예상 급수를 보여 줘요. 공식 TOPIK 점수가 아니에요."
+        >
           <Dl
             items={[
               ["점수 척도", `${p.topik.score_scale} (공식 점수 아님)`],
@@ -229,9 +238,18 @@ export function ProficiencyPolicyPage() {
         >
           <Dl
             items={[
-              ["기준 채점 수", `전체 ${v.ratings.total} · 사람 ${v.ratings.human} · 보정용 ${v.ratings.by_split.calibration ?? 0} · 검증용 ${v.ratings.by_split.validation ?? 0}`],
-              ["레벨이 오른 뒤 처음 보는 과제 성공률", `${pct(v.post_promotion.success_rate)} (관찰 ${v.post_promotion.observations}회, 레벨 오른 회원 ${v.post_promotion.promoted_learners}명)`],
-              ["보정·검증 자료가 섞인 경우", `회원 ${v.leakage.learners_in_both_splits.length}명 · 과제 유형 ${v.leakage.families_in_both_splits.length}개`],
+              [
+                "기준 채점 수",
+                `전체 ${v.ratings.total} · 사람 ${v.ratings.human} · 보정용 ${v.ratings.by_split.calibration ?? 0} · 검증용 ${v.ratings.by_split.validation ?? 0}`,
+              ],
+              [
+                "레벨이 오른 뒤 처음 보는 과제 성공률",
+                `${pct(v.post_promotion.success_rate)} (관찰 ${v.post_promotion.observations}회, 레벨 오른 회원 ${v.post_promotion.promoted_learners}명)`,
+              ],
+              [
+                "보정·검증 자료가 섞인 경우",
+                `회원 ${v.leakage.learners_in_both_splits.length}명 · 과제 유형 ${v.leakage.families_in_both_splits.length}개`,
+              ],
             ]}
           />
           <div className="hgadm-table-wrap hgadm-mt-12">
@@ -248,7 +266,9 @@ export function ProficiencyPolicyPage() {
               <tbody>
                 <AgreementRow label="사람 대 사람" a={v.human_human} />
                 {Object.entries(v.model_vs_human).flatMap(([model, dims]) =>
-                  Object.entries(dims).map(([dim, a]) => <AgreementRow key={`${model}-${dim}`} label={`${model} · ${dim}`} a={a} />),
+                  Object.entries(dims).map(([dim, a]) => (
+                    <AgreementRow key={`${model}-${dim}`} label={`${model} · ${dim}`} a={a} />
+                  )),
                 )}
                 {Object.entries(v.by_background_proxy).map(([k, a]) => (
                   <AgreementRow key={`bg-${k}`} label={`국적별(대리 지표) ${k}`} a={a} />

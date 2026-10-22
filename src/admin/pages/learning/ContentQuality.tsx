@@ -123,7 +123,8 @@ export function ContentQualityPage() {
 function CoverageTab() {
   const q = useQuery({ queryKey: ["admin", "learning", "coverage"], queryFn: () => learningApi.coverage({}) });
   if (q.isLoading) return <LoadingState />;
-  if (q.isError || !q.data) return <ErrorState message="커버리지를 불러오지 못했습니다." onRetry={() => void q.refetch()} />;
+  if (q.isError || !q.data)
+    return <ErrorState message="커버리지를 불러오지 못했습니다." onRetry={() => void q.refetch()} />;
   const c = q.data;
   const weakest = c.skills.slice(0, 15);
   const shortBands = c.bands.filter((b) => b.status === "short");
@@ -156,9 +157,10 @@ function CoverageTab() {
         title="레벨별 콘텐츠 재고"
         description={
           <>
-            필요량은 한 회원이 {c.assumptions.variation_weeks}주 동안 새 문항을 겹치지 않게 공부하는 데 드는 양이에요 (학습 1회 새 문항{" "}
-            {c.assumptions.new_items_per_session}개 × 주 {c.assumptions.sessions_per_week}회 × {c.assumptions.variation_weeks}주 × 맞춤 여유{" "}
-            {c.assumptions.customization_headroom} = {c.assumptions.required_new_items}개). 복습은 새 문항이 아니라서 빼고 계산해요.
+            필요량은 한 회원이 {c.assumptions.variation_weeks}주 동안 새 문항을 겹치지 않게 공부하는 데 드는 양이에요
+            (학습 1회 새 문항 {c.assumptions.new_items_per_session}개 × 주 {c.assumptions.sessions_per_week}회 ×{" "}
+            {c.assumptions.variation_weeks}주 × 맞춤 여유 {c.assumptions.customization_headroom} ={" "}
+            {c.assumptions.required_new_items}개). 복습은 새 문항이 아니라서 빼고 계산해요.
           </>
         }
       >
@@ -170,25 +172,38 @@ function CoverageTab() {
             { key: "band", header: "레벨", numeric: true, render: (b) => b.band },
             { key: "eligible", header: "학습에 쓸 수 있음", numeric: true, render: (b) => b.eligible.toLocaleString() },
             { key: "approved", header: "검수 승인", numeric: true, render: (b) => b.approved.toLocaleString() },
-            { key: "legacy", header: "기존(미검수)", numeric: true, render: (b) => b.legacy_unreviewed.toLocaleString() },
+            {
+              key: "legacy",
+              header: "기존(미검수)",
+              numeric: true,
+              render: (b) => b.legacy_unreviewed.toLocaleString(),
+            },
             { key: "auto", header: "자동 게시", numeric: true, render: (b) => b.auto_published.toLocaleString() },
             { key: "required", header: "필요량", numeric: true, render: (b) => b.required_new_items.toLocaleString() },
             {
               key: "shortage",
               header: "모자란 양",
               numeric: true,
-              render: (b) => (b.shortage ? <strong className="hgadm-text-danger">{b.shortage.toLocaleString()}</strong> : "—"),
+              render: (b) =>
+                b.shortage ? <strong className="hgadm-text-danger">{b.shortage.toLocaleString()}</strong> : "—",
             },
             {
               key: "status",
               header: "상태",
-              render: (b) => <Badge tone={b.status === "short" ? "danger" : "success"}>{b.status === "short" ? "부족" : "충분"}</Badge>,
+              render: (b) => (
+                <Badge tone={b.status === "short" ? "danger" : "success"}>
+                  {b.status === "short" ? "부족" : "충분"}
+                </Badge>
+              ),
             },
           ]}
         />
       </Panel>
       <div className="hgins-grid">
-        <Panel title="문항이 적은 학습 기술" description="공개된 문항이 가장 적은 기술부터 보여 줘요. 새 콘텐츠를 만들 때 우선순위로 쓰세요.">
+        <Panel
+          title="문항이 적은 학습 기술"
+          description="공개된 문항이 가장 적은 기술부터 보여 줘요. 새 콘텐츠를 만들 때 우선순위로 쓰세요."
+        >
           <DataTable
             rows={weakest}
             rowKey={(s) => s.skill_id}
@@ -234,11 +249,10 @@ function DiagnosticsTab() {
       header: "문항",
       render: (r) => (
         <div className="hgadm-cell-text hgadm-cell-text--narrow">
-          <div className="hgadm-cell-main hgadm-ellipsis">
-            {r.preview || "(내용 없음)"}
-          </div>
+          <div className="hgadm-cell-main hgadm-ellipsis">{r.preview || "(내용 없음)"}</div>
           <div className="hgadm-cell-sub">
-            v{r.version_no} · {TRACK_LABEL[r.track] ?? r.track} {r.band} · {taskTypeLabel(r.task_type)} · {REVIEW_STATUS_LABEL[r.review_status] ?? r.review_status}
+            v{r.version_no} · {TRACK_LABEL[r.track] ?? r.track} {r.band} · {taskTypeLabel(r.task_type)} ·{" "}
+            {REVIEW_STATUS_LABEL[r.review_status] ?? r.review_status}
           </div>
         </div>
       ),
@@ -270,7 +284,11 @@ function DiagnosticsTab() {
       key: "issues",
       header: "신고",
       render: (r) =>
-        Object.keys(r.issues).length === 0 ? "—" : Object.entries(r.issues).map(([s, n]) => `${s} ${n}`).join(", "),
+        Object.keys(r.issues).length === 0
+          ? "—"
+          : Object.entries(r.issues)
+              .map(([s, n]) => `${s} ${n}`)
+              .join(", "),
     },
   ];
   return (
@@ -284,7 +302,11 @@ function DiagnosticsTab() {
           <option value="conversation">회화</option>
           <option value="topik">TOPIK</option>
         </Select>
-        <Select value={String(minExposures)} aria-label="최소 노출" onChange={(e) => f.patch({ min_exposures: e.target.value, page: null })}>
+        <Select
+          value={String(minExposures)}
+          aria-label="최소 노출"
+          onChange={(e) => f.patch({ min_exposures: e.target.value, page: null })}
+        >
           <option value="1">1번 이상 출제된 문항</option>
           <option value="10">10번 이상 출제된 문항</option>
           <option value="30">30번 이상 출제된 문항</option>
@@ -313,7 +335,12 @@ function DiagnosticsTab() {
             columns={columns}
             empty="아직 회원이 푼 문항이 없어요"
           />
-          <Pagination page={page} pageSize={25} total={q.data.total} onPageChange={(p) => f.patch({ page: String(p) })} />
+          <Pagination
+            page={page}
+            pageSize={25}
+            total={q.data.total}
+            onPageChange={(p) => f.patch({ page: String(p) })}
+          />
         </>
       )}
     </Panel>
@@ -348,21 +375,27 @@ function QueueTab() {
       header: "내용",
       render: (v) => (
         <div className="hgadm-cell-text">
-          <div className="hgadm-cell-main hgadm-ellipsis">
-            {v.preview}
-          </div>
+          <div className="hgadm-cell-main hgadm-ellipsis">{v.preview}</div>
           <div className="hgadm-cell-sub">v{v.version_no}</div>
         </div>
       ),
     },
     { key: "track", header: "과정·레벨", render: (v) => `${TRACK_LABEL[v.track] ?? v.track} ${v.band}` },
-    { key: "life", header: "단계", render: (v) => <Badge tone="info">{LIFECYCLE_LABEL[v.lifecycle] ?? v.lifecycle}</Badge> },
+    {
+      key: "life",
+      header: "단계",
+      render: (v) => <Badge tone="info">{LIFECYCLE_LABEL[v.lifecycle] ?? v.lifecycle}</Badge>,
+    },
     { key: "review", header: "검수", render: (v) => REVIEW_STATUS_LABEL[v.review_status] ?? v.review_status },
     {
       key: "valid",
       header: "자동 검사",
       render: (v) =>
-        v.validation_passed === null ? "—" : <Badge tone={v.validation_passed ? "success" : "danger"}>{v.validation_passed ? "통과" : "실패"}</Badge>,
+        v.validation_passed === null ? (
+          "—"
+        ) : (
+          <Badge tone={v.validation_passed ? "success" : "danger"}>{v.validation_passed ? "통과" : "실패"}</Badge>
+        ),
     },
     { key: "created", header: "생성", render: (v) => <Timestamp at={v.created_at} /> },
     {
@@ -392,14 +425,22 @@ function QueueTab() {
         상세를 열면 정답이 보여요. &quot;블라인드 풀이&quot;로 먼저 풀어 정답 키가 맞는지 확인하면 게시 조건이 채워져요.
       </Notice>
       <div className="hgadm-toolbar">
-        <Select value={lifecycle} aria-label="상태" onChange={(e) => f.patch({ lifecycle: e.target.value, page: null })}>
+        <Select
+          value={lifecycle}
+          aria-label="상태"
+          onChange={(e) => f.patch({ lifecycle: e.target.value, page: null })}
+        >
           <option value="in_review">검수 중</option>
           <option value="draft">초안</option>
           <option value="published">게시됨</option>
           <option value="retired">회수됨</option>
           <option value="all">전체</option>
         </Select>
-        <Select value={reviewStatus} aria-label="검수 상태" onChange={(e) => f.patch({ review_status: e.target.value, page: null })}>
+        <Select
+          value={reviewStatus}
+          aria-label="검수 상태"
+          onChange={(e) => f.patch({ review_status: e.target.value, page: null })}
+        >
           <option value="">검수 상태 전체</option>
           <option value="legacy_unreviewed">기존 콘텐츠(미검수)</option>
           <option value="auto_published">자동 게시(미검수)</option>
@@ -427,7 +468,12 @@ function QueueTab() {
             onRowClick={(v) => setDetailId(v.version_id)}
             empty="이 조건에 해당하는 콘텐츠가 없어요"
           />
-          <Pagination page={page} pageSize={25} total={q.data.total} onPageChange={(p) => f.patch({ page: String(p) })} />
+          <Pagination
+            page={page}
+            pageSize={25}
+            total={q.data.total}
+            onPageChange={(p) => f.patch({ page: String(p) })}
+          />
         </>
       )}
       {detailId && <VersionModal versionId={detailId} onClose={() => setDetailId(null)} />}
@@ -444,7 +490,9 @@ function renderPayload(p: Record<string, unknown>) {
       {typeof p.prompt === "string" && <div className="hgadm-fw-600">{p.prompt}</div>}
       {typeof p.display_text === "string" && <div className="hgadm-fw-600">{p.display_text}</div>}
       {typeof p.translation === "string" && <div className="hgadm-cell-sub">{p.translation}</div>}
-      {typeof p.content_html === "string" && <div className="hgadm-cell-sub">{p.content_html.replace(/<[^>]+>/g, " ")}</div>}
+      {typeof p.content_html === "string" && (
+        <div className="hgadm-cell-sub">{p.content_html.replace(/<[^>]+>/g, " ")}</div>
+      )}
       {choices.length > 0 && (
         <ol className="hgadm-bullets hgadm-mt-8">
           {choices.map((c, i) => (
@@ -463,7 +511,10 @@ function BlindSolveModal({ versionId, onClose }: { versionId: string; onClose: (
   const toast = useToast();
   const toastError = useToastError();
   const [answer, setAnswer] = useState("");
-  const view = useQuery({ queryKey: ["admin", "learning", "blind", versionId], queryFn: () => learningApi.blindView(versionId) });
+  const view = useQuery({
+    queryKey: ["admin", "learning", "blind", versionId],
+    queryFn: () => learningApi.blindView(versionId),
+  });
   const solve = useMutation({
     mutationFn: () => learningApi.blindSolve(versionId, { answer }),
     onSuccess: (r) => {
@@ -497,9 +548,7 @@ function BlindSolveModal({ versionId, onClose }: { versionId: string; onClose: (
         <ErrorState message="문항을 불러오지 못했습니다." />
       ) : (
         <>
-          <div className="hgadm-cell-sub hgadm-mb-8">
-            정답과 해설은 표시되지 않습니다. 스스로 푼 답을 입력하세요.
-          </div>
+          <div className="hgadm-cell-sub hgadm-mb-8">정답과 해설은 표시되지 않습니다. 스스로 푼 답을 입력하세요.</div>
           {renderPayload(view.data.public_payload)}
           <Field label="내 답" hint={view.data.answer_format_hint}>
             <Input value={answer} onChange={(e) => setAnswer(e.target.value)} aria-label="내 답" />
@@ -520,19 +569,31 @@ function VersionModal({ versionId, onClose }: { versionId: string; onClose: () =
   const [retireOpen, setRetireOpen] = useState(false);
   const [retireReason, setRetireReason] = useState("");
   const [severity, setSeverity] = useState<"normal" | "critical">("normal");
-  const q = useQuery({ queryKey: ["admin", "learning", "version", versionId], queryFn: () => learningApi.version(versionId) });
+  const q = useQuery({
+    queryKey: ["admin", "learning", "version", versionId],
+    queryFn: () => learningApi.version(versionId),
+  });
 
   function done(message: string) {
     toast.success(message);
     void qc.invalidateQueries({ queryKey: ["admin", "learning"] });
   }
-  const submit = useMutation({ mutationFn: () => learningApi.submitVersion(versionId), onSuccess: () => done("검수를 요청했습니다."), onError: toastError });
+  const submit = useMutation({
+    mutationFn: () => learningApi.submitVersion(versionId),
+    onSuccess: () => done("검수를 요청했습니다."),
+    onError: toastError,
+  });
   const review = useMutation({
-    mutationFn: (decision: string) => learningApi.reviewVersion(versionId, { decision, checklist, note: note || undefined }),
+    mutationFn: (decision: string) =>
+      learningApi.reviewVersion(versionId, { decision, checklist, note: note || undefined }),
     onSuccess: () => done("검수 결과를 기록했습니다."),
     onError: toastError,
   });
-  const publish = useMutation({ mutationFn: () => learningApi.publishVersion(versionId), onSuccess: () => done("게시했습니다."), onError: toastError });
+  const publish = useMutation({
+    mutationFn: () => learningApi.publishVersion(versionId),
+    onSuccess: () => done("게시했습니다."),
+    onError: toastError,
+  });
   const retire = useMutation({
     mutationFn: () => learningApi.retireVersion(versionId, { reason: retireReason, severity }),
     onSuccess: () => {
@@ -555,11 +616,22 @@ function VersionModal({ versionId, onClose }: { versionId: string; onClose: () =
             items={[
               ["내용", v.preview || "(내용 없음)"],
               ["버전", `v${v.version_no}`],
-              ["상태", `${LIFECYCLE_LABEL[v.lifecycle] ?? v.lifecycle} · ${REVIEW_STATUS_LABEL[v.review_status] ?? v.review_status}`],
+              [
+                "상태",
+                `${LIFECYCLE_LABEL[v.lifecycle] ?? v.lifecycle} · ${REVIEW_STATUS_LABEL[v.review_status] ?? v.review_status}`,
+              ],
               ["트랙·수준·유형", `${TRACK_LABEL[v.track] ?? v.track} ${v.band} · ${taskTypeLabel(v.task_type)}`],
-              ["작성 방식·출처", `${codeLabel(AUTHORING_METHOD_LABEL, v.authoring_method)} · ${codeLabel(SOURCE_USE_LABEL, v.source_use)}`],
+              [
+                "작성 방식·출처",
+                `${codeLabel(AUTHORING_METHOD_LABEL, v.authoring_method)} · ${codeLabel(SOURCE_USE_LABEL, v.source_use)}`,
+              ],
               ["편집 난이도", `${pct(v.difficulty_estimate, 0)} (${v.difficulty_method})`],
-              ["회수 사유", v.retirement_reason ? `${v.retirement_reason} (${codeLabel(SEVERITY_LABEL, v.retirement_severity)})` : "—"],
+              [
+                "회수 사유",
+                v.retirement_reason
+                  ? `${v.retirement_reason} (${codeLabel(SEVERITY_LABEL, v.retirement_severity)})`
+                  : "—",
+              ],
             ]}
           />
           <h3>학습자에게 보이는 내용</h3>
@@ -587,13 +659,17 @@ function VersionModal({ versionId, onClose }: { versionId: string; onClose: () =
             {v.skills.length === 0
               ? "없음 (연결되기 전까지 학습에 나오지 않아요)"
               : v.skills
-                  .map((s) => `${s.name_ko ?? "(이름 없는 기술)"} (${s.role === "primary" ? "주" : "보조"}/${DIMENSION_LABEL[s.dimension] ?? s.dimension})`)
+                  .map(
+                    (s) =>
+                      `${s.name_ko ?? "(이름 없는 기술)"} (${s.role === "primary" ? "주" : "보조"}/${DIMENSION_LABEL[s.dimension] ?? s.dimension})`,
+                  )
                   .join(", ")}
           </div>
           <h3>자동 검사</h3>
           {v.validation.slice(0, 1).map((r, i) => (
             <div key={i}>
-              <Badge tone={r.passed ? "success" : "danger"}>{r.passed ? "통과" : "실패"}</Badge> {r.validator} · {formatDateTime(r.ran_at)}
+              <Badge tone={r.passed ? "success" : "danger"}>{r.passed ? "통과" : "실패"}</Badge> {r.validator} ·{" "}
+              {formatDateTime(r.ran_at)}
               <ul>
                 {r.findings.map((fd, j) => (
                   <li key={j}>
@@ -610,8 +686,10 @@ function VersionModal({ versionId, onClose }: { versionId: string; onClose: () =
             <ul>
               {v.reviews.map((r) => (
                 <li key={r.review_id}>
-                  {r.kind === "blind_solve" ? "블라인드 풀이" : "교육 검수"} · {codeLabel(REVIEW_DECISION_LABEL, r.decision)}
-                  {r.agrees_with_key !== null ? ` · 키 일치: ${r.agrees_with_key ? "예" : "아니요"}` : ""} · {formatDateTime(r.reviewed_at)}
+                  {r.kind === "blind_solve" ? "블라인드 풀이" : "교육 검수"} ·{" "}
+                  {codeLabel(REVIEW_DECISION_LABEL, r.decision)}
+                  {r.agrees_with_key !== null ? ` · 키 일치: ${r.agrees_with_key ? "예" : "아니요"}` : ""} ·{" "}
+                  {formatDateTime(r.reviewed_at)}
                   {r.note ? ` — ${r.note}` : ""}
                 </li>
               ))}
@@ -622,7 +700,8 @@ function VersionModal({ versionId, onClose }: { versionId: string; onClose: () =
             {v.actions.map((a, i) => (
               <li key={i}>
                 {formatDateTime(a.acted_at)} · {codeLabel(CONTENT_ACTION_LABEL, a.action)}:{" "}
-                {a.from_state ? codeLabel(LIFECYCLE_LABEL, a.from_state) : "—"} → {codeLabel(LIFECYCLE_LABEL, a.to_state)}
+                {a.from_state ? codeLabel(LIFECYCLE_LABEL, a.from_state) : "—"} →{" "}
+                {codeLabel(LIFECYCLE_LABEL, a.to_state)}
                 {a.reason ? ` (${a.reason})` : ""}
               </li>
             ))}
@@ -711,10 +790,22 @@ function VersionModal({ versionId, onClose }: { versionId: string; onClose: () =
             message={
               <div>
                 <Field label="사유" required>
-                  <Input value={retireReason} maxLength={200} onChange={(e) => setRetireReason(e.target.value)} aria-label="회수 사유" />
+                  <Input
+                    value={retireReason}
+                    maxLength={200}
+                    onChange={(e) => setRetireReason(e.target.value)}
+                    aria-label="회수 사유"
+                  />
                 </Field>
-                <Field label="심각도" hint="심각(critical): 진행 중 세션에서 건너뛰고, 이 버전의 학습 증거를 제외합니다.">
-                  <Select value={severity} aria-label="심각도" onChange={(e) => setSeverity(e.target.value as "normal" | "critical")}>
+                <Field
+                  label="심각도"
+                  hint="심각(critical): 진행 중 세션에서 건너뛰고, 이 버전의 학습 증거를 제외합니다."
+                >
+                  <Select
+                    value={severity}
+                    aria-label="심각도"
+                    onChange={(e) => setSeverity(e.target.value as "normal" | "critical")}
+                  >
                     <option value="normal">일반</option>
                     <option value="critical">심각 (정답 오류 등)</option>
                   </Select>

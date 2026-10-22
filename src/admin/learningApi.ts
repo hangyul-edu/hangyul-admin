@@ -5,7 +5,7 @@ import { http } from "../lib/http";
 
 type Query = Record<string, string | number | boolean | undefined>;
 
-type MetricStatus ="ok" | "no_eligible_data" | "suppressed" | "not_comparable" | "unavailable";
+type MetricStatus = "ok" | "no_eligible_data" | "suppressed" | "not_comparable" | "unavailable";
 
 /** A ratio exactly as the server computed it — always with its denominator. */
 export interface Ratio {
@@ -164,8 +164,20 @@ export interface LearnerDetail {
     placement_method: string | null;
     placement_uncertainty: string | null;
     skills: SkillState[];
-    review_queue: { review_id: string; skill_id: string; skill_name: string | null; kind: string; due_at: string; overdue: boolean }[];
-    recent_miss_patterns: { skill_id: string; skill_name: string | null; independent_misses_30d: number; last_miss_at: string }[];
+    review_queue: {
+      review_id: string;
+      skill_id: string;
+      skill_name: string | null;
+      kind: string;
+      due_at: string;
+      overdue: boolean;
+    }[];
+    recent_miss_patterns: {
+      skill_id: string;
+      skill_name: string | null;
+      independent_misses_30d: number;
+      last_miss_at: string;
+    }[];
   }[];
   recent_sessions: {
     session_id: string;
@@ -300,7 +312,15 @@ export interface SessionTrace {
   blueprint_version: string;
   ranking_policy_version: string;
   shortfall_reason: string | null;
-  revisions: { revision_no: number; parent_revision: number | null; cause: string; customization_id: string | null; activity_ids: string[]; trace_id: string | null; created_at: string }[];
+  revisions: {
+    revision_no: number;
+    parent_revision: number | null;
+    cause: string;
+    customization_id: string | null;
+    activity_ids: string[];
+    trace_id: string | null;
+    created_at: string;
+  }[];
   traces: {
     trace_id: string;
     kind: string;
@@ -316,8 +336,34 @@ export interface SessionTrace {
     latency_ms: number | null;
     created_at: string;
   }[];
-  activities: { activity_id: string; position: number; revision_introduced: number; content_version_id: string; preview: string | null; phase: string; review_kind: string; primary_skill_id: string | null; primary_skill_name: string | null; status: string; disposition_note: string | null; hints_used: number; answer_revealed_at: string | null; selection: Record<string, unknown> }[];
-  attempts: { attempt_id: string; activity_id: string; attempt_no: number; correct: boolean | null; evidence_policy: string; hints_used_before: number; answer_revealed_before: boolean; duration_ms: number | null; graded_at: string; answer: string | null }[];
+  activities: {
+    activity_id: string;
+    position: number;
+    revision_introduced: number;
+    content_version_id: string;
+    preview: string | null;
+    phase: string;
+    review_kind: string;
+    primary_skill_id: string | null;
+    primary_skill_name: string | null;
+    status: string;
+    disposition_note: string | null;
+    hints_used: number;
+    answer_revealed_at: string | null;
+    selection: Record<string, unknown>;
+  }[];
+  attempts: {
+    attempt_id: string;
+    activity_id: string;
+    attempt_no: number;
+    correct: boolean | null;
+    evidence_policy: string;
+    hints_used_before: number;
+    answer_revealed_before: boolean;
+    duration_ms: number | null;
+    graded_at: string;
+    answer: string | null;
+  }[];
   answers_included: boolean;
 }
 
@@ -366,10 +412,38 @@ export interface ContentVersionDetail extends ContentVersionSummary {
   answer_key: Record<string, unknown>;
   explanations: { kind: string; choice_key: string | null; language: string; body: string; review_status: string }[];
   skills: { skill_id: string; name_ko: string | null; role: string; dimension: string; source: string }[];
-  validation: { validator: string; passed: boolean; findings: { code: string; message: string; severity: string }[]; ran_at: string }[];
-  reviews: { review_id: string; kind: string; decision: string; reviewer_id: string; blind_answer: string | null; agrees_with_key: boolean | null; note: string | null; reviewed_at: string }[];
-  actions: { action: string; from_state: string | null; to_state: string; actor_id: string | null; reason: string | null; acted_at: string }[];
-  issues: { issue_id: string; category: string; status: string; severity: string; reporter_kind: string; created_at: string }[];
+  validation: {
+    validator: string;
+    passed: boolean;
+    findings: { code: string; message: string; severity: string }[];
+    ran_at: string;
+  }[];
+  reviews: {
+    review_id: string;
+    kind: string;
+    decision: string;
+    reviewer_id: string;
+    blind_answer: string | null;
+    agrees_with_key: boolean | null;
+    note: string | null;
+    reviewed_at: string;
+  }[];
+  actions: {
+    action: string;
+    from_state: string | null;
+    to_state: string;
+    actor_id: string | null;
+    reason: string | null;
+    acted_at: string;
+  }[];
+  issues: {
+    issue_id: string;
+    category: string;
+    status: string;
+    severity: string;
+    reporter_kind: string;
+    created_at: string;
+  }[];
   provenance: Record<string, unknown>;
   authoring_method: string;
   source_use: string;
@@ -562,11 +636,19 @@ export const learningApi = {
   sessionTrace: (userId: string, sessionId: string) =>
     http.get<SessionTrace>(`${LA}/learners/${userId}/sessions/${sessionId}`),
   content: (params: Query) =>
-    http.get<PageOf<ContentDiagnosticRow> & { review_backlog: Record<string, number>; open_issues: number }>(`${LA}/content`, params),
+    http.get<PageOf<ContentDiagnosticRow> & { review_backlog: Record<string, number>; open_issues: number }>(
+      `${LA}/content`,
+      params,
+    ),
   recommendations: (params: Query) => http.get<RecDiagnostics>(`${LA}/recommendations`, params),
   traces: (params: Query) => http.get<{ items: TraceSummary[] }>(`${LA}/traces`, params),
-  simulate: (body: { user_id: string; track: string; activity_count?: number; topic_preferences?: string[]; band_override?: number }) =>
-    http.post<SimulationResult>(`${LA}/simulate`, body),
+  simulate: (body: {
+    user_id: string;
+    track: string;
+    activity_count?: number;
+    topic_preferences?: string[];
+    band_override?: number;
+  }) => http.post<SimulationResult>(`${LA}/simulate`, body),
   topics: () => http.get<{ items: { topic_id: string; name_ko: string }[] }>(`${LA}/topics`),
   createExport: (body: { report: "cohorts" | "content" | "proficiency"; filters: Record<string, unknown> }) =>
     http.post<{ export_id: string; row_count: number; expires_at: string }>(`${LA}/exports`, body),
@@ -584,21 +666,45 @@ export const learningApi = {
   retireVersion: (versionId: string, body: { reason: string; severity: "normal" | "critical" }) =>
     http.post<ContentVersionDetail>(`${CC}/versions/${versionId}/retire`, body),
   blindView: (versionId: string) =>
-    http.get<{ version_id: string; item_kind: string; task_type: string; band: number; public_payload: Record<string, unknown>; answer_format_hint: string }>(`${CC}/versions/${versionId}/blind`),
+    http.get<{
+      version_id: string;
+      item_kind: string;
+      task_type: string;
+      band: number;
+      public_payload: Record<string, unknown>;
+      answer_format_hint: string;
+    }>(`${CC}/versions/${versionId}/blind`),
   blindSolve: (versionId: string, body: { answer: string; note?: string }) =>
     http.post<{ review_id: string; agrees_with_key: boolean }>(`${CC}/versions/${versionId}/blind-solve`, body),
   coverage: (params: Query) => http.get<Coverage>(`${CC}/coverage`, params),
 
   // AI ops
-  aiFeatures: () => http.get<{ rate_card_version: string; currency: string; features: AiFeature[] }>("/admin/ai/features"),
-  updateAiFeature: (feature: string, body: { enabled: boolean; reason: string; per_user_daily_cents?: number | null; monthly_cents?: number | null }) =>
-    http.put<{ feature: string; enabled: boolean }>(`/admin/ai/features/${feature}`, body),
+  aiFeatures: () =>
+    http.get<{ rate_card_version: string; currency: string; features: AiFeature[] }>("/admin/ai/features"),
+  updateAiFeature: (
+    feature: string,
+    body: { enabled: boolean; reason: string; per_user_daily_cents?: number | null; monthly_cents?: number | null },
+  ) => http.put<{ feature: string; enabled: boolean }>(`/admin/ai/features/${feature}`, body),
   aiUsage: (days: number) =>
-    http.get<{ window_days: number; currency: string; rate_card_version: string; cost_note: string; groups: AiUsageGroup[]; legacy_unattributed: { calls: number; cost_cents: number; by_purpose: Record<string, number> } }>("/admin/ai/usage", { days }),
+    http.get<{
+      window_days: number;
+      currency: string;
+      rate_card_version: string;
+      cost_note: string;
+      groups: AiUsageGroup[];
+      legacy_unattributed: { calls: number; cost_cents: number; by_purpose: Record<string, number> };
+    }>("/admin/ai/usage", { days }),
   tutorTurns: (params: Query) =>
     http.get<PageOf<TutorTurnRow> & { transcripts_included: boolean }>("/admin/ai/tutor/turns", params),
-  reviewTutorTurn: (turnId: string, body: { correct: boolean; grounded: boolean; leaked_answer: boolean; note?: string }) =>
-    http.post<{ review_id: string }>(`/admin/ai/tutor/turns/${turnId}/reviews`, body),
+  reviewTutorTurn: (
+    turnId: string,
+    body: { correct: boolean; grounded: boolean; leaked_answer: boolean; note?: string },
+  ) => http.post<{ review_id: string }>(`/admin/ai/tutor/turns/${turnId}/reviews`, body),
   tutorReliability: () =>
-    http.get<{ overall: TutorReliability; by_route: Record<string, TutorReliability>; learner_satisfaction: { up: number; down: number }; note: string }>("/admin/ai/tutor/reliability"),
+    http.get<{
+      overall: TutorReliability;
+      by_route: Record<string, TutorReliability>;
+      learner_satisfaction: { up: number; down: number };
+      note: string;
+    }>("/admin/ai/tutor/reliability"),
 };

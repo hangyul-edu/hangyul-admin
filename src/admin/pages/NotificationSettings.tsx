@@ -6,18 +6,9 @@ import { adminApi } from "../api";
 import { useAdminAuth } from "../auth";
 import { errorMessage } from "../../lib/http";
 import { useToast, useToastError } from "../../hooks/toast";
-import {
-  Button,
-  Dl,
-  ErrorState,
-  Field,
-  Input,
-  LoadingState,
-} from "../components/kit";
+import { Button, Dl, ErrorState, Field, Input, LoadingState } from "../components/kit";
 import { useUnsavedChangesGuard } from "../hooks/useUnsavedChangesGuard";
-import {
-  formatDateTime,
-} from "../lib/format";
+import { formatDateTime } from "../lib/format";
 
 /** Matches the server's default; the reminder uses it until an admin changes it. */
 const DEFAULT_TIME = "19:00";
@@ -83,8 +74,8 @@ export function NotificationSettingsPage() {
         <div>
           <h1>알림 설정</h1>
           <div className="hgadm-page-head__desc">
-            매일 발송되는 학습 알림의 발송 시각을 관리합니다. 사용자가 직접 바꿀 수 있는
-            값이 아니라, 관리자가 전체 사용자에게 적용하는 설정입니다.
+            매일 발송되는 학습 알림의 발송 시각을 관리합니다. 사용자가 직접 바꿀 수 있는 값이 아니라, 관리자가 전체
+            사용자에게 적용하는 설정입니다.
           </div>
         </div>
       </div>
@@ -98,32 +89,18 @@ export function NotificationSettingsPage() {
             {query.isPending ? (
               <LoadingState label="설정을 불러오는 중…" />
             ) : query.isError ? (
-              <ErrorState
-                message={errorMessage(query.error)}
-                onRetry={() => void query.refetch()}
-              />
+              <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />
             ) : (
               <>
-                <div
-                  className="hgadm-note hgadm-note--boxed hgadm-mb-16"
-                >
-                  <Globe2 className="hgadm-note__icon"
-                    size={16}
-                    strokeWidth={2}
-                  />
+                <div className="hgadm-note hgadm-note--boxed hgadm-mb-16">
+                  <Globe2 className="hgadm-note__icon" size={16} strokeWidth={2} />
                   <div className="hgadm-note__text">
-                    <strong>전체 공통 설정입니다.</strong> 여기서 바꾼 시각은 학습 알림을
-                    켜 둔 모든 사용자에게 즉시 적용됩니다. 사용자별로 다른 시각을 지정할 수는
-                    없습니다.
+                    <strong>전체 공통 설정입니다.</strong> 여기서 바꾼 시각은 학습 알림을 켜 둔 모든 사용자에게 즉시
+                    적용됩니다. 사용자별로 다른 시각을 지정할 수는 없습니다.
                   </div>
                 </div>
 
-                <Field
-                  label="발송 시각"
-                  required
-                  error={error}
-                  hint={`24시간제 HH:MM 형식 (기본값 ${DEFAULT_TIME})`}
-                >
+                <Field label="발송 시각" required error={error} hint={`24시간제 HH:MM 형식 (기본값 ${DEFAULT_TIME})`}>
                   <Input
                     className="hgadm-w-md hgadm-tabular"
                     value={time}
@@ -161,15 +138,12 @@ export function NotificationSettingsPage() {
                       기본값({DEFAULT_TIME})으로
                     </Button>
                     {dirty && !error && (
-                      <span className="hgadm-muted hgadm-text-xs">
-                        저장하지 않은 변경사항이 있습니다.
-                      </span>
+                      <span className="hgadm-muted hgadm-text-xs">저장하지 않은 변경사항이 있습니다.</span>
                     )}
                   </div>
                 ) : (
                   <p className="hgadm-muted hgadm-text-sm hgadm-mt-4">
-                    변경하려면 <code>ops:write</code> 권한이 필요합니다. 현재 계정은 조회만
-                    가능합니다.
+                    변경하려면 <code>ops:write</code> 권한이 필요합니다. 현재 계정은 조회만 가능합니다.
                   </p>
                 )}
 
@@ -179,16 +153,12 @@ export function NotificationSettingsPage() {
                       ["현재 적용 값", <strong key="v">{saved}</strong>],
                       [
                         "마지막 변경",
-                        query.data?.updated_at
-                          ? formatDateTime(query.data.updated_at)
-                          : "변경 이력 없음 (기본값)",
+                        query.data?.updated_at ? formatDateTime(query.data.updated_at) : "변경 이력 없음 (기본값)",
                       ],
                       [
                         "변경한 관리자",
                         query.data?.updated_by_admin_id ? (
-                          <span className="hgadm-cell-mono">
-                            {query.data.updated_by_admin_id}
-                          </span>
+                          <span className="hgadm-cell-mono">{query.data.updated_by_admin_id}</span>
                         ) : (
                           "—"
                         ),
@@ -206,26 +176,21 @@ export function NotificationSettingsPage() {
             <div className="hgadm-card__title">발송 시각이 정해지는 방식</div>
           </div>
           <div className="hgadm-card__body">
-            <NoteRow
-              icon={<Smartphone size={16} strokeWidth={2} />}
-              title="기준은 앱이 동기화한 기기 시간대"
-            >
-              위 시각은 UTC 절대 시각이 아니라 <strong>각 사용자의 현지 시각</strong>입니다.
-              현지 시각의 기준은 앱이 동기화한 <strong>사용자 기기의 시간대</strong>이며,
-              휴대폰 번호의 국가나 앱 언어 설정은 사용하지 않습니다.
+            <NoteRow icon={<Smartphone size={16} strokeWidth={2} />} title="기준은 앱이 동기화한 기기 시간대">
+              위 시각은 UTC 절대 시각이 아니라 <strong>각 사용자의 현지 시각</strong>입니다. 현지 시각의 기준은 앱이
+              동기화한 <strong>사용자 기기의 시간대</strong>이며, 휴대폰 번호의 국가나 앱 언어 설정은 사용하지 않습니다.
             </NoteRow>
             <NoteRow icon={<Info size={16} strokeWidth={2} />} title="예시">
-              <span className="hgadm-cell-mono">{saved || DEFAULT_TIME}</span> 설정 시 한국에 있는
-              사용자는 한국 시간, 프랑스로 여행 중인 사용자는 프랑스 시간 기준으로 같은 시각에
-              받습니다. 아직 기기 시간대가 동기화되지 않은 사용자는 UTC 기준으로 발송됩니다.
+              <span className="hgadm-cell-mono">{saved || DEFAULT_TIME}</span> 설정 시 한국에 있는 사용자는 한국 시간,
+              프랑스로 여행 중인 사용자는 프랑스 시간 기준으로 같은 시각에 받습니다. 아직 기기 시간대가 동기화되지 않은
+              사용자는 UTC 기준으로 발송됩니다.
             </NoteRow>
             <NoteRow icon={<Languages size={16} strokeWidth={2} />} title="언어는 별개">
-              알림 <strong>문구</strong>는 각 사용자의 앱 언어를 따릅니다. 언어를 영어로 바꿔도
-              발송 시각은 바뀌지 않습니다.
+              알림 <strong>문구</strong>는 각 사용자의 앱 언어를 따릅니다. 언어를 영어로 바꿔도 발송 시각은 바뀌지
+              않습니다.
             </NoteRow>
             <p className="hgadm-muted hgadm-text-xs hgadm-mb-0">
-              학습 알림을 끈 사용자와 그날 학습 목표를 이미 채운 사용자에게는 발송되지
-              않습니다.
+              학습 알림을 끈 사용자와 그날 학습 목표를 이미 채운 사용자에게는 발송되지 않습니다.
             </p>
           </div>
         </div>
@@ -235,15 +200,7 @@ export function NotificationSettingsPage() {
   );
 }
 
-function NoteRow({
-  icon,
-  title,
-  children,
-}: {
-  icon: ReactNode;
-  title: string;
-  children: ReactNode;
-}) {
+function NoteRow({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return (
     <div className="hgadm-row hgadm-note hgadm-mb-16">
       <span className="hgadm-note__icon" aria-hidden>

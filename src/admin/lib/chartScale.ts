@@ -64,10 +64,7 @@ interface Candidate {
  * money, pass major units (dollars, not cents), so ticks land on amounts a
  * person would say out loud.
  */
-export function niceScale(
-  peak: number,
-  { integer = false, targetTicks = 4 }: ScaleOptions = {},
-): AxisScale {
+export function niceScale(peak: number, { integer = false, targetTicks = 4 }: ScaleOptions = {}): AxisScale {
   const top = Number.isFinite(peak) && peak > 0 ? peak : 0;
 
   if (top === 0) {
@@ -89,9 +86,7 @@ export function niceScale(
   const roomy = candidates.filter((c) => c.count >= 2);
   const best = pickTightest(roomy.length > 0 ? roomy : candidates);
 
-  const ticks = Array.from({ length: best.count + 1 }, (_, i) =>
-    round(i * best.step, best.decimals),
-  );
+  const ticks = Array.from({ length: best.count + 1 }, (_, i) => round(i * best.step, best.decimals));
   return { max: ticks[best.count], step: best.step, ticks, decimals: best.decimals };
 }
 
@@ -127,9 +122,7 @@ function candidateSteps(top: number, integer: boolean, targetTicks: number): Can
 
 /** Lowest axis top wins; on a tie, the one with more ticks. */
 function pickTightest(candidates: Candidate[]): Candidate {
-  return candidates.reduce((best, c) =>
-    c.max < best.max || (c.max === best.max && c.count > best.count) ? c : best,
-  );
+  return candidates.reduce((best, c) => (c.max < best.max || (c.max === best.max && c.count > best.count) ? c : best));
 }
 
 /** An axis of whole units from 0 to `max`. */
@@ -165,10 +158,7 @@ function decimalsFor(value: number): number {
  * one reads `$2,000` — precision follows the scale instead of being fixed at
  * either end.
  */
-export function formatTick(
-  value: number,
-  { decimals, symbol = "" }: { decimals: number; symbol?: string },
-): string {
+export function formatTick(value: number, { decimals, symbol = "" }: { decimals: number; symbol?: string }): string {
   const sign = value < 0 ? "-" : "";
   return `${sign}${symbol}${Math.abs(value).toLocaleString("en-US", {
     minimumFractionDigits: decimals,

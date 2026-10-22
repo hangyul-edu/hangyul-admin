@@ -27,13 +27,7 @@ import {
   Textarea,
   Timestamp,
 } from "../components/kit";
-import {
-  formatDateTime,
-  formatMoney,
-  isZeroDecimal,
-  parseMoneyInput,
-  toMajorUnits,
-} from "../lib/format";
+import { formatDateTime, formatMoney, isZeroDecimal, parseMoneyInput, toMajorUnits } from "../lib/format";
 import type { Column } from "../components/kit";
 
 /** What is left to refund on a payment, in minor units. */
@@ -71,13 +65,7 @@ export function refundErrorMessage(error: unknown): string {
   return errorMessage(error);
 }
 
-function RefundDialog({
-  payment,
-  onClose,
-}: {
-  payment: AdminPaymentRow;
-  onClose: () => void;
-}) {
+function RefundDialog({ payment, onClose }: { payment: AdminPaymentRow; onClose: () => void }) {
   const qc = useQueryClient();
   const toast = useToast();
   const remaining = refundableCents(payment);
@@ -319,12 +307,7 @@ function RetryDialog({ invoice, onClose }: { invoice: AdminInvoiceRow; onClose: 
             {result ? "닫기" : "취소"}
           </Button>
           {!result && (
-            <Button
-              variant="primary"
-              disabled={!canSend}
-              loading={retry.isPending}
-              onClick={() => retry.mutate()}
-            >
+            <Button variant="primary" disabled={!canSend} loading={retry.isPending} onClick={() => retry.mutate()}>
               지금 결제 시도
             </Button>
           )}
@@ -445,9 +428,7 @@ function PaymentsTab() {
     {
       key: "payment",
       header: "결제",
-      render: (p) => (
-        <div className="hgadm-cell-main">{p.user_email ?? "(탈퇴한 사용자)"}</div>
-      ),
+      render: (p) => <div className="hgadm-cell-main">{p.user_email ?? "(탈퇴한 사용자)"}</div>,
     },
     {
       key: "amount",
@@ -457,9 +438,7 @@ function PaymentsTab() {
         <div>
           <div className="hgadm-cell-main">{formatMoney(p.amount_cents, p.currency)}</div>
           {p.refunded_amount_cents > 0 && (
-            <div className="hgadm-cell-sub">
-              환불 {formatMoney(p.refunded_amount_cents, p.currency)}
-            </div>
+            <div className="hgadm-cell-sub">환불 {formatMoney(p.refunded_amount_cents, p.currency)}</div>
           )}
         </div>
       ),
@@ -598,9 +577,7 @@ function InvoicesTab() {
     {
       key: "invoice",
       header: "청구서",
-      render: (inv) => (
-        <div className="hgadm-cell-main">{inv.user_email ?? "(탈퇴한 사용자)"}</div>
-      ),
+      render: (inv) => <div className="hgadm-cell-main">{inv.user_email ?? "(탈퇴한 사용자)"}</div>,
     },
     { key: "plan", header: "요금제", render: (inv) => inv.plan_name },
     {

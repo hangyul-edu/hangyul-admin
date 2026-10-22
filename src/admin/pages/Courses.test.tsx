@@ -84,10 +84,14 @@ function renderPage(url = "/courses") {
 beforeEach(() => {
   vi.mocked(adminApi.listCourses).mockResolvedValue({ items: [COURSE] });
   vi.mocked(adminApi.listSeries).mockResolvedValue({ items: [KIT, ICE] });
-  vi.mocked(adminApi.createSeries).mockReset().mockResolvedValue({ ...ICE, series_id: "ser_new" });
+  vi.mocked(adminApi.createSeries)
+    .mockReset()
+    .mockResolvedValue({ ...ICE, series_id: "ser_new" });
   vi.mocked(adminApi.deleteSeries).mockReset().mockResolvedValue(undefined);
   vi.mocked(adminApi.deleteCourse).mockReset().mockResolvedValue(undefined);
-  vi.mocked(adminApi.uploadMedia).mockReset().mockResolvedValue({ key: "k", url: "https://cdn.example.com/new.png", bytes: 1 });
+  vi.mocked(adminApi.uploadMedia)
+    .mockReset()
+    .mockResolvedValue({ key: "k", url: "https://cdn.example.com/new.png", bytes: 1 });
 });
 
 describe("CoursesPage series", () => {
@@ -134,7 +138,9 @@ describe("CoursesPage series", () => {
   });
 
   it("shows each series' level on its card and edits it", async () => {
-    vi.mocked(adminApi.updateSeries).mockReset().mockResolvedValue({ ...KIT, level: "advanced" });
+    vi.mocked(adminApi.updateSeries)
+      .mockReset()
+      .mockResolvedValue({ ...KIT, level: "advanced" });
     renderPage("/courses?course_id=crs_1");
     const panel = await screen.findByRole("region", { name: /의 시리즈/ });
     await within(panel).findByText("KOREAN SURVIVAL KIT");
@@ -151,7 +157,9 @@ describe("CoursesPage series", () => {
   });
 
   it("sends a removed level as null so the chip goes away", async () => {
-    vi.mocked(adminApi.updateSeries).mockReset().mockResolvedValue({ ...KIT, level: null });
+    vi.mocked(adminApi.updateSeries)
+      .mockReset()
+      .mockResolvedValue({ ...KIT, level: null });
     renderPage("/courses?course_id=crs_1");
     const panel = await screen.findByRole("region", { name: /의 시리즈/ });
     await within(panel).findByText("KOREAN SURVIVAL KIT");
@@ -212,7 +220,10 @@ describe("CoursesPage languages", () => {
     await userEvent.click(within(dialog).getByRole("tab", { name: /한국어/ }));
     expect(within(dialog).getByText(/비워 두면 그 칸은 영어로 보여요/)).toBeInTheDocument();
     // An empty Korean field shows the English text it falls back to.
-    expect(within(dialog).getByLabelText(/코스 제목 · 한국어/)).toHaveAttribute("placeholder", "Speak Korean Instantly");
+    expect(within(dialog).getByLabelText(/코스 제목 · 한국어/)).toHaveAttribute(
+      "placeholder",
+      "Speak Korean Instantly",
+    );
     await userEvent.type(within(dialog).getByLabelText(/코스 제목 · 한국어/), "바로 쓰는 한국어");
     await userEvent.type(within(dialog).getByLabelText(/설명 · 한국어/), "일상 표현");
     expect(within(dialog).getByRole("tab", { name: /한국어/ })).toHaveTextContent("✓");
@@ -261,7 +272,13 @@ describe("CoursesPage languages", () => {
 
 describe("CoursesPage order", () => {
   const second: AdminCourse = { ...COURSE, course_id: "crs_2", title: "Speak Korean Naturally", sequence: 2 };
-  const topik: AdminCourse = { ...COURSE, course_id: "crs_t", track_id: "track_topik", title: "TOPIK 1급", sequence: 1 };
+  const topik: AdminCourse = {
+    ...COURSE,
+    course_id: "crs_t",
+    track_id: "track_topik",
+    title: "TOPIK 1급",
+    sequence: 1,
+  };
 
   it("numbers courses within their track and moves one a place, saved at once", async () => {
     vi.mocked(adminApi.listCourses).mockResolvedValue({ items: [COURSE, second, topik] });

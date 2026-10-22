@@ -50,14 +50,20 @@ const ACTION_COPY: Record<string, ActionCopy> = {
   // ---- Sentences ---------------------------------------------------------
   "POST /admin/sentences": { ko: "문장 등록", en: "Created a sentence" },
   "POST /admin/sentences/batch": { ko: "문장 일괄 등록", en: "Bulk-created sentences" },
-  "POST /admin/sentences/batch/check": { ko: "문장 일괄 추가 파일 확인 (저장 안 함)", en: "Checked a sentence upload (nothing saved)" },
+  "POST /admin/sentences/batch/check": {
+    ko: "문장 일괄 추가 파일 확인 (저장 안 함)",
+    en: "Checked a sentence upload (nothing saved)",
+  },
   "PATCH /admin/sentences/{sentence_id}": { ko: "문장 수정", en: "Updated a sentence" },
   "DELETE /admin/sentences/{sentence_id}": { ko: "문장 삭제", en: "Deleted a sentence" },
 
   // ---- Questions ---------------------------------------------------------
   "POST /admin/quizzes": { ko: "문제 등록", en: "Created a question" },
   "POST /admin/quizzes/batch": { ko: "문제 일괄 등록", en: "Bulk-created questions" },
-  "POST /admin/quizzes/batch/check": { ko: "문제 일괄 추가 파일 확인 (저장 안 함)", en: "Checked a question upload (nothing saved)" },
+  "POST /admin/quizzes/batch/check": {
+    ko: "문제 일괄 추가 파일 확인 (저장 안 함)",
+    en: "Checked a question upload (nothing saved)",
+  },
   "PUT /admin/quizzes/{quiz_id}": { ko: "문제 전체 수정", en: "Replaced a question" },
   "DELETE /admin/quizzes/{quiz_id}": { ko: "문제 삭제", en: "Deleted a question" },
   "PUT /admin/quizzes/{quiz_id}/audio": { ko: "듣기 음원 업로드", en: "Uploaded listening audio" },
@@ -378,7 +384,7 @@ const OBJECT_TYPE_LABEL = new Map(AUDIT_OBJECT_TYPES);
  * by the action's context, never by the object's internal id.
  */
 export function objectTypeLabel(type: string | null | undefined): string {
-  return type ? OBJECT_TYPE_LABEL.get(type) ?? type : "—";
+  return type ? (OBJECT_TYPE_LABEL.get(type) ?? type) : "—";
 }
 
 /** Every action string this module knows — the completeness test reads it. */
@@ -428,7 +434,10 @@ const SENSITIVE_READ_COPY: Record<string, ActionCopy> = {
     en: "Viewed why a learner's session contained what it did",
   },
   "READ /admin/proficiency/learners": { ko: "레벨 판정 목록 조회", en: "Viewed the proficiency directory" },
-  "READ /admin/proficiency/scoring-queue": { ko: "말하기 채점 대기열 조회", en: "Viewed the speaking-task scoring queue" },
+  "READ /admin/proficiency/scoring-queue": {
+    ko: "말하기 채점 대기열 조회",
+    en: "Viewed the speaking-task scoring queue",
+  },
   "READ /admin/proficiency/learners/{user_id}": {
     ko: "학습자 레벨 판정 상세 조회",
     en: "Viewed a learner's proficiency",
@@ -532,10 +541,8 @@ function refine(entry: AuditLogEntry): ActionCopy | null {
 
     const wasRole = str(before, "role");
     const nowRole = str(after, "role");
-    if (wasRole !== nowRole && nowRole === "tester")
-      return { ko: "테스터 지정", en: "Made a member a tester" };
-    if (wasRole !== nowRole && wasRole === "tester")
-      return { ko: "테스터 해제", en: "Removed tester access" };
+    if (wasRole !== nowRole && nowRole === "tester") return { ko: "테스터 지정", en: "Made a member a tester" };
+    if (wasRole !== nowRole && wasRole === "tester") return { ko: "테스터 해제", en: "Removed tester access" };
 
     if (str(before, "nickname") !== str(after, "nickname"))
       return { ko: "회원 닉네임 변경", en: "Changed a member's nickname" };
@@ -544,10 +551,8 @@ function refine(entry: AuditLogEntry): ActionCopy | null {
 
   if (entry.action === "POST /admin/generated-content/{content_id}/review") {
     const decision = str(after, "review_status");
-    if (decision === "approved")
-      return { ko: "AI 생성 콘텐츠 승인", en: "Approved an AI-generated item" };
-    if (decision === "rejected")
-      return { ko: "AI 생성 콘텐츠 반려", en: "Rejected an AI-generated item" };
+    if (decision === "approved") return { ko: "AI 생성 콘텐츠 승인", en: "Approved an AI-generated item" };
+    if (decision === "rejected") return { ko: "AI 생성 콘텐츠 반려", en: "Rejected an AI-generated item" };
   }
 
   if (entry.action === "POST /admin/commerce/payments/{payment_id}/refund") {
@@ -573,7 +578,7 @@ function context(entry: AuditLogEntry): string | null {
   if (entry.action === "POST /admin/admins") {
     const email = str(request(entry), "email");
     const tier = str(after, "admin_role");
-    const named = tier ? TIER_KO[tier] ?? tier : null;
+    const named = tier ? (TIER_KO[tier] ?? tier) : null;
     if (email && named) return `${email} → ${named}`;
     return email ?? named;
   }
@@ -582,14 +587,14 @@ function context(entry: AuditLogEntry): string | null {
     const was = str(before, "admin_role");
     const now = str(after, "admin_role");
     if (was && now) return `${TIER_KO[was] ?? was} → ${TIER_KO[now] ?? now}`;
-    return now ? TIER_KO[now] ?? now : null;
+    return now ? (TIER_KO[now] ?? now) : null;
   }
 
   if (entry.action === "CLI promote-super-admin") {
     // Was: a tier when it was already an admin, else its role (회원, 테스터).
     const wasTier = str(before, "admin_role");
     const wasRole = str(before, "role");
-    const was = wasTier ? TIER_KO[wasTier] ?? wasTier : wasRole ? ROLE_KO[wasRole] ?? wasRole : null;
+    const was = wasTier ? (TIER_KO[wasTier] ?? wasTier) : wasRole ? (ROLE_KO[wasRole] ?? wasRole) : null;
     const now = TIER_KO["super_admin"] ?? "super_admin";
     return was ? `${was} → ${now}` : now;
   }
@@ -600,15 +605,10 @@ function context(entry: AuditLogEntry): string | null {
        Account status goes through the shared vocabulary rather than a local
        copy, so a diff reads "상태 활성 → 정지" with the same two words the
        badges on the user screens use. */
-    const pair = (
-      key: string,
-      label: string,
-      translate: (value: string) => string = (v) => v,
-    ): void => {
+    const pair = (key: string, label: string, translate: (value: string) => string = (v) => v): void => {
       const was = str(before, key);
       const now = str(after, key);
-      if (was !== null && now !== null && was !== now)
-        parts.push(`${label} ${translate(was)} → ${translate(now)}`);
+      if (was !== null && now !== null && was !== now) parts.push(`${label} ${translate(was)} → ${translate(now)}`);
     };
     pair("role", "역할", (v) => ROLE_KO[v] ?? v);
     pair("status", "상태", accountStatusLabel);

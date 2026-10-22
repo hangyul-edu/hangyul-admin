@@ -43,7 +43,8 @@ export function Overview({
       )}
       <p className="hgadm-cfg__hint-line">
         <span className="hgadm-cfg__only-wide">왼쪽 목록</span>
-        <span className="hgadm-cfg__only-narrow">위 목록</span>에서 항목을 고르면 키를 입력하고 연결을 테스트할 수 있습니다.
+        <span className="hgadm-cfg__only-narrow">위 목록</span>에서 항목을 고르면 키를 입력하고 연결을 테스트할 수
+        있습니다.
         {!canEdit && " 현재 계정은 조회만 할 수 있습니다 (settings:write 필요)."}
       </p>
 
@@ -53,8 +54,8 @@ export function Overview({
           <strong>우선순위</strong> — 이 화면에서 저장한 값이 서버의 .env보다 우선하고, 둘 다 없으면 기본값을 씁니다.
         </li>
         <li>
-          <strong>비밀 값</strong> — API 키와 토큰은 암호화해 저장하고 끝 네 자리만 보여 줍니다. 입력칸을 비워 두면 기존 값이
-          그대로 유지됩니다.
+          <strong>비밀 값</strong> — API 키와 토큰은 암호화해 저장하고 끝 네 자리만 보여 줍니다. 입력칸을 비워 두면 기존
+          값이 그대로 유지됩니다.
         </li>
         <li>
           <strong>켜기/끄기</strong> — 꺼도 입력한 키는 지워지지 않습니다. 끄면 모의 동작이나 대체 수단으로 바뀝니다.
@@ -75,10 +76,10 @@ export function Overview({
         <dd className="hgadm-cell-mono">{data.environment.database}</dd>
       </dl>
       <p className="hgadm-cfg__muted-small">
-        데이터베이스 주소, JWT_SECRET, SETTINGS_ENCRYPTION_KEY는 서버 환경 변수로만 바꿀 수 있습니다. 저장된 빌링키(카드 자동결제
-        정보)를 암호화하는 키(BILLING_KEY_ENCRYPTION_KEYS 또는 AWS KMS 키)도 환경 변수로만 설정하며, 일부러 이 화면에 두지
-        않습니다 — 데이터베이스에 저장하면 그 키가 지키는 암호문 옆에 놓이기 때문입니다. AI 기능별 켜기/끄기와 예산은
-        &lsquo;AI 운영·튜터 품질&rsquo;, 학습 알림 시각은 &lsquo;알림 설정&rsquo;에서 관리합니다.
+        데이터베이스 주소, JWT_SECRET, SETTINGS_ENCRYPTION_KEY는 서버 환경 변수로만 바꿀 수 있습니다. 저장된 빌링키(카드
+        자동결제 정보)를 암호화하는 키(BILLING_KEY_ENCRYPTION_KEYS 또는 AWS KMS 키)도 환경 변수로만 설정하며, 일부러 이
+        화면에 두지 않습니다 — 데이터베이스에 저장하면 그 키가 지키는 암호문 옆에 놓이기 때문입니다. AI 기능별
+        켜기/끄기와 예산은 &lsquo;AI 운영·튜터 품질&rsquo;, 학습 알림 시각은 &lsquo;알림 설정&rsquo;에서 관리합니다.
       </p>
     </div>
   );

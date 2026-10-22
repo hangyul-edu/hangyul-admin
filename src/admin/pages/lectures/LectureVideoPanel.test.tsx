@@ -91,7 +91,12 @@ function renderPanel(props: Partial<{ checkpointCount: number }> = {}) {
   return render(
     <QueryClientProvider client={qc}>
       <ToastProvider>
-        <LectureVideoPanel lecture={LECTURE} canWrite checkpointCount={props.checkpointCount ?? 0} onChanged={() => {}} />
+        <LectureVideoPanel
+          lecture={LECTURE}
+          canWrite
+          checkpointCount={props.checkpointCount ?? 0}
+          onChanged={() => {}}
+        />
       </ToastProvider>
     </QueryClientProvider>,
   );
@@ -109,9 +114,14 @@ const session = (protocol: "tus" | "api") => ({
 });
 
 beforeEach(() => {
-  [listLectureVideos, createVideoUploadSession, sendOfflineVideoFile, deleteLectureVideo, tusUploadToUrl, readVideoDuration].forEach(
-    (m) => m.mockReset(),
-  );
+  [
+    listLectureVideos,
+    createVideoUploadSession,
+    sendOfflineVideoFile,
+    deleteLectureVideo,
+    tusUploadToUrl,
+    readVideoDuration,
+  ].forEach((m) => m.mockReset());
   listLectureVideos.mockResolvedValue({ lecture_id: "lec_1", items: [] });
   createVideoUploadSession.mockResolvedValue(session("tus"));
   deleteLectureVideo.mockResolvedValue(undefined);

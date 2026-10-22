@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { adminApi, type AiPurpose, type ConnectionTestResult, type IntegrationSettings, type SettingsPageData } from "../../api";
+import {
+  adminApi,
+  type AiPurpose,
+  type ConnectionTestResult,
+  type IntegrationSettings,
+  type SettingsPageData,
+} from "../../api";
 import { errorMessage } from "../../../lib/http";
 import { guessProvider, suggestedModel } from "../../components/ModelPicker";
 import {
@@ -30,7 +36,12 @@ export function useIntegrationForm(integration: IntegrationSettings, onDirtyChan
   const qc = useQueryClient();
   const isAi = integration.id === "ai";
   // The AI card also shows the models configured now and what can be chosen.
-  const models = useQuery({ queryKey: MODELS_KEY, queryFn: () => adminApi.aiModels(), enabled: isAi, staleTime: 60_000 });
+  const models = useQuery({
+    queryKey: MODELS_KEY,
+    queryFn: () => adminApi.aiModels(),
+    enabled: isAi,
+    staleTime: 60_000,
+  });
   const refreshModels = useMutation({
     mutationFn: () => adminApi.aiModels(true),
     onSuccess: (data) => qc.setQueryData(MODELS_KEY, data),
@@ -101,7 +112,14 @@ export function useIntegrationForm(integration: IntegrationSettings, onDirtyChan
     },
     onError: (error) => {
       setErrors(fieldErrors(error));
-      setTestResult({ ok: false, message: errorMessage(error), latency_ms: 0, details: [], used_unsaved_values: dirty, at: new Date() });
+      setTestResult({
+        ok: false,
+        message: errorMessage(error),
+        latency_ms: 0,
+        details: [],
+        used_unsaved_values: dirty,
+        at: new Date(),
+      });
     },
   });
 

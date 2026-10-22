@@ -15,17 +15,24 @@ const wrongCode = new ApiError(422, "phone_verification_failed", "Verification c
 
 describe("errorMessage", () => {
   it("words errors for operators in Korean, never the server's English", () => {
-    const notEmpty = new ApiError(409, "conflict", "Course still has 2 series and 5 lecture(s); delete or move them first.", {
-      reason: "course_not_empty",
-      series: 2,
-      lectures: 5,
-    });
+    const notEmpty = new ApiError(
+      409,
+      "conflict",
+      "Course still has 2 series and 5 lecture(s); delete or move them first.",
+      {
+        reason: "course_not_empty",
+        series: 2,
+        lectures: 5,
+      },
+    );
     expect(errorMessage(notEmpty)).toBe("과정에 시리즈 2개와 강의 5개가 남아 있어요. 먼저 삭제하거나 옮겨 주세요.");
   });
 
   it("falls back to the Korean member wording for errors members meet too", () => {
     expect(errorMessage(wrongCode)).toBe("인증번호가 맞지 않아요.");
-    expect(errorMessage(new ApiError(404, "not_found", "Lecture 'x' not found."))).toBe("요청한 정보를 찾을 수 없어요.");
+    expect(errorMessage(new ApiError(404, "not_found", "Lecture 'x' not found."))).toBe(
+      "요청한 정보를 찾을 수 없어요.",
+    );
   });
 
   it("uses the code's sentence when the reason has none", () => {

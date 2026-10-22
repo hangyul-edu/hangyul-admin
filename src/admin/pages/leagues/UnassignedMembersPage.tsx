@@ -139,10 +139,10 @@ export function UnassignedMembersPage() {
           {/* 2 — the size and shape of the queue. */}
           {query.data && <QueueFacts page={query.data} />}
           <div className="hgadm-page-head__desc">
-            아직 리그에 배정되지 않은 회원입니다. <strong>휴면</strong>은 이번 주 학습 기록이 없는 회원으로, 학습을 시작하면
-            곧바로 배정됩니다. <strong>배정 대기</strong>는 학습을 했지만 같은 티어의 리그가 모두 가득 차 있고 새 리그를
-            만들 인원(5명)도 모이지 않은 회원으로, 회원이 할 수 있는 일은 없습니다. <strong>전 주 미학습</strong>은 지난
-            주에 학습 기록이 없어 이번 주 리그 생성 대상에서 빠진 회원입니다.
+            아직 리그에 배정되지 않은 회원입니다. <strong>휴면</strong>은 이번 주 학습 기록이 없는 회원으로, 학습을
+            시작하면 곧바로 배정됩니다. <strong>배정 대기</strong>는 학습을 했지만 같은 티어의 리그가 모두 가득 차 있고
+            새 리그를 만들 인원(5명)도 모이지 않은 회원으로, 회원이 할 수 있는 일은 없습니다.{" "}
+            <strong>전 주 미학습</strong>은 지난 주에 학습 기록이 없어 이번 주 리그 생성 대상에서 빠진 회원입니다.
           </div>
           {/* 3 — what a click does, on a line of its own. */}
           <div className="hgadm-page-head__hint">회원을 클릭하면 해당 회원 상세 페이지로 이동합니다.</div>

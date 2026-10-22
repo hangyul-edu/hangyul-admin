@@ -126,7 +126,9 @@ describe("LectureWorkspacePage back link", () => {
     render(
       <QueryClientProvider client={qc}>
         <MemoryRouter
-          initialEntries={[{ pathname: `/lectures/${LECTURE.lecture_id}`, state: { listSearch: "?course_id=crs_1&q=인사" } }]}
+          initialEntries={[
+            { pathname: `/lectures/${LECTURE.lecture_id}`, state: { listSearch: "?course_id=crs_1&q=인사" } },
+          ]}
         >
           <Routes>
             <Route path="/lectures/:lectureId" element={<LectureWorkspacePage />} />

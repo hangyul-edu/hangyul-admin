@@ -92,9 +92,7 @@ export function activeNavTarget(pathname: string, targets: string[]): string | n
 const NAV: NavGroup[] = [
   {
     label: "개요",
-    items: [
-      { to: "/", icon: LayoutDashboard, label: "대시보드", scopes: ["users:read"] },
-    ],
+    items: [{ to: "/", icon: LayoutDashboard, label: "대시보드", scopes: ["users:read"] }],
   },
   {
     label: "사용자",
@@ -179,7 +177,7 @@ const NAV: NavGroup[] = [
 ];
 
 /** Below this width the sidebar has no room beside the page (admin.css's tablet breakpoint). */
-const NARROW_SIDEBAR_QUERY ="(max-width: 1024px)";
+const NARROW_SIDEBAR_QUERY = "(max-width: 1024px)";
 
 function matchesNarrow(): boolean {
   return typeof window !== "undefined" && typeof window.matchMedia === "function"
@@ -231,7 +229,7 @@ export function AdminLayout() {
       for (const page of item.also ?? []) owner.set(page.to, item.to);
     }
     const best = activeNavTarget(pathname, [...owner.keys()]);
-    return best === null ? null : owner.get(best) ?? null;
+    return best === null ? null : (owner.get(best) ?? null);
   }, [pathname]);
 
   // A deep link to a page low in the menu lands with its item in view. Runs
@@ -275,9 +273,7 @@ export function AdminLayout() {
         // Dims the page under the open drawer; a click on it closes the drawer.
         <div className="hgadm-sidebar-backdrop" aria-hidden onClick={() => setDrawerOpen(false)} />
       )}
-      <aside
-        className={`hgadm-sidebar ${expanded ? "" : "is-collapsed"} ${narrow && drawerOpen ? "is-drawer" : ""}`}
-      >
+      <aside className={`hgadm-sidebar ${expanded ? "" : "is-collapsed"} ${narrow && drawerOpen ? "is-drawer" : ""}`}>
         <div className="hgadm-sidebar__brand">
           {/* The whole two-line label is one link to the dashboard, the way a
               product logo usually is. It is the LINK that carries the padding,
@@ -315,9 +311,7 @@ export function AdminLayout() {
         <nav className="hgadm-nav" id="hgadm-nav" aria-label="관리자 메뉴" ref={navRef}>
           {NAV.map((group) => {
             const visible = group.items.filter(
-              (item) =>
-                item.scopes.some((scope) => can(scope)) ||
-                (item.also ?? []).some((page) => can(page.scope)),
+              (item) => item.scopes.some((scope) => can(scope)) || (item.also ?? []).some((page) => can(page.scope)),
             );
             if (visible.length === 0) return null;
             const holdsActive = visible.some((item) => item.to === activeTo);
@@ -339,39 +333,39 @@ export function AdminLayout() {
                   <ChevronDown size={13} strokeWidth={2.25} className="hgadm-nav__group-caret" aria-hidden />
                 </button>
                 <div id={listId} className="hgadm-nav__items" hidden={!open}>
-                {visible.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = item.to === activeTo;
-                  // The first of the item's pages this admin can open.
-                  const href = item.scopes.some((scope) => can(scope))
-                    ? item.to
-                    : (item.also ?? []).find((page) => can(page.scope))?.to ?? item.to;
-                  return (
-                    <Link
-                      key={item.to}
-                      to={href}
-                      className={`hgadm-nav__link ${isActive ? "active" : ""}`}
-                      // Set here rather than left to NavLink, which derives it
-                      // from its own prefix match — the same match that lit two
-                      // items at once, so the accessibility tree announced two
-                      // current pages.
-                      aria-current={isActive ? "page" : undefined}
-                      // The label is display:none when collapsed, which also
-                      // removes it from the accessibility tree — so the link
-                      // carries its own name, and `title` gives sighted users
-                      // the tooltip. Both are always set: identical to the
-                      // visible text when expanded, and the only description
-                      // available when not.
-                      title={item.label}
-                      aria-label={item.label}
-                    >
-                      <span className="hgadm-nav__icon" aria-hidden>
-                        <Icon size={18} strokeWidth={1.75} />
-                      </span>
-                      <span className="hgadm-nav__label">{item.label}</span>
-                    </Link>
-                  );
-                })}
+                  {visible.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = item.to === activeTo;
+                    // The first of the item's pages this admin can open.
+                    const href = item.scopes.some((scope) => can(scope))
+                      ? item.to
+                      : ((item.also ?? []).find((page) => can(page.scope))?.to ?? item.to);
+                    return (
+                      <Link
+                        key={item.to}
+                        to={href}
+                        className={`hgadm-nav__link ${isActive ? "active" : ""}`}
+                        // Set here rather than left to NavLink, which derives it
+                        // from its own prefix match — the same match that lit two
+                        // items at once, so the accessibility tree announced two
+                        // current pages.
+                        aria-current={isActive ? "page" : undefined}
+                        // The label is display:none when collapsed, which also
+                        // removes it from the accessibility tree — so the link
+                        // carries its own name, and `title` gives sighted users
+                        // the tooltip. Both are always set: identical to the
+                        // visible text when expanded, and the only description
+                        // available when not.
+                        title={item.label}
+                        aria-label={item.label}
+                      >
+                        <span className="hgadm-nav__icon" aria-hidden>
+                          <Icon size={18} strokeWidth={1.75} />
+                        </span>
+                        <span className="hgadm-nav__label">{item.label}</span>
+                      </Link>
+                    );
+                  })}
                 </div>
               </div>
             );
@@ -398,15 +392,17 @@ export function AdminLayout() {
                 <UserRound size={17} strokeWidth={2} />
               </span>
               <div className="hgadm-topbar__who">
-                <div className="hgadm-topbar__who-name">
-                  {me?.nickname || me?.name || me?.email}
-                </div>
-                <div className="hgadm-topbar__who-role">
-                  {ADMIN_TIER_LABEL[me?.admin_role ?? ""] ?? me?.admin_role}
-                </div>
+                <div className="hgadm-topbar__who-name">{me?.nickname || me?.name || me?.email}</div>
+                <div className="hgadm-topbar__who-role">{ADMIN_TIER_LABEL[me?.admin_role ?? ""] ?? me?.admin_role}</div>
               </div>
             </div>
-            <Button size="sm" variant="ghost" aria-label="로그아웃" title="로그아웃" onClick={() => setConfirmLogout(true)}>
+            <Button
+              size="sm"
+              variant="ghost"
+              aria-label="로그아웃"
+              title="로그아웃"
+              onClick={() => setConfirmLogout(true)}
+            >
               <LogOut size={15} strokeWidth={2} aria-hidden />
               <span className="hgadm-topbar__logout-label">로그아웃</span>
             </Button>

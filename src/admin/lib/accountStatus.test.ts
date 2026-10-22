@@ -47,11 +47,7 @@ describe("accountStatusLabel", () => {
 
 describe("the documented set", () => {
   it("is the three states an account can actually be in", () => {
-    expect(DOCUMENTED_ACCOUNT_STATUSES).toEqual([
-      "active",
-      "suspended",
-      "deactivated",
-    ]);
+    expect(DOCUMENTED_ACCOUNT_STATUSES).toEqual(["active", "suspended", "deactivated"]);
   });
 
   it("leaves out the status the server never assigns", () => {

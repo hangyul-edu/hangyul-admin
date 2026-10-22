@@ -51,7 +51,7 @@ interface InsightTab {
 }
 
 /** Pages that share one sidebar entry, shown as tabs on each of them. */
-const INSIGHT_SECTIONS:InsightTab[][] = [
+const INSIGHT_SECTIONS: InsightTab[][] = [
   [
     { to: "/learning/learners", label: "학습 현황", scope: "learners:read" },
     { to: "/learning/proficiency", label: "레벨 판정", scope: "learners:read" },
@@ -128,7 +128,7 @@ export function Panel({
 
 // ---- KPI cards and trends ---------------------------------------------------
 
-type TrendTone ="good" | "bad" | "flat";
+type TrendTone = "good" | "bad" | "flat";
 
 interface Trend {
   text: string;
@@ -283,13 +283,16 @@ export function PeriodPicker({ withComparison = true }: { withComparison?: boole
   const start = f.value("current_start");
   const end = f.value("current_end");
   const today = seoulToday();
-  const active: number | "custom" = !start && !end ? DEFAULT_DAYS : (() => {
-    const match = PRESETS.find((n) => {
-      const w = presetWindow(n, today);
-      return w.current_start === start && w.current_end === end;
-    });
-    return match ?? "custom";
-  })();
+  const active: number | "custom" =
+    !start && !end
+      ? DEFAULT_DAYS
+      : (() => {
+          const match = PRESETS.find((n) => {
+            const w = presetWindow(n, today);
+            return w.current_start === start && w.current_end === end;
+          });
+          return match ?? "custom";
+        })();
   const [custom, setCustom] = useState(active === "custom");
 
   const choose = (days: number) => {

@@ -49,7 +49,13 @@ function renderPage() {
   );
 }
 
-const EMPTY_RATIO = { metric: "tutor_reliability@1", status: "no_eligible_data" as const, value: null, numerator: 0, denominator: 0 };
+const EMPTY_RATIO = {
+  metric: "tutor_reliability@1",
+  status: "no_eligible_data" as const,
+  value: null,
+  numerator: 0,
+  denominator: 0,
+};
 
 describe("AiOpsPage", () => {
   beforeEach(() => {

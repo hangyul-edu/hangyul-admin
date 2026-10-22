@@ -39,8 +39,14 @@ function planJob(overrides: Partial<CatalogJob> = {}): CatalogJob {
     result: {
       plan: { ok: true, counts: { create: 11373 }, conflicts: [], dependency_failures: [] },
       target: {
-        dialect: "postgresql", database: "hangyul_test", user: "hangyul", server: "16.4", revisions: ["0071_catalog_import_jobs"],
-        missing_tables: [], skills_missing: 0, previous_imports: [],
+        dialect: "postgresql",
+        database: "hangyul_test",
+        user: "hangyul",
+        server: "16.4",
+        revisions: ["0071_catalog_import_jobs"],
+        missing_tables: [],
+        skills_missing: 0,
+        previous_imports: [],
       },
     },
     error: null,
@@ -54,12 +60,24 @@ function planJob(overrides: Partial<CatalogJob> = {}): CatalogJob {
 
 function overview(jobs: CatalogJob[]): CatalogImportOverview {
   return {
-    package: { package_id: "hangyul-initial-catalog", version: "1.0.0", readiness: "release_candidate", files: 282, path: "/app/content" },
+    package: {
+      package_id: "hangyul-initial-catalog",
+      version: "1.0.0",
+      readiness: "release_candidate",
+      files: 282,
+      path: "/app/content",
+    },
     package_error: null,
     database: {
-      dialect: "postgresql", database: "hangyul_test", user: "hangyul", server: "16.4",
-      revisions: ["0071_catalog_import_jobs"], expected_revisions: ["0071_catalog_import_jobs"],
-      missing_tables: [], skills_missing: 0, previous_imports: [],
+      dialect: "postgresql",
+      database: "hangyul_test",
+      user: "hangyul",
+      server: "16.4",
+      revisions: ["0071_catalog_import_jobs"],
+      expected_revisions: ["0071_catalog_import_jobs"],
+      missing_tables: [],
+      skills_missing: 0,
+      previous_imports: [],
     },
     auto_publish: true,
     active_job: null,

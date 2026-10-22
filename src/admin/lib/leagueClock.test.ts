@@ -9,14 +9,7 @@
  * two must come out differently.
  */
 import { describe, expect, it } from "vitest";
-import {
-  KST_ZONE,
-  LEAGUE_ZONE,
-  formatInZone,
-  formatRemaining,
-  timeRemaining,
-  zoneAbbreviation,
-} from "./leagueClock";
+import { KST_ZONE, LEAGUE_ZONE, formatInZone, formatRemaining, timeRemaining, zoneAbbreviation } from "./leagueClock";
 
 /* A summer week: Mon 2026-07-06 00:00 EDT (UTC-4) → Sun 2026-07-12 21:00 EDT. */
 const SUMMER_START = "2026-07-06T04:00:00Z";
@@ -72,21 +65,15 @@ describe("time remaining", () => {
   });
 
   it("reads as a sentence", () => {
-    expect(formatRemaining(timeRemaining(SUMMER_END, at("2026-07-10T19:00:00Z")))).toBe(
-      "2일 6시간 남음",
-    );
+    expect(formatRemaining(timeRemaining(SUMMER_END, at("2026-07-10T19:00:00Z")))).toBe("2일 6시간 남음");
   });
 
   it("drops to hours and minutes on the last day", () => {
-    expect(formatRemaining(timeRemaining(SUMMER_END, at("2026-07-12T20:15:00Z")))).toBe(
-      "4시간 45분 남음",
-    );
+    expect(formatRemaining(timeRemaining(SUMMER_END, at("2026-07-12T20:15:00Z")))).toBe("4시간 45분 남음");
   });
 
   it("counts minutes when that is all there is", () => {
-    expect(formatRemaining(timeRemaining(SUMMER_END, at("2026-07-13T00:23:00Z")))).toBe(
-      "37분 남음",
-    );
+    expect(formatRemaining(timeRemaining(SUMMER_END, at("2026-07-13T00:23:00Z")))).toBe("37분 남음");
   });
 
   it("says so once the week is over rather than counting backwards", () => {

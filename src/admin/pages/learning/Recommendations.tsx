@@ -7,7 +7,18 @@ import { useUrlFilters } from "../../lib/urlFilters";
 import { FALLBACK_STEP_LABEL, SHORTFALL_LABEL, codeLabel } from "../../lib/codeLabels";
 import { useAdminAuth } from "../../auth";
 import { useToastError } from "../../../hooks/toast";
-import { Badge, Button, DataTable, ErrorState, Field, Input, LoadingState, SearchBox, Select, Timestamp } from "../../components/kit";
+import {
+  Badge,
+  Button,
+  DataTable,
+  ErrorState,
+  Field,
+  Input,
+  LoadingState,
+  SearchBox,
+  Select,
+  Timestamp,
+} from "../../components/kit";
 import type { Column } from "../../components/kit";
 import { KpiCard, KpiRow, PageHero, Panel, PeriodPicker } from "../../components/insights";
 import { BarList, MetricLabel, RatioView, TRACK_LABEL, windowParams } from "../../components/learning";
@@ -37,7 +48,6 @@ const STATUS_LABEL: Record<string, string> = {
   failed: "처리 실패",
   processing: "처리 중",
 };
-
 
 const INTERPRETER_LABEL: Record<string, string> = {
   model: "AI가 해석",
@@ -99,7 +109,10 @@ function Diagnostics() {
         />
       </KpiRow>
       <div className="hgins-grid">
-        <Panel title="문항이 빠진 이유" description="세션을 구성할 때 후보 문항이 제외된 이유예요. 한 이유가 너무 많으면 콘텐츠나 규칙을 확인해 보세요.">
+        <Panel
+          title="문항이 빠진 이유"
+          description="세션을 구성할 때 후보 문항이 제외된 이유예요. 한 이유가 너무 많으면 콘텐츠나 규칙을 확인해 보세요."
+        >
           <BarList rows={rows(d.excluded_by_reason, EXCLUSION_LABEL)} empty="이 기간에 제외된 문항이 없어요" />
         </Panel>
         <Panel title="대체 방식" description="원하는 문항이 모자랄 때 어떤 방법으로 채웠는지예요.">
@@ -143,7 +156,12 @@ function Traces() {
   const columns: Column<TraceSummary>[] = [
     { key: "at", header: "일시", render: (t) => <Timestamp at={t.created_at} /> },
     { key: "kind", header: "종류", render: (t) => <Badge tone="info">{KIND_LABEL[t.kind] ?? t.kind}</Badge> },
-    { key: "considered", header: "살펴본 후보", numeric: true, render: (t) => t.candidates_considered.toLocaleString() },
+    {
+      key: "considered",
+      header: "살펴본 후보",
+      numeric: true,
+      render: (t) => t.candidates_considered.toLocaleString(),
+    },
     { key: "eligible", header: "조건 맞는 후보", numeric: true, render: (t) => t.candidates_eligible.toLocaleString() },
     { key: "selected", header: "고른 문항", numeric: true, render: (t) => t.selected_count.toLocaleString() },
     {
@@ -156,14 +174,23 @@ function Traces() {
     },
     { key: "fallbacks", header: "대체", render: (t) => (t.fallbacks.length ? JSON.stringify(t.fallbacks) : "—") },
     { key: "latency", header: "처리 시간(ms)", numeric: true, render: (t) => t.latency_ms ?? "—" },
-    { key: "policy", header: "규칙 버전", render: (t) => <span className="hgadm-cell-mono">{t.ranking_policy_version}</span> },
+    {
+      key: "policy",
+      header: "규칙 버전",
+      render: (t) => <span className="hgadm-cell-mono">{t.ranking_policy_version}</span>,
+    },
   ];
   return (
     <Panel
       title="세션 구성 기록"
       description="최근 세션 50개가 어떤 후보 중에서 어떻게 골라졌는지 볼 수 있어요. 보기만 할 수 있어요."
       actions={
-        <Select className="hgadm-w-md" aria-label="근거 종류" value={kind} onChange={(e) => f.patch({ trace_kind: e.target.value })}>
+        <Select
+          className="hgadm-w-md"
+          aria-label="근거 종류"
+          value={kind}
+          onChange={(e) => f.patch({ trace_kind: e.target.value })}
+        >
           <option value="">전체</option>
           <option value="assembly">세션 구성</option>
           <option value="customization">맞춤 요청</option>
@@ -188,7 +215,13 @@ const MAX_TOPICS = 8;
  * Pick the learner to simulate by nickname — their id is used only for the
  * request, never typed or shown.
  */
-function LearnerPicker({ value, onChange }: { value: LearnerRow | null; onChange: (learner: LearnerRow | null) => void }) {
+function LearnerPicker({
+  value,
+  onChange,
+}: {
+  value: LearnerRow | null;
+  onChange: (learner: LearnerRow | null) => void;
+}) {
   const [q, setQ] = useState("");
   const results = useQuery({
     queryKey: ["admin", "learning", "simulation-learners", q],
@@ -199,7 +232,8 @@ function LearnerPicker({ value, onChange }: { value: LearnerRow | null; onChange
     return (
       <div className="hgadm-row">
         <span>
-          <strong>{value.nickname ?? "(닉네임 없음)"}</strong> <span className="hgadm-cell-sub">{value.email_masked}</span>
+          <strong>{value.nickname ?? "(닉네임 없음)"}</strong>{" "}
+          <span className="hgadm-cell-sub">{value.email_masked}</span>
         </span>
         <Button size="sm" variant="ghost" onClick={() => onChange(null)}>
           변경
@@ -215,9 +249,7 @@ function LearnerPicker({ value, onChange }: { value: LearnerRow | null; onChange
           {results.isLoading ? (
             <LoadingState />
           ) : (results.data?.items ?? []).length === 0 ? (
-            <div className="hgadm-cell-sub hgadm-sim__hint">
-              찾는 회원이 없어요.
-            </div>
+            <div className="hgadm-cell-sub hgadm-sim__hint">찾는 회원이 없어요.</div>
           ) : (
             <ul className="hgadm-plain-list" aria-label="학습자 검색 결과">
               {results.data!.items.map((l) => (
@@ -278,10 +310,24 @@ function Simulation() {
           </Select>
         </Field>
         <Field label="문항 수">
-          <Input className="hgadm-w-xs" type="number" min={1} max={20} value={count} onChange={(e) => setCount(e.target.value)} />
+          <Input
+            className="hgadm-w-xs"
+            type="number"
+            min={1}
+            max={20}
+            value={count}
+            onChange={(e) => setCount(e.target.value)}
+          />
         </Field>
         <Field label="레벨 직접 지정 (선택)">
-          <Input className="hgadm-w-sm" type="number" min={1} max={10} value={band} onChange={(e) => setBand(e.target.value)} />
+          <Input
+            className="hgadm-w-sm"
+            type="number"
+            min={1}
+            max={10}
+            value={band}
+            onChange={(e) => setBand(e.target.value)}
+          />
         </Field>
         <Button variant="primary" disabled={!learner} loading={run.isPending} onClick={() => run.mutate()}>
           <Sparkles size={15} strokeWidth={2} aria-hidden />
@@ -330,7 +376,9 @@ function Simulation() {
             <div className="hgins-fact">
               <div className="hgins-fact__label">조건 맞는 후보</div>
               <div className="hgins-fact__value">{result.candidates_eligible.toLocaleString()}</div>
-              {result.shortfall_reason && <div className="hgins-fact__hint">부족: {codeLabel(SHORTFALL_LABEL, result.shortfall_reason)}</div>}
+              {result.shortfall_reason && (
+                <div className="hgins-fact__hint">부족: {codeLabel(SHORTFALL_LABEL, result.shortfall_reason)}</div>
+              )}
             </div>
           </div>
           <BarList rows={rows(result.excluded_by_reason, EXCLUSION_LABEL)} empty="빠진 후보가 없어요" />
@@ -339,16 +387,20 @@ function Simulation() {
               {
                 key: "item",
                 header: "나올 문항",
-                render: (s) => (
-                  <span className="hgadm-truncate">
-                    {s.preview || "(내용 없음)"}
-                  </span>
-                ),
+                render: (s) => <span className="hgadm-truncate">{s.preview || "(내용 없음)"}</span>,
               },
               { key: "phase", header: "단계", render: (s) => s.phase },
-              { key: "skill", header: "학습 기술", render: (s) => (s.primary_skill_id ? s.primary_skill_name ?? "(이름 없는 기술)" : "—") },
+              {
+                key: "skill",
+                header: "학습 기술",
+                render: (s) => (s.primary_skill_id ? (s.primary_skill_name ?? "(이름 없는 기술)") : "—"),
+              },
               { key: "band", header: "레벨", numeric: true, render: (s) => s.band },
-              { key: "topic", header: "주제", render: (s) => (s.topic_id ? s.topic_name ?? "(이름 없는 주제)" : "—") },
+              {
+                key: "topic",
+                header: "주제",
+                render: (s) => (s.topic_id ? (s.topic_name ?? "(이름 없는 주제)") : "—"),
+              },
               { key: "score", header: "점수", numeric: true, render: (s) => s.score.toFixed(3) },
               {
                 key: "components",

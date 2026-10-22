@@ -49,7 +49,8 @@ const COLUMNS: Column<AdminLeagueMember>[] = [
   {
     key: "activity",
     header: "마지막 활동",
-    render: (m) => (m.last_activity_at ? <Timestamp at={m.last_activity_at} /> : <span className="hgadm-muted">—</span>),
+    render: (m) =>
+      m.last_activity_at ? <Timestamp at={m.last_activity_at} /> : <span className="hgadm-muted">—</span>,
     width: 150,
   },
 ];

@@ -23,10 +23,7 @@ import {
   statusTone,
   Timestamp,
 } from "../components/kit";
-import {
-  formatDateTime,
-  fromAdminInputValue,
-} from "../lib/format";
+import { formatDateTime, fromAdminInputValue } from "../lib/format";
 import type { Column } from "../components/kit";
 
 /**
@@ -49,8 +46,8 @@ export function CouponsPage() {
         <div>
           <h1>쿠폰 관리</h1>
           <div className="hgadm-page-head__desc">
-            B2B/프로모션 쿠폰을 묶음으로 발행·회수하고 개별 코드를 조회합니다. 회수는 미사용
-            쿠폰만 무효화하며, 이미 활성화된 이용권은 유지됩니다.
+            B2B/프로모션 쿠폰을 묶음으로 발행·회수하고 개별 코드를 조회합니다. 회수는 미사용 쿠폰만 무효화하며, 이미
+            활성화된 이용권은 유지됩니다.
           </div>
         </div>
       </div>
@@ -148,9 +145,7 @@ function BatchesTab() {
     {
       key: "name",
       header: "발행 묶음",
-      render: (b) => (
-        <div className="hgadm-cell-main">{b.name}</div>
-      ),
+      render: (b) => <div className="hgadm-cell-main">{b.name}</div>,
     },
     { key: "duration", header: "이용 기간", render: (b) => `${b.duration_days}일` },
     {
@@ -175,10 +170,14 @@ function BatchesTab() {
       header: "",
       render: (b) =>
         canWrite && b.status === "active" ? (
-          <Button size="sm" variant="danger-soft" onClick={(e) => {
-            e.stopPropagation();
-            setRevoking(b);
-          }}>
+          <Button
+            size="sm"
+            variant="danger-soft"
+            onClick={(e) => {
+              e.stopPropagation();
+              setRevoking(b);
+            }}
+          >
             회수
           </Button>
         ) : null,
@@ -216,12 +215,7 @@ function BatchesTab() {
             rowKey={(b) => b.batch_id}
             empty="발행한 쿠폰 묶음이 없습니다."
           />
-          <Pagination
-            page={page}
-            pageSize={pageSize}
-            total={query.data.total}
-            onPageChange={setPage}
-          />
+          <Pagination page={page} pageSize={pageSize} total={query.data.total} onPageChange={setPage} />
         </>
       )}
 
@@ -271,11 +265,7 @@ function BatchesTab() {
           </Field>
         </div>
         <Field label="사용 기한" hint="KST 기준. 이 시각이 지나면 아직 쓰지 않은 코드는 만료돼요. 비우면 무기한">
-          <Input
-            type="datetime-local"
-            value={validUntil}
-            onChange={(e) => setValidUntil(e.target.value)}
-          />
+          <Input type="datetime-local" value={validUntil} onChange={(e) => setValidUntil(e.target.value)} />
         </Field>
       </Modal>
 
@@ -292,8 +282,7 @@ function BatchesTab() {
         {created && (
           <div className="hgadm-prose">
             <p>
-              코드 <strong>{created.generated.toLocaleString()}개</strong>가
-              생성되었습니다. 샘플:
+              코드 <strong>{created.generated.toLocaleString()}개</strong>가 생성되었습니다. 샘플:
             </p>
             <pre className="hgadm-json">{created.sample.join("\n")}</pre>
             <p className="hgadm-muted hgadm-text-xs">
@@ -476,12 +465,7 @@ function CouponSearchTab() {
             rowKey={(c) => c.coupon_id}
             empty="조건에 맞는 쿠폰이 없습니다."
           />
-          <Pagination
-            page={page}
-            pageSize={pageSize}
-            total={query.data.total}
-            onPageChange={setPage}
-          />
+          <Pagination page={page} pageSize={pageSize} total={query.data.total} onPageChange={setPage} />
         </>
       )}
       <ConfirmDialog

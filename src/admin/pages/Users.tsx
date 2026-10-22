@@ -125,11 +125,7 @@ export function UsersPage() {
     {
       key: "role",
       header: "역할",
-      render: (u) => (
-        <Badge tone={u.role === "admin" ? "brand" : "neutral"}>
-          {ROLE_LABELS[u.role] ?? u.role}
-        </Badge>
-      ),
+      render: (u) => <Badge tone={u.role === "admin" ? "brand" : "neutral"}>{ROLE_LABELS[u.role] ?? u.role}</Badge>,
     },
     {
       key: "status",
@@ -149,9 +145,7 @@ export function UsersPage() {
       render: (u) =>
         u.subscription_status ? (
           <div>
-            <Badge tone={statusTone(u.subscription_status)}>
-              {statusLabel(u.subscription_status)}
-            </Badge>
+            <Badge tone={statusTone(u.subscription_status)}>{statusLabel(u.subscription_status)}</Badge>
             {u.plan_name && <div className="hgadm-cell-sub">{u.plan_name}</div>}
           </div>
         ) : (
@@ -176,17 +170,13 @@ export function UsersPage() {
         <div>
           <h1>사용자 관리</h1>
           <div className="hgadm-page-head__desc">
-            검색·필터로 계정을 찾고, 상세 화면에서 역할·상태를 관리합니다. 전화번호 등
-            민감 정보는 마스킹되어 표시됩니다.
+            검색·필터로 계정을 찾고, 상세 화면에서 역할·상태를 관리합니다. 전화번호 등 민감 정보는 마스킹되어
+            표시됩니다.
           </div>
         </div>
         <div className="hgadm-page-head__actions">
           {can("users:write") && (
-            <Button
-              variant="primary"
-              loading={createTester.isPending}
-              onClick={() => setConfirmTester(true)}
-            >
+            <Button variant="primary" loading={createTester.isPending} onClick={() => setConfirmTester(true)}>
               + 테스터 계정 생성
             </Button>
           )}
@@ -200,19 +190,13 @@ export function UsersPage() {
             placeholder="이메일·닉네임·이름·ID·전화번호 검색"
             onSearch={(next) => filters.patch({ q: next, page: null })}
           />
-          <Select
-            value={role}
-            onChange={(e) => filters.patch({ role: e.target.value, page: null })}
-          >
+          <Select value={role} onChange={(e) => filters.patch({ role: e.target.value, page: null })}>
             <option value="">역할: 전체</option>
             <option value="member">일반</option>
             <option value="tester">테스터</option>
             <option value="admin">관리자</option>
           </Select>
-          <Select
-            value={status}
-            onChange={(e) => filters.patch({ status: e.target.value, page: null })}
-          >
+          <Select value={status} onChange={(e) => filters.patch({ status: e.target.value, page: null })}>
             <option value="">상태: 전체</option>
             {/* Generated from the one vocabulary, so a filter can never offer
                 a word the table does not print back. */}
@@ -224,9 +208,7 @@ export function UsersPage() {
           </Select>
           <Select
             value={subscription}
-            onChange={(e) =>
-              filters.patch({ subscription_status: e.target.value, page: null })
-            }
+            onChange={(e) => filters.patch({ subscription_status: e.target.value, page: null })}
           >
             <option value="">구독: 전체</option>
             <option value="active">구독 중</option>
@@ -240,10 +222,7 @@ export function UsersPage() {
         {query.isPending ? (
           <LoadingState />
         ) : query.isError ? (
-          <ErrorState
-            message={errorMessage(query.error)}
-            onRetry={() => void query.refetch()}
-          />
+          <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />
         ) : (
           <>
             <DataTable
@@ -314,8 +293,7 @@ export function UsersPage() {
         {testerInfo && (
           <div className="hgadm-prose">
             <p>
-              비밀번호는 <strong>지금 한 번만</strong> 표시됩니다. 안전한 채널로
-              전달하고 이 창을 닫으세요.
+              비밀번호는 <strong>지금 한 번만</strong> 표시됩니다. 안전한 채널로 전달하고 이 창을 닫으세요.
             </p>
             <dl className="hgadm-dl hgadm-mt-12">
               <dt>이메일</dt>

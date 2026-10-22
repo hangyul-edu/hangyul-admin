@@ -75,9 +75,7 @@ describe("admin login route — every session state ends somewhere usable", () =
     // …and the email/password form appears with an explanatory notice.
     expect(screen.getByLabelText(/이메일/)).toBeInTheDocument();
     expect(screen.getByLabelText(/비밀번호/)).toBeInTheDocument();
-    expect(
-      screen.getByText(/관리자 권한이 없는 기존 로그인 정보를 정리했어요/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/관리자 권한이 없는 기존 로그인 정보를 정리했어요/)).toBeInTheDocument();
   });
 
   it("admin session: redirects to the dashboard, never a blank page", () => {

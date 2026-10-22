@@ -9,7 +9,16 @@ import { originFrom } from "../../lib/navigation";
 import { formatDateTime } from "../../lib/format";
 import { useAdminAuth } from "../../auth";
 import { useToast, useToastError } from "../../../hooks/toast";
-import { Badge, Button, DataTable, ErrorState, LoadingState, Pagination, SearchBox, Select } from "../../components/kit";
+import {
+  Badge,
+  Button,
+  DataTable,
+  ErrorState,
+  LoadingState,
+  Pagination,
+  SearchBox,
+  Select,
+} from "../../components/kit";
 import type { BadgeTone, Column } from "../../components/kit";
 import { downloadExport } from "../../components/learning";
 import { PageHero, Panel } from "../../components/insights";
@@ -49,7 +58,7 @@ export function ProficiencyLearnersPage() {
   const { can } = useAdminAuth();
   const toastError = useToastError();
   const toast = useToast();
-  const track =(f.value("track") || "conversation") as ProficiencyTrack;
+  const track = (f.value("track") || "conversation") as ProficiencyTrack;
   const status = f.value("status");
   const level = f.value("level");
   const flag = f.value("flag");
@@ -79,7 +88,10 @@ export function ProficiencyLearnersPage() {
   // A mutation, so a double click is one export (and one download).
   const exporter = useMutation({
     mutationFn: async () => {
-      const created = await learningApi.createExport({ report: "proficiency", filters: { track, status, level, flag, q, period } });
+      const created = await learningApi.createExport({
+        report: "proficiency",
+        filters: { track, status, level, flag, q, period },
+      });
       await downloadExport(created.export_id, `proficiency-${track}.csv`);
       return created;
     },
@@ -109,7 +121,9 @@ export function ProficiencyLearnersPage() {
       render: (r) => (
         <div>
           <div className="hgadm-cell-main">{levelText(track, r.confirmed_level)}</div>
-          {r.provisional_level != null && <div className="hgadm-cell-sub">임시 {levelText(track, r.provisional_level)}</div>}
+          {r.provisional_level != null && (
+            <div className="hgadm-cell-sub">임시 {levelText(track, r.provisional_level)}</div>
+          )}
         </div>
       ),
     },
@@ -204,8 +218,17 @@ export function ProficiencyLearnersPage() {
 
       <div className="hgadm-card">
         <div className="hgadm-toolbar">
-          <SearchBox value={q} maxLength={64} placeholder="사용자 ID 또는 닉네임" onSearch={(next) => f.patch({ q: next, page: null })} />
-          <Select aria-label="트랙" value={track} onChange={(e) => f.patch({ track: e.target.value, level: null, page: null })}>
+          <SearchBox
+            value={q}
+            maxLength={64}
+            placeholder="사용자 ID 또는 닉네임"
+            onSearch={(next) => f.patch({ q: next, page: null })}
+          />
+          <Select
+            aria-label="트랙"
+            value={track}
+            onChange={(e) => f.patch({ track: e.target.value, level: null, page: null })}
+          >
             <option value="conversation">회화</option>
             <option value="topik">TOPIK</option>
           </Select>
@@ -233,7 +256,11 @@ export function ProficiencyLearnersPage() {
             <option value="stalled">30일째 제자리인 회원</option>
             <option value="errors">평가 오류·대기가 있는 회원</option>
           </Select>
-          <Select aria-label="성장 기간" value={period} onChange={(e) => f.patch({ period: e.target.value, page: null })}>
+          <Select
+            aria-label="성장 기간"
+            value={period}
+            onChange={(e) => f.patch({ period: e.target.value, page: null })}
+          >
             <option value="7">최근 7일 성장</option>
             <option value="30">최근 30일 성장</option>
             <option value="90">최근 90일 성장</option>
@@ -254,7 +281,12 @@ export function ProficiencyLearnersPage() {
               }
               empty="조건에 맞는 회원이 없어요. 필터를 바꿔 보세요."
             />
-            <Pagination page={page} pageSize={PAGE_SIZE} total={query.data.total} onPageChange={(p) => f.patch({ page: String(p) })} />
+            <Pagination
+              page={page}
+              pageSize={PAGE_SIZE}
+              total={query.data.total}
+              onPageChange={(p) => f.patch({ page: String(p) })}
+            />
           </>
         )}
       </div>

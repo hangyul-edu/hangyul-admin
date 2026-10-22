@@ -74,7 +74,9 @@ export function QuizzesPage() {
         quiz.topik_section ? (
           <div>
             <Badge tone="info">{topikSectionLabel(quiz.topik_section)}</Badge>
-            {quiz.topik_question_type && <div className="hgadm-cell-sub">{topikTypeLabel(quiz.topik_question_type)}</div>}
+            {quiz.topik_question_type && (
+              <div className="hgadm-cell-sub">{topikTypeLabel(quiz.topik_question_type)}</div>
+            )}
           </div>
         ) : (
           "—"
@@ -117,8 +119,8 @@ export function QuizzesPage() {
         <div>
           <h1>문제 관리</h1>
           <div className="hgadm-page-head__desc">
-            일일 퀴즈·TOPIK 문제 목록입니다. 저장 시 형식별 형식 검사(정답 필수, 빈칸 구성 등)이 수행되어 잘못된 문제가 등록될 수
-            없습니다.
+            일일 퀴즈·TOPIK 문제 목록입니다. 저장 시 형식별 형식 검사(정답 필수, 빈칸 구성 등)이 수행되어 잘못된 문제가
+            등록될 수 없습니다.
           </div>
         </div>
         {canWrite && (
@@ -168,7 +170,11 @@ export function QuizzesPage() {
 
       <div className="hgadm-card">
         <div className="hgadm-toolbar">
-          <SearchBox value={q} placeholder="문항·번역 검색" onSearch={(next) => filters.patch({ q: next, page: null })} />
+          <SearchBox
+            value={q}
+            placeholder="문항·번역 검색"
+            onSearch={(next) => filters.patch({ q: next, page: null })}
+          />
           <Select value={format} onChange={(e) => filters.patch({ answer_format: e.target.value, page: null })}>
             <option value="">형식: 전체</option>
             {FORMATS.map(([value, label]) => (

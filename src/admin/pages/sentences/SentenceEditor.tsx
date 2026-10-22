@@ -49,10 +49,17 @@ export function SentenceEditor({
             label="한국어 문장"
             required
             hint={
-              draft.blanked ? "빈칸이 있는 문장은 원문을 바꾸면 빈칸 위치가 어긋나므로 여기서 수정할 수 없습니다." : undefined
+              draft.blanked
+                ? "빈칸이 있는 문장은 원문을 바꾸면 빈칸 위치가 어긋나므로 여기서 수정할 수 없습니다."
+                : undefined
             }
           >
-            <Textarea rows={2} value={draft.korean} readOnly={draft.blanked} onChange={(e) => patch({ korean: e.target.value })} />
+            <Textarea
+              rows={2}
+              value={draft.korean}
+              readOnly={draft.blanked}
+              onChange={(e) => patch({ korean: e.target.value })}
+            />
           </Field>
           <Field label="번역 (영어)" required>
             <Textarea rows={2} value={draft.translation} onChange={(e) => patch({ translation: e.target.value })} />

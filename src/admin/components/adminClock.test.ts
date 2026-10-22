@@ -13,12 +13,7 @@ declare const process: { env: Record<string, string | undefined> };
 process.env.TZ = "America/New_York";
 
 import { beforeAll, describe, expect, it } from "vitest";
-import {
-  ADMIN_TIME_ZONE,
-  formatDateTime,
-  fromAdminInputValue,
-  toAdminInputValue,
-} from "../lib/format";
+import { ADMIN_TIME_ZONE, formatDateTime, fromAdminInputValue, toAdminInputValue } from "../lib/format";
 
 /** 2026-09-08 15:00Z — midnight on the 9th in Seoul, 11:00 on the 8th in NY. */
 const SEAM = "2026-09-08T15:00:00Z";

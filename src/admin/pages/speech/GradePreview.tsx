@@ -54,7 +54,12 @@ export function GradePreview() {
               <Input value={expected} onChange={(e) => setExpected(e.target.value)} aria-label="기대 답안 문장" />
             </Field>
             <Field label="허용 답안 (accepted)" hint="한 줄에 하나씩. 비워 두어도 됩니다.">
-              <Textarea rows={2} value={accepted} onChange={(e) => setAccepted(e.target.value)} aria-label="허용 답안" />
+              <Textarea
+                rows={2}
+                value={accepted}
+                onChange={(e) => setAccepted(e.target.value)}
+                aria-label="허용 답안"
+              />
             </Field>
             <div className="hgadm-field">
               <span className="hgadm-field__label">채점 방식</span>
@@ -89,15 +94,24 @@ export function GradePreview() {
           ) : result && verdict ? (
             <div className="hgadm-stack">
               <div className="hgadm-row hgadm-row--wrap">
-                <Badge tone={verdict.tone} dot>{verdict.label}</Badge>
-                <Badge tone={result.correct ? "success" : "neutral"}>{result.correct ? "정답 처리" : "오답 처리"}</Badge>
-                <span className="hgadm-muted hgadm-text-xs">{MODES.find((m) => m.value === result.mode)?.label ?? result.mode}</span>
+                <Badge tone={verdict.tone} dot>
+                  {verdict.label}
+                </Badge>
+                <Badge tone={result.correct ? "success" : "neutral"}>
+                  {result.correct ? "정답 처리" : "오답 처리"}
+                </Badge>
+                <span className="hgadm-muted hgadm-text-xs">
+                  {MODES.find((m) => m.value === result.mode)?.label ?? result.mode}
+                </span>
               </div>
               <p className="hgadm-m-0">{result.explanation}</p>
               <Facts
                 items={[
                   ["유사도", result.similarity === null ? "—" : `${Math.round(result.similarity * 100)}%`],
-                  result.pronunciation_score !== null && ["발음 점수", `${Math.round(result.pronunciation_score)} / 100`],
+                  result.pronunciation_score !== null && [
+                    "발음 점수",
+                    `${Math.round(result.pronunciation_score)} / 100`,
+                  ],
                 ]}
               />
               <div className="hgadm-speech__compare">
@@ -108,7 +122,9 @@ export function GradePreview() {
               </div>
             </div>
           ) : (
-            <p className="hgadm-muted hgadm-text-sm hgadm-m-0">두 문장을 입력하고 '채점'을 누르면 결과가 여기에 나타납니다.</p>
+            <p className="hgadm-muted hgadm-text-sm hgadm-m-0">
+              두 문장을 입력하고 '채점'을 누르면 결과가 여기에 나타납니다.
+            </p>
           )}
         </Card>
       </div>

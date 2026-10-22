@@ -19,16 +19,10 @@ import {
   Select,
   Timestamp,
 } from "../components/kit";
-import {
-  } from "../lib/format";
+import {} from "../lib/format";
 import type { Column } from "../components/kit";
-import {
-  ADMIN_TIERS as TIERS,
-  ADMIN_TIER_LABEL as TIER_LABEL,
-  DEFAULT_GRANT_TIER,
-} from "../lib/adminTiers";
+import { ADMIN_TIERS as TIERS, ADMIN_TIER_LABEL as TIER_LABEL, DEFAULT_GRANT_TIER } from "../lib/adminTiers";
 import { personName, personNameWithEmail } from "../lib/adminIdentity";
-
 
 export function AdminsPage() {
   const qc = useQueryClient();
@@ -55,8 +49,9 @@ export function AdminsPage() {
     const items = query.data?.items ?? [];
     if (!needle) return items;
     return items.filter((a) =>
-      [a.name, a.nickname, a.email, TIER_LABEL[a.admin_role], a.admin_role]
-        .some((field) => field?.toLowerCase().includes(needle)),
+      [a.name, a.nickname, a.email, TIER_LABEL[a.admin_role], a.admin_role].some((field) =>
+        field?.toLowerCase().includes(needle),
+      ),
     );
   }, [query.data, search]);
 
@@ -69,8 +64,7 @@ export function AdminsPage() {
   }
 
   const grant = useMutation({
-    mutationFn: () =>
-      adminApi.grantAdmin({ email, admin_role: tier, note: note || undefined }),
+    mutationFn: () => adminApi.grantAdmin({ email, admin_role: tier, note: note || undefined }),
     onSuccess: () => {
       toast.success("관리자 권한을 부여했어요.");
       setGrantOpen(false);
@@ -82,8 +76,7 @@ export function AdminsPage() {
   });
 
   const update = useMutation({
-    mutationFn: (target: AdminAccount) =>
-      adminApi.updateAdmin(target.user_id, { admin_role: editTier }),
+    mutationFn: (target: AdminAccount) => adminApi.updateAdmin(target.user_id, { admin_role: editTier }),
     onSuccess: () => {
       toast.success("권한 등급을 변경했어요.");
       setEditing(null);
@@ -110,9 +103,7 @@ export function AdminsPage() {
         <div>
           <div className="hgadm-cell-main">
             {personName(a)}
-            {a.user_id === me?.user_id && (
-              <span className="hgadm-muted"> (나)</span>
-            )}
+            {a.user_id === me?.user_id && <span className="hgadm-muted"> (나)</span>}
           </div>
           <div className="hgadm-cell-sub">{a.email}</div>
         </div>
@@ -138,9 +129,7 @@ export function AdminsPage() {
       header: "",
       render: (a) =>
         a.user_id === me?.user_id ? (
-          <span className="hgadm-muted hgadm-text-xs">
-            본인 계정은 변경 불가
-          </span>
+          <span className="hgadm-muted hgadm-text-xs">본인 계정은 변경 불가</span>
         ) : (
           <div className="hgadm-row" onClick={(e) => e.stopPropagation()}>
             <Button
@@ -166,9 +155,9 @@ export function AdminsPage() {
         <div>
           <h1>관리자 계정</h1>
           <div className="hgadm-page-head__desc">
-            이미 가입한 계정에 관리자 권한을 부여하고 등급을 바꾸거나 회수합니다. 모든 변경이
-            관리자 활동 내역에 기록됩니다. 최고 관리자가 아무도 없을 때(첫 관리자)는 서버에서
-            CLI로 지정합니다. 마지막 최고 관리자는 강등·회수할 수 없습니다.
+            이미 가입한 계정에 관리자 권한을 부여하고 등급을 바꾸거나 회수합니다. 모든 변경이 관리자 활동 내역에
+            기록됩니다. 최고 관리자가 아무도 없을 때(첫 관리자)는 서버에서 CLI로 지정합니다. 마지막 최고 관리자는
+            강등·회수할 수 없습니다.
           </div>
         </div>
         <div className="hgadm-page-head__actions">
@@ -180,19 +169,12 @@ export function AdminsPage() {
 
       <div className="hgadm-card">
         <div className="hgadm-toolbar">
-          <SearchBox
-            value={search}
-            placeholder="이름 · 닉네임 · 이메일 · 등급 검색"
-            onSearch={setSearch}
-          />
+          <SearchBox value={search} placeholder="이름 · 닉네임 · 이메일 · 등급 검색" onSearch={setSearch} />
         </div>
         {query.isPending ? (
           <LoadingState />
         ) : query.isError ? (
-          <ErrorState
-            message={errorMessage(query.error)}
-            onRetry={() => void query.refetch()}
-          />
+          <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />
         ) : (
           <DataTable
             columns={columns}
@@ -241,12 +223,7 @@ export function AdminsPage() {
           </Select>
         </Field>
         <Field label="메모">
-          <Input
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder="예: CS팀 온보딩"
-            maxLength={200}
-          />
+          <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="예: CS팀 온보딩" maxLength={200} />
         </Field>
       </Modal>
 
@@ -259,21 +236,14 @@ export function AdminsPage() {
             <Button variant="ghost" onClick={() => setEditing(null)}>
               취소
             </Button>
-            <Button
-              variant="primary"
-              loading={update.isPending}
-              onClick={() => editing && update.mutate(editing)}
-            >
+            <Button variant="primary" loading={update.isPending} onClick={() => editing && update.mutate(editing)}>
               변경
             </Button>
           </>
         }
       >
         <Field label="새 권한 등급" required>
-          <Select
-            value={editTier}
-            onChange={(e) => setEditTier(e.target.value as AdminTier)}
-          >
+          <Select value={editTier} onChange={(e) => setEditTier(e.target.value as AdminTier)}>
             {TIERS.map((t) => (
               <option key={t.value} value={t.value}>
                 {t.label} — {t.desc}

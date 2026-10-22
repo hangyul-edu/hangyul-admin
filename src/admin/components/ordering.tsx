@@ -42,7 +42,8 @@ export function useReorder<T>({
     onMutate: async (ids: string[]) => {
       await qc.cancelQueries({ queryKey });
       const previous = qc.getQueryData<ListData<T>>(queryKey);
-      if (previous) qc.setQueryData<ListData<T>>(queryKey, { ...previous, items: placeInOrder(previous.items, ids, idOf) });
+      if (previous)
+        qc.setQueryData<ListData<T>>(queryKey, { ...previous, items: placeInOrder(previous.items, ids, idOf) });
       return { previous };
     },
     onError: (error, _ids, context) => {

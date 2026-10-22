@@ -9,7 +9,16 @@ import type { ScoringQueueItem } from "../proficiencyApi";
 import { ApiError, errorMessage } from "../../lib/http";
 import { useToast } from "../../hooks/toast";
 import { useAdminAuth } from "../auth";
-import { Badge, Button, ConfirmDialog, DataTable, EmptyState, ErrorState, LoadingState, Timestamp } from "../components/kit";
+import {
+  Badge,
+  Button,
+  ConfirmDialog,
+  DataTable,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  Timestamp,
+} from "../components/kit";
 import type { Column } from "../components/kit";
 
 /**
@@ -48,7 +57,18 @@ function QueueTotal({ shown, total, unit }: { shown: number; total: number; unit
 
 const WEBHOOK_COLUMNS: Column<AdminDeadWebhook>[] = [
   { key: "dlq_at", header: "DLQ 이동", render: (r) => <Timestamp at={r.dlq_at} />, width: 120 },
-  { key: "type", header: "이벤트", render: (r) => <div><div>{r.event_type}</div><div className="hgadm-cell-sub">{r.provider} · {r.event_id}</div></div> },
+  {
+    key: "type",
+    header: "이벤트",
+    render: (r) => (
+      <div>
+        <div>{r.event_type}</div>
+        <div className="hgadm-cell-sub">
+          {r.provider} · {r.event_id}
+        </div>
+      </div>
+    ),
+  },
   { key: "received_at", header: "수신", render: (r) => <Timestamp at={r.received_at} />, width: 120 },
   { key: "attempts", header: "시도", render: (r) => `${r.attempts}회`, numeric: true, width: 64 },
   { key: "error", header: "마지막 오류", render: (r) => <ErrorText text={r.processing_error} /> },
@@ -91,7 +111,9 @@ function OutboxTab() {
   const retry = useMutation({
     mutationFn: (eventId: string) => adminApi.retryOutbox(eventId),
     onSuccess: (result) =>
-      toast.success(`다시 전송하도록 넣었습니다. 전송 작업(${result.retry_within_seconds}초 간격)에서 바로 처리됩니다.`),
+      toast.success(
+        `다시 전송하도록 넣었습니다. 전송 작업(${result.retry_within_seconds}초 간격)에서 바로 처리됩니다.`,
+      ),
     onError: (error) =>
       toast.error(
         error instanceof ApiError && error.code === "operations.outbox_event_delivered"
@@ -113,7 +135,8 @@ function OutboxTab() {
     {
       key: "state",
       header: "상태",
-      render: (r) => (r.exhausted ? <Badge tone="danger">재시도 소진</Badge> : <Badge tone="warning">자동 재시도 중</Badge>),
+      render: (r) =>
+        r.exhausted ? <Badge tone="danger">재시도 소진</Badge> : <Badge tone="warning">자동 재시도 중</Badge>,
       width: 110,
     },
     {
@@ -159,10 +182,9 @@ function OutboxTab() {
       )}
       <p className="hgadm-cell-sub">
         결제 이벤트를 메일·푸시로 바꾸는 전송 작업이 처리하지 못한 이벤트입니다. 실패한 이벤트는 5초마다 최대{" "}
-        {max_attempts}번까지 자동으로 다시 시도하며(‘자동 재시도 중’은 생성 후 10분이 지나도록 전송되지 않은 것),
-        모두 실패한 이벤트(재시도 소진)는 자동 재시도에서 빠져 여기에 남습니다. ‘마지막 오류’에서 원인을 확인하고
-        해결한 뒤 ‘다시 전송’을 누르세요. 같은 이벤트를 다시 전송해도 이미 나간 메일·푸시가 중복 발송되지는
-        않습니다.
+        {max_attempts}번까지 자동으로 다시 시도하며(‘자동 재시도 중’은 생성 후 10분이 지나도록 전송되지 않은 것), 모두
+        실패한 이벤트(재시도 소진)는 자동 재시도에서 빠져 여기에 남습니다. ‘마지막 오류’에서 원인을 확인하고 해결한 뒤
+        ‘다시 전송’을 누르세요. 같은 이벤트를 다시 전송해도 이미 나간 메일·푸시가 중복 발송되지는 않습니다.
       </p>
       <QueueTotal shown={items.length} total={total} unit={`건 미전송 · 재시도 소진 ${exhausted.toLocaleString()}건`} />
       <DataTable
@@ -214,7 +236,8 @@ function ScoringTab() {
     {
       key: "state",
       header: "상태",
-      render: (r) => (r.exhausted ? <Badge tone="danger">재시도 소진</Badge> : <Badge tone="warning">자동 재시도 대기</Badge>),
+      render: (r) =>
+        r.exhausted ? <Badge tone="danger">재시도 소진</Badge> : <Badge tone="warning">자동 재시도 대기</Badge>,
       width: 120,
     },
     {
@@ -230,7 +253,12 @@ function ScoringTab() {
     { key: "family", header: "과제", render: (r) => r.family_id },
     { key: "submitted", header: "제출", render: (r) => <Timestamp at={r.submitted_at} />, width: 120 },
     { key: "attempts", header: "시도", render: (r) => `${r.attempts}/${max_attempts}`, numeric: true, width: 64 },
-    { key: "next", header: "다음 시도", render: (r) => (r.exhausted ? "—" : <Timestamp at={r.next_scoring_at} />), width: 120 },
+    {
+      key: "next",
+      header: "다음 시도",
+      render: (r) => (r.exhausted ? "—" : <Timestamp at={r.next_scoring_at} />),
+      width: 120,
+    },
     { key: "failure", header: "마지막 실패", render: (r) => <ErrorText text={r.failure} /> },
   ];
   if (can("ops:write")) {
@@ -255,7 +283,11 @@ function ScoringTab() {
         남습니다. 원인을 해결한 뒤 ‘다시 채점’을 누르세요. 이미 채점된 과제는 다시 채점되거나 보상이 중복 지급되지
         않습니다.
       </p>
-      <QueueTotal shown={items.length} total={total} unit={`건 대기 중 · 재시도 소진 ${exhausted.toLocaleString()}건`} />
+      <QueueTotal
+        shown={items.length}
+        total={total}
+        unit={`건 대기 중 · 재시도 소진 ${exhausted.toLocaleString()}건`}
+      />
       <DataTable
         columns={columns}
         rows={items}

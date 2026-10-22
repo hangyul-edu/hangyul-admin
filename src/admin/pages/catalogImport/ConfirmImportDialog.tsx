@@ -66,7 +66,12 @@ export function ConfirmImportDialog({
         label={`실수를 막기 위해 데이터베이스 이름(${database})을 그대로 입력하세요`}
         error={typedName && !nameMatches ? "이름이 일치하지 않아요." : null}
       >
-        <Input value={typedName} onChange={(e) => setTypedName(e.target.value)} autoComplete="off" aria-label="데이터베이스 이름" />
+        <Input
+          value={typedName}
+          onChange={(e) => setTypedName(e.target.value)}
+          autoComplete="off"
+          aria-label="데이터베이스 이름"
+        />
       </Field>
       <label className="hgadm-checkbox hgadm-checkbox--block hgadm-mt-8">
         <input type="checkbox" checked={backup} onChange={(e) => setBackup(e.target.checked)} />

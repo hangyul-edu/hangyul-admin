@@ -224,9 +224,7 @@ describe("a direct visit to a user detail page", () => {
       <QueryClientProvider client={qc}>
         <ToastProvider>
           <MemoryRouter
-            initialEntries={[
-              { pathname: "/users/usr_1", state: { from: { to: "https://evil.test", label: "x" } } },
-            ]}
+            initialEntries={[{ pathname: "/users/usr_1", state: { from: { to: "https://evil.test", label: "x" } } }]}
           >
             <Routes>
               <Route path="/users/:userId" element={<UserDetailPage />} />

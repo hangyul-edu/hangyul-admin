@@ -47,9 +47,7 @@ describe("personNameWithEmail — the label plus its proof", () => {
   });
 
   it("does not repeat the email when that is all there is", () => {
-    expect(personNameWithEmail({ name: null, email: "jm@talkhangyul.co.kr" })).toBe(
-      "jm@talkhangyul.co.kr",
-    );
+    expect(personNameWithEmail({ name: null, email: "jm@talkhangyul.co.kr" })).toBe("jm@talkhangyul.co.kr");
   });
 
   it("omits the parenthetical when there is no email", () => {

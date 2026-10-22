@@ -19,7 +19,7 @@ interface MetricGuide {
   good: GoodDirection;
 }
 
-const METRIC_GUIDE:Record<string, MetricGuide> = {
+const METRIC_GUIDE: Record<string, MetricGuide> = {
   active_learners: {
     name: "학습한 회원",
     meaning: "기간 중 문제를 풀거나 복습하거나 튜터에게 질문한 회원 수예요.",

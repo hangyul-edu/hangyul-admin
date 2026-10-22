@@ -27,7 +27,7 @@ export function contentKindOf(trackId: string): ContentKind {
   return KIND_BY_TRACK[trackId] ?? "sentence";
 }
 
-type KindCopy ={ add: string; noun: string; heading: string; hint: string };
+type KindCopy = { add: string; noun: string; heading: string; hint: string };
 
 export const KIND_COPY: Record<ContentKind, KindCopy> = {
   sentence: {
@@ -117,7 +117,9 @@ export function draftBody(d: Draft, kind: ContentKind): AdminCheckpointWrite {
  */
 export function checkDraft(draft: Draft | null, items: AdminCheckpoint[], duration: number, kind: ContentKind) {
   if (!draft) return { clash: undefined, contentProblem: null, canSave: false };
-  const clash = items.find((c) => c.checkpoint_id !== draft.checkpointId && Math.abs(c.at_second - draft.at) < MIN_GAP_SECONDS);
+  const clash = items.find(
+    (c) => c.checkpoint_id !== draft.checkpointId && Math.abs(c.at_second - draft.at) < MIN_GAP_SECONDS,
+  );
   const inside = draft.at >= 0 && draft.at < duration;
   const contentProblem = draft.linkedId
     ? null

@@ -17,7 +17,6 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TimeseriesChart } from "./Dashboard";
 
-
 const VIEWPORT = { width: 1280, height: 800 };
 const TIP = { width: 220, height: 32 };
 
@@ -34,14 +33,19 @@ beforeAll(() => {
  * in the tree is measured, so one hook covers both.
  */
 function mockLayout(barLeft: number) {
-  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (
-    this: Element,
-  ) {
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
     const tooltip = this.classList?.contains("hgadm-chart-tip");
     const box = tooltip
       ? { left: 0, top: 0, width: TIP.width, height: TIP.height }
       : { left: barLeft, top: 300, width: 26, height: 180 };
-    return { ...box, right: box.left + box.width, bottom: box.top + box.height, x: box.left, y: box.top, toJSON: () => box } as DOMRect;
+    return {
+      ...box,
+      right: box.left + box.width,
+      bottom: box.top + box.height,
+      x: box.left,
+      y: box.top,
+      toJSON: () => box,
+    } as DOMRect;
   });
 }
 

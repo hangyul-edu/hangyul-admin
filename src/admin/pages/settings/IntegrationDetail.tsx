@@ -189,7 +189,10 @@ function SaveBar({
 }) {
   const showDirty = dirty && outcome?.tone !== "danger";
   return (
-    <div className={`hgadm-cfg__bar ${showDirty ? "is-dirty" : ""} ${outcome ? `is-${outcome.tone}` : ""}`} aria-live="polite">
+    <div
+      className={`hgadm-cfg__bar ${showDirty ? "is-dirty" : ""} ${outcome ? `is-${outcome.tone}` : ""}`}
+      aria-live="polite"
+    >
       <div className="hgadm-cfg__bar-status">
         {showDirty ? (
           <>

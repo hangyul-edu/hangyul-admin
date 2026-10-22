@@ -62,7 +62,15 @@ function renderPage() {
           </>
         ),
       },
-      { path: "/users", element: <><h1>사용자 목록</h1><Where /></> },
+      {
+        path: "/users",
+        element: (
+          <>
+            <h1>사용자 목록</h1>
+            <Where />
+          </>
+        ),
+      },
     ],
     { initialEntries: ["/notices"] },
   );

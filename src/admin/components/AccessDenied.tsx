@@ -56,13 +56,7 @@ export function AccessDenied() {
           <br />
           로그아웃 후 관리자 계정으로 다시 로그인해 주세요.
         </p>
-        <Button
-          variant="primary"
-          size="lg"
-          block
-          loading={signingOut}
-          onClick={() => void onLogout()}
-        >
+        <Button variant="primary" size="lg" block loading={signingOut} onClick={() => void onLogout()}>
           로그아웃하고 관리자 로그인으로 이동
         </Button>
         <p className="hgadm-text-center hgadm-mt-12 hgadm-mb-0">

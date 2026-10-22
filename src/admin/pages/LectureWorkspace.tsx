@@ -102,7 +102,11 @@ export function LectureWorkspacePage() {
     [
       "video",
       "영상",
-      videoReady ? `준비됨 · ${formatClock(l.duration_seconds)}` : l.video_status ? statusLabel(l.video_status) : "올려 주세요",
+      videoReady
+        ? `준비됨 · ${formatClock(l.duration_seconds)}`
+        : l.video_status
+          ? statusLabel(l.video_status)
+          : "올려 주세요",
       videoReady ? "done" : "active",
     ],
     [
@@ -216,10 +220,7 @@ export function LectureWorkspacePage() {
                   ),
                 ],
                 ["설명 (영어)", l.description || <span className="hgadm-muted">없음</span>],
-                [
-                  "한국어 제목",
-                  koreanTitle(l) ?? <span className="hgadm-muted">없음 — 앱에서 영어로 보여요</span>,
-                ],
+                ["한국어 제목", koreanTitle(l) ?? <span className="hgadm-muted">없음 — 앱에서 영어로 보여요</span>],
                 [
                   "길이",
                   l.duration_seconds && videoReady

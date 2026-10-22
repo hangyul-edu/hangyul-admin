@@ -89,7 +89,15 @@ function renderEditor() {
           </>
         ),
       },
-      { path: "/users", element: <><h1>사용자 목록</h1><Where /></> },
+      {
+        path: "/users",
+        element: (
+          <>
+            <h1>사용자 목록</h1>
+            <Where />
+          </>
+        ),
+      },
     ],
     { initialEntries: ["/lectures/lec_1?tab=checkpoints"] },
   );
@@ -130,8 +138,12 @@ beforeEach(() => {
     duration_seconds: 300,
     expires_at: "2026-10-01T00:00:00Z",
   });
-  vi.mocked(adminApi.listSentences).mockReset().mockResolvedValue({ items: [], total: 0, page: 1, page_size: 10 } as never);
-  vi.mocked(adminApi.listQuizzes).mockReset().mockResolvedValue({ items: [], total: 0, limit: 10, offset: 0 } as never);
+  vi.mocked(adminApi.listSentences)
+    .mockReset()
+    .mockResolvedValue({ items: [], total: 0, page: 1, page_size: 10 } as never);
+  vi.mocked(adminApi.listQuizzes)
+    .mockReset()
+    .mockResolvedValue({ items: [], total: 0, limit: 10, offset: 0 } as never);
   vi.mocked(adminApi.createCheckpoint).mockReset().mockResolvedValue(SPEAKING);
   vi.mocked(adminApi.replaceCheckpoint).mockReset().mockResolvedValue(SPEAKING);
 });

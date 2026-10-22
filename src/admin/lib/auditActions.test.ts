@@ -16,8 +16,13 @@ import type { AuditLogEntry } from "../api";
 /** A promotion made on the server with scripts/promote_super_admin.py. */
 function cliPromotion(before: Record<string, unknown>, operator?: Record<string, unknown>): AuditLogEntry {
   return entry({
-    actor_type: "cli", actor_id: null, actor_name: null, actor_email: null,
-    action: "CLI promote-super-admin", ip_address: null, request_id: null,
+    actor_type: "cli",
+    actor_id: null,
+    actor_name: null,
+    actor_email: null,
+    action: "CLI promote-super-admin",
+    ip_address: null,
+    request_id: null,
     before: { state: before },
     after: {
       state: { role: "admin", admin_role: "super_admin" },
@@ -35,7 +40,9 @@ describe("a promotion run on the server CLI", () => {
 
   it("says what the account was before, from the recorded snapshot", () => {
     expect(describeAuditAction(cliPromotion({ role: "member", admin_role: null })).context).toBe("일반 → 최고 관리자");
-    expect(describeAuditAction(cliPromotion({ role: "admin", admin_role: "operator" })).context).toBe("운영자 → 최고 관리자");
+    expect(describeAuditAction(cliPromotion({ role: "admin", admin_role: "operator" })).context).toBe(
+      "운영자 → 최고 관리자",
+    );
   });
 
   it("names who ran it, as recorded", () => {
@@ -48,11 +55,19 @@ describe("a promotion run on the server CLI", () => {
 
 function entry(overrides: Partial<AuditLogEntry> = {}): AuditLogEntry {
   return {
-    id: 1, actor_type: "admin", actor_id: "usr_admin",
-    actor_name: "관리자", actor_email: "admin@talkhangyul.co.kr",
+    id: 1,
+    actor_type: "admin",
+    actor_id: "usr_admin",
+    actor_name: "관리자",
+    actor_email: "admin@talkhangyul.co.kr",
     action: "POST /admin/admins",
-    object_type: "admin", object_id: "usr_target", user_id: "usr_target",
-    request_id: "req_1", ip_address: "127.0.0.1", before: null, after: null,
+    object_type: "admin",
+    object_id: "usr_target",
+    user_id: "usr_target",
+    request_id: "req_1",
+    ip_address: "127.0.0.1",
+    before: null,
+    after: null,
     occurred_at: "2026-09-10T00:00:00Z",
     ...overrides,
   };
@@ -103,9 +118,7 @@ describe("audited reads", () => {
 
 describe("payment refunds", () => {
   const refund = (after: unknown) =>
-    describeAuditAction(
-      entry({ action: "POST /admin/commerce/payments/{payment_id}/refund", after: after as never }),
-    );
+    describeAuditAction(entry({ action: "POST /admin/commerce/payments/{payment_id}/refund", after: after as never }));
 
   it("says whether the refund was full or partial when the row records it", () => {
     expect(refund({ state: { status: "refunded" } }).label).toBe("결제 전액 환불");
@@ -145,12 +158,12 @@ describe("labels sharpened by the recorded snapshot", () => {
   });
 
   it("names a tester grant and a tester removal separately", () => {
-    expect(
-      memberEdit({ role: "member", status: "active" }, { role: "tester", status: "active" }).label,
-    ).toBe("테스터 지정");
-    expect(
-      memberEdit({ role: "tester", status: "active" }, { role: "member", status: "active" }).label,
-    ).toBe("테스터 해제");
+    expect(memberEdit({ role: "member", status: "active" }, { role: "tester", status: "active" }).label).toBe(
+      "테스터 지정",
+    );
+    expect(memberEdit({ role: "tester", status: "active" }, { role: "member", status: "active" }).label).toBe(
+      "테스터 해제",
+    );
   });
 
   it("separates an approval from a rejection", () => {
@@ -224,9 +237,7 @@ describe("context", () => {
 
   it("stays empty rather than inventing detail for a row without a snapshot", () => {
     expect(describeAuditAction(entry({ before: null, after: null })).context).toBeNull();
-    expect(
-      describeAuditAction(entry({ action: "POST /admin/home-cards", after: null })).context,
-    ).toBeNull();
+    expect(describeAuditAction(entry({ action: "POST /admin/home-cards", after: null })).context).toBeNull();
   });
 
   it("still names rows recorded under a route that has since moved", () => {

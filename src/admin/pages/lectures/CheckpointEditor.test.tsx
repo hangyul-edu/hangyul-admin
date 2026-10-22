@@ -98,7 +98,9 @@ const QUESTION: AdminCheckpoint = {
 // The data router (as in the app): the draft's unsaved-changes guard needs it.
 function renderEditor(lecture: AdminLecture = CONVERSATION, canWrite = true) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const router = createMemoryRouter([{ path: "/", element: <CheckpointEditor lecture={lecture} canWrite={canWrite} /> }]);
+  const router = createMemoryRouter([
+    { path: "/", element: <CheckpointEditor lecture={lecture} canWrite={canWrite} /> },
+  ]);
   return render(
     <QueryClientProvider client={qc}>
       <ToastProvider>
@@ -126,7 +128,12 @@ function playTo(el: HTMLVideoElement, seconds: number) {
 }
 
 function withItems(items: AdminCheckpoint[]) {
-  vi.mocked(adminApi.listCheckpoints).mockResolvedValue({ lecture_id: "lec_1", video_id: "vid_1", duration_seconds: 300, items });
+  vi.mocked(adminApi.listCheckpoints).mockResolvedValue({
+    lecture_id: "lec_1",
+    video_id: "vid_1",
+    duration_seconds: 300,
+    items,
+  });
 }
 
 beforeEach(() => {
@@ -140,29 +147,33 @@ beforeEach(() => {
     duration_seconds: 300,
     expires_at: "2026-10-01T00:00:00Z",
   });
-  vi.mocked(adminApi.listQuizzes).mockReset().mockResolvedValue({
-    items: [
-      {
-        quiz_id: "quz_hello_01",
-        prompt: "알맞은 인사말을 고르십시오.",
-        answer_format: "single_choice",
-        topik_question_type: null,
-        choices: [
-          { key: "1", text: "안녕하세요" },
-          { key: "2", text: "감사합니다" },
-        ],
-      },
-    ],
-    total: 1,
-    limit: 10,
-    offset: 0,
-  } as never);
-  vi.mocked(adminApi.listSentences).mockReset().mockResolvedValue({
-    items: [{ sentence_id: "sen_thanks_01", korean: "감사합니다", translation: "Thank you." }],
-    total: 1,
-    page: 1,
-    page_size: 10,
-  } as never);
+  vi.mocked(adminApi.listQuizzes)
+    .mockReset()
+    .mockResolvedValue({
+      items: [
+        {
+          quiz_id: "quz_hello_01",
+          prompt: "알맞은 인사말을 고르십시오.",
+          answer_format: "single_choice",
+          topik_question_type: null,
+          choices: [
+            { key: "1", text: "안녕하세요" },
+            { key: "2", text: "감사합니다" },
+          ],
+        },
+      ],
+      total: 1,
+      limit: 10,
+      offset: 0,
+    } as never);
+  vi.mocked(adminApi.listSentences)
+    .mockReset()
+    .mockResolvedValue({
+      items: [{ sentence_id: "sen_thanks_01", korean: "감사합니다", translation: "Thank you." }],
+      total: 1,
+      page: 1,
+      page_size: 10,
+    } as never);
   vi.mocked(adminApi.createCheckpoint).mockReset().mockResolvedValue(SPEAKING);
   vi.mocked(adminApi.replaceCheckpoint).mockReset().mockResolvedValue(SPEAKING);
 });
@@ -298,7 +309,10 @@ describe("CheckpointEditor", () => {
     await userEvent.click(screen.getByRole("button", { name: "저장" }));
 
     await waitFor(() => expect(adminApi.replaceCheckpoint).toHaveBeenCalledTimes(1));
-    expect(adminApi.replaceCheckpoint).toHaveBeenCalledWith("lec_1", "cp_1", { at_second: 76.2, sentence_id: "sen_hello_01" });
+    expect(adminApi.replaceCheckpoint).toHaveBeenCalledWith("lec_1", "cp_1", {
+      at_second: 76.2,
+      sentence_id: "sen_hello_01",
+    });
   });
 
   it("takes an exactly typed time and moves the preview there", async () => {
@@ -322,7 +336,10 @@ describe("CheckpointEditor", () => {
     await userEvent.click(screen.getByRole("button", { name: "저장" }));
 
     await waitFor(() => expect(adminApi.replaceCheckpoint).toHaveBeenCalledTimes(1));
-    expect(adminApi.replaceCheckpoint).toHaveBeenCalledWith("lec_1", "cp_1", { at_second: 123.46, sentence_id: "sen_hello_01" });
+    expect(adminApi.replaceCheckpoint).toHaveBeenCalledWith("lec_1", "cp_1", {
+      at_second: 123.46,
+      sentence_id: "sen_hello_01",
+    });
   });
 
   it("moves an open checkpoint to where the preview is", async () => {
@@ -334,7 +351,10 @@ describe("CheckpointEditor", () => {
     await userEvent.click(screen.getByRole("button", { name: "저장" }));
 
     await waitFor(() => expect(adminApi.replaceCheckpoint).toHaveBeenCalledTimes(1));
-    expect(adminApi.replaceCheckpoint).toHaveBeenCalledWith("lec_1", "cp_1", { at_second: 90.42, sentence_id: "sen_hello_01" });
+    expect(adminApi.replaceCheckpoint).toHaveBeenCalledWith("lec_1", "cp_1", {
+      at_second: 90.42,
+      sentence_id: "sen_hello_01",
+    });
   });
 
   it("keeps checkpoints at least a second apart", async () => {
@@ -408,7 +428,12 @@ describe("CheckpointEditor", () => {
   });
 
   it("waits for a ready video before checkpoints can be placed", async () => {
-    vi.mocked(adminApi.listCheckpoints).mockResolvedValue({ lecture_id: "lec_1", video_id: null, duration_seconds: 0, items: [] });
+    vi.mocked(adminApi.listCheckpoints).mockResolvedValue({
+      lecture_id: "lec_1",
+      video_id: null,
+      duration_seconds: 0,
+      items: [],
+    });
     renderEditor();
     expect(await screen.findByText(/영상이 올라가고 재생 가능 상태가 되면/)).toBeInTheDocument();
     expect(adminApi.previewLectureVideo).not.toHaveBeenCalled();

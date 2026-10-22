@@ -45,7 +45,12 @@ export function BannerEditor({
             <Button variant="ghost" onClick={close}>
               취소
             </Button>
-            <Button variant="primary" loading={saving} disabled={!draft?.image_url} onClick={() => draft && onSave(draft)}>
+            <Button
+              variant="primary"
+              loading={saving}
+              disabled={!draft?.image_url}
+              onClick={() => draft && onSave(draft)}
+            >
               저장
             </Button>
           </>
@@ -59,7 +64,11 @@ export function BannerEditor({
                   <CardImageSizeHint />
                 </p>
                 {draft.image_url ? (
-                  <ImageCropField imageUrl={draft.image_url} value={draft.image_crop} onChange={(image_crop) => patch({ image_crop })} />
+                  <ImageCropField
+                    imageUrl={draft.image_url}
+                    value={draft.image_crop}
+                    onChange={(image_crop) => patch({ image_crop })}
+                  />
                 ) : null}
                 {canUploadImage ? (
                   // A new picture starts from the centred default; the old crop
@@ -84,16 +93,26 @@ export function BannerEditor({
             </Field>
             <div className="hgadm-form-grid">
               <Field label="노출 시작" hint="KST 기준. 비우면 즉시">
-                <Input type="datetime-local" value={draft.starts_at} onChange={(e) => patch({ starts_at: e.target.value })} />
+                <Input
+                  type="datetime-local"
+                  value={draft.starts_at}
+                  onChange={(e) => patch({ starts_at: e.target.value })}
+                />
               </Field>
               <Field label="노출 종료" hint="KST 기준. 비우면 무기한">
-                <Input type="datetime-local" value={draft.ends_at} onChange={(e) => patch({ ends_at: e.target.value })} />
+                <Input
+                  type="datetime-local"
+                  value={draft.ends_at}
+                  onChange={(e) => patch({ ends_at: e.target.value })}
+                />
               </Field>
             </div>
             <Field label="활성화">
               <div className="hgadm-row">
                 <Switch checked={draft.is_active} onChange={(next) => patch({ is_active: next })} label="활성화" />
-                <span className="hgadm-text-sm">{draft.is_active ? "저장 즉시 노출됩니다" : "저장 후에도 숨김 상태"}</span>
+                <span className="hgadm-text-sm">
+                  {draft.is_active ? "저장 즉시 노출됩니다" : "저장 후에도 숨김 상태"}
+                </span>
               </div>
             </Field>
           </div>

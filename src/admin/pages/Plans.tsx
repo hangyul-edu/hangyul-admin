@@ -75,7 +75,8 @@ function PriceLine({ price, interval, charged }: { price: PlanPrice; interval: P
       {pct > 0 && (
         <>
           {" "}
-          <s className="hgadm-muted">{formatMoney(price.price_cents, price.currency)}</s> <Badge tone="info">{pct}% 할인</Badge>
+          <s className="hgadm-muted">{formatMoney(price.price_cents, price.currency)}</s>{" "}
+          <Badge tone="info">{pct}% 할인</Badge>
         </>
       )}
       {interval === "year" && (
@@ -231,7 +232,13 @@ function draftOf(plan: Plan, currencies: string[], presets: BadgePreset[]): Draf
   return {
     name: plan.name,
     prices: Object.fromEntries(
-      currencies.map((c) => [c, priceDraftOf(plan.prices.find((p) => p.currency === c), c)]),
+      currencies.map((c) => [
+        c,
+        priceDraftOf(
+          plan.prices.find((p) => p.currency === c),
+          c,
+        ),
+      ]),
     ),
     badge_choice: preset ? { kind: "preset", key: preset.key } : { kind: "custom" },
     custom_badge: preset ? { ko: "", en: "" } : { ...plan.badge_text },
@@ -254,7 +261,8 @@ function priceInputOf(p: PriceDraft, currency: string): PlanPriceInput | null {
   const price = parseMoneyInput(p.price, currency);
   const promo = p.promo.trim() === "" ? null : parseMoneyInput(p.promo, currency);
   const newMember = p.new_member_on ? parseMoneyInput(p.new_member, currency) : null;
-  if (price === null || (p.promo.trim() !== "" && promo === null) || (p.new_member_on && newMember === null)) return null;
+  if (price === null || (p.promo.trim() !== "" && promo === null) || (p.new_member_on && newMember === null))
+    return null;
   return { price_cents: price, promo_price_cents: promo, new_member_price_cents: newMember };
 }
 
@@ -280,7 +288,8 @@ function draftProblems(d: Draft, badge: PlanBadge): string[] {
   const entries = Object.entries(d.prices);
   if (!entries.some(([, p]) => p.sold)) problems.push("한 개 이상의 통화로 판매해야 해요.");
   for (const [currency, p] of entries) problems.push(...priceProblems(p, currency));
-  if (d.badge_published && (!badge.ko || !badge.en)) problems.push("배지를 게시하려면 한국어와 영어 문구를 모두 입력하세요.");
+  if (d.badge_published && (!badge.ko || !badge.en))
+    problems.push("배지를 게시하려면 한국어와 영어 문구를 모두 입력하세요.");
   return problems;
 }
 
@@ -345,7 +354,10 @@ function CurrencyEditor({
               onChange={(e) => onChange({ ...draft, price: e.target.value })}
             />
           </Field>
-          <Field label={`할인가 (${unit}, 일반 회원)`} hint={promo === null ? "비우면 할인 없음 — 정가로 결제돼요" : describe(promo)}>
+          <Field
+            label={`할인가 (${unit}, 일반 회원)`}
+            hint={promo === null ? "비우면 할인 없음 — 정가로 결제돼요" : describe(promo)}
+          >
             <Input
               inputMode="decimal"
               aria-label={`${currency} 할인가`}
@@ -370,7 +382,11 @@ function CurrencyEditor({
             {draft.new_member_on && (
               <Field
                 label={`신규 회원 결제 금액 (${unit})`}
-                hint={newMember === null ? "금액을 입력하세요" : `${describe(newMember)} · 이 가격으로 시작한 구독은 갱신 때도 유지돼요`}
+                hint={
+                  newMember === null
+                    ? "금액을 입력하세요"
+                    : `${describe(newMember)} · 이 가격으로 시작한 구독은 갱신 때도 유지돼요`
+                }
               >
                 <Input
                   inputMode="decimal"
@@ -407,7 +423,8 @@ function PlanEditor({
   const badge = badgeOf(d, presets);
   const problems = draftProblems(d, badge);
   // A published ribbon must fit: the app would cut off the end.
-  if (d.badge_published && (overflow.ko || overflow.en)) problems.push("배지 문구가 배지보다 길어요. 더 짧게 써 주세요.");
+  if (d.badge_published && (overflow.ko || overflow.en))
+    problems.push("배지 문구가 배지보다 길어요. 더 짧게 써 주세요.");
   const changedCurrencies = currencies.filter((c) => currencyChanged(plan, c, d.prices[c]));
 
   const save = useMutation({
@@ -453,7 +470,12 @@ function PlanEditor({
           <Button variant="ghost" onClick={onClose}>
             취소
           </Button>
-          <Button variant="primary" loading={save.isPending} disabled={problems.length > 0} onClick={() => save.mutate()}>
+          <Button
+            variant="primary"
+            loading={save.isPending}
+            disabled={problems.length > 0}
+            onClick={() => save.mutate()}
+          >
             저장
           </Button>
         </>
@@ -466,7 +488,8 @@ function PlanEditor({
         <div />
 
         <p className="span-2 hgadm-field__hint" role="note">
-          회원은 휴대폰 번호의 국가번호에 따라 정해진 통화로 가격을 보고 결제해요 (+82는 원화, 그 밖의 번호는 미국 달러).
+          회원은 휴대폰 번호의 국가번호에 따라 정해진 통화로 가격을 보고 결제해요 (+82는 원화, 그 밖의 번호는 미국
+          달러).
         </p>
 
         {currencies.map((currency) => (
@@ -492,7 +515,11 @@ function PlanEditor({
             <legend className="hgadm-field__label">요금제 배지</legend>
             {/* A label, so the visible track toggles the (hidden) checkbox. */}
             <label className="hgadm-row hgadm-mb-12">
-              <Switch checked={d.badge_published} onChange={(next) => setD({ ...d, badge_published: next })} label="배지 게시" />
+              <Switch
+                checked={d.badge_published}
+                onChange={(next) => setD({ ...d, badge_published: next })}
+                label="배지 게시"
+              />
               <span className="hgadm-text-sm">
                 {d.badge_published ? "결제 화면의 요금제 카드에 배지를 보여줍니다." : "숨김 — 고른 문구는 저장돼요."}
               </span>
@@ -514,7 +541,9 @@ function PlanEditor({
                   </label>
                 );
               })}
-              <label className={`hgadm-badge-choice${d.badge_choice.kind === "custom" ? " hgadm-badge-choice--on" : ""}`}>
+              <label
+                className={`hgadm-badge-choice${d.badge_choice.kind === "custom" ? " hgadm-badge-choice--on" : ""}`}
+              >
                 <input
                   type="radio"
                   name="badge-choice"
@@ -584,10 +613,18 @@ export function PlansPage() {
       numeric: true,
       render: (p) =>
         p.prices
-          .map((x) => `${formatMoney(x.promo_price_cents ?? x.price_cents, x.currency)} / ${p.interval === "year" ? "년" : "월"}`)
+          .map(
+            (x) =>
+              `${formatMoney(x.promo_price_cents ?? x.price_cents, x.currency)} / ${p.interval === "year" ? "년" : "월"}`,
+          )
           .join(" · ") || "-",
     },
-    { key: "active", header: "현재 구독자", numeric: true, render: (p) => `${p.active_subscribers.toLocaleString()}명` },
+    {
+      key: "active",
+      header: "현재 구독자",
+      numeric: true,
+      render: (p) => `${p.active_subscribers.toLocaleString()}명`,
+    },
     { key: "total", header: "누적 구독자", numeric: true, render: (p) => `${p.total_subscribers.toLocaleString()}명` },
   ];
 
@@ -597,8 +634,9 @@ export function PlansPage() {
         <div>
           <h1>요금제 관리</h1>
           <div className="hgadm-page-head__desc">
-            앱 결제 화면에서 판매하는 월간·연간 요금제입니다. 두 요금제는 이용 혜택이 같고 결제 주기와 가격만 달라요. 통화별
-            (원화·미국 달러) 정가, 할인가, 신규 회원가와 배지를 조정합니다. 가격을 바꾸면 새로 구독하는 회원부터 적용돼요.
+            앱 결제 화면에서 판매하는 월간·연간 요금제입니다. 두 요금제는 이용 혜택이 같고 결제 주기와 가격만 달라요.
+            통화별 (원화·미국 달러) 정가, 할인가, 신규 회원가와 배지를 조정합니다. 가격을 바꾸면 새로 구독하는 회원부터
+            적용돼요.
           </div>
         </div>
       </div>
@@ -613,24 +651,22 @@ export function PlansPage() {
             <div className="hgadm-card hgadm-offer-trial" role="note">
               <b>무료 체험 · 회원당 1회, {query.data.trial_days}일</b>
               <span>
-                요금제와 상관없이 모든 회원이 한 번만 받을 수 있어요. 탈퇴 후 다시 가입해도 새로 생기지 않으며, 체험이 끝나면 고른
-                요금제로 결제됩니다. 회원별 사용 여부는 회원 상세에서 확인할 수 있어요.
+                요금제와 상관없이 모든 회원이 한 번만 받을 수 있어요. 탈퇴 후 다시 가입해도 새로 생기지 않으며, 체험이
+                끝나면 고른 요금제로 결제됩니다. 회원별 사용 여부는 회원 상세에서 확인할 수 있어요.
               </span>
             </div>
             <div className="hgadm-card hgadm-offer-trial" role="note">
               <b>모든 구독에 포함</b>
-              <span>
-                {INCLUDED.join(" · ")}. 월간·연간, 무료 체험 중에도 똑같이 이용할 수 있어요.
-              </span>
+              <span>{INCLUDED.join(" · ")}. 월간·연간, 무료 체험 중에도 똑같이 이용할 수 있어요.</span>
             </div>
           </div>
 
           <section className="hgadm-section">
             <h2 className="hgadm-offer-group__title">판매 중인 요금제</h2>
             <p className="hgadm-offer-group__desc">
-              회원은 휴대폰 번호의 국가번호에 따라 정해진 통화로 가격을 보고 결제해요 — +82 번호는 원화(KRW)로 국내 카드,
-              그 밖의 번호는 미국 달러(USD)로 해외 카드. 국적·접속 위치·앱 언어로는 바뀌지 않아요. 신규 회원가는 무료 체험이나 결제를
-              한 번도 하지 않은 회원에게 일반 가격 대신 보여요.
+              회원은 휴대폰 번호의 국가번호에 따라 정해진 통화로 가격을 보고 결제해요 — +82 번호는 원화(KRW)로 국내
+              카드, 그 밖의 번호는 미국 달러(USD)로 해외 카드. 국적·접속 위치·앱 언어로는 바뀌지 않아요. 신규 회원가는
+              무료 체험이나 결제를 한 번도 하지 않은 회원에게 일반 가격 대신 보여요.
             </p>
             <div className="hgadm-grid-2">
               {onSale.map((p) => (

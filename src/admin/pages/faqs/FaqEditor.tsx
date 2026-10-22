@@ -96,7 +96,11 @@ export function FaqEditor({
                   />
                 </Field>
                 <Field label={`답변 (${nativeLabel})`}>
-                  <Textarea rows={5} value={draft.text[code]?.answer ?? ""} onChange={(e) => setText(code, { answer: e.target.value })} />
+                  <Textarea
+                    rows={5}
+                    value={draft.text[code]?.answer ?? ""}
+                    onChange={(e) => setText(code, { answer: e.target.value })}
+                  />
                 </Field>
               </div>
             ))}
@@ -104,7 +108,11 @@ export function FaqEditor({
               한 언어만 입력해도 저장됩니다. 비워 둔 언어의 사용자에게는 입력된 언어가 대신 보여집니다.
             </p>
             <label className="hgadm-checkbox">
-              <input type="checkbox" checked={draft.published} onChange={(e) => onChange({ ...draft, published: e.target.checked })} />
+              <input
+                type="checkbox"
+                checked={draft.published}
+                onChange={(e) => onChange({ ...draft, published: e.target.checked })}
+              />
               저장과 동시에 게시
             </label>
           </div>

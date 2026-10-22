@@ -36,7 +36,9 @@ export const AUTHORING_LANGUAGES = [...SUPPORTED_LANGUAGES].sort((a, b) => {
   return rank(a.code) - rank(b.code);
 });
 
-export const LANGUAGE_LABEL: Record<string, string> = Object.fromEntries(SUPPORTED_LANGUAGES.map((l) => [l.code, l.nativeLabel]));
+export const LANGUAGE_LABEL: Record<string, string> = Object.fromEntries(
+  SUPPORTED_LANGUAGES.map((l) => [l.code, l.nativeLabel]),
+);
 
 export interface FaqText {
   question: string;

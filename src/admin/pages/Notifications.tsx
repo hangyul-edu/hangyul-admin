@@ -5,13 +5,7 @@ import { adminApi } from "../api";
 import { errorMessage } from "../../lib/http";
 import { randomUuid } from "../../lib/uuid";
 import { useToast } from "../../hooks/toast";
-import {
-  Button,
-  ConfirmDialog,
-  Field,
-  Input,
-  Textarea,
-} from "../components/kit";
+import { Button, ConfirmDialog, Field, Input, Textarea } from "../components/kit";
 import { useUnsavedChangesGuard } from "../hooks/useUnsavedChangesGuard";
 
 type Kind = "push" | "notice" | "announcement";
@@ -26,15 +20,13 @@ const KINDS: { key: Kind; title: string; desc: string; confirm: string }[] = [
   {
     key: "notice",
     title: "마케팅 알림 (인앱)",
-    desc:
-      "마케팅 수신 동의자의 앱 알림함에 알림을 넣고, 푸시도 함께 보냅니다(푸시를 끈 사용자와 방해 금지 시간대는 제외).",
+    desc: "마케팅 수신 동의자의 앱 알림함에 알림을 넣고, 푸시도 함께 보냅니다(푸시를 끈 사용자와 방해 금지 시간대는 제외).",
     confirm: "마케팅 수신 동의자 전체의 알림함에 기록되고 푸시가 발송됩니다. 진행할까요?",
   },
   {
     key: "announcement",
     title: "서비스 공지 (인앱)",
-    desc:
-      "모든 사용자의 알림함에 공지를 넣습니다. 푸시는 서비스 알림을 켠 사용자에게만 발송됩니다(방해 금지 시간대 제외).",
+    desc: "모든 사용자의 알림함에 공지를 넣습니다. 푸시는 서비스 알림을 켠 사용자에게만 발송됩니다(방해 금지 시간대 제외).",
     confirm: "전체 사용자의 알림함에 기록되고, 서비스 알림을 켠 사용자에게 푸시가 발송됩니다. 진행할까요?",
   },
 ];
@@ -87,13 +79,10 @@ export function NotificationsPage() {
         deep_link: deepLink || undefined,
         dedup_key: dedupKey.trim() || autoKey,
       };
-      return kind === "notice"
-        ? adminApi.sendMarketingNotice(payload)
-        : adminApi.sendAnnouncement(payload);
+      return kind === "notice" ? adminApi.sendMarketingNotice(payload) : adminApi.sendAnnouncement(payload);
     },
     onSuccess: (result, kind) => {
-      const count =
-        "sent_count" in result ? result.sent_count : (result as { created: number }).created;
+      const count = "sent_count" in result ? result.sent_count : (result as { created: number }).created;
       setLastResult(
         kind === "push"
           ? `푸시를 ${count.toLocaleString()}개 기기에 발송했어요.`
@@ -122,8 +111,8 @@ export function NotificationsPage() {
         <div>
           <h1>알림 발송</h1>
           <div className="hgadm-page-head__desc">
-            대량 발송은 되돌릴 수 없습니다. 발송 전 내용과 대상을 반드시 확인하세요.
-            모든 발송은 관리자 활동 내역에 기록됩니다.
+            대량 발송은 되돌릴 수 없습니다. 발송 전 내용과 대상을 반드시 확인하세요. 모든 발송은 관리자 활동 내역에
+            기록됩니다.
           </div>
         </div>
       </div>
@@ -146,38 +135,19 @@ export function NotificationsPage() {
             <div className="hgadm-card__title">{meta.title}</div>
           </div>
           <div className="hgadm-card__body">
-            <p className="hgadm-muted hgadm-text-sm hgadm-mt-0">
-              {meta.desc}
-            </p>
+            <p className="hgadm-muted hgadm-text-sm hgadm-mt-0">{meta.desc}</p>
             <Field label="제목" required hint="최대 200자">
-              <Input
-                value={title}
-                maxLength={200}
-                onChange={(e) => setTitle(e.target.value)}
-              />
+              <Input value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} />
             </Field>
             <Field label="본문" hint="최대 1000자">
-              <Textarea
-                rows={4}
-                value={body}
-                maxLength={1000}
-                onChange={(e) => setBody(e.target.value)}
-              />
+              <Textarea rows={4} value={body} maxLength={1000} onChange={(e) => setBody(e.target.value)} />
             </Field>
             <Field label="이동 링크" hint="알림을 눌렀을 때 이동할 앱 내 경로 (예: /subscription)">
-              <Input
-                value={deepLink}
-                maxLength={500}
-                onChange={(e) => setDeepLink(e.target.value)}
-              />
+              <Input value={deepLink} maxLength={500} onChange={(e) => setDeepLink(e.target.value)} />
             </Field>
             {kind === "push" && (
               <Field label="이미지 URL" hint="푸시 미리보기 이미지 (선택)">
-                <Input
-                  value={imageUrl}
-                  maxLength={500}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                />
+                <Input value={imageUrl} maxLength={500} onChange={(e) => setImageUrl(e.target.value)} />
               </Field>
             )}
             {kind !== "push" && (
@@ -185,25 +155,14 @@ export function NotificationsPage() {
                 label="캠페인 키 (dedup_key)"
                 hint="비워 두면 자동 키를 씁니다. 같은 키로 재발송하면(실패 후 재시도 포함) 이미 받은 사용자는 중복 수신하지 않습니다."
               >
-                <Input
-                  value={dedupKey}
-                  maxLength={120}
-                  onChange={(e) => setDedupKey(e.target.value)}
-                />
+                <Input value={dedupKey} maxLength={120} onChange={(e) => setDedupKey(e.target.value)} />
               </Field>
             )}
-            <Button
-              variant="primary"
-              size="lg"
-              disabled={!title.trim()}
-              onClick={() => setConfirming(true)}
-            >
+            <Button variant="primary" size="lg" disabled={!title.trim()} onClick={() => setConfirming(true)}>
               발송하기
             </Button>
             {lastResult && (
-              <p
-                className="hgadm-row hgadm-success-line hgadm-text-md hgadm-mt-12"
-              >
+              <p className="hgadm-row hgadm-success-line hgadm-text-md hgadm-mt-12">
                 <CheckCircle2 className="hgadm-shrink-0" size={16} strokeWidth={2} />
                 {lastResult}
               </p>
@@ -218,22 +177,12 @@ export function NotificationsPage() {
           <div className="hgadm-card__body">
             <div className="hgadm-push-preview">
               <div className="hgadm-min-w-0">
-                <div className="hgadm-push-preview__title">
-                  {title || "알림 제목"}
-                </div>
-                <div className="hgadm-push-preview__body">
-                  {body || "본문 내용이 여기에 표시됩니다."}
-                </div>
-                {deepLink && (
-                  <div className="hgadm-cell-sub hgadm-cell-mono hgadm-mt-4">
-                    → {deepLink}
-                  </div>
-                )}
+                <div className="hgadm-push-preview__title">{title || "알림 제목"}</div>
+                <div className="hgadm-push-preview__body">{body || "본문 내용이 여기에 표시됩니다."}</div>
+                {deepLink && <div className="hgadm-cell-sub hgadm-cell-mono hgadm-mt-4">→ {deepLink}</div>}
               </div>
             </div>
-            <p className="hgadm-muted hgadm-text-xs">
-              실제 표시 형태는 기기·OS 설정에 따라 다를 수 있습니다.
-            </p>
+            <p className="hgadm-muted hgadm-text-xs">실제 표시 형태는 기기·OS 설정에 따라 다를 수 있습니다.</p>
           </div>
         </div>
       </div>

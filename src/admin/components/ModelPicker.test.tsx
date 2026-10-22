@@ -65,9 +65,33 @@ const DATA: AiModelsData = {
     }),
   ],
   providers: [
-    { id: "openai", name: "OpenAI", supported: true, enabled: true, key_configured: true, listing: "live", message: "" },
-    { id: "anthropic", name: "Anthropic", supported: true, enabled: true, key_configured: false, listing: "no_key", message: "API 키를 저장하면 …" },
-    { id: "google", name: "Google Gemini", supported: true, enabled: false, key_configured: true, listing: "live", message: "" },
+    {
+      id: "openai",
+      name: "OpenAI",
+      supported: true,
+      enabled: true,
+      key_configured: true,
+      listing: "live",
+      message: "",
+    },
+    {
+      id: "anthropic",
+      name: "Anthropic",
+      supported: true,
+      enabled: true,
+      key_configured: false,
+      listing: "no_key",
+      message: "API 키를 저장하면 …",
+    },
+    {
+      id: "google",
+      name: "Google Gemini",
+      supported: true,
+      enabled: false,
+      key_configured: true,
+      listing: "live",
+      message: "",
+    },
   ],
   models: [
     option("gpt-4.1", "openai", { recommended_for: ["reasoning"] }),
@@ -185,14 +209,30 @@ describe("modelWarnings", () => {
   });
 
   it("warns about names the account does not list and about unpriced models", () => {
-    expect(modelWarnings("gpt-typo", "openai", DATA).map((w) => w.text).join()).toContain("목록에 없는 이름");
-    expect(modelWarnings("gpt-99-preview", "openai", DATA).map((w) => w.text).join()).toContain("대체 요율");
+    expect(
+      modelWarnings("gpt-typo", "openai", DATA)
+        .map((w) => w.text)
+        .join(),
+    ).toContain("목록에 없는 이름");
+    expect(
+      modelWarnings("gpt-99-preview", "openai", DATA)
+        .map((w) => w.text)
+        .join(),
+    ).toContain("대체 요율");
     expect(modelWarnings("gpt-5-mini", "openai", DATA)).toEqual([]);
   });
 
   it("says when the provider has no key or is switched off", () => {
-    expect(modelWarnings("claude-x", "anthropic", DATA).map((w) => w.text).join()).toContain("API 키가 없어");
-    expect(modelWarnings("gemini-2.5-flash", "google", DATA).map((w) => w.text).join()).toContain("꺼져 있어");
+    expect(
+      modelWarnings("claude-x", "anthropic", DATA)
+        .map((w) => w.text)
+        .join(),
+    ).toContain("API 키가 없어");
+    expect(
+      modelWarnings("gemini-2.5-flash", "google", DATA)
+        .map((w) => w.text)
+        .join(),
+    ).toContain("꺼져 있어");
   });
 
   it("names hint at a provider but routing does not depend on it", () => {
@@ -207,7 +247,16 @@ describe("modelWarnings", () => {
 describe("ProviderChoice", () => {
   it("shows each provider's state and changes the selection", async () => {
     const onChange = vi.fn();
-    render(<ProviderChoice inputId="p" label="생성용 제공사" value="openai" data={DATA} disabled={false} onChange={onChange} />);
+    render(
+      <ProviderChoice
+        inputId="p"
+        label="생성용 제공사"
+        value="openai"
+        data={DATA}
+        disabled={false}
+        onChange={onChange}
+      />,
+    );
     const group = screen.getByRole("radiogroup", { name: "생성용 제공사" });
     expect(within(group).getByRole("radio", { name: /OpenAI.*사용 가능/ })).toHaveAttribute("aria-checked", "true");
     expect(within(group).getByRole("radio", { name: /Anthropic.*키 없음/ })).toBeInTheDocument();
@@ -230,7 +279,16 @@ describe("ModelOverview", () => {
   });
 
   it("says when AI is switched off", () => {
-    render(<ModelOverview data={DATA} loading={false} error={null} aiEnabled={false} refreshing={false} onRefresh={vi.fn()} />);
+    render(
+      <ModelOverview
+        data={DATA}
+        loading={false}
+        error={null}
+        aiEnabled={false}
+        refreshing={false}
+        onRefresh={vi.fn()}
+      />,
+    );
     expect(screen.getByText(/AI가 꺼져 있어/)).toBeInTheDocument();
   });
 });

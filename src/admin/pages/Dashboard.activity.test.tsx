@@ -20,7 +20,6 @@ import { render } from "@testing-library/react";
 import { AdminActivityRow } from "./Dashboard";
 import type { RecentAdminActionRow } from "../api";
 
-
 function entry(overrides: Partial<RecentAdminActionRow> = {}): RecentAdminActionRow {
   return {
     id: 1,
@@ -40,16 +39,12 @@ function entry(overrides: Partial<RecentAdminActionRow> = {}): RecentAdminAction
 describe("what the row says", () => {
   it("leads with the action, not the endpoint", () => {
     const { container } = render(<AdminActivityRow entry={entry()} />);
-    expect(container.querySelector(".hgadm-recent__primary")?.textContent).toBe(
-      "관리자 권한 부여",
-    );
+    expect(container.querySelector(".hgadm-recent__primary")?.textContent).toBe("관리자 권한 부여");
   });
 
   it("keeps the endpoint, demoted to its own line", () => {
     const { container } = render(<AdminActivityRow entry={entry()} />);
-    expect(container.querySelector(".hgadm-recent__tertiary")?.textContent).toBe(
-      "POST /admin/admins",
-    );
+    expect(container.querySelector(".hgadm-recent__tertiary")?.textContent).toBe("POST /admin/admins");
   });
 
   it("uses the same refined label as the history page", () => {
@@ -64,12 +59,8 @@ describe("what the row says", () => {
         })}
       />,
     );
-    expect(container.querySelector(".hgadm-recent__primary")?.textContent).toBe(
-      "회원 계정 정지",
-    );
-    expect(container.querySelector(".hgadm-recent__rest")?.textContent).toBe(
-      "상태 활성 → 정지",
-    );
+    expect(container.querySelector(".hgadm-recent__primary")?.textContent).toBe("회원 계정 정지");
+    expect(container.querySelector(".hgadm-recent__rest")?.textContent).toBe("상태 활성 → 정지");
   });
 
   it("names the admin by name", () => {
@@ -79,9 +70,7 @@ describe("what the row says", () => {
 
   it("falls back to the email when an admin has no name", () => {
     const { container } = render(<AdminActivityRow entry={entry({ actor_name: null })} />);
-    expect(container.querySelector(".hgadm-recent__lead")?.textContent).toBe(
-      "haneul@talkhangyul.co.kr",
-    );
+    expect(container.querySelector(".hgadm-recent__lead")?.textContent).toBe("haneul@talkhangyul.co.kr");
   });
 
   it("says 시스템 for an action with no admin behind it", () => {
@@ -93,7 +82,9 @@ describe("what the row says", () => {
 
   it("shows the object when the row records no richer context", () => {
     const { container } = render(
-      <AdminActivityRow entry={entry({ action: "POST /admin/home-cards", object_type: "banners", object_id: "bnr_1" })} />,
+      <AdminActivityRow
+        entry={entry({ action: "POST /admin/home-cards", object_type: "banners", object_id: "bnr_1" })}
+      />,
     );
     // The kind of object, by name — its internal id is never shown.
     expect(container.querySelector(".hgadm-recent__rest")?.textContent).toBe("배너");

@@ -3,11 +3,7 @@ import type { ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ApiError, NetworkError, http, setAuthHandlers } from "../lib/http";
 import { sessionIdOf } from "./lib/sessionId";
-import {
-  clearAdminSession,
-  loadAdminSession,
-  saveAdminSession,
-} from "./lib/storage";
+import { clearAdminSession, loadAdminSession, saveAdminSession } from "./lib/storage";
 import type { AdminStoredSession } from "./lib/storage";
 import type { AdminMe, TokenPair } from "./api";
 
@@ -96,11 +92,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function login(email: string, password: string): Promise<void> {
-    const tokens = await http.post<TokenPair>(
-      "/auth/login/email",
-      { email, password },
-      { auth: false },
-    );
+    const tokens = await http.post<TokenPair>("/auth/login/email", { email, password }, { auth: false });
     applyTokens(tokens);
     try {
       const profile = await http.get<AdminMe>("/admin/me");

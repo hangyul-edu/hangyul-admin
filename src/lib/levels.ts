@@ -20,10 +20,7 @@ function range(min: number, max: number): number[] {
 }
 
 /** [1..10] — conversation/sentence-catalog levels. */
-export const CONVERSATION_LEVELS: number[] = range(
-  CONVERSATION_LEVEL_MIN,
-  CONVERSATION_LEVEL_MAX,
-);
+export const CONVERSATION_LEVELS: number[] = range(CONVERSATION_LEVEL_MIN, CONVERSATION_LEVEL_MAX);
 
 /** [1..6] — TOPIK 급수. */
 export const TOPIK_GRADES: number[] = range(TOPIK_GRADE_MIN, TOPIK_GRADE_MAX);

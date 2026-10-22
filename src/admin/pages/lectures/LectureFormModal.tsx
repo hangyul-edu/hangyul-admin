@@ -19,7 +19,6 @@ import { TopikTypeSelect } from "../../components/TopikTypeSelect";
 import { ImageDropzone } from "../../components/ImageDropzone";
 import { TRACKS, TRACK_LABEL } from "../../lib/tracks";
 
-
 interface LectureDraft {
   course_id: string;
   series_id: string;
@@ -151,8 +150,8 @@ export function LectureFormModal({
       >
         {!editing && (
           <p className="hgadm-lw__note">
-            강의는 영상 한 편이고, 항상 코스의 시리즈 안에 들어가요. 만든 뒤 영상을 올리면 길이는 영상에서
-            자동으로 읽어 오고, 회화·TOPIK 연습은 영상의 원하는 지점에 체크포인트로 붙입니다.
+            강의는 영상 한 편이고, 항상 코스의 시리즈 안에 들어가요. 만든 뒤 영상을 올리면 길이는 영상에서 자동으로 읽어
+            오고, 회화·TOPIK 연습은 영상의 원하는 지점에 체크포인트로 붙입니다.
           </p>
         )}
         <div className="hgadm-form-grid">
@@ -206,11 +205,8 @@ export function LectureFormModal({
           </Field>
           {noSeries && (
             <div className="span-2 hgadm-lf__noseries" role="status">
-              ‘{course?.title}’ 코스에는 아직 시리즈가 없어요. 강의는 시리즈 안에만 넣을 수 있으니, 먼저
-              시리즈를 만들어 주세요.{" "}
-              <Link to={`/courses?course_id=${draft.course_id}`}>
-                코스 관리에서 시리즈 추가 →
-              </Link>
+              ‘{course?.title}’ 코스에는 아직 시리즈가 없어요. 강의는 시리즈 안에만 넣을 수 있으니, 먼저 시리즈를 만들어
+              주세요. <Link to={`/courses?course_id=${draft.course_id}`}>코스 관리에서 시리즈 추가 →</Link>
             </div>
           )}
           <div className="span-2">
@@ -222,7 +218,7 @@ export function LectureFormModal({
             />
           </div>
           <Field label="학습 분야" hint="코스에서 정해져요.">
-            <Input value={track ? TRACK_LABEL[track] ?? track : "—"} readOnly disabled />
+            <Input value={track ? (TRACK_LABEL[track] ?? track) : "—"} readOnly disabled />
           </Field>
           <Field label="공개 범위" required>
             <Select value={draft.access} onChange={(e) => setDraft({ ...draft, access: e.target.value })}>

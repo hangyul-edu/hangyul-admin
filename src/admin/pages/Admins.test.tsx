@@ -73,9 +73,7 @@ describe("AdminsPage", () => {
     await userEvent.click(await screen.findByRole("button", { name: "권한 회수" }));
     await userEvent.click(screen.getByRole("button", { name: "회수" }));
     await waitFor(() => expect(revokeAdmin).toHaveBeenCalledWith("usr_other"));
-    await waitFor(() =>
-      expect(invalidate).toHaveBeenCalledWith({ queryKey: ["admin", "users"] }),
-    );
+    await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ["admin", "users"] }));
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["admin", "user"] });
   });
 
@@ -89,8 +87,6 @@ describe("AdminsPage", () => {
         expect.objectContaining({ email: "new@talkhangyul.co.kr", admin_role: "viewer" }),
       ),
     );
-    await waitFor(() =>
-      expect(invalidate).toHaveBeenCalledWith({ queryKey: ["admin", "users"] }),
-    );
+    await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ["admin", "users"] }));
   });
 });

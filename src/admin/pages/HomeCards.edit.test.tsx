@@ -44,7 +44,9 @@ const BANNER: AdminBanner = {
 // The data router (as in the app): the editor's unsaved-changes guard needs it.
 function renderPage() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const router = createMemoryRouter([{ path: "/home-cards", element: <BannersPage /> }], { initialEntries: ["/home-cards"] });
+  const router = createMemoryRouter([{ path: "/home-cards", element: <BannersPage /> }], {
+    initialEntries: ["/home-cards"],
+  });
   return render(
     <QueryClientProvider client={qc}>
       <ToastProvider>

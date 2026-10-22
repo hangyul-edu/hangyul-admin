@@ -51,11 +51,17 @@ function SttTile({ stt }: { stt: SpeechStatus["stt"] }) {
   const whisper = stt.provider === "whisper_local";
   const tone: Tone = mock ? "danger" : stt.is_fallback || reason.warn || stt.load_error ? "warning" : "success";
   const badge = mock ? (
-    <Badge tone="danger" dot>모의</Badge>
+    <Badge tone="danger" dot>
+      모의
+    </Badge>
   ) : stt.is_fallback ? (
-    <Badge tone="warning" dot>대체 인식기</Badge>
+    <Badge tone="warning" dot>
+      대체 인식기
+    </Badge>
   ) : (
-    <Badge tone="success" dot>사용 중</Badge>
+    <Badge tone="success" dot>
+      사용 중
+    </Badge>
   );
   return (
     <Tile
@@ -77,7 +83,12 @@ function SttTile({ stt }: { stt: SpeechStatus["stt"] }) {
       {whisper && (
         <Facts
           items={[
-            ["모델 로드", <Badge key="l" tone={stt.loaded ? "success" : "warning"}>{stt.loaded ? "완료" : "아직"}</Badge>],
+            [
+              "모델 로드",
+              <Badge key="l" tone={stt.loaded ? "success" : "warning"}>
+                {stt.loaded ? "완료" : "아직"}
+              </Badge>,
+            ],
             ["장치", `${stt.device ?? "—"} · ${stt.compute_type ?? "—"}`],
             stt.load_seconds != null && ["로드 시간", `${stt.load_seconds.toFixed(1)}초`],
             ["빔 · 동시 처리", `${stt.beam_size ?? "—"} · ${stt.max_concurrency ?? "—"}`],
@@ -99,12 +110,23 @@ function LiveKitTile({ livekit }: { livekit: SpeechStatus["livekit"] }) {
     <Tile
       title="실시간 음성 서버 (LiveKit)"
       tone={state.tone}
-      badge={<Badge tone={state.tone as BadgeTone} dot>{state.label}</Badge>}
-      main={livekit.url ? <span className="hgadm-cell-mono hgadm-speech__tile-mono">{livekit.url}</span> : "서버 주소 없음"}
+      badge={
+        <Badge tone={state.tone as BadgeTone} dot>
+          {state.label}
+        </Badge>
+      }
+      main={
+        livekit.url ? <span className="hgadm-cell-mono hgadm-speech__tile-mono">{livekit.url}</span> : "서버 주소 없음"
+      }
       note={!livekit.configured ? "연동·환경 설정에서 LiveKit 서버 주소와 키를 설정하세요." : undefined}
     >
       {livekit.configured && (
-        <Facts items={[["응답 시간", formatMs(livekit.latency_ms)], ["열린 방", livekit.rooms ?? "—"]]} />
+        <Facts
+          items={[
+            ["응답 시간", formatMs(livekit.latency_ms)],
+            ["열린 방", livekit.rooms ?? "—"],
+          ]}
+        />
       )}
       {livekit.error && <div className="hgadm-text-danger hgadm-text-xs">{livekit.error}</div>}
     </Tile>
@@ -118,7 +140,9 @@ function WorkerLine({ worker }: { worker: AgentWorker }) {
       <span>
         {providerLabel(worker.provider)} {worker.model && <span className="hgadm-cell-mono">{worker.model}</span>}
       </span>
-      <Badge tone={worker.model_loaded ? "success" : "warning"}>{worker.model_loaded ? "모델 로드 완료" : "모델 로드 대기"}</Badge>
+      <Badge tone={worker.model_loaded ? "success" : "warning"}>
+        {worker.model_loaded ? "모델 로드 완료" : "모델 로드 대기"}
+      </Badge>
       <span className="hgadm-muted">방 {worker.rooms_active}개</span>
       {worker.version && <span className="hgadm-muted">v{worker.version}</span>}
       <span className="hgadm-muted">
@@ -134,12 +158,17 @@ function AgentTile({ agent }: { agent: SpeechStatus["agent"] }) {
     <Tile
       title="STT 에이전트"
       tone={tone}
-      badge={<Badge tone={agent.online ? "success" : "danger"} dot>{agent.online ? "온라인" : "오프라인"}</Badge>}
+      badge={
+        <Badge tone={agent.online ? "success" : "danger"} dot>
+          {agent.online ? "온라인" : "오프라인"}
+        </Badge>
+      }
       main={agent.workers.length > 0 ? `워커 ${agent.workers.length}개` : "연결된 워커 없음"}
       note={
         !agent.shared_secret_configured ? (
           <span className="hgadm-speech__warn-text">
-            <AlertTriangle size={14} strokeWidth={2} aria-hidden /> 에이전트 공유 키가 설정되지 않아 인식 결과를 저장할 수 없습니다.
+            <AlertTriangle size={14} strokeWidth={2} aria-hidden /> 에이전트 공유 키가 설정되지 않아 인식 결과를 저장할
+            수 없습니다.
           </span>
         ) : !agent.online ? (
           "에이전트 프로세스가 API에 하트비트를 보내는지 확인하세요."
@@ -165,9 +194,17 @@ function PronunciationTile({ pronunciation }: { pronunciation: SpeechStatus["pro
     <Tile
       title="발음 평가"
       tone={configured ? "success" : "neutral"}
-      badge={<Badge tone={configured ? "success" : "neutral"} dot>{configured ? "Azure 설정됨" : "Azure 미설정"}</Badge>}
+      badge={
+        <Badge tone={configured ? "success" : "neutral"} dot>
+          {configured ? "Azure 설정됨" : "Azure 미설정"}
+        </Badge>
+      }
       main={PRONUNCIATION_TEXT[pronunciation.provider] ?? pronunciation.provider}
-      note={configured ? "읽기 채점의 발음 점수에 Azure 결과를 사용합니다." : "Azure 키가 없어 발음 점수는 계산되지 않습니다."}
+      note={
+        configured
+          ? "읽기 채점의 발음 점수에 Azure 결과를 사용합니다."
+          : "Azure 키가 없어 발음 점수는 계산되지 않습니다."
+      }
     />
   );
 }
@@ -176,7 +213,9 @@ function Metric({ label, value, tone }: { label: string; value: ReactNode; tone?
   return (
     <div className="hgadm-speech__metric">
       <div className="hgadm-speech__metric-label">{label}</div>
-      <div className={`hgadm-speech__metric-value ${tone ? `hgadm-speech__metric-value--${tone}` : ""}`.trim()}>{value}</div>
+      <div className={`hgadm-speech__metric-value ${tone ? `hgadm-speech__metric-value--${tone}` : ""}`.trim()}>
+        {value}
+      </div>
     </div>
   );
 }
@@ -193,9 +232,7 @@ export function PipelineStatus() {
     <section className="hgadm-speech__section" aria-labelledby="speech-status-title">
       <div className="hgadm-speech__section-head">
         <h2 id="speech-status-title">파이프라인 상태</h2>
-        <span className="hgadm-muted hgadm-text-xs">
-          15초마다 갱신 · 확인 시각 {formatDateTime(d.checked_at)}
-        </span>
+        <span className="hgadm-muted hgadm-text-xs">15초마다 갱신 · 확인 시각 {formatDateTime(d.checked_at)}</span>
       </div>
       {d.stt.provider === "mock" && (
         <Notice tone="danger" icon={AlertTriangle} title={MOCK_WARNING}>

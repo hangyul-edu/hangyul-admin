@@ -25,7 +25,10 @@ export function LessonOrder({ series, canWrite }: { series: AdminSeries; canWrit
     queryKey: key,
     idOf: (l) => l.lecture_id,
     save: (ids) => adminApi.reorderSeriesLectures(series.series_id, ids),
-    alsoRefresh: [["admin", "lectures"], ["admin", "lecture"]],
+    alsoRefresh: [
+      ["admin", "lectures"],
+      ["admin", "lecture"],
+    ],
   });
 
   if (list.isPending) return <LoadingState />;

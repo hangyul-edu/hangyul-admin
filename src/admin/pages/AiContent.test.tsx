@@ -89,9 +89,7 @@ beforeEach(() => {
     page: 1,
     page_size: 25,
   });
-  getGenerated.mockImplementation(async (id: string) =>
-    detail(id, id === "gen_b" ? "이미 저장된 메모" : null),
-  );
+  getGenerated.mockImplementation(async (id: string) => detail(id, id === "gen_b" ? "이미 저장된 메모" : null));
   reviewGenerated.mockResolvedValue(detail("gen_a", null));
 });
 
@@ -104,9 +102,7 @@ describe("AI content review", () => {
     await userEvent.click(screen.getByRole("button", { name: "종류: 전체" }));
     await userEvent.click(screen.getByRole("option", { name: "문제" }));
     await waitFor(() =>
-      expect(listGenerated).toHaveBeenLastCalledWith(
-        expect.objectContaining({ content_kind: "topik_question" }),
-      ),
+      expect(listGenerated).toHaveBeenLastCalledWith(expect.objectContaining({ content_kind: "topik_question" })),
     );
   });
 

@@ -216,8 +216,8 @@ function PromoteToAdmin({ user }: { user: AdminUserDetail }) {
         }
       >
         <p className="hgadm-muted hgadm-text-xs hgadm-mt-0">
-          {personNameWithEmail(user)} 계정에 관리자 포털 접근 권한을 부여합니다. 권한 등급은 이후 관리자 계정 관리에서 변경하거나
-          회수할 수 있어요.
+          {personNameWithEmail(user)} 계정에 관리자 포털 접근 권한을 부여합니다. 권한 등급은 이후 관리자 계정 관리에서
+          변경하거나 회수할 수 있어요.
         </p>
         <Field label="권한 등급" required hint={ADMIN_TIERS.find((t) => t.value === tier)?.desc}>
           <Select value={tier} onChange={(e) => setTier(e.target.value as AdminTier)}>
@@ -229,7 +229,12 @@ function PromoteToAdmin({ user }: { user: AdminUserDetail }) {
           </Select>
         </Field>
         <Field label="메모" hint="부여 사유 등 (선택)">
-          <Input value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} placeholder="예: 2026-09 고객지원 온보딩" />
+          <Input
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            maxLength={200}
+            placeholder="예: 2026-09 고객지원 온보딩"
+          />
         </Field>
       </Modal>
       <ConfirmDialog

@@ -132,23 +132,17 @@ describe("the waiting list", () => {
     ]);
     await screen.findByText("김하늘");
 
-    const labels = Array.from(document.querySelectorAll("tbody .hgadm-badge")).map(
-      (b) => b.textContent,
-    );
+    const labels = Array.from(document.querySelectorAll("tbody .hgadm-badge")).map((b) => b.textContent);
     expect(labels).toContain("휴면");
     expect(labels).toContain("배정 대기");
     expect(screen.getByText("학습했으나 배정 가능한 리그 없음")).toBeInTheDocument();
   });
 
   it("marks who sat out last week, separately from why they are unplaced", async () => {
-    renderPage([
-      waiting({ state: "WAITING_FOR_ALLOCATION", studied_last_week: false }),
-    ]);
+    renderPage([waiting({ state: "WAITING_FOR_ALLOCATION", studied_last_week: false })]);
     await screen.findByText("김하늘");
 
-    const labels = Array.from(document.querySelectorAll("tbody .hgadm-badge")).map(
-      (b) => b.textContent,
-    );
+    const labels = Array.from(document.querySelectorAll("tbody .hgadm-badge")).map((b) => b.textContent);
     // Both facts, on one row: they studied this week and not last.
     expect(labels).toContain("배정 대기");
     expect(labels).toContain("미학습");
@@ -158,8 +152,11 @@ describe("the waiting list", () => {
     // No date to show, and the row must not imply one.
     renderPage([
       waiting({
-        last_activity_at: null, days_since_activity: null,
-        never_studied: true, days_since_signup: 3, idle_days: 3,
+        last_activity_at: null,
+        days_since_activity: null,
+        never_studied: true,
+        days_since_signup: 3,
+        idle_days: 3,
       }),
     ]);
     await screen.findByText("김하늘");
@@ -172,8 +169,11 @@ describe("the waiting list", () => {
     // because "never studied" was being read as infinitely idle.
     renderPage([
       waiting({
-        last_activity_at: null, days_since_activity: null,
-        never_studied: true, days_since_signup: 2, idle_days: 2,
+        last_activity_at: null,
+        days_since_activity: null,
+        never_studied: true,
+        days_since_signup: 2,
+        idle_days: 2,
       }),
     ]);
     await screen.findByText("김하늘");
@@ -208,8 +208,10 @@ describe("the waiting list", () => {
       waiting(),
       waiting({ user_id: "usr_2", name: "박서준", state: "WAITING_FOR_ALLOCATION" }),
       waiting({
-        user_id: "usr_3", name: "이도현",
-        state: "WAITING_FOR_ALLOCATION", studied_last_week: false,
+        user_id: "usr_3",
+        name: "이도현",
+        state: "WAITING_FOR_ALLOCATION",
+        studied_last_week: false,
       }),
     ]);
     await screen.findByText("이도현");
@@ -231,9 +233,7 @@ describe("the waiting list", () => {
     await user.click(await screen.findByRole("option", { name: "배정 대기만" }));
 
     await waitFor(() =>
-      expect(listUnassignedMembers).toHaveBeenCalledWith(
-        expect.objectContaining({ state: "WAITING_FOR_ALLOCATION" }),
-      ),
+      expect(listUnassignedMembers).toHaveBeenCalledWith(expect.objectContaining({ state: "WAITING_FOR_ALLOCATION" })),
     );
   });
 
@@ -246,9 +246,7 @@ describe("the waiting list", () => {
     await user.click(await screen.findByRole("option", { name: "전 주 미학습만" }));
 
     await waitFor(() =>
-      expect(listUnassignedMembers).toHaveBeenCalledWith(
-        expect.objectContaining({ idle_last_week: "true" }),
-      ),
+      expect(listUnassignedMembers).toHaveBeenCalledWith(expect.objectContaining({ idle_last_week: "true" })),
     );
   });
 
@@ -264,9 +262,15 @@ describe("the waiting list", () => {
     await screen.findByText("김하늘");
 
     listUnassignedMembers.mockResolvedValue({
-      items: [], total: 0, page: 1, page_size: 25,
-      dormant_total: 0, waiting_total: 0, idle_last_week_total: 0,
-      previous_season_id: "2026-W27", seasons: [SEASON],
+      items: [],
+      total: 0,
+      page: 1,
+      page_size: 25,
+      dormant_total: 0,
+      waiting_total: 0,
+      idle_last_week_total: 0,
+      previous_season_id: "2026-W27",
+      seasons: [SEASON],
     });
     await user.type(screen.getByPlaceholderText("이름·닉네임·이메일 검색"), "zzz{Enter}");
 
@@ -277,9 +281,7 @@ describe("the waiting list", () => {
     renderPage([waiting()]);
     await screen.findByText("김하늘");
 
-    expect(
-      screen.getByText(/회원을 클릭하면 해당 회원 상세 페이지로 이동합니다/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/회원을 클릭하면 해당 회원 상세 페이지로 이동합니다/)).toBeInTheDocument();
   });
 });
 
@@ -290,17 +292,21 @@ describe("opening a member from the waiting list", () => {
     await user.click(await screen.findByText("김하늘"));
 
     expect(screen.getByTestId("path").textContent).toBe("/users/usr_1");
-    expect(screen.getByTestId("back").textContent).toBe(
-      "리그 미배정 회원|/leagues/unassigned",
-    );
+    expect(screen.getByTestId("back").textContent).toBe("리그 미배정 회원|/leagues/unassigned");
   });
 
   it("brings the search back with it", async () => {
     const user = userEvent.setup();
     listUnassignedMembers.mockResolvedValue({
-      items: [waiting()], total: 1, page: 1, page_size: 25,
-      dormant_total: 1, waiting_total: 0, idle_last_week_total: 0,
-      previous_season_id: "2026-W27", seasons: [SEASON],
+      items: [waiting()],
+      total: 1,
+      page: 1,
+      page_size: 25,
+      dormant_total: 1,
+      waiting_total: 0,
+      idle_last_week_total: 0,
+      previous_season_id: "2026-W27",
+      seasons: [SEASON],
     });
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
@@ -317,16 +323,18 @@ describe("opening a member from the waiting list", () => {
     );
     await user.click(await screen.findByText("김하늘"));
 
-    expect(screen.getByTestId("back").textContent).toBe(
-      "리그 미배정 회원|/leagues/unassigned?q=haneul&state=DORMANT",
-    );
+    expect(screen.getByTestId("back").textContent).toBe("리그 미배정 회원|/leagues/unassigned?q=haneul&state=DORMANT");
   });
 });
 
 describe("the schedule on the leagues page", () => {
   function renderLeagues(season: AdminLeagueSeasonContext = SEASON) {
     listActiveLeagues.mockResolvedValue({
-      items: [], total: 0, page: 1, page_size: 25, seasons: [season],
+      items: [],
+      total: 0,
+      page: 1,
+      page_size: 25,
+      seasons: [season],
     });
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     return render(

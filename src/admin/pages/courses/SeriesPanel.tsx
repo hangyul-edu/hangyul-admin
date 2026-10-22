@@ -6,7 +6,13 @@ import type { AdminCourse, AdminSeries, SeriesLevel } from "../../api";
 import { errorMessage } from "../../../lib/http";
 import { useToast, useToastError } from "../../../hooks/toast";
 import { Button, ConfirmDialog, ErrorState, Field, LoadingState, Modal, Select } from "../../components/kit";
-import { LanguageFields, StandInBadge, koreanTitle, languageDraft, translationsOf } from "../../components/LanguageFields";
+import {
+  LanguageFields,
+  StandInBadge,
+  koreanTitle,
+  languageDraft,
+  translationsOf,
+} from "../../components/LanguageFields";
 import type { LanguageDraft } from "../../components/LanguageFields";
 import { MoveButtons, OrderNumber, useReorder } from "../../components/ordering";
 import { LessonOrder } from "./LessonOrder";
@@ -27,7 +33,11 @@ const LEVELS: [SeriesLevel, string, string][] = [
   ["intermediate", "Intermediate", "중급"],
   ["advanced", "Advanced", "고급"],
 ];
-const LEVEL_CHIP: Record<SeriesLevel, string> = { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced" };
+const LEVEL_CHIP: Record<SeriesLevel, string> = {
+  beginner: "Beginner",
+  intermediate: "Intermediate",
+  advanced: "Advanced",
+};
 
 /**
  * A course's series — the row of key-art cards learners see under the
@@ -111,8 +121,8 @@ export function SeriesPanel({ course, canWrite }: { course: AdminCourse; canWrit
         <div>
           <div className="hgadm-card__title">‘{course.title}’의 시리즈</div>
           <div className="hgadm-cell-sub">
-            앱의 강의 탭에서 이 코스 아래 가로로 넘겨 보는 카드들이에요 — 앱에서도 이 순서(왼쪽부터)대로 보여요. ←
-            / → 로 순서를 바꾸면 바로 저장돼요. 카드를 누르면 시리즈의 강의 목록이 열립니다.
+            앱의 강의 탭에서 이 코스 아래 가로로 넘겨 보는 카드들이에요 — 앱에서도 이 순서(왼쪽부터)대로 보여요. ← / →
+            로 순서를 바꾸면 바로 저장돼요. 카드를 누르면 시리즈의 강의 목록이 열립니다.
           </div>
         </div>
         {canWrite && (
@@ -152,7 +162,10 @@ export function SeriesPanel({ course, canWrite }: { course: AdminCourse; canWrit
                     <StandInBadge title={s.title} />
                   </div>
                   {koreanTitle(s) && <div className="hgadm-cell-sub">{koreanTitle(s)}</div>}
-                  <Link className="hgadm-cell-sub" to={`/lectures?course_id=${course.course_id}&series_id=${s.series_id}`}>
+                  <Link
+                    className="hgadm-cell-sub"
+                    to={`/lectures?course_id=${course.course_id}&series_id=${s.series_id}`}
+                  >
                     강의 {s.lecture_count}개 보기
                   </Link>
                 </div>
@@ -218,7 +231,10 @@ export function SeriesPanel({ course, canWrite }: { course: AdminCourse; canWrit
               value={draft.text}
               onChange={(text) => setDraft({ ...draft, text })}
             />
-            <SeriesThumbnail value={draft.thumbnail_url} onChange={(url) => setDraft({ ...draft, thumbnail_url: url })} />
+            <SeriesThumbnail
+              value={draft.thumbnail_url}
+              onChange={(url) => setDraft({ ...draft, thumbnail_url: url })}
+            />
             <Field label="레벨" hint="앱의 시리즈 카드 왼쪽 아래에 영어로 표시돼요. ‘없음’이면 표시하지 않아요.">
               <Select
                 aria-label="레벨"
@@ -282,7 +298,10 @@ export function SeriesPanel({ course, canWrite }: { course: AdminCourse; canWrit
 /** The series' key art — shown on its card in the app (COU-001) and on top of its lesson list (COU-002). */
 function SeriesThumbnail({ value, onChange }: { value: string; onChange: (url: string) => void }) {
   return (
-    <Field label="썸네일" hint="앱의 시리즈 카드와 강의 목록 상단에 쓰여요. 가로형 이미지(약 16:9), JPEG/PNG/WebP, 최대 5MB">
+    <Field
+      label="썸네일"
+      hint="앱의 시리즈 카드와 강의 목록 상단에 쓰여요. 가로형 이미지(약 16:9), JPEG/PNG/WebP, 최대 5MB"
+    >
       <div className="hgadm-series__upload">
         {value && <img src={value} alt="썸네일 미리보기" className="hgadm-series__preview" />}
         <ImageDropzone replacing={!!value} inputLabel="썸네일 파일" onUploaded={onChange} />

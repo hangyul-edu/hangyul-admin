@@ -176,7 +176,8 @@ function renderPage() {
 beforeEach(() => {
   scopes = ["settings:read", "settings:write"];
   for (const fn of Object.values(api)) fn.mockReset();
-  for (const fn of [lk.connect, lk.disconnect, lk.switchActiveDevice, lk.setMicrophoneEnabled, lk.getLocalDevices]) fn.mockReset();
+  for (const fn of [lk.connect, lk.disconnect, lk.switchActiveDevice, lk.setMicrophoneEnabled, lk.getLocalDevices])
+    fn.mockReset();
   for (const key of Object.keys(lk.handlers)) delete lk.handlers[key];
   api.status.mockResolvedValue(status());
   api.sessionTranscripts.mockResolvedValue({ session_id: "spch_abc", transcripts: [], last_seq: 0 });
@@ -281,7 +282,12 @@ describe("실시간 마이크 테스트", () => {
     expect(within(row).getByText("저장됨")).toBeInTheDocument();
     expect(within(row).getByText("인식됨")).toBeInTheDocument();
     expect(await within(row).findByText("정답")).toBeInTheDocument();
-    expect(api.grade).toHaveBeenCalledWith({ transcript: "안녕하세요.", expected: "안녕하세요", accepted: [], mode: "reading" });
+    expect(api.grade).toHaveBeenCalledWith({
+      transcript: "안녕하세요.",
+      expected: "안녕하세요",
+      accepted: [],
+      mode: "reading",
+    });
     // The browser-measured end-to-end latency is a number of milliseconds, not a dash.
     expect(within(row).getByText(/^종단 [\d,]+ ms$/)).toBeInTheDocument();
     expect(screen.getByText("듣는 중")).toBeInTheDocument();
@@ -294,7 +300,9 @@ describe("실시간 마이크 테스트", () => {
     // The agent is told the take is over before the microphone is muted, and
     // the room is left only once it confirms nothing is still being transcribed.
     await waitFor(() => expect(lk.publishData).toHaveBeenCalledTimes(1));
-    expect(JSON.parse(new TextDecoder().decode(lk.publishData.mock.calls[0][0] as Uint8Array))).toEqual({ type: "stop" });
+    expect(JSON.parse(new TextDecoder().decode(lk.publishData.mock.calls[0][0] as Uint8Array))).toEqual({
+      type: "stop",
+    });
     expect(lk.publishData.mock.calls[0][1]).toEqual({ reliable: true, topic: "hangyul.speech" });
     await waitFor(() => expect(lk.setMicrophoneEnabled).toHaveBeenCalledWith(false));
     expect(lk.disconnect).not.toHaveBeenCalled();

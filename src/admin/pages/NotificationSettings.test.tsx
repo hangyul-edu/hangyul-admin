@@ -86,12 +86,9 @@ describe("validateReminderTime", () => {
   });
 
   // The API rejects these too — the client must not accept what the server 422s.
-  it.each(["25:00", "19:60", "7pm", "19", "1900", "19:00:00", "-1:00", ""])(
-    "rejects %s",
-    (value) => {
-      expect(validateReminderTime(value)).not.toBeNull();
-    },
-  );
+  it.each(["25:00", "19:60", "7pm", "19", "1900", "19:00:00", "-1:00", ""])("rejects %s", (value) => {
+    expect(validateReminderTime(value)).not.toBeNull();
+  });
 
   it("rejects times that are not zero-padded, matching the server", () => {
     expect(validateReminderTime("9:00")).not.toBeNull();
@@ -134,9 +131,7 @@ describe("NotificationSettingsPage", () => {
     renderPage();
 
     expect(await screen.findByText("전체 공통 설정입니다.")).toBeInTheDocument();
-    expect(
-      screen.getByText(/사용자별로 다른 시각을 지정할 수는 없습니다/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/사용자별로 다른 시각을 지정할 수는 없습니다/)).toBeInTheDocument();
   });
 
   it("explains that the clock comes from the synced device timezone, not the phone or language", async () => {
@@ -144,17 +139,11 @@ describe("NotificationSettingsPage", () => {
     renderPage();
 
     expect(await screen.findByText("기준은 앱이 동기화한 기기 시간대")).toBeInTheDocument();
-    expect(
-      screen.getByText(/휴대폰 번호의 국가나 앱 언어 설정은 사용하지 않습니다/),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/기기 시간대가 동기화되지 않은 사용자는 UTC 기준으로 발송됩니다/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/휴대폰 번호의 국가나 앱 언어 설정은 사용하지 않습니다/)).toBeInTheDocument();
+    expect(screen.getByText(/기기 시간대가 동기화되지 않은 사용자는 UTC 기준으로 발송됩니다/)).toBeInTheDocument();
     // Language localization is called out as a separate concern.
     expect(screen.getByText("언어는 별개")).toBeInTheDocument();
-    expect(
-      screen.getByText(/언어를 영어로 바꿔도\s*발송 시각은 바뀌지 않습니다/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/언어를 영어로 바꿔도\s*발송 시각은 바뀌지 않습니다/)).toBeInTheDocument();
   });
 
   it("saves a new time and reflects the server's response", async () => {
@@ -172,9 +161,7 @@ describe("NotificationSettingsPage", () => {
     await user.type(timeInput(), "21:30");
     await user.click(screen.getByRole("button", { name: "저장" }));
 
-    await waitFor(() =>
-      expect(updateDailyReminder).toHaveBeenCalledWith({ daily_reminder_time: "21:30" }),
-    );
+    await waitFor(() => expect(updateDailyReminder).toHaveBeenCalledWith({ daily_reminder_time: "21:30" }));
     expect(await screen.findByText(/21:30으로 변경했어요/)).toBeInTheDocument();
     // The audit line now names the admin who changed it.
     expect(screen.getByText("usr_admin")).toBeInTheDocument();
@@ -257,17 +244,13 @@ describe("NotificationSettingsPage", () => {
     await user.type(timeInput(), "20:00");
     await user.click(screen.getByRole("button", { name: "저장" }));
 
-    expect(
-      await screen.findByText("입력한 내용을 다시 확인해 주세요."),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("입력한 내용을 다시 확인해 주세요.")).toBeInTheDocument();
     expect(timeInput().value).toBe("20:00");
   });
 
   it("offers a retry when the settings cannot be loaded", async () => {
     const user = userEvent.setup();
-    getDailyReminder.mockRejectedValueOnce(
-      new ApiError(500, "internal_error", "서버 오류"),
-    );
+    getDailyReminder.mockRejectedValueOnce(new ApiError(500, "internal_error", "서버 오류"));
     getDailyReminder.mockResolvedValue(DEFAULTS);
     renderPage();
 

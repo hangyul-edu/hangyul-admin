@@ -56,8 +56,7 @@ export function LectureVideoPanel({
   const videos = useQuery({
     queryKey: key,
     queryFn: () => adminApi.listLectureVideos(lecture.lecture_id),
-    refetchInterval: (q) =>
-      q.state.data?.items.some((v) => IN_PROGRESS.includes(v.upload_status)) ? 5000 : false,
+    refetchInterval: (q) => (q.state.data?.items.some((v) => IN_PROGRESS.includes(v.upload_status)) ? 5000 : false),
   });
 
   const items = videos.data?.items ?? [];
@@ -174,7 +173,10 @@ export function LectureVideoPanel({
             {transfer.percent === null ? "올리는 중…" : `올리는 중… ${transfer.percent}%`}
           </div>
           <div className="hgadm-lw__bar">
-            <span style={{ width: `${transfer.percent ?? 100}%` }} className={transfer.percent === null ? "is-indeterminate" : ""} />
+            <span
+              style={{ width: `${transfer.percent ?? 100}%` }}
+              className={transfer.percent === null ? "is-indeterminate" : ""}
+            />
           </div>
         </div>
       ) : !current ? (
@@ -230,10 +232,15 @@ export function LectureVideoPanel({
 
       {incoming && (
         <div className="hgadm-lw__incoming" role="status">
-          새 영상 <strong>{incoming.original_file_name ?? UNNAMED_VIDEO}</strong> 처리 중 — 끝나면 지금
-          영상과 자동으로 교체돼요.
+          새 영상 <strong>{incoming.original_file_name ?? UNNAMED_VIDEO}</strong> 처리 중 — 끝나면 지금 영상과 자동으로
+          교체돼요.
           {canWrite && (
-            <Button size="sm" variant="ghost" loading={refreshStatus.isPending} onClick={() => refreshStatus.mutate(incoming)}>
+            <Button
+              size="sm"
+              variant="ghost"
+              loading={refreshStatus.isPending}
+              onClick={() => refreshStatus.mutate(incoming)}
+            >
               상태 새로고침
             </Button>
           )}

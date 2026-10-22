@@ -68,8 +68,8 @@ export function sentenceBody(f: SentenceForm): Record<string, unknown> {
       .filter(Boolean),
     topic: f.keep?.topic ?? null,
     ...(f.keep?.translation_language ? { translation_language: f.keep.translation_language } : {}),
-    display_text: blanksFit ? f.keep?.display_text ?? null : null,
-    blanks_json: blanksFit ? f.keep?.blanks_json ?? null : null,
+    display_text: blanksFit ? (f.keep?.display_text ?? null) : null,
+    blanks_json: blanksFit ? (f.keep?.blanks_json ?? null) : null,
   };
 }
 
@@ -121,7 +121,12 @@ export function SentenceFields({
           />
         </Labeled>
         <Labeled label="회화 레벨">
-          <Select value={form.level} disabled={readOnly} aria-label="회화 레벨" onChange={(e) => set({ level: e.target.value })}>
+          <Select
+            value={form.level}
+            disabled={readOnly}
+            aria-label="회화 레벨"
+            onChange={(e) => set({ level: e.target.value })}
+          >
             {CONVERSATION_LEVELS.map((l) => (
               <option key={l} value={l}>
                 레벨 {l}
@@ -288,7 +293,14 @@ export function QuizFields({
                   size="sm"
                   variant="ghost"
                   aria-label={`보기 ${choice.key} 삭제`}
-                  onClick={() => onChange(renumber(draft, draft.choices.filter((_, j) => j !== i)))}
+                  onClick={() =>
+                    onChange(
+                      renumber(
+                        draft,
+                        draft.choices.filter((_, j) => j !== i),
+                      ),
+                    )
+                  }
                 >
                   <X size={14} strokeWidth={2} />
                 </Button>
@@ -296,7 +308,11 @@ export function QuizFields({
             </div>
           ))}
           {!readOnly && draft.choices.length < 5 && (
-            <Button size="sm" variant="ghost" onClick={() => onChange(renumber(draft, [...draft.choices, { key: "", text: "" }]))}>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => onChange(renumber(draft, [...draft.choices, { key: "", text: "" }]))}
+            >
               + 보기 추가
             </Button>
           )}
@@ -344,7 +360,11 @@ export function QuizFields({
             </div>
           ))}
           {!readOnly && (
-            <Button size="sm" variant="ghost" onClick={() => set({ blanks: [...draft.blanks, { label: "", answer: "" }] })}>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => set({ blanks: [...draft.blanks, { label: "", answer: "" }] })}
+            >
               + 빈칸 추가
             </Button>
           )}
@@ -401,7 +421,12 @@ export function QuizFields({
         <summary>더 보기 (급수·힌트·번역·TOPIK 유형)</summary>
         <div className="hgadm-cpc__row">
           <Labeled label="TOPIK 급수">
-            <Select value={draft.level} disabled={readOnly} aria-label="TOPIK 급수" onChange={(e) => set({ level: e.target.value })}>
+            <Select
+              value={draft.level}
+              disabled={readOnly}
+              aria-label="TOPIK 급수"
+              onChange={(e) => set({ level: e.target.value })}
+            >
               {TOPIK_GRADES.map((g) => (
                 <option key={g} value={g}>
                   {g}급
@@ -438,7 +463,12 @@ export function QuizFields({
           />
         </Labeled>
         <Labeled label="힌트">
-          <Input value={draft.hint} readOnly={readOnly} aria-label="힌트" onChange={(e) => set({ hint: e.target.value })} />
+          <Input
+            value={draft.hint}
+            readOnly={readOnly}
+            aria-label="힌트"
+            onChange={(e) => set({ hint: e.target.value })}
+          />
         </Labeled>
         <Labeled label="문제 번역 (영어)">
           <Input
@@ -511,7 +541,9 @@ export function CopyFromCatalog({
             <li key={quiz.quiz_id}>
               <button type="button" className="hgadm-cp__option" onClick={() => onQuiz(quiz)}>
                 <span className="hgadm-cp__option-label">{quiz.prompt}</span>
-                <span className="hgadm-cp__option-detail">{quiz.choices.map((c) => `${c.key}) ${c.text}`).join("   ")}</span>
+                <span className="hgadm-cp__option-detail">
+                  {quiz.choices.map((c) => `${c.key}) ${c.text}`).join("   ")}
+                </span>
               </button>
             </li>
           ))}
@@ -522,7 +554,17 @@ export function CopyFromCatalog({
 }
 
 /** A label above a control, without `Field`'s wrapping <label> (which would hijack clicks in groups). */
-function Labeled({ label, hint, required, children }: { label: string; hint?: string; required?: boolean; children: ReactNode }) {
+function Labeled({
+  label,
+  hint,
+  required,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  required?: boolean;
+  children: ReactNode;
+}) {
   return (
     <div className="hgadm-field">
       <span className="hgadm-field__label">

@@ -2,7 +2,14 @@ import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { CurrencyMonthlyRevenue } from "../../api";
-import { chartDayLabel, currencySymbol, formatMoney, isZeroDecimal, toMajorUnits, weekdayShort } from "../../lib/format";
+import {
+  chartDayLabel,
+  currencySymbol,
+  formatMoney,
+  isZeroDecimal,
+  toMajorUnits,
+  weekdayShort,
+} from "../../lib/format";
 import { formatTick, niceScale } from "../../lib/chartScale";
 import { placeTooltip } from "../../lib/tooltipPlacement";
 import type { Rect } from "../../lib/tooltipPlacement";
@@ -143,10 +150,7 @@ function BarChart({
    * into two identical `$5`s. Counts are integers all the way down, so their
    * axis is told never to offer a fractional signup.
    */
-  const plot = useMemo(
-    () => (money ? (v: number) => toMajorUnits(v, money) : (v: number) => v),
-    [money],
-  );
+  const plot = useMemo(() => (money ? (v: number) => toMajorUnits(v, money) : (v: number) => v), [money]);
   const scale = useMemo(
     () =>
       niceScale(Math.max(0, ...points.map((p) => plot(p.value))), {
@@ -155,9 +159,7 @@ function BarChart({
     [points, plot, money],
   );
   const symbol = money ? currencySymbol(money) : "";
-  const tickLabels = scale.ticks.map((t) =>
-    formatTick(t, { decimals: scale.decimals, symbol }),
-  );
+  const tickLabels = scale.ticks.map((t) => formatTick(t, { decimals: scale.decimals, symbol }));
 
   // The gutter follows the widest label rather than a fixed 46px, so `$50,000`
   // has somewhere to go instead of being clipped by the plot area.
@@ -193,13 +195,7 @@ function BarChart({
           {/* Diagonal hatch for a period that is not over yet. Reads as
               "incomplete" rather than "lower" at a glance, and survives being
               printed or viewed without color. */}
-          <pattern
-            id={hatchId}
-            width={6}
-            height={6}
-            patternUnits="userSpaceOnUse"
-            patternTransform="rotate(45)"
-          >
+          <pattern id={hatchId} width={6} height={6} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <rect width={6} height={6} fill="#2563eb" opacity={0.18} />
             <line x1={0} y1={0} x2={0} y2={6} stroke="#2563eb" strokeWidth={2.5} />
           </pattern>
@@ -210,22 +206,9 @@ function BarChart({
             <g key={tick}>
               {/* Zero already has the axis line; a grid line there would double it. */}
               {tick > 0 && (
-                <line
-                  x1={pad.left}
-                  x2={width - pad.right}
-                  y1={y}
-                  y2={y}
-                  stroke="var(--border)"
-                  strokeWidth={1}
-                />
+                <line x1={pad.left} x2={width - pad.right} y1={y} y2={y} stroke="var(--border)" strokeWidth={1} />
               )}
-              <text
-                x={pad.left - 8}
-                y={y + 4}
-                textAnchor="end"
-                fontSize={10.5}
-                fill="var(--ink-3)"
-              >
+              <text x={pad.left - 8} y={y + 4} textAnchor="end" fontSize={10.5} fill="var(--ink-3)">
                 {tickLabels[i]}
               </text>
             </g>
@@ -270,13 +253,7 @@ function BarChart({
                 />
               )}
               {showLabel(i, points.length) && (
-                <text
-                  x={x + barW / 2}
-                  y={height - 8}
-                  textAnchor="middle"
-                  fontSize={10.5}
-                  fill="var(--ink-3)"
-                >
+                <text x={x + barW / 2} y={height - 8} textAnchor="middle" fontSize={10.5} fill="var(--ink-3)">
                   {p.label}
                 </text>
               )}

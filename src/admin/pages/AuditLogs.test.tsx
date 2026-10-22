@@ -163,9 +163,7 @@ describe("a row from the server CLI", () => {
     await screen.findByText("최고 관리자 지정 (서버 CLI)");
     await userEvent.click(screen.getByRole("button", { name: /수행자: 전체/ }));
     await userEvent.click(screen.getByRole("option", { name: "서버 CLI" }));
-    await waitFor(() =>
-      expect(listAuditLogs).toHaveBeenLastCalledWith(expect.objectContaining({ actor_type: "cli" })),
-    );
+    await waitFor(() => expect(listAuditLogs).toHaveBeenLastCalledWith(expect.objectContaining({ actor_type: "cli" })));
   });
 });
 

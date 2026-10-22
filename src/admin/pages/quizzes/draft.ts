@@ -124,7 +124,9 @@ export function draftToBody(d: QuizDraft): Record<string, unknown> {
     choices: isChoice ? d.choices.filter((c) => c.text.trim()) : null,
     correct_choice: isChoice ? d.correct_choice : null,
     blanks: isShort
-      ? d.blanks.filter((b) => b.label.trim() || b.answer.trim()).map((b) => ({ label: b.label, answer: b.answer || null }))
+      ? d.blanks
+          .filter((b) => b.label.trim() || b.answer.trim())
+          .map((b) => ({ label: b.label, answer: b.answer || null }))
       : null,
     hint: d.hint || null,
     explanation: d.explanation || null,

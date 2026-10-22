@@ -31,14 +31,14 @@
             var el = event.target;
             if (el && el.tagName === "SCRIPT" && el.src) blocked.push(el.src);
           },
-          true
+          true,
         );
         setTimeout(function () {
           var root = document.getElementById("root");
           if (root && root.childElementCount > 0) return; // app is up
           root.innerHTML =
             '<div style="max-width:520px;margin:80px auto;padding:32px;font-family:sans-serif;line-height:1.7">' +
-            "<h1 style=\"font-size:20px\">관리자 페이지를 불러오지 못했어요</h1>" +
+            '<h1 style="font-size:20px">관리자 페이지를 불러오지 못했어요</h1>' +
             "<p>스크립트가 차단되었거나 로드에 실패했습니다. 다음을 확인해 주세요.</p>" +
             "<ul>" +
             "<li>광고 차단 확장 프로그램(uBlock, AdGuard 등)을 이 사이트에서 <b>끄고</b> 새로고침</li>" +
@@ -49,9 +49,7 @@
             "<li>개발자 도구(F12) → Console/Network 탭에서 빨간 오류 확인</li>" +
             "</ul>" +
             (blocked.length
-              ? "<p style=\"color:#b91c1c;font-size:13px\">로드 실패: " +
-                blocked.join("<br>") +
-                "</p>"
+              ? '<p style="color:#b91c1c;font-size:13px">로드 실패: ' + blocked.join("<br>") + "</p>"
               : "") +
             "</div>";
         }, 6000);

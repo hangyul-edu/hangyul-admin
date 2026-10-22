@@ -77,7 +77,17 @@ export const SENTENCE_FIELDS: FieldDoc[] = [
   { name: "topic", need: "선택", meaning: "주제 (영문 소문자 권장)", example: "daily" },
   { name: "romanization", need: "선택", meaning: "로마자 발음 표기", example: "oneul nalssiga joayo" },
   { name: "grammar_points", need: "선택", meaning: "이 문장에서 배우는 문법 목록", example: '["-아요/어요"]' },
-  { name: "display_text", need: "선택", meaning: "빈칸을 표시해 학습자에게 보여 줄 문장", example: "오늘 ___가 좋아요." },
-  { name: "blanks_json", need: "선택", meaning: "빈칸 위치: start(몇 번째 글자부터), length(몇 글자), answer(정답)", example: '[{"start":3,"length":2,"answer":"날씨"}]' },
+  {
+    name: "display_text",
+    need: "선택",
+    meaning: "빈칸을 표시해 학습자에게 보여 줄 문장",
+    example: "오늘 ___가 좋아요.",
+  },
+  {
+    name: "blanks_json",
+    need: "선택",
+    meaning: "빈칸 위치: start(몇 번째 글자부터), length(몇 글자), answer(정답)",
+    example: '[{"start":3,"length":2,"answer":"날씨"}]',
+  },
   { name: "translation_language", need: "선택", meaning: "번역 언어, 없으면 en", example: "en" },
 ];

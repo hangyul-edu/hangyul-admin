@@ -23,7 +23,5 @@ export function resolveMessage(value: string): string {
 /** Substitute `{placeholder}` slots. Unknown placeholders are left untouched. */
 export function interpolate(message: string, vars?: Record<string, string | number>): string {
   if (!vars) return message;
-  return message.replace(/\{(\w+)\}/g, (full, name: string) =>
-    name in vars ? String(vars[name]) : full,
-  );
+  return message.replace(/\{(\w+)\}/g, (full, name: string) => (name in vars ? String(vars[name]) : full));
 }

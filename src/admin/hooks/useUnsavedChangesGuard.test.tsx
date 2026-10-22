@@ -33,8 +33,24 @@ function Where() {
 function renderAt(entries = ["/edit"]) {
   const router = createMemoryRouter(
     [
-      { path: "/edit", element: <><EditorPage /><Where /></> },
-      { path: "/users", element: <><div>사용자 목록</div><Where /></> },
+      {
+        path: "/edit",
+        element: (
+          <>
+            <EditorPage />
+            <Where />
+          </>
+        ),
+      },
+      {
+        path: "/users",
+        element: (
+          <>
+            <div>사용자 목록</div>
+            <Where />
+          </>
+        ),
+      },
     ],
     { initialEntries: entries, initialIndex: entries.length - 1 },
   );
@@ -160,7 +176,15 @@ function ModalEditor({ record, onSave }: { record: Draft; onSave: (d: Draft) => 
           </button>
           <output>{dirty ? "dirty" : "clean"}</output>
           {error && <div role="alert">{error}</div>}
-          <button type="button" onClick={() => onSave(draft).then(() => reset(), (e: Error) => setError(e.message))}>
+          <button
+            type="button"
+            onClick={() =>
+              onSave(draft).then(
+                () => reset(),
+                (e: Error) => setError(e.message),
+              )
+            }
+          >
             저장
           </button>
           <button type="button" onClick={guard.requestClose}>
@@ -176,8 +200,24 @@ function ModalEditor({ record, onSave }: { record: Draft; onSave: (d: Draft) => 
 function renderModal(onSave = vi.fn().mockResolvedValue(undefined)) {
   const router = createMemoryRouter(
     [
-      { path: "/edit", element: <><ModalEditor record={{ title: "원본", tags: ["a"], cursor: 0 }} onSave={onSave} /><Where /></> },
-      { path: "/users", element: <><div>사용자 목록</div><Where /></> },
+      {
+        path: "/edit",
+        element: (
+          <>
+            <ModalEditor record={{ title: "원본", tags: ["a"], cursor: 0 }} onSave={onSave} />
+            <Where />
+          </>
+        ),
+      },
+      {
+        path: "/users",
+        element: (
+          <>
+            <div>사용자 목록</div>
+            <Where />
+          </>
+        ),
+      },
     ],
     { initialEntries: ["/edit"] },
   );

@@ -107,8 +107,7 @@ export function useDirtyBaseline<T>(
     setBaseline(entry);
   }
 
-  const dirty =
-    values !== null && values !== undefined && entry !== null && !deepEqual(entry.snapshot, take(values));
+  const dirty = values !== null && values !== undefined && entry !== null && !deepEqual(entry.snapshot, take(values));
 
   const latest = useRef({ values, key, take });
   latest.current = { values, key, take };
@@ -127,8 +126,7 @@ export function useDirtyBaseline<T>(
 function useRouteGuard(isDirty: boolean) {
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      isDirty &&
-      (currentLocation.pathname !== nextLocation.pathname || currentLocation.search !== nextLocation.search),
+      isDirty && (currentLocation.pathname !== nextLocation.pathname || currentLocation.search !== nextLocation.search),
   );
 
   // Edits gone while the question is up (saved or discarded underneath it):

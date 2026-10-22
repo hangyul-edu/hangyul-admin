@@ -79,7 +79,9 @@ export function AdminActivityRow({ entry }: { entry: RecentAdminActionRow }) {
       secondary={
         <>
           <span className="hgadm-recent__lead">{actor}</span>
-          <span className="hgadm-recent__sep" aria-hidden="true">·</span>
+          <span className="hgadm-recent__sep" aria-hidden="true">
+            ·
+          </span>
           <span className="hgadm-recent__rest">{target}</span>
         </>
       }
@@ -107,11 +109,11 @@ function SignupRow({ user }: { user: MetricsOverview["recent_signups"][number] }
       secondary={
         user.nickname || email ? (
           <>
-            {user.nickname && (
-              <span className="hgadm-recent__lead">{user.nickname}</span>
-            )}
+            {user.nickname && <span className="hgadm-recent__lead">{user.nickname}</span>}
             {user.nickname && email && (
-              <span className="hgadm-recent__sep" aria-hidden="true">·</span>
+              <span className="hgadm-recent__sep" aria-hidden="true">
+                ·
+              </span>
             )}
             {email && <span className="hgadm-recent__rest">{email}</span>}
           </>
@@ -151,7 +153,9 @@ function PaymentRow({ payment }: { payment: MetricsOverview["recent_payments"][n
           <span className="hgadm-recent__lead">{payer}</span>
           {payment.plan_name && (
             <>
-              <span className="hgadm-recent__sep" aria-hidden="true">·</span>
+              <span className="hgadm-recent__sep" aria-hidden="true">
+                ·
+              </span>
               <span className="hgadm-recent__rest">{payment.plan_name}</span>
             </>
           )}
@@ -211,7 +215,11 @@ export function RecentActivity({ data, can }: { data: MetricsOverview; can: (sco
           <PaymentRow key={p.payment_id} payment={p} />
         ))}
       </RecentCard>
-      <RecentCard title="최근 관리자 활동" more={can("audit:read") ? "/audit-logs" : undefined} empty="기록이 없습니다.">
+      <RecentCard
+        title="최근 관리자 활동"
+        more={can("audit:read") ? "/audit-logs" : undefined}
+        empty="기록이 없습니다."
+      >
         {data.recent_admin_actions.map((a) => (
           <AdminActivityRow key={a.id} entry={a} />
         ))}

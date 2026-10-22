@@ -39,14 +39,25 @@ export function QuizEditor({
           <Button variant="ghost" onClick={close}>
             취소
           </Button>
-          <Button variant="primary" loading={saving} disabled={!draft?.prompt.trim()} onClick={() => draft && onSave(draft)}>
+          <Button
+            variant="primary"
+            loading={saving}
+            disabled={!draft?.prompt.trim()}
+            onClick={() => draft && onSave(draft)}
+          >
             저장
           </Button>
         </>
       }
     >
       {draft && (
-        <EditorFields draft={draft} setDraft={setDraft} editingId={editingId} canWrite={canWrite} onAudioUploaded={onAudioUploaded} />
+        <EditorFields
+          draft={draft}
+          setDraft={setDraft}
+          editingId={editingId}
+          canWrite={canWrite}
+          onAudioUploaded={onAudioUploaded}
+        />
       )}
     </Modal>
   );
@@ -150,7 +161,11 @@ function EditorFields({
         <Textarea rows={3} value={draft.prompt} onChange={(e) => patch({ prompt: e.target.value })} />
       </Field>
       <Field label="지문 번역 (영어)">
-        <Textarea rows={2} value={draft.prompt_translation} onChange={(e) => patch({ prompt_translation: e.target.value })} />
+        <Textarea
+          rows={2}
+          value={draft.prompt_translation}
+          onChange={(e) => patch({ prompt_translation: e.target.value })}
+        />
       </Field>
       {(draft.material_kind === "text" || draft.material_kind === "table") && (
         <Field label="본문 HTML" hint="AI 생성 원칙과 동일하게 이미지 대신 텍스트/표 HTML을 사용합니다.">
@@ -247,7 +262,12 @@ function ScoringFields({ draft, patch }: SectionProps) {
   return (
     <div className="hgadm-form-grid hgadm-mt-12">
       <Field label="최대 글자 수" required={freeResponse}>
-        <Input type="number" min={1} value={draft.answer_max_length} onChange={(e) => patch({ answer_max_length: e.target.value })} />
+        <Input
+          type="number"
+          min={1}
+          value={draft.answer_max_length}
+          onChange={(e) => patch({ answer_max_length: e.target.value })}
+        />
       </Field>
       {freeResponse && (
         <Field label="최소 글자 수">
@@ -264,7 +284,11 @@ function ScoringFields({ draft, patch }: SectionProps) {
       </Field>
       <div className="span-2">
         <Field label="채점 기준" hint="한 줄에 하나씩">
-          <Textarea rows={3} value={draft.scoring_criteria} onChange={(e) => patch({ scoring_criteria: e.target.value })} />
+          <Textarea
+            rows={3}
+            value={draft.scoring_criteria}
+            onChange={(e) => patch({ scoring_criteria: e.target.value })}
+          />
         </Field>
       </div>
     </div>

@@ -236,8 +236,6 @@ describe("authoring both languages", () => {
       { locale: "ko", question: "가입은 어떻게 하나요?", answer: "이메일 또는 소셜 로그인." },
     ]);
     // …and English is deleted, since PATCH alone would have left it in place.
-    await waitFor(() =>
-      expect(deleteFaqTranslation).toHaveBeenCalledWith("faq_1", "en"),
-    );
+    await waitFor(() => expect(deleteFaqTranslation).toHaveBeenCalledWith("faq_1", "en"));
   });
 });

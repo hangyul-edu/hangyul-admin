@@ -80,9 +80,18 @@ describe("MetricLabel", () => {
       reporting_timezone: "Asia/Seoul",
       metrics: [
         {
-          metric_id: "independent_accuracy", version: 2, label_ko: "독립 정답률",
-          numerator: "첫 시도 정답 수", denominator: "첫 시도 수", inclusion: "", exclusion: "",
-          window: "28일", timezone: "Asia/Seoul", source: "attempts", freshness: "실시간", limitations: "",
+          metric_id: "independent_accuracy",
+          version: 2,
+          label_ko: "독립 정답률",
+          numerator: "첫 시도 정답 수",
+          denominator: "첫 시도 수",
+          inclusion: "",
+          exclusion: "",
+          window: "28일",
+          timezone: "Asia/Seoul",
+          source: "attempts",
+          freshness: "실시간",
+          limitations: "",
         },
       ] as never,
     });

@@ -57,7 +57,10 @@ export function useLectureList(f: LectureFilters) {
     queryKey: listKey,
     idOf: (l) => l.lecture_id,
     save: (ids) => adminApi.reorderSeriesLectures(f.seriesId, ids),
-    alsoRefresh: [["admin", "series-lessons", f.seriesId], ["admin", "lecture"]],
+    alsoRefresh: [
+      ["admin", "series-lessons", f.seriesId],
+      ["admin", "lecture"],
+    ],
   });
   return {
     query,

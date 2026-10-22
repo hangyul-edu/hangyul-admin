@@ -63,12 +63,18 @@ function lectureColumns({
         </div>
       ),
     },
-    { key: "track", header: "학습 분야", render: (l) => <Badge tone="brand">{TRACK_LABEL[l.track_id] ?? l.track_id}</Badge> },
+    {
+      key: "track",
+      header: "학습 분야",
+      render: (l) => <Badge tone="brand">{TRACK_LABEL[l.track_id] ?? l.track_id}</Badge>,
+    },
     {
       key: "access",
       header: "공개 범위",
       render: (l) => (
-        <Badge tone={l.access === "premium" ? "warning" : "success"}>{l.access === "premium" ? "프리미엄" : "무료"}</Badge>
+        <Badge tone={l.access === "premium" ? "warning" : "success"}>
+          {l.access === "premium" ? "프리미엄" : "무료"}
+        </Badge>
       ),
     },
     {
@@ -78,7 +84,9 @@ function lectureColumns({
         l.video_status ? (
           <div>
             <Badge tone={statusTone(l.video_status)}>{statusLabel(l.video_status)}</Badge>
-            {l.video_status === "ready" && l.duration_seconds > 0 && <div className="hgadm-cell-sub">{formatClock(l.duration_seconds)}</div>}
+            {l.video_status === "ready" && l.duration_seconds > 0 && (
+              <div className="hgadm-cell-sub">{formatClock(l.duration_seconds)}</div>
+            )}
           </div>
         ) : (
           <Badge tone="danger">영상 없음</Badge>
@@ -130,7 +138,8 @@ export function LecturesPage() {
     access: filters.value("access"),
     page: filters.number("page", 1),
   };
-  const { query, courses, series, ordering, reorder, lectureIds, courseTitle, seriesTitle, refresh } = useLectureList(value);
+  const { query, courses, series, ordering, reorder, lectureIds, courseTitle, seriesTitle, refresh } =
+    useLectureList(value);
   const remove = useDeleteLecture(() => setDeleting(null));
 
   // The workspace's back link returns to this list as filtered now.
@@ -158,7 +167,10 @@ export function LecturesPage() {
       );
     },
   };
-  const columns = [...(ordering ? [orderColumn] : []), ...lectureColumns({ canWrite, onOpen: open, onDelete: setDeleting })];
+  const columns = [
+    ...(ordering ? [orderColumn] : []),
+    ...lectureColumns({ canWrite, onOpen: open, onDelete: setDeleting }),
+  ];
 
   return (
     <div>
@@ -179,8 +191,8 @@ export function LecturesPage() {
           )}
           <h1>강의·영상 관리</h1>
           <div className="hgadm-page-head__desc">
-            강의는 영상 한 편이고, 코스의 시리즈 안에 들어가요. 강의를 추가하면 영상을 올리고(길이는 영상에서 자동으로 읽어요),
-            그 영상을 보면서 회화·TOPIK 체크포인트를 원하는 지점에 붙일 수 있어요.
+            강의는 영상 한 편이고, 코스의 시리즈 안에 들어가요. 강의를 추가하면 영상을 올리고(길이는 영상에서 자동으로
+            읽어요), 그 영상을 보면서 회화·TOPIK 체크포인트를 원하는 지점에 붙일 수 있어요.
           </div>
         </div>
         {canWrite && (
@@ -193,14 +205,27 @@ export function LecturesPage() {
       </div>
 
       <div className="hgadm-card">
-        <LectureFilters filters={filters} value={value} courses={courses} series={series} ordering={ordering} seriesTitle={seriesTitle} />
+        <LectureFilters
+          filters={filters}
+          value={value}
+          courses={courses}
+          series={series}
+          ordering={ordering}
+          seriesTitle={seriesTitle}
+        />
         {query.isPending ? (
           <LoadingState />
         ) : query.isError ? (
           <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />
         ) : (
           <>
-            <DataTable columns={columns} rows={query.data.items} rowKey={(l) => l.lecture_id} onRowClick={open} empty="조건에 맞는 강의가 없습니다." />
+            <DataTable
+              columns={columns}
+              rows={query.data.items}
+              rowKey={(l) => l.lecture_id}
+              onRowClick={open}
+              empty="조건에 맞는 강의가 없습니다."
+            />
             {!ordering && (
               <Pagination
                 page={query.data.page}

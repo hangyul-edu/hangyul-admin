@@ -77,7 +77,11 @@ export function CoursesPage() {
         </div>
       ),
     },
-    { key: "track", header: "학습 분야", render: (c) => <Badge tone="brand">{TRACK_LABEL[c.track_id] ?? c.track_id}</Badge> },
+    {
+      key: "track",
+      header: "학습 분야",
+      render: (c) => <Badge tone="brand">{TRACK_LABEL[c.track_id] ?? c.track_id}</Badge>,
+    },
     {
       key: "series",
       header: "시리즈",
@@ -126,9 +130,9 @@ export function CoursesPage() {
         <div>
           <h1>코스 관리</h1>
           <div className="hgadm-page-head__desc">
-            코스 › 시리즈 › 강의 순으로 묶여요. 코스를 누르면 그 코스의 시리즈(썸네일이 있는 카드)를 관리할 수 있고, 강의는
-            시리즈 안에만 넣을 수 있어요. 시리즈가 남아 있는 코스는 삭제할 수 없습니다. 앱의 강의 탭에는 학습 분야마다 아래
-            순서대로 코스가 보여요 — ↑ / ↓ 로 바꾸면 바로 저장돼요.
+            코스 › 시리즈 › 강의 순으로 묶여요. 코스를 누르면 그 코스의 시리즈(썸네일이 있는 카드)를 관리할 수 있고,
+            강의는 시리즈 안에만 넣을 수 있어요. 시리즈가 남아 있는 코스는 삭제할 수 없습니다. 앱의 강의 탭에는 학습
+            분야마다 아래 순서대로 코스가 보여요 — ↑ / ↓ 로 바꾸면 바로 저장돼요.
           </div>
         </div>
         {canWrite && (
@@ -162,7 +166,13 @@ export function CoursesPage() {
         ) : query.isError ? (
           <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />
         ) : (
-          <DataTable columns={columns} rows={query.data.items} rowKey={(c) => c.course_id} onRowClick={select} empty="코스가 없습니다." />
+          <DataTable
+            columns={columns}
+            rows={query.data.items}
+            rowKey={(c) => c.course_id}
+            onRowClick={select}
+            empty="코스가 없습니다."
+          />
         )}
       </div>
 
@@ -170,7 +180,9 @@ export function CoursesPage() {
         <SeriesPanel key={selected.course_id} course={selected} canWrite={canWrite} />
       ) : (
         query.isSuccess &&
-        query.data.items.length > 0 && <p className="hgadm-muted hgadm-series__hint">코스를 누르면 그 코스의 시리즈를 볼 수 있어요.</p>
+        query.data.items.length > 0 && (
+          <p className="hgadm-muted hgadm-series__hint">코스를 누르면 그 코스의 시리즈를 볼 수 있어요.</p>
+        )
       )}
 
       <CourseEditor

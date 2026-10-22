@@ -109,7 +109,12 @@ function PlanFacts({ plan }: { plan: PlanSummary | undefined }) {
       <Fact label="새로 추가" value={n(plan?.counts.create)} tone={plan?.counts.create ? "brand" : undefined} />
       <Fact label="내용 변경" value={n(plan?.counts.update)} tone={plan?.counts.update ? "brand" : undefined} />
       <Fact label="변경 없음" value={n(plan?.counts.skip)} />
-      <Fact label="확인 필요" value={n(problems)} tone={problems ? "bad" : "good"} hint={problems ? "충돌·빠진 연결" : "문제 없음"} />
+      <Fact
+        label="확인 필요"
+        value={n(problems)}
+        tone={problems ? "bad" : "good"}
+        hint={problems ? "충돌·빠진 연결" : "문제 없음"}
+      />
     </div>
   );
 }
@@ -170,7 +175,10 @@ export function ApplyPanel({ state, onApply }: { state: State; onApply: () => vo
 export function ResultPanel({ job, autoPublish }: { job: CatalogJob; autoPublish: boolean }) {
   const remaining = changesIn(job.result.verification);
   return (
-    <Panel title="3. 반영 결과" description="마지막 반영에서 회원에게 공개된 콘텐츠와, 아직 공개되지 않고 보류된 콘텐츠예요.">
+    <Panel
+      title="3. 반영 결과"
+      description="마지막 반영에서 회원에게 공개된 콘텐츠와, 아직 공개되지 않고 보류된 콘텐츠예요."
+    >
       <div data-testid="catalog-import">
         {job.status === "failed" ? (
           <Notice tone="danger" icon={ShieldAlert} title="반영이 실패했어요 — 아무것도 바뀌지 않았어요">
@@ -252,11 +260,21 @@ export function HistoryPanel({ d, state }: { d: CatalogImportOverview; state: St
                   </Badge>
                 ),
               ],
-              ["커리큘럼 v1 스킬", db.skills_missing ? <Badge tone="info">{db.skills_missing}개 없음 · 반영할 때 함께 생성</Badge> : "모두 있음"],
+              [
+                "커리큘럼 v1 스킬",
+                db.skills_missing ? (
+                  <Badge tone="info">{db.skills_missing}개 없음 · 반영할 때 함께 생성</Badge>
+                ) : (
+                  "모두 있음"
+                ),
+              ],
               ["연습 문항 자동 공개", d.auto_publish ? "켜짐" : "꺼짐 (초안으로 저장)"],
               ["패키지 위치", <span className="hgadm-cell-mono">{d.package.path ?? "—"}</span>],
               ...(state.latestImport?.import_id
-                ? ([["마지막 반영 ID", <span className="hgadm-cell-mono">{state.latestImport.import_id}</span>]] as [string, ReactNode][])
+                ? ([["마지막 반영 ID", <span className="hgadm-cell-mono">{state.latestImport.import_id}</span>]] as [
+                    string,
+                    ReactNode,
+                  ][])
                 : []),
             ]}
           />

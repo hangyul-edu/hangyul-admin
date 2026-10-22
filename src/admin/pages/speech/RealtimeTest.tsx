@@ -14,7 +14,9 @@ function GradeCell({ grade }: { grade: TranscriptRow["grade"] }) {
   const v = verdictText(grade.verdict);
   return (
     <div className="hgadm-cell-text hgadm-cell-text--narrow">
-      <Badge tone={v.tone} dot>{v.label}</Badge>
+      <Badge tone={v.tone} dot>
+        {v.label}
+      </Badge>
       {grade.explanation && <div className="hgadm-cell-sub">{grade.explanation}</div>}
     </div>
   );
@@ -39,11 +41,15 @@ const COLUMNS: Column<TranscriptRow>[] = [
       const s = transcriptStatus(r.status);
       return (
         <span className="hgadm-row hgadm-row--wrap hgadm-row--tight">
-          <Badge tone={s.tone} dot>{s.label}</Badge>
+          <Badge tone={s.tone} dot>
+            {s.label}
+          </Badge>
           {r.delivered && r.transcriptId ? (
             <span className="hgadm-muted hgadm-text-xs">저장됨</span>
           ) : (
-            <Badge tone="danger" dot>저장 실패</Badge>
+            <Badge tone="danger" dot>
+              저장 실패
+            </Badge>
           )}
         </span>
       );
@@ -115,12 +121,20 @@ export function RealtimeTest({ canRun }: { canRun: boolean }) {
                     </option>
                   ))}
                 </Select>
-                <Button size="sm" variant="ghost" onClick={() => void t.refreshDevices(false)} aria-label="마이크 목록 새로 고침">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => void t.refreshDevices(false)}
+                  aria-label="마이크 목록 새로 고침"
+                >
                   <RefreshCw size={14} aria-hidden />
                 </Button>
               </div>
             </Field>
-            <Field label="기대 답안 (선택)" hint="입력하면 인식된 문장마다 읽기 채점을 함께 보여 줍니다. 정확히 그 내용을 말했을 때만 '정답'이어야 합니다.">
+            <Field
+              label="기대 답안 (선택)"
+              hint="입력하면 인식된 문장마다 읽기 채점을 함께 보여 줍니다. 정확히 그 내용을 말했을 때만 '정답'이어야 합니다."
+            >
               <Input
                 value={t.expected}
                 onChange={(e) => t.setExpected(e.target.value)}
@@ -141,7 +155,9 @@ export function RealtimeTest({ canRun }: { canRun: boolean }) {
                   <Mic size={15} aria-hidden /> 시작
                 </Button>
               )}
-              <Badge tone={phaseTone} dot>{PHASE_TEXT[t.phase]}</Badge>
+              <Badge tone={phaseTone} dot>
+                {PHASE_TEXT[t.phase]}
+              </Badge>
               {t.phase === "error" && (
                 <Button variant="ghost" size="sm" onClick={() => void t.stop()}>
                   초기화
@@ -183,7 +199,12 @@ export function RealtimeTest({ canRun }: { canRun: boolean }) {
                         {session.provider.is_fallback && <Badge tone="warning">대체 인식기</Badge>}
                       </>,
                     ],
-                    ["에이전트", <Badge key="a" tone={session.agent_online ? "success" : "danger"} dot>{session.agent_online ? "온라인" : "오프라인"}</Badge>],
+                    [
+                      "에이전트",
+                      <Badge key="a" tone={session.agent_online ? "success" : "danger"} dot>
+                        {session.agent_online ? "온라인" : "오프라인"}
+                      </Badge>,
+                    ],
                     ["세션 만료", <Timestamp key="x" at={session.expires_at} />],
                   ]}
                 />
@@ -194,7 +215,9 @@ export function RealtimeTest({ canRun }: { canRun: boolean }) {
                 )}
               </>
             ) : (
-              <p className="hgadm-muted hgadm-text-sm hgadm-m-0">'시작'을 누르면 세션을 열고 LiveKit 방에 연결합니다.</p>
+              <p className="hgadm-muted hgadm-text-sm hgadm-m-0">
+                '시작'을 누르면 세션을 열고 LiveKit 방에 연결합니다.
+              </p>
             )}
           </div>
         </div>

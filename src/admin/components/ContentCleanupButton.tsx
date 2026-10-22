@@ -51,9 +51,7 @@ export function ContentCleanupButton<T>({
     mutationFn: clear,
     onSuccess: (res) => {
       const [headKey, headLabel] = countLabels[0];
-      toast.success(
-        `${headLabel} ${Number(res.deleted[headKey]).toLocaleString()}건을 학습 대상에서 제외했어요.`,
-      );
+      toast.success(`${headLabel} ${Number(res.deleted[headKey]).toLocaleString()}건을 학습 대상에서 제외했어요.`);
       for (const key of invalidateKeys) void qc.invalidateQueries({ queryKey: key });
       setOpen(false);
     },
@@ -86,8 +84,8 @@ export function ContentCleanupButton<T>({
         message={
           <div className="hgadm-text-left">
             <p className="hgadm-mb-12">
-              아래 콘텐츠가 <strong>학습 대상에서 제외</strong>됩니다. 더 이상 새
-              학습에 제공되지 않으며, 이 작업은 되돌릴 수 없습니다.
+              아래 콘텐츠가 <strong>학습 대상에서 제외</strong>됩니다. 더 이상 새 학습에 제공되지 않으며, 이 작업은
+              되돌릴 수 없습니다.
             </p>
             <dl className="hgadm-dl hgadm-count-list">
               {countLabels.map(([key, lbl]) => (
@@ -97,12 +95,9 @@ export function ContentCleanupButton<T>({
             {preservedLabels.length > 0 && (
               <>
                 <p className="hgadm-mt-12 hgadm-mb-12">
-                  아래 <strong>회원 기록은 그대로 보존</strong>되며, 회원은 이전과
-                  동일하게 열람·복습할 수 있습니다.
+                  아래 <strong>회원 기록은 그대로 보존</strong>되며, 회원은 이전과 동일하게 열람·복습할 수 있습니다.
                 </p>
-                <dl
-                  className="hgadm-dl hgadm-count-list"
-                >
+                <dl className="hgadm-dl hgadm-count-list">
                   {preservedLabels.map(([key, lbl]) => (
                     <FragmentRow key={key} label={lbl} value={count(key)} />
                   ))}

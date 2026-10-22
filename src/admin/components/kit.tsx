@@ -3,8 +3,26 @@
 import { Children, isValidElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import type { ButtonHTMLAttributes, CSSProperties, InputHTMLAttributes, KeyboardEvent as ReactKeyboardEvent, ReactNode, TextareaHTMLAttributes } from "react";
-import { AlertCircle, AlertTriangle, Check, ChevronDown, ChevronsLeft, ChevronsRight, ImageOff, Inbox, Search as SearchIcon, X } from "lucide-react";
+import type {
+  ButtonHTMLAttributes,
+  CSSProperties,
+  InputHTMLAttributes,
+  KeyboardEvent as ReactKeyboardEvent,
+  ReactNode,
+  TextareaHTMLAttributes,
+} from "react";
+import {
+  AlertCircle,
+  AlertTriangle,
+  Check,
+  ChevronDown,
+  ChevronsLeft,
+  ChevronsRight,
+  ImageOff,
+  Inbox,
+  Search as SearchIcon,
+  X,
+} from "lucide-react";
 import { formatDateTimeParts } from "../lib/format";
 
 /* ---------- Button ---------- */
@@ -71,15 +89,7 @@ export function Timestamp({ at }: { at: string | null | undefined }) {
   );
 }
 
-export function Badge({
-  tone = "neutral",
-  dot,
-  children,
-}: {
-  tone?: BadgeTone;
-  dot?: boolean;
-  children: ReactNode;
-}) {
+export function Badge({ tone = "neutral", dot, children }: { tone?: BadgeTone; dot?: boolean; children: ReactNode }) {
   return (
     <span className={`hgadm-badge hgadm-badge--${tone}`}>
       {dot && <span className="hgadm-badge__dot" aria-hidden />}
@@ -275,9 +285,13 @@ export function Select({
   const [active, setActive] = useState(0);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLUListElement>(null);
-  const [pos, setPos] = useState<
-    { left: number; width: number; maxHeight: number; top?: number; bottom?: number } | null
-  >(null);
+  const [pos, setPos] = useState<{
+    left: number;
+    width: number;
+    maxHeight: number;
+    top?: number;
+    bottom?: number;
+  } | null>(null);
 
   const place = useCallback(() => {
     const el = triggerRef.current;
@@ -539,13 +553,7 @@ export function EmptyState({
   );
 }
 
-export function ErrorState({
-  message,
-  onRetry,
-}: {
-  message: string;
-  onRetry?: () => void;
-}) {
+export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div className="hgadm-state">
       <div className="hgadm-state__icon" aria-hidden>
@@ -742,23 +750,14 @@ export function DataTable<T>({
                 <th
                   key={col.key}
                   style={col.width ? { width: col.width } : undefined}
-                  className={[
-                    col.numeric ? "num" : "",
-                    sortable ? "sortable" : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
-                  aria-sort={
-                    isActive ? (order === "asc" ? "ascending" : "descending") : undefined
-                  }
+                  className={[col.numeric ? "num" : "", sortable ? "sortable" : ""].filter(Boolean).join(" ")}
+                  aria-sort={isActive ? (order === "asc" ? "ascending" : "descending") : undefined}
                 >
                   {sortable ? (
                     <button
                       type="button"
                       className="hgadm-table__sort"
-                      onClick={() =>
-                        onSortChange!(col.sortKey!, isActive && order === "desc" ? "asc" : "desc")
-                      }
+                      onClick={() => onSortChange!(col.sortKey!, isActive && order === "desc" ? "asc" : "desc")}
                     >
                       {col.header}
                       {isActive ? (order === "asc" ? " ▲" : " ▼") : ""}
@@ -836,39 +835,29 @@ export function Pagination({
             : `${total.toLocaleString()}건 중 ${from.toLocaleString()}–${to.toLocaleString()}`}
       </span>
       {pages > 1 && (
-      <div className="hgadm-pagination__pages">
-        <Button size="sm" variant="ghost" disabled={page <= 1} onClick={() => onPageChange(1)} aria-label="첫 페이지">
-          <ChevronsLeft size={15} strokeWidth={2} aria-hidden />
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          disabled={page <= 1}
-          onClick={() => onPageChange(page - 1)}
-        >
-          이전
-        </Button>
-        <span className="hgadm-pagination__current">
-          {page} / {pages}
-        </span>
-        <Button
-          size="sm"
-          variant="ghost"
-          disabled={page >= pages}
-          onClick={() => onPageChange(page + 1)}
-        >
-          다음
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          disabled={page >= pages}
-          onClick={() => onPageChange(pages)}
-          aria-label="마지막 페이지"
-        >
-          <ChevronsRight size={15} strokeWidth={2} aria-hidden />
-        </Button>
-      </div>
+        <div className="hgadm-pagination__pages">
+          <Button size="sm" variant="ghost" disabled={page <= 1} onClick={() => onPageChange(1)} aria-label="첫 페이지">
+            <ChevronsLeft size={15} strokeWidth={2} aria-hidden />
+          </Button>
+          <Button size="sm" variant="ghost" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
+            이전
+          </Button>
+          <span className="hgadm-pagination__current">
+            {page} / {pages}
+          </span>
+          <Button size="sm" variant="ghost" disabled={page >= pages} onClick={() => onPageChange(page + 1)}>
+            다음
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={page >= pages}
+            onClick={() => onPageChange(pages)}
+            aria-label="마지막 페이지"
+          >
+            <ChevronsRight size={15} strokeWidth={2} aria-hidden />
+          </Button>
+        </div>
       )}
     </div>
   );
@@ -902,7 +891,11 @@ export function Thumb({
       {showImage ? (
         <img src={src!} alt={alt} loading="lazy" style={imgStyle} onError={() => setFailed(true)} />
       ) : (
-        <span className="hgadm-thumb-frame__missing" role="img" aria-label={src ? "이미지를 불러오지 못함" : "이미지 없음"}>
+        <span
+          className="hgadm-thumb-frame__missing"
+          role="img"
+          aria-label={src ? "이미지를 불러오지 못함" : "이미지 없음"}
+        >
           <ImageOff size={18} strokeWidth={1.75} aria-hidden />
         </span>
       )}
@@ -982,11 +975,7 @@ export function Stat({
     <>
       <div className="hgadm-stat__label">{label}</div>
       <div className="hgadm-stat__value">{value}</div>
-      {sub && (
-        <div className={`hgadm-stat__sub ${subTone ? `hgadm-stat__sub--${subTone}` : ""}`}>
-          {sub}
-        </div>
-      )}
+      {sub && <div className={`hgadm-stat__sub ${subTone ? `hgadm-stat__sub--${subTone}` : ""}`}>{sub}</div>}
     </>
   );
   return to ? (

@@ -15,11 +15,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../hooks/toast";
 import { LeaguesPage, UnassignedMembersPage } from "./Leagues";
 import { adminApi } from "../api";
-import type {
-  AdminLeagueSeasonContext,
-  AdminMemberLookupResult,
-  AdminUnassignedMember,
-} from "../api";
+import type { AdminLeagueSeasonContext, AdminMemberLookupResult, AdminUnassignedMember } from "../api";
 
 vi.mock("../api", async () => {
   const actual = await vi.importActual<typeof import("../api")>("../api");
@@ -89,7 +85,11 @@ function found(overrides: Partial<AdminMemberLookupResult> = {}): AdminMemberLoo
 
 function renderLeagues(entry = "/leagues?member=김하늘") {
   listActiveLeagues.mockResolvedValue({
-    items: [], total: 0, page: 1, page_size: 25, seasons: [SUMMER],
+    items: [],
+    total: 0,
+    page: 1,
+    page_size: 25,
+    seasons: [SUMMER],
   });
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
@@ -116,7 +116,10 @@ function Probe() {
 describe("looking a member up", () => {
   it("names the league they are in, in the app's own words", async () => {
     lookupMemberLeague.mockResolvedValue({
-      items: [found()], total: 1, truncated: false, seasons: [SUMMER],
+      items: [found()],
+      total: 1,
+      truncated: false,
+      seasons: [SUMMER],
     });
     renderLeagues();
 
@@ -126,7 +129,10 @@ describe("looking a member up", () => {
 
   it("shows their rank and points", async () => {
     lookupMemberLeague.mockResolvedValue({
-      items: [found()], total: 1, truncated: false, seasons: [SUMMER],
+      items: [found()],
+      total: 1,
+      truncated: false,
+      seasons: [SUMMER],
     });
     renderLeagues();
     await screen.findByText("Golden 리그 1그룹");
@@ -138,7 +144,10 @@ describe("looking a member up", () => {
 
   it("labels the league period with its timezone", async () => {
     lookupMemberLeague.mockResolvedValue({
-      items: [found()], total: 1, truncated: false, seasons: [SUMMER],
+      items: [found()],
+      total: 1,
+      truncated: false,
+      seasons: [SUMMER],
     });
     renderLeagues();
     await screen.findByText("Golden 리그 1그룹");
@@ -149,7 +158,10 @@ describe("looking a member up", () => {
   it("opens that league's detail page", async () => {
     const user = userEvent.setup();
     lookupMemberLeague.mockResolvedValue({
-      items: [found()], total: 1, truncated: false, seasons: [SUMMER],
+      items: [found()],
+      total: 1,
+      truncated: false,
+      seasons: [SUMMER],
     });
     renderLeagues();
     await user.click(await screen.findByText("Golden 리그 1그룹"));
@@ -160,7 +172,10 @@ describe("looking a member up", () => {
   it("also opens the member's own account", async () => {
     const user = userEvent.setup();
     lookupMemberLeague.mockResolvedValue({
-      items: [found()], total: 1, truncated: false, seasons: [SUMMER],
+      items: [found()],
+      total: 1,
+      truncated: false,
+      seasons: [SUMMER],
     });
     renderLeagues();
     await user.click(await screen.findByText("김하늘"));
@@ -173,7 +188,10 @@ describe("looking a member up", () => {
     // answer and has to look like one.
     const user = userEvent.setup();
     lookupMemberLeague.mockResolvedValue({
-      items: [found({ assignment: null })], total: 1, truncated: false, seasons: [SUMMER],
+      items: [found({ assignment: null })],
+      total: 1,
+      truncated: false,
+      seasons: [SUMMER],
     });
     renderLeagues();
 
@@ -181,9 +199,7 @@ describe("looking a member up", () => {
     // Both reasons, because the lookup does not know which one applies —
     // naming only "이번 주 학습 기록이 없어" would be wrong for a member who
     // has studied and is waiting for a seat.
-    expect(
-      screen.getByText(/학습은\s*했지만 같은 티어에 자리가 없어 대기 중일 수 있습니다/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/학습은\s*했지만 같은 티어에 자리가 없어 대기 중일 수 있습니다/)).toBeInTheDocument();
 
     await user.click(screen.getByRole("link", { name: /미배정 회원 보기/ }));
     expect(screen.getByTestId("path").textContent).toBe("/leagues/unassigned");
@@ -223,7 +239,10 @@ describe("looking a member up", () => {
 
   it("says nobody matched, rather than showing an empty list", async () => {
     lookupMemberLeague.mockResolvedValue({
-      items: [], total: 0, truncated: false, seasons: [SUMMER],
+      items: [],
+      total: 0,
+      truncated: false,
+      seasons: [SUMMER],
     });
     renderLeagues();
 
@@ -240,15 +259,15 @@ describe("looking a member up", () => {
   it("searches on the identifiers an admin would have", async () => {
     const user = userEvent.setup();
     lookupMemberLeague.mockResolvedValue({
-      items: [], total: 0, truncated: false, seasons: [SUMMER],
+      items: [],
+      total: 0,
+      truncated: false,
+      seasons: [SUMMER],
     });
     renderLeagues("/leagues");
     await screen.findByText("2026 여름 시즌 6주차");
 
-    await user.type(
-      screen.getByPlaceholderText("회원 이름·닉네임·이메일 검색"),
-      "haneul@talkhangyul.co.kr{Enter}",
-    );
+    await user.type(screen.getByPlaceholderText("회원 이름·닉네임·이메일 검색"), "haneul@talkhangyul.co.kr{Enter}");
 
     expect(lookupMemberLeague).toHaveBeenCalledWith({ q: "haneul@talkhangyul.co.kr" });
   });
@@ -279,9 +298,15 @@ describe("the two clocks on the unassigned page", () => {
 
   function renderUnassigned(season: AdminLeagueSeasonContext = SUMMER) {
     listUnassignedMembers.mockResolvedValue({
-      items: [member()], total: 1, page: 1, page_size: 25,
-      dormant_total: 1, waiting_total: 0, idle_last_week_total: 0,
-      previous_season_id: "2026-W27", seasons: [season],
+      items: [member()],
+      total: 1,
+      page: 1,
+      page_size: 25,
+      dormant_total: 1,
+      waiting_total: 0,
+      idle_last_week_total: 0,
+      previous_season_id: "2026-W27",
+      seasons: [season],
     });
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     return render(

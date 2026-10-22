@@ -67,43 +67,59 @@ describe("RecommendationsPage", () => {
   beforeEach(() => {
     vi.mocked(learningApi.recommendations).mockReset().mockResolvedValue(diagnostics);
     vi.mocked(learningApi.traces).mockReset().mockResolvedValue({ items: [] });
-    vi.mocked(learningApi.topics).mockReset().mockResolvedValue({
-      items: [
-        { topic_id: "topic.travel", name_ko: "여행" },
-        { topic_id: "topic.food", name_ko: "음식" },
-      ],
-    });
-    vi.mocked(learningApi.learners).mockReset().mockResolvedValue({
-      items: [{ user_id: "usr_42", email_masked: "ji•••@example.com", nickname: "지수", last_study_at: null, evidence_count: 0, overdue_reviews: 0, labels: [] }],
-      total: 1,
-      page: 1,
-      page_size: 8,
-    });
-    vi.mocked(learningApi.simulate).mockReset().mockResolvedValue({
-      simulation: true,
-      learner_band: 2,
-      candidates_considered: 10,
-      candidates_eligible: 4,
-      excluded_by_reason: {},
-      shortfall_reason: null,
-      selected: [
-        {
-          version_id: "cv_9",
-          item_key: "quiz:quz_0444235d70c8",
-          preview: "비가 오니까 우산을 가져가세요.",
-          phase: "new",
-          review_kind: "none",
-          primary_skill_id: "grammar.euni_kka",
-          primary_skill_name: "-(으)니까",
-          band: 2,
-          topic_id: "topic.travel",
-          topic_name: "여행",
-          score: 0.5,
-          components: {},
-          predicted_success: 0.7,
-        },
-      ],
-    });
+    vi.mocked(learningApi.topics)
+      .mockReset()
+      .mockResolvedValue({
+        items: [
+          { topic_id: "topic.travel", name_ko: "여행" },
+          { topic_id: "topic.food", name_ko: "음식" },
+        ],
+      });
+    vi.mocked(learningApi.learners)
+      .mockReset()
+      .mockResolvedValue({
+        items: [
+          {
+            user_id: "usr_42",
+            email_masked: "ji•••@example.com",
+            nickname: "지수",
+            last_study_at: null,
+            evidence_count: 0,
+            overdue_reviews: 0,
+            labels: [],
+          },
+        ],
+        total: 1,
+        page: 1,
+        page_size: 8,
+      });
+    vi.mocked(learningApi.simulate)
+      .mockReset()
+      .mockResolvedValue({
+        simulation: true,
+        learner_band: 2,
+        candidates_considered: 10,
+        candidates_eligible: 4,
+        excluded_by_reason: {},
+        shortfall_reason: null,
+        selected: [
+          {
+            version_id: "cv_9",
+            item_key: "quiz:quz_0444235d70c8",
+            preview: "비가 오니까 우산을 가져가세요.",
+            phase: "new",
+            review_kind: "none",
+            primary_skill_id: "grammar.euni_kka",
+            primary_skill_name: "-(으)니까",
+            band: 2,
+            topic_id: "topic.travel",
+            topic_name: "여행",
+            score: 0.5,
+            components: {},
+            predicted_success: 0.7,
+          },
+        ],
+      });
     scopes = ["analytics:read"];
   });
 

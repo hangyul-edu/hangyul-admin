@@ -6,7 +6,7 @@ describe("cropAt", () => {
     // 3:2 photo (taller than the card): full width, a band of its height.
     const crop = cropAt({ width: 1200, height: 800 }, 1, { x: 0.5, y: 0.5 });
     expect(crop.width).toBe(1);
-    expect(crop.height).toBeCloseTo((1200 / CARD_ASPECT) / 800, 4);
+    expect(crop.height).toBeCloseTo(1200 / CARD_ASPECT / 800, 4);
     expect(crop.y).toBeCloseTo((1 - crop.height) / 2, 4);
     // In pixels the area is exactly 15:8.
     expect((crop.width * 1200) / (crop.height * 800)).toBeCloseTo(CARD_ASPECT, 3);
@@ -59,7 +59,13 @@ describe("resizeCropFromCorner", () => {
 
   it("keeps the opposite corner fixed and the area 15:8", () => {
     const start = cropAt(natural, 2, { x: 0.5, y: 0.5 });
-    const grown = resizeCropFromCorner(natural, start, "se", { x: start.x + start.width + 0.1, y: start.y + start.height }, 4);
+    const grown = resizeCropFromCorner(
+      natural,
+      start,
+      "se",
+      { x: start.x + start.width + 0.1, y: start.y + start.height },
+      4,
+    );
     expect(grown.x).toBeCloseTo(start.x, 4);
     expect(grown.y).toBeCloseTo(start.y, 4);
     expect(grown.width).toBeCloseTo(start.width + 0.1, 4);

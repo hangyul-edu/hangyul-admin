@@ -17,8 +17,8 @@ const CATALOG_LANGUAGES = [
   { locale: "ko", label: "한국어", required: false },
 ] as const;
 
-type CatalogLocale =(typeof CATALOG_LANGUAGES)[number]["locale"];
-type LanguageText ={ title: string; description: string };
+type CatalogLocale = (typeof CATALOG_LANGUAGES)[number]["locale"];
+type LanguageText = { title: string; description: string };
 export type LanguageDraft = Record<CatalogLocale, LanguageText>;
 
 const HANGUL = /[가-힣ㄱ-ㅎㅏ-ㅣ]/;
@@ -33,11 +33,13 @@ function isStandInTitle(title: string | null | undefined): boolean {
 }
 
 /** A form draft from an item's English text and its translations. */
-export function languageDraft(item?: {
-  title: string;
-  description?: string | null;
-  translations?: CatalogTranslation[];
-} | null): LanguageDraft {
+export function languageDraft(
+  item?: {
+    title: string;
+    description?: string | null;
+    translations?: CatalogTranslation[];
+  } | null,
+): LanguageDraft {
   const ko = item?.translations?.find((t) => t.locale === "ko");
   return {
     en: { title: item?.title ?? "", description: item?.description ?? "" },

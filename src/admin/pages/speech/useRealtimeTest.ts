@@ -45,7 +45,11 @@ export interface TranscriptRow {
   delivered: boolean;
   /** Where the row came from: the room's data channel, or the API poll. */
   source: "data" | "poll";
-  grade: { state: "pending" } | { state: "done"; verdict: GradeVerdict; explanation: string } | { state: "failed"; message: string } | null;
+  grade:
+    | { state: "pending" }
+    | { state: "done"; verdict: GradeVerdict; explanation: string }
+    | { state: "failed"; message: string }
+    | null;
 }
 
 interface ErrorEntry {
@@ -105,14 +109,17 @@ export function useRealtimeTest() {
     setErrors((prev) => [{ at: new Date().toISOString(), message }, ...prev].slice(0, 50));
   }, []);
 
-  const refreshDevices = useCallback(async (requestPermissions = false) => {
-    try {
-      const list = await Room.getLocalDevices("audioinput", requestPermissions);
-      if (mounted.current) setDevices(list ?? []);
-    } catch (e) {
-      logError(`마이크 목록을 가져오지 못했습니다: ${errorMessage(e)}`);
-    }
-  }, [logError]);
+  const refreshDevices = useCallback(
+    async (requestPermissions = false) => {
+      try {
+        const list = await Room.getLocalDevices("audioinput", requestPermissions);
+        if (mounted.current) setDevices(list ?? []);
+      } catch (e) {
+        logError(`마이크 목록을 가져오지 못했습니다: ${errorMessage(e)}`);
+      }
+    },
+    [logError],
+  );
 
   useEffect(() => {
     mounted.current = true;
@@ -256,7 +263,11 @@ export function useRealtimeTest() {
           };
           addRow(row);
           if (!msg.delivered || msg.transcript_id === null) {
-            logError(msg.text ? `인식 결과를 API에 저장하지 못했습니다: "${msg.text}"` : "인식 결과를 API에 저장하지 못했습니다.");
+            logError(
+              msg.text
+                ? `인식 결과를 API에 저장하지 못했습니다: "${msg.text}"`
+                : "인식 결과를 API에 저장하지 못했습니다.",
+            );
           }
           if (msg.status === "failed") {
             logError(`인식 실패: ${msg.error ?? "원인 불명"}`);
@@ -299,12 +310,15 @@ export function useRealtimeTest() {
     setSession(opened);
     sessionIdRef.current = opened.session_id;
     dataTopicRef.current = opened.data_topic;
-    if (!opened.agent_online) logError("STT 에이전트가 오프라인입니다. 마이크는 연결되지만 인식 결과가 오지 않을 수 있습니다.");
+    if (!opened.agent_online)
+      logError("STT 에이전트가 오프라인입니다. 마이크는 연결되지만 인식 결과가 오지 않을 수 있습니다.");
     setPhase("connecting");
 
     const room = new Room();
     roomRef.current = room;
-    room.on(RoomEvent.DataReceived, (payload, _participant, _kind, topic) => onMessage(payload, topic, opened.data_topic));
+    room.on(RoomEvent.DataReceived, (payload, _participant, _kind, topic) =>
+      onMessage(payload, topic, opened.data_topic),
+    );
     room.on(RoomEvent.Disconnected, (reason) => {
       if (roomRef.current !== room || !mounted.current) return;
       logError(`LiveKit 연결이 끊어졌습니다${reason !== undefined ? ` (코드 ${reason})` : ""}.`);

@@ -28,7 +28,6 @@ export function clearAdminSession(): void {
   localStorage.removeItem(KEY);
 }
 
-
 // --- UI preferences ---------------------------------------------------------
 // Kept in its own versioned key, and deliberately NOT cleared on sign-out:
 // how wide someone likes their sidebar is a display preference, not session

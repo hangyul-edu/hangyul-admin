@@ -101,10 +101,36 @@ describe("ContentQualityPage", () => {
   it("renders shortage badges from coverage", async () => {
     api.coverage.mockResolvedValue({
       model_version: "coverage-v1",
-      assumptions: { new_items_per_session: 6, sessions_per_week: 5, variation_weeks: 4, customization_headroom: 1.5, required_new_items: 180 },
+      assumptions: {
+        new_items_per_session: 6,
+        sessions_per_week: 5,
+        variation_weeks: 4,
+        customization_headroom: 1.5,
+        required_new_items: 180,
+      },
       bands: [
-        { track: "topik", band: 3, eligible: 12, approved: 0, legacy_unreviewed: 12, auto_published: 0, required_new_items: 180, shortage: 168, status: "short" },
-        { track: "topik", band: 4, eligible: 200, approved: 10, legacy_unreviewed: 120, auto_published: 70, required_new_items: 180, shortage: 0, status: "ok" },
+        {
+          track: "topik",
+          band: 3,
+          eligible: 12,
+          approved: 0,
+          legacy_unreviewed: 12,
+          auto_published: 0,
+          required_new_items: 180,
+          shortage: 168,
+          status: "short",
+        },
+        {
+          track: "topik",
+          band: 4,
+          eligible: 200,
+          approved: 10,
+          legacy_unreviewed: 120,
+          auto_published: 70,
+          required_new_items: 180,
+          shortage: 0,
+          status: "ok",
+        },
       ],
       skills: [],
       topics: [],
@@ -136,7 +162,13 @@ describe("ContentQualityPage", () => {
           lifecycle: "published",
           exposures: 2,
           first_attempts: 0,
-          independent_accuracy: { metric: "independent_accuracy@1", status: "no_eligible_data", value: null, numerator: 0, denominator: 0 },
+          independent_accuracy: {
+            metric: "independent_accuracy@1",
+            status: "no_eligible_data",
+            value: null,
+            numerator: 0,
+            denominator: 0,
+          },
           independent_accuracy_by_learner_band: {},
           assisted_first_attempts: 0,
           editorial_difficulty: 0.2,
@@ -163,7 +195,15 @@ describe("ContentQualityPage", () => {
   it("names the version's skills and never shows its ids", async () => {
     api.version.mockResolvedValue({
       ...DETAIL,
-      skills: [{ skill_id: "grammar.euni_kka", name_ko: "-(으)니까", role: "primary", dimension: "production", source: "author" }],
+      skills: [
+        {
+          skill_id: "grammar.euni_kka",
+          name_ko: "-(으)니까",
+          role: "primary",
+          dimension: "production",
+          source: "author",
+        },
+      ],
     });
     renderAt("/learning/content?tab=queue");
     await userEvent.click(await screen.findByText(SUMMARY.preview));

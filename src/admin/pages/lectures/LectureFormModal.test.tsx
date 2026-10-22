@@ -112,7 +112,9 @@ describe("LectureFormModal", () => {
     vi.mocked(adminApi.listCourses).mockResolvedValue({ items: COURSES });
     vi.mocked(adminApi.listSeries).mockImplementation(async (id: string) => ({ items: SERIES[id] ?? [] }));
     vi.mocked(adminApi.updateLecture).mockReset().mockResolvedValue(LECTURE);
-    vi.mocked(adminApi.createLecture).mockReset().mockResolvedValue({ ...LECTURE, lecture_id: "lec_new" });
+    vi.mocked(adminApi.createLecture)
+      .mockReset()
+      .mockResolvedValue({ ...LECTURE, lecture_id: "lec_new" });
   });
 
   it("sends an emptied TOPIK question type as null so the server clears it", async () => {

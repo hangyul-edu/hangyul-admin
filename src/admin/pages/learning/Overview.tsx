@@ -9,7 +9,16 @@ import { errorMessage } from "../../../lib/http";
 import { useAdminAuth } from "../../auth";
 import { ErrorState, LoadingState } from "../../components/kit";
 import { KpiCard, KpiRow, PageHero, Panel, PeriodPicker, trendOf } from "../../components/insights";
-import { BarList, ChangeView, MetricLabel, RatioView, StaleNotice, pct, statusText, windowParams } from "../../components/learning";
+import {
+  BarList,
+  ChangeView,
+  MetricLabel,
+  RatioView,
+  StaleNotice,
+  pct,
+  statusText,
+  windowParams,
+} from "../../components/learning";
 
 const ROUTE_LABEL: Record<string, string> = {
   stored_hint: "저장된 힌트로 답함",
@@ -71,13 +80,21 @@ function usd(cents: number | null): string {
 
 /** The KPI value for a ratio: the percentage, or why there is none. */
 function ratioValue(r: Ratio) {
-  return r.status === "ok" && r.value !== null ? pct(r.value) : <span className="hgins-nodata">{statusText(r.status)}</span>;
+  return r.status === "ok" && r.value !== null ? (
+    pct(r.value)
+  ) : (
+    <span className="hgins-nodata">{statusText(r.status)}</span>
+  );
 }
 
 function ratioTrend(change: Change | undefined) {
   if (!change || change.status !== "ok" || change.absolute_pp === null) return null;
   const sign = change.absolute_pp > 0 ? "+" : "";
-  return trendOf(change.absolute_pp, metricGuide(change.metric)?.good ?? "neutral", `${sign}${change.absolute_pp.toFixed(1)}%p`);
+  return trendOf(
+    change.absolute_pp,
+    metricGuide(change.metric)?.good ?? "neutral",
+    `${sign}${change.absolute_pp.toFixed(1)}%p`,
+  );
 }
 
 function ratioSub(r: Ratio) {
@@ -211,9 +228,15 @@ export function LearningOverviewPage() {
                 empty="이 기간에 도움을 받은 기록이 없어요"
               />
             </Panel>
-            <Panel title="맞춤 요청 처리 결과" description="회원이 주제·난이도 등을 바꿔 달라고 한 요청이 어떻게 처리됐는지예요.">
+            <Panel
+              title="맞춤 요청 처리 결과"
+              description="회원이 주제·난이도 등을 바꿔 달라고 한 요청이 어떻게 처리됐는지예요."
+            >
               <BarList
-                rows={Object.entries(cur.customization_statuses).map(([k, v]) => ({ label: CUSTOM_LABEL[k] ?? k, value: v }))}
+                rows={Object.entries(cur.customization_statuses).map(([k, v]) => ({
+                  label: CUSTOM_LABEL[k] ?? k,
+                  value: v,
+                }))}
                 unit="건"
                 empty="이 기간에 맞춤 요청이 없어요"
               />
@@ -230,7 +253,10 @@ export function LearningOverviewPage() {
               }
             >
               <BarList
-                rows={Object.entries(cur.tutor_turns_by_route).map(([k, v]) => ({ label: ROUTE_LABEL[k] ?? k, value: v }))}
+                rows={Object.entries(cur.tutor_turns_by_route).map(([k, v]) => ({
+                  label: ROUTE_LABEL[k] ?? k,
+                  value: v,
+                }))}
                 unit="건"
                 empty="이 기간에 튜터 질문이 없어요"
               />

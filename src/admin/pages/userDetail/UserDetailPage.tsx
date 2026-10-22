@@ -45,7 +45,11 @@ export function UserDetailPage() {
             {/* Back to wherever this page was opened from — the directory by
                 default, but the league that linked here if that is where the
                 admin came from. */}
-            <Link to={back.to} state={backNavigationState(back)} className="hgadm-muted hgadm-row hgadm-text-sm hgadm-row--tight">
+            <Link
+              to={back.to}
+              state={backNavigationState(back)}
+              className="hgadm-muted hgadm-row hgadm-text-sm hgadm-row--tight"
+            >
               <ArrowLeft size={14} strokeWidth={2} />
               {back.label}
             </Link>

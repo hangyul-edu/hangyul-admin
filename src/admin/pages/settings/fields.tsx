@@ -13,13 +13,21 @@ function SourceTag({ field, restartPending }: { field: SettingField; restartPend
   const tags: ReactNode[] = [];
   if (field.cleared)
     tags.push(
-      <span key="c" className="hgadm-cfg__tag hgadm-cfg__tag--danger" title="이 화면에서 비워 두어 .env 값도 쓰지 않습니다.">
+      <span
+        key="c"
+        className="hgadm-cfg__tag hgadm-cfg__tag--danger"
+        title="이 화면에서 비워 두어 .env 값도 쓰지 않습니다."
+      >
         비워 둠
       </span>,
     );
   else if (field.source === "admin")
     tags.push(
-      <span key="a" className="hgadm-cfg__tag hgadm-cfg__tag--brand" title="이 화면에서 저장한 값입니다. .env보다 우선합니다.">
+      <span
+        key="a"
+        className="hgadm-cfg__tag hgadm-cfg__tag--brand"
+        title="이 화면에서 저장한 값입니다. .env보다 우선합니다."
+      >
         직접 저장
       </span>,
     );
@@ -59,7 +67,15 @@ function SourceTag({ field, restartPending }: { field: SettingField; restartPend
 }
 
 /** Offered beside a value saved on this screen: drop it and fall back. */
-function ResetButton({ disabled, onEdit, label = "기본값으로" }: { disabled?: boolean; onEdit: OnEdit; label?: string }) {
+function ResetButton({
+  disabled,
+  onEdit,
+  label = "기본값으로",
+}: {
+  disabled?: boolean;
+  onEdit: OnEdit;
+  label?: string;
+}) {
   return (
     <button type="button" className="hgadm-cfg__textbtn" disabled={disabled} onClick={() => onEdit({ kind: "reset" })}>
       <RotateCcw size={12} strokeWidth={2} aria-hidden /> {label}
@@ -68,7 +84,17 @@ function ResetButton({ disabled, onEdit, label = "기본값으로" }: { disabled
 }
 
 /** A queued clear or reset, which takes the control's place until saved or undone. */
-function PendingChange({ inputId, text, disabled, onEdit }: { inputId: string; text: string; disabled?: boolean; onEdit: OnEdit }) {
+function PendingChange({
+  inputId,
+  text,
+  disabled,
+  onEdit,
+}: {
+  inputId: string;
+  text: string;
+  disabled?: boolean;
+  onEdit: OnEdit;
+}) {
   return (
     <div className="hgadm-cfg__pending" id={inputId}>
       <span>{text}</span>
@@ -112,12 +138,16 @@ export function FieldRow({
   const purpose: AiPurpose = field.key.includes("generation") ? "generation" : "reasoning";
   // Warnings follow the name being chosen; the saved one is summarised above.
   const warnings =
-    field.kind === "model" && edit?.kind !== "reset" ? modelWarnings(current, provider, models.data, current !== saved) : [];
+    field.kind === "model" && edit?.kind !== "reset"
+      ? modelWarnings(current, provider, models.data, current !== saved)
+      : [];
   const resettable = field.source === "admin" && !edit;
 
   let control: ReactNode;
   if (secret) {
-    control = <SecretControl field={field} inputId={inputId} hintId={hintId} edit={edit} disabled={disabled} onEdit={onEdit} />;
+    control = (
+      <SecretControl field={field} inputId={inputId} hintId={hintId} edit={edit} disabled={disabled} onEdit={onEdit} />
+    );
   } else if (field.kind === "provider" && edit?.kind !== "reset") {
     control = (
       <div className="hgadm-cfg__value">
@@ -152,7 +182,9 @@ export function FieldRow({
       </div>
     );
   } else {
-    control = <ValueControl field={field} inputId={inputId} hintId={hintId} edit={edit} disabled={disabled} onEdit={onEdit} />;
+    control = (
+      <ValueControl field={field} inputId={inputId} hintId={hintId} edit={edit} disabled={disabled} onEdit={onEdit} />
+    );
   }
 
   return (
@@ -304,7 +336,8 @@ function ValueControl({ field, inputId, hintId, edit, disabled, onEdit }: Contro
   const saved = field.value;
   const current = edit?.kind === "value" ? edit.value : saved;
   // Typing back the saved value is not a change (inputs hand numbers back as text).
-  const change = (next: string | boolean) => onEdit(String(next) === String(saved ?? "") ? null : { kind: "value", value: next });
+  const change = (next: string | boolean) =>
+    onEdit(String(next) === String(saved ?? "") ? null : { kind: "value", value: next });
 
   if (edit?.kind === "reset") {
     return <PendingChange inputId={inputId} text="저장하면 .env·기본값으로 되돌립니다" onEdit={onEdit} />;

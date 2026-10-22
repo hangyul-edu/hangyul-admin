@@ -74,9 +74,7 @@ export function SubscriptionsPage() {
     {
       key: "user",
       header: "가입자",
-      render: (s) => (
-        <div className="hgadm-cell-main">{s.user_email ?? "(탈퇴한 사용자)"}</div>
-      ),
+      render: (s) => <div className="hgadm-cell-main">{s.user_email ?? "(탈퇴한 사용자)"}</div>,
     },
     { key: "plan", header: "요금제", render: (s) => planName(s.plan_id) },
     {
@@ -85,17 +83,21 @@ export function SubscriptionsPage() {
       render: (s) => (
         <div>
           <Badge tone={statusTone(s.status)}>{statusLabel(s.status)}</Badge>
-          {s.cancel_at_period_end && s.status !== "expired" && (
-            <div className="hgadm-cell-sub">기간 종료 시 해지</div>
-          )}
+          {s.cancel_at_period_end && s.status !== "expired" && <div className="hgadm-cell-sub">기간 종료 시 해지</div>}
         </div>
       ),
     },
-    { key: "provider", header: "결제사", render: (s) => (s.provider ? codeLabel(PAYMENT_PROVIDER_LABEL, s.provider) : "—") },
+    {
+      key: "provider",
+      header: "결제사",
+      render: (s) => (s.provider ? codeLabel(PAYMENT_PROVIDER_LABEL, s.provider) : "—"),
+    },
     {
       key: "period",
       header: "현재 주기 종료",
-      render: (s) => <Timestamp at={s.status === "trial" ? (s.trial_expires_at ?? s.current_period_end) : s.current_period_end} />,
+      render: (s) => (
+        <Timestamp at={s.status === "trial" ? (s.trial_expires_at ?? s.current_period_end) : s.current_period_end} />
+      ),
     },
     {
       key: "next",
@@ -111,8 +113,8 @@ export function SubscriptionsPage() {
         <div>
           <h1>구독 현황</h1>
           <div className="hgadm-page-head__desc">
-            전체 구독 상태를 조회합니다. 가입자를 클릭하면 사용자 상세로 이동합니다.
-            환불·결제 재시도는 결제·청구서 화면에서 처리합니다. 해지는 회원이 앱에서 직접 합니다.
+            전체 구독 상태를 조회합니다. 가입자를 클릭하면 사용자 상세로 이동합니다. 환불·결제 재시도는 결제·청구서
+            화면에서 처리합니다. 해지는 회원이 앱에서 직접 합니다.
           </div>
         </div>
       </div>
@@ -162,10 +164,7 @@ export function SubscriptionsPage() {
         {query.isPending ? (
           <LoadingState />
         ) : query.isError ? (
-          <ErrorState
-            message={errorMessage(query.error)}
-            onRetry={() => void query.refetch()}
-          />
+          <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />
         ) : (
           <>
             <DataTable

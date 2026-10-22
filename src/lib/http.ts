@@ -81,10 +81,7 @@ export function setAuthHandlers(h: AuthHandlers): void {
  *   failure, 5xx, rate limit). The session may be perfectly valid, so it is
  *   kept and `error` is surfaced instead.
  */
-type RefreshOutcome =
-  | { kind: "refreshed" }
-  | { kind: "rejected" }
-  | { kind: "unavailable"; error: Error };
+type RefreshOutcome = { kind: "refreshed" } | { kind: "rejected" } | { kind: "unavailable"; error: Error };
 
 // One refresh at a time: refresh tokens are single-use, so concurrent 401s
 // must share a single rotation rather than race each other with the same token.
@@ -136,10 +133,7 @@ interface RequestOptions {
 }
 
 function buildUrl(path: string, query?: RequestOptions["query"]): string {
-  const url = new URL(
-    path.startsWith("http") ? path : API_BASE_URL + path,
-    window.location.origin,
-  );
+  const url = new URL(path.startsWith("http") ? path : API_BASE_URL + path, window.location.origin);
   if (query) {
     for (const [k, v] of Object.entries(query)) {
       if (v !== undefined && v !== null && v !== "") url.searchParams.set(k, String(v));
@@ -151,7 +145,7 @@ function buildUrl(path: string, query?: RequestOptions["query"]): string {
 async function apiFetch<T = unknown>(path: string, opts: RequestOptions = {}): Promise<T> {
   const { method = "GET", body, form, query, auth = true, _retry = false, signal, responseType = "json" } = opts;
   const headers: Record<string, string> = { accept: "application/json" };
-  const sentToken = auth ? handlers?.getAccessToken() ?? null : null;
+  const sentToken = auth ? (handlers?.getAccessToken() ?? null) : null;
   if (sentToken) headers.authorization = `Bearer ${sentToken}`;
   let payload: BodyInit | undefined;
   if (form) {
@@ -216,16 +210,12 @@ function friendlyFallback(status: number): string {
 export const http = {
   get: <T>(p: string, query?: RequestOptions["query"], o?: RequestOptions) =>
     apiFetch<T>(p, { ...o, method: "GET", query }),
-  post: <T>(p: string, body?: unknown, o?: RequestOptions) =>
-    apiFetch<T>(p, { ...o, method: "POST", body }),
-  put: <T>(p: string, body?: unknown, o?: RequestOptions) =>
-    apiFetch<T>(p, { ...o, method: "PUT", body }),
-  patch: <T>(p: string, body?: unknown, o?: RequestOptions) =>
-    apiFetch<T>(p, { ...o, method: "PATCH", body }),
+  post: <T>(p: string, body?: unknown, o?: RequestOptions) => apiFetch<T>(p, { ...o, method: "POST", body }),
+  put: <T>(p: string, body?: unknown, o?: RequestOptions) => apiFetch<T>(p, { ...o, method: "PUT", body }),
+  patch: <T>(p: string, body?: unknown, o?: RequestOptions) => apiFetch<T>(p, { ...o, method: "PATCH", body }),
   del: <T>(p: string, o?: RequestOptions) => apiFetch<T>(p, { ...o, method: "DELETE" }),
   /** multipart upload; POST unless `o.method` says otherwise (e.g. "PUT"). */
-  upload: <T>(p: string, form: FormData, o?: RequestOptions) =>
-    apiFetch<T>(p, { method: "POST", ...o, form }),
+  upload: <T>(p: string, form: FormData, o?: RequestOptions) => apiFetch<T>(p, { method: "POST", ...o, form }),
 };
 
 /**

@@ -82,7 +82,9 @@ function Host() {
       <button type="button" onClick={() => setEditing(true)}>
         수정
       </button>
-      {editing && <LectureFormModal lecture={LECTURE} onClose={() => setEditing(false)} onSaved={() => setEditing(false)} />}
+      {editing && (
+        <LectureFormModal lecture={LECTURE} onClose={() => setEditing(false)} onSaved={() => setEditing(false)} />
+      )}
       <Where />
     </>
   );
@@ -94,7 +96,15 @@ function renderForm() {
   const router = createMemoryRouter(
     [
       { path: "/lectures/:lectureId", element: <Host /> },
-      { path: "/users", element: <><h1>사용자 목록</h1><Where /></> },
+      {
+        path: "/users",
+        element: (
+          <>
+            <h1>사용자 목록</h1>
+            <Where />
+          </>
+        ),
+      },
     ],
     { initialEntries: ["/lectures/lec_1"] },
   );
@@ -128,8 +138,12 @@ async function choose(trigger: HTMLElement, option: string) {
 }
 
 beforeEach(() => {
-  vi.mocked(adminApi.listCourses).mockReset().mockResolvedValue({ items: [COURSE] });
-  vi.mocked(adminApi.listSeries).mockReset().mockResolvedValue({ items: [SERIES] });
+  vi.mocked(adminApi.listCourses)
+    .mockReset()
+    .mockResolvedValue({ items: [COURSE] });
+  vi.mocked(adminApi.listSeries)
+    .mockReset()
+    .mockResolvedValue({ items: [SERIES] });
   vi.mocked(adminApi.updateLecture).mockReset().mockResolvedValue(LECTURE);
 });
 

@@ -36,7 +36,9 @@ vi.mock("../api", async () => {
 function renderPage() {
   vi.mocked(adminApi.listBanners).mockResolvedValue({ items: [] } as never);
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const router = createMemoryRouter([{ path: "/home-cards", element: <BannersPage /> }], { initialEntries: ["/home-cards"] });
+  const router = createMemoryRouter([{ path: "/home-cards", element: <BannersPage /> }], {
+    initialEntries: ["/home-cards"],
+  });
   return render(
     <QueryClientProvider client={qc}>
       <ToastProvider>

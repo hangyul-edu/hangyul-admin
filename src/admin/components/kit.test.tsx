@@ -2,19 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { useState } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import {
-  Badge,
-  ConfirmDialog,
-  DataTable,
-  Modal,
-  Pagination,
-  SearchBox,
-  statusLabel,
-  statusTone,
-} from "./kit";
-import {
-  formatMoney,
-} from "../lib/format";
+import { Badge, ConfirmDialog, DataTable, Modal, Pagination, SearchBox, statusLabel, statusTone } from "./kit";
+import { formatMoney } from "../lib/format";
 import type { Column } from "./kit";
 
 interface Row {
@@ -44,15 +33,11 @@ describe("DataTable", () => {
     );
     expect(screen.getByText("가나다")).toBeInTheDocument();
     await userEvent.click(screen.getByText("라마바"));
-    expect(onRowClick).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "2" }),
-    );
+    expect(onRowClick).toHaveBeenCalledWith(expect.objectContaining({ id: "2" }));
   });
 
   it("shows the empty state when there are no rows", () => {
-    render(
-      <DataTable columns={columns} rows={[]} rowKey={(r: Row) => r.id} empty="비어 있음" />,
-    );
+    render(<DataTable columns={columns} rows={[]} rowKey={(r: Row) => r.id} empty="비어 있음" />);
     expect(screen.getByText("비어 있음")).toBeInTheDocument();
   });
 
@@ -76,9 +61,7 @@ describe("DataTable", () => {
 describe("Pagination", () => {
   it("renders range text and disables edges correctly", async () => {
     const onPageChange = vi.fn();
-    render(
-      <Pagination page={1} pageSize={25} total={60} onPageChange={onPageChange} />,
-    );
+    render(<Pagination page={1} pageSize={25} total={60} onPageChange={onPageChange} />);
     expect(screen.getByText(/60건 중 1–25/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "이전" })).toBeDisabled();
     await userEvent.click(screen.getByRole("button", { name: "다음" }));
@@ -129,7 +112,6 @@ describe("helpers", () => {
   });
 });
 
-
 describe("SearchBox", () => {
   it("searches after the debounce", () => {
     vi.useFakeTimers();
@@ -177,8 +159,15 @@ describe("statusLabel", () => {
     expect(statusLabel("succeeded")).not.toBe(statusLabel("paid"));
     // Every label is distinct, so no two states read the same on screen.
     const labels = [
-      "trial", "trial_ending", "active", "payment_pending", "payment_failed",
-      "grace_period", "suspended", "cancelled", "expired",
+      "trial",
+      "trial_ending",
+      "active",
+      "payment_pending",
+      "payment_failed",
+      "grace_period",
+      "suspended",
+      "cancelled",
+      "expired",
     ].map(statusLabel);
     expect(new Set(labels).size).toBe(labels.length);
   });

@@ -21,7 +21,6 @@ vi.mock("../auth", () => ({
   }),
 }));
 
-
 vi.mock("../api", async () => {
   const actual = await vi.importActual<typeof import("../api")>("../api");
   return {
@@ -82,8 +81,18 @@ const OVERVIEW = {
 const KRW_BY_MONTH: Record<string, number> = { "2026-08": 2_000_000, "2026-09": 1_234_000 };
 
 const MONTHS = [
-  "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03",
-  "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09",
+  "2025-10",
+  "2025-11",
+  "2025-12",
+  "2026-01",
+  "2026-02",
+  "2026-03",
+  "2026-04",
+  "2026-05",
+  "2026-06",
+  "2026-07",
+  "2026-08",
+  "2026-09",
 ];
 
 const MONTHLY: MonthlyRevenueResponse = {
@@ -173,9 +182,7 @@ describe("DashboardPage revenue", () => {
     const row = (await screen.findByText("김하늘")).closest(".hgadm-recent")!;
     expect(row.querySelector(".hgadm-recent__primary")?.textContent).toBe("김하늘");
     expect(row.querySelector(".hgadm-recent__lead")?.textContent).toBe("haneul");
-    expect(row.querySelector(".hgadm-recent__rest")?.textContent).toBe(
-      "haneul@talkhangyul.co.kr",
-    );
+    expect(row.querySelector(".hgadm-recent__rest")?.textContent).toBe("haneul@talkhangyul.co.kr");
   });
 
   it("falls back to the email for a signup with no name", async () => {
@@ -193,12 +200,8 @@ describe("DashboardPage revenue", () => {
     } as never);
     renderPage();
 
-    const row = (await screen.findByText("nameless@talkhangyul.co.kr")).closest(
-      ".hgadm-recent",
-    )!;
-    expect(row.querySelector(".hgadm-recent__primary")?.textContent).toBe(
-      "nameless@talkhangyul.co.kr",
-    );
+    const row = (await screen.findByText("nameless@talkhangyul.co.kr")).closest(".hgadm-recent")!;
+    expect(row.querySelector(".hgadm-recent__primary")?.textContent).toBe("nameless@talkhangyul.co.kr");
     // With no nickname and the email already serving as the label, there is
     // nothing left for a secondary line — better than repeating the address.
     expect(row.querySelector(".hgadm-recent__secondary")).toBeNull();
@@ -271,20 +274,14 @@ describe("DashboardPage revenue", () => {
     // No figure adds won and cents together, and nothing claims to be a total.
     expect(screen.queryByText(/합계|총 매출/)).not.toBeInTheDocument();
     expect(screen.queryByText("최근 30일 매출")).not.toBeInTheDocument();
-    expect(
-      within(monthlyCard()).getByText(/환산하거나 합산하지 않고 통화별로 따로 집계합니다/),
-    ).toBeInTheDocument();
+    expect(within(monthlyCard()).getByText(/환산하거나 합산하지 않고 통화별로 따로 집계합니다/)).toBeInTheDocument();
   });
 
   it("gives each currency its today and refund figures in that currency", async () => {
     renderPage();
 
-    expect(
-      await screen.findByText("2026년 9월 1일부터 · 오늘 ₩9,900 · 30일 환불 ₩0"),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("2026년 9월 1일부터 · 오늘 US$120.00 · 30일 환불 US$15.00"),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("2026년 9월 1일부터 · 오늘 ₩9,900 · 30일 환불 ₩0")).toBeInTheDocument();
+    expect(screen.getByText("2026년 9월 1일부터 · 오늘 US$120.00 · 30일 환불 US$15.00")).toBeInTheDocument();
   });
 
   it("says which clock the figures are on", async () => {
@@ -304,15 +301,11 @@ describe("DashboardPage revenue", () => {
     expect(screen.queryByRole("button", { name: "결제 금액" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "결제 금액 (KRW)" }));
     await waitFor(() => expect(metricsTimeseries).toHaveBeenCalledWith("revenue_krw", 30));
-    expect(
-      await screen.findByText("KRW 결제 금액입니다. 다른 통화 결제는 포함하지 않습니다."),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("KRW 결제 금액입니다. 다른 통화 결제는 포함하지 않습니다.")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "결제 금액 (USD)" }));
     await waitFor(() => expect(metricsTimeseries).toHaveBeenCalledWith("revenue_usd", 30));
-    expect(
-      await screen.findByText("USD 결제 금액입니다. 다른 통화 결제는 포함하지 않습니다."),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("USD 결제 금액입니다. 다른 통화 결제는 포함하지 않습니다.")).toBeInTheDocument();
   });
 
   it("requests 12 months of revenue by default", async () => {

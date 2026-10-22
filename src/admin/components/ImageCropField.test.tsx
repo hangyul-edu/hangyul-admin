@@ -40,7 +40,13 @@ afterEach(() => {
 
 const lastCrop = (fn: ReturnType<typeof vi.fn>) => fn.mock.calls[fn.mock.calls.length - 1][0] as ImageCrop;
 
-function Harness({ initial = null, onChange }: { initial?: ImageCrop | null; onChange: (c: ImageCrop | null) => void }) {
+function Harness({
+  initial = null,
+  onChange,
+}: {
+  initial?: ImageCrop | null;
+  onChange: (c: ImageCrop | null) => void;
+}) {
   const [value, setValue] = useState<ImageCrop | null>(initial);
   return (
     <ImageCropField
@@ -101,12 +107,22 @@ describe("ImageCropField", () => {
       render(<Harness initial={initial} onChange={onChange} />);
       const area = await screen.findByRole("group", { name: /노출 영역/ });
       const canvas = area.parentElement as HTMLDivElement;
-      canvas.getBoundingClientRect = () => ({ width: 400, height: 225, x: 0, y: 0, top: 0, left: 0, right: 400, bottom: 225, toJSON: () => ({}) });
+      canvas.getBoundingClientRect = () => ({
+        width: 400,
+        height: 225,
+        x: 0,
+        y: 0,
+        top: 0,
+        left: 0,
+        right: 400,
+        bottom: 225,
+        toJSON: () => ({}),
+      });
       return { area, canvas, onChange, preview: screen.getByAltText("앱 카드 미리보기") };
     }
 
     it("outlines the shown area on the image and draws the same area in the card preview", async () => {
-      const { area, preview } = await editor({ x: 0.4, y: 0, width: 0.5, height: 0.5 * (16 / 9) / (15 / 8) });
+      const { area, preview } = await editor({ x: 0.4, y: 0, width: 0.5, height: (0.5 * (16 / 9)) / (15 / 8) });
       expect(area.style.left).toBe("40%");
       expect(area.style.width).toBe("50%");
       // The preview is the app's own crop style: 1/0.5 = 200% wide, shifted 80%.
@@ -115,7 +131,12 @@ describe("ImageCropField", () => {
     });
 
     it("dragging the area moves it the same way, and the preview follows", async () => {
-      const { area, canvas, onChange, preview } = await editor({ x: 0.2, y: 0, width: 0.5, height: 0.5 * (16 / 9) / (15 / 8) });
+      const { area, canvas, onChange, preview } = await editor({
+        x: 0.2,
+        y: 0,
+        width: 0.5,
+        height: (0.5 * (16 / 9)) / (15 / 8),
+      });
       fireEvent.pointerDown(area, { clientX: 150, clientY: 50, pointerId: 1, button: 0 });
       fireEvent.pointerMove(canvas, { clientX: 230, clientY: 50, pointerId: 1 });
       fireEvent.pointerUp(canvas, { pointerId: 1 });
@@ -126,7 +147,7 @@ describe("ImageCropField", () => {
     });
 
     it("dragging a corner resizes the area at 15:8 around the opposite corner", async () => {
-      const start = { x: 0.2, y: 0.1, width: 0.5, height: 0.5 * (16 / 9) / (15 / 8) };
+      const start = { x: 0.2, y: 0.1, width: 0.5, height: (0.5 * (16 / 9)) / (15 / 8) };
       const { canvas, onChange } = await editor(start);
       const se = canvas.querySelector('[data-corner="se"]') as HTMLElement;
       fireEvent.pointerDown(se, { clientX: 280, clientY: 130, pointerId: 1, button: 0 });
@@ -139,7 +160,7 @@ describe("ImageCropField", () => {
     });
 
     it("clicking elsewhere on the image brings the area there", async () => {
-      const { canvas, onChange } = await editor({ x: 0, y: 0, width: 0.5, height: 0.5 * (16 / 9) / (15 / 8) });
+      const { canvas, onChange } = await editor({ x: 0, y: 0, width: 0.5, height: (0.5 * (16 / 9)) / (15 / 8) });
       fireEvent.pointerDown(canvas, { clientX: 300, clientY: 112.5, pointerId: 1, button: 0 });
       const moved = lastCrop(onChange);
       expect(moved.x + moved.width / 2).toBeCloseTo(0.75, 4);

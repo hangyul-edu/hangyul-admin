@@ -109,7 +109,9 @@ function FeaturesSection() {
       render: (f) => (
         <div>
           <div className="hgadm-cell-main">{FEATURE_LABEL[f.feature] ?? f.feature}</div>
-          <div className="hgadm-cell-sub">{FEATURE_HINT[f.feature] ?? <span className="hgadm-cell-mono">{f.feature}</span>}</div>
+          <div className="hgadm-cell-sub">
+            {FEATURE_HINT[f.feature] ?? <span className="hgadm-cell-mono">{f.feature}</span>}
+          </div>
         </div>
       ),
     },
@@ -121,12 +123,24 @@ function FeaturesSection() {
           <Badge tone={f.enabled ? "success" : "neutral"} dot>
             {f.enabled ? "켜짐" : "꺼짐"}
           </Badge>
-          {f.disabled_reason && <div className="hgadm-cell-sub">{DISABLED_REASON[f.disabled_reason] ?? f.disabled_reason}</div>}
+          {f.disabled_reason && (
+            <div className="hgadm-cell-sub">{DISABLED_REASON[f.disabled_reason] ?? f.disabled_reason}</div>
+          )}
         </div>
       ),
     },
-    { key: "user", header: "회원 1명 하루 한도", numeric: true, render: (f) => (f.per_user_daily_cents ? usd(f.per_user_daily_cents) : "제한 없음") },
-    { key: "month", header: "월 한도", numeric: true, render: (f) => (f.monthly_cents ? usd(f.monthly_cents) : "제한 없음") },
+    {
+      key: "user",
+      header: "회원 1명 하루 한도",
+      numeric: true,
+      render: (f) => (f.per_user_daily_cents ? usd(f.per_user_daily_cents) : "제한 없음"),
+    },
+    {
+      key: "month",
+      header: "월 한도",
+      numeric: true,
+      render: (f) => (f.monthly_cents ? usd(f.monthly_cents) : "제한 없음"),
+    },
     { key: "spent", header: "이번 달 사용 (추정)", numeric: true, render: (f) => usd(f.month_to_date_cents_estimated) },
     {
       key: "action",
@@ -198,11 +212,29 @@ function UsageSection() {
   const q = useQuery({ queryKey: ["admin", "learning", "ai-usage", days], queryFn: () => learningApi.aiUsage(days) });
   const columns: Column<AiUsageGroup>[] = [
     { key: "feature", header: "기능", render: (g) => FEATURE_LABEL[g.feature] ?? g.feature },
-    { key: "model", header: "모델·프롬프트", render: (g) => <span className="hgadm-cell-mono">{g.model} · {g.prompt_version ?? "—"}</span> },
+    {
+      key: "model",
+      header: "모델·프롬프트",
+      render: (g) => (
+        <span className="hgadm-cell-mono">
+          {g.model} · {g.prompt_version ?? "—"}
+        </span>
+      ),
+    },
     { key: "calls", header: "호출 수", numeric: true, render: (g) => g.calls.toLocaleString() },
-    { key: "err", header: "오류율", numeric: true, render: (g) => (g.error_rate === null ? "아직 데이터 없음" : pct(g.error_rate)) },
+    {
+      key: "err",
+      header: "오류율",
+      numeric: true,
+      render: (g) => (g.error_rate === null ? "아직 데이터 없음" : pct(g.error_rate)),
+    },
     { key: "retry", header: "재시도", numeric: true, render: (g) => g.retries },
-    { key: "lat", header: "응답 시간 보통/느릴 때 (ms)", numeric: true, render: (g) => `${g.latency_ms_p50 ?? "—"} / ${g.latency_ms_p95 ?? "—"}` },
+    {
+      key: "lat",
+      header: "응답 시간 보통/느릴 때 (ms)",
+      numeric: true,
+      render: (g) => `${g.latency_ms_p50 ?? "—"} / ${g.latency_ms_p95 ?? "—"}`,
+    },
     {
       key: "cost",
       header: "비용 (추정)",
@@ -210,7 +242,9 @@ function UsageSection() {
       render: (g) => (
         <div>
           {usd(g.cost_cents_estimated)}
-          {g.calls_cost_unavailable > 0 && <div className="hgadm-cell-sub">비용 확인 안 됨 {g.calls_cost_unavailable}건</div>}
+          {g.calls_cost_unavailable > 0 && (
+            <div className="hgadm-cell-sub">비용 확인 안 됨 {g.calls_cost_unavailable}건</div>
+          )}
         </div>
       ),
     },
@@ -219,7 +253,9 @@ function UsageSection() {
       header: "결과",
       render: (g) => (
         <span className="hgadm-cell-mono">
-          {Object.entries(g.outcomes).map(([k, n]) => `${k}:${n}`).join(" ")}
+          {Object.entries(g.outcomes)
+            .map(([k, n]) => `${k}:${n}`)
+            .join(" ")}
         </span>
       ),
     },
@@ -258,8 +294,9 @@ function UsageSection() {
             empty="이 기간에 AI를 호출한 기록이 없어요"
           />
           <p className="hgins-cta__hint hgadm-mt-12">
-            비용은 단가표({q.data.rate_card_version}) 기준 추정치로, 실제 청구 금액과 다를 수 있어요. 기능이 정해지지 않은 예전 호출{" "}
-            {q.data.legacy_unattributed.calls.toLocaleString()}건 · {usd(q.data.legacy_unattributed.cost_cents)} (추정)은 위 표에 포함되지 않아요.
+            비용은 단가표({q.data.rate_card_version}) 기준 추정치로, 실제 청구 금액과 다를 수 있어요. 기능이 정해지지
+            않은 예전 호출 {q.data.legacy_unattributed.calls.toLocaleString()}건 ·{" "}
+            {usd(q.data.legacy_unattributed.cost_cents)} (추정)은 위 표에 포함되지 않아요.
           </p>
         </>
       )}
@@ -277,7 +314,10 @@ function TutorSection() {
   const route = f.value("route");
   const page = f.number("tpage", 1);
   const [reviewing, setReviewing] = useState<TutorTurnRow | null>(null);
-  const reliability = useQuery({ queryKey: ["admin", "learning", "tutor-reliability"], queryFn: learningApi.tutorReliability });
+  const reliability = useQuery({
+    queryKey: ["admin", "learning", "tutor-reliability"],
+    queryFn: learningApi.tutorReliability,
+  });
   const turns = useQuery({
     queryKey: ["admin", "learning", "tutor-turns", { flagged, unreviewed, route, page }],
     queryFn: () =>
@@ -298,7 +338,9 @@ function TutorSection() {
       header: "답한 방법",
       render: (t) => (
         <div>
-          <Badge tone={t.route === "refused" || t.route === "fallback" ? "warning" : "info"}>{ROUTE_LABEL[t.route] ?? t.route}</Badge>
+          <Badge tone={t.route === "refused" || t.route === "fallback" ? "warning" : "info"}>
+            {ROUTE_LABEL[t.route] ?? t.route}
+          </Badge>
           {t.leak_check && t.leak_check !== "clean" && (
             <div className="hgadm-cell-sub">{codeLabel(TUTOR_LEAK_LABEL, t.leak_check)}</div>
           )}
@@ -306,9 +348,25 @@ function TutorSection() {
         </div>
       ),
     },
-    { key: "model", header: "모델", render: (t) => <span className="hgadm-cell-mono">{t.model ?? "—"} {t.prompt_version ?? ""}</span> },
-    { key: "err", header: "콘텐츠 오류 의심", render: (t) => (t.suspected_content_error ? <Badge tone="danger">의심</Badge> : "—") },
-    { key: "fb", header: "회원 반응", render: (t) => (t.learner_feedback === "up" ? "👍" : t.learner_feedback === "down" ? "👎" : "—") },
+    {
+      key: "model",
+      header: "모델",
+      render: (t) => (
+        <span className="hgadm-cell-mono">
+          {t.model ?? "—"} {t.prompt_version ?? ""}
+        </span>
+      ),
+    },
+    {
+      key: "err",
+      header: "콘텐츠 오류 의심",
+      render: (t) => (t.suspected_content_error ? <Badge tone="danger">의심</Badge> : "—"),
+    },
+    {
+      key: "fb",
+      header: "회원 반응",
+      render: (t) => (t.learner_feedback === "up" ? "👍" : t.learner_feedback === "down" ? "👎" : "—"),
+    },
     ...(showText
       ? [
           {
@@ -380,10 +438,20 @@ function TutorSection() {
       )}
       <div className="hgadm-toolbar">
         <label className="hgadm-checkbox">
-          <input type="checkbox" checked={flagged} onChange={(e) => f.patch({ flagged: e.target.checked ? "1" : null, tpage: null })} /> 살펴볼 답변만
+          <input
+            type="checkbox"
+            checked={flagged}
+            onChange={(e) => f.patch({ flagged: e.target.checked ? "1" : null, tpage: null })}
+          />{" "}
+          살펴볼 답변만
         </label>
         <label className="hgadm-checkbox">
-          <input type="checkbox" checked={unreviewed} onChange={(e) => f.patch({ unreviewed: e.target.checked ? "1" : null, tpage: null })} /> 아직 검수 안 한 답변만
+          <input
+            type="checkbox"
+            checked={unreviewed}
+            onChange={(e) => f.patch({ unreviewed: e.target.checked ? "1" : null, tpage: null })}
+          />{" "}
+          아직 검수 안 한 답변만
         </label>
         <Select value={route} aria-label="경로" onChange={(e) => f.patch({ route: e.target.value, tpage: null })}>
           <option value="">모든 답변 방법</option>
@@ -406,7 +474,12 @@ function TutorSection() {
             </Notice>
           )}
           <DataTable rows={turns.data.items} rowKey={(t) => t.turn_id} columns={columns} empty="아직 데이터 없음" />
-          <Pagination page={page} pageSize={25} total={turns.data.total} onPageChange={(p) => f.patch({ tpage: String(p) })} />
+          <Pagination
+            page={page}
+            pageSize={25}
+            total={turns.data.total}
+            onPageChange={(p) => f.patch({ tpage: String(p) })}
+          />
         </>
       )}
       {reviewing && <TurnReviewModal turn={reviewing} onClose={() => setReviewing(null)} />}

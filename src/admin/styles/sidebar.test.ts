@@ -30,8 +30,13 @@ function mount() {
       <div class="hgadm-main" id="main"><div class="hgadm-content" id="content"></div></div>
     </div>`;
   const at = (id: string) => getComputedStyle(document.getElementById(id)!);
-  return { expanded: at("expanded"), collapsed: at("collapsed"), main: at("main"),
-           content: at("content"), label: at("label") };
+  return {
+    expanded: at("expanded"),
+    collapsed: at("collapsed"),
+    main: at("main"),
+    content: at("content"),
+    label: at("label"),
+  };
 }
 
 beforeAll(() => {
@@ -100,9 +105,7 @@ describe("collapsible sidebar", () => {
     const drawer = /\.hgadm-sidebar\.is-drawer\s*\{([^}]*)\}/.exec(breakpoint);
     expect(drawer).not.toBeNull();
     // Only the rail's width stays in the layout; the rest overlaps the page.
-    expect(drawer![1]).toContain(
-      "margin-right: calc(var(--hgadm-sidebar-w-collapsed) - var(--hgadm-sidebar-w))",
-    );
+    expect(drawer![1]).toContain("margin-right: calc(var(--hgadm-sidebar-w-collapsed) - var(--hgadm-sidebar-w))");
     // Above the sticky top bar (z-index 30), below dialogs (100+).
     expect(drawer![1]).toMatch(/z-index:\s*41/);
     expect(breakpoint).toMatch(/\.hgadm-sidebar-backdrop\s*\{[^}]*position:\s*fixed[^}]*z-index:\s*40/);
@@ -144,8 +147,7 @@ describe("collapsible sidebar", () => {
     // it became a dashboard link, so the rule that hides sidebar text has to
     // name the class — a `span` selector alone would leave the brand showing
     // in the 64px rail.
-    expect(getComputedStyle(document.getElementById("wordmark")!).display)
-      .toBe("var(--nav-label-display)");
+    expect(getComputedStyle(document.getElementById("wordmark")!).display).toBe("var(--nav-label-display)");
     // …but the control is a <button>, so that rule cannot swallow it.
     expect(getComputedStyle(document.getElementById("btn")!).display).not.toBe("none");
   });

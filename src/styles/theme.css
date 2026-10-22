@@ -12,7 +12,7 @@
      brand-50…500 map onto the Figma ramp exactly; 600/700/800 are
      shading of #FF6700 for hover/pressed states, which Figma does not
      define. */
-  --brand-50: #fff7e0;  /* Figma FFF7E0 */
+  --brand-50: #fff7e0; /* Figma FFF7E0 */
   --brand-100: #ffeab1; /* Figma FFEAB1 */
   --brand-200: #ffdc7e; /* Figma FFDC7E */
   --brand-300: #ffd04a; /* Figma FFD04A */
@@ -57,17 +57,17 @@
   --dark-gray-7: #090a0c;
 
   /* ---- Semantic surfaces / text ---- */
-  --bg: #f4f6f6;        /* Gray 1 */
+  --bg: #f4f6f6; /* Gray 1 */
   --surface: #ffffff;
   --surface-2: #f9f9fa; /* Black / 5 */
   --surface-3: #f2f4f5;
-  --border: #ecedf0;       /* Gray 2 */
+  --border: #ecedf0; /* Gray 2 */
   --border-strong: #dbdddf; /* Gray 3 */
 
-  --ink: #262c31;    /* Gray 7 — primary text */
-  --ink-2: #5a636a;  /* Gray 6 — secondary text */
-  --ink-3: #778088;  /* Gray 5 — tertiary text */
-  --ink-4: #adb4ba;  /* Gray 4 — disabled / placeholder */
+  --ink: #262c31; /* Gray 7 — primary text */
+  --ink-2: #5a636a; /* Gray 6 — secondary text */
+  --ink-3: #778088; /* Gray 5 — tertiary text */
+  --ink-4: #adb4ba; /* Gray 4 — disabled / placeholder */
   --ink-inverse: #ffffff;
 
   /* ---- Semantic status ----
@@ -101,8 +101,9 @@
   --shadow-brand: 0 10px 24px rgba(255, 103, 0, 0.32);
 
   /* ---- Type: Figma uses Pretendard for every text style ---- */
-  --font-body: Pretendard, "Pretendard Variable", -apple-system, BlinkMacSystemFont,
-    system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-body:
+    Pretendard, "Pretendard Variable", -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo",
+    "Malgun Gothic", sans-serif;
   --font-display: var(--font-body);
 
   /* Figma typography scale — size / weight / line-height */

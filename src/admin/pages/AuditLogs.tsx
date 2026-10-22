@@ -73,9 +73,7 @@ export function AuditLogsPage() {
         <div>
           <div className="hgadm-cell-main">{actorName(e, false)}</div>
           <div className="hgadm-cell-sub">
-            <Badge tone={e.actor_type === "admin" ? "brand" : "neutral"}>
-              {actorTypeLabel(e.actor_type)}
-            </Badge>
+            <Badge tone={e.actor_type === "admin" ? "brand" : "neutral"}>{actorTypeLabel(e.actor_type)}</Badge>
           </div>
         </div>
       ),
@@ -88,14 +86,10 @@ export function AuditLogsPage() {
         return (
           <div>
             <div className="hgadm-cell-main">{described.label}</div>
-            {described.context && (
-              <div className="hgadm-cell-sub">{described.context}</div>
-            )}
+            {described.context && <div className="hgadm-cell-sub">{described.context}</div>}
             {/* The endpoint stays on screen, demoted: it is what you quote in a
                 bug report, and the only label an unmapped route can offer. */}
-            {described.known && (
-              <div className="hgadm-cell-sub hgadm-cell-mono">{described.raw}</div>
-            )}
+            {described.known && <div className="hgadm-cell-sub hgadm-cell-mono">{described.raw}</div>}
           </div>
         );
       },
@@ -110,9 +104,7 @@ export function AuditLogsPage() {
     {
       key: "ip",
       header: "IP",
-      render: (e) => (
-        <span className="hgadm-cell-mono hgadm-ip">{e.ip_address ?? "—"}</span>
-      ),
+      render: (e) => <span className="hgadm-cell-mono hgadm-ip">{e.ip_address ?? "—"}</span>,
     },
   ];
 
@@ -122,8 +114,8 @@ export function AuditLogsPage() {
         <div>
           <h1>관리자 활동 내역</h1>
           <div className="hgadm-page-head__desc">
-            누가, 언제, 무엇을 변경했는지의 전체 기록입니다. 행을 클릭하면 요청 본문
-            (민감 필드 마스킹)과 변경 전후 상태를 볼 수 있습니다.
+            누가, 언제, 무엇을 변경했는지의 전체 기록입니다. 행을 클릭하면 요청 본문 (민감 필드 마스킹)과 변경 전후
+            상태를 볼 수 있습니다.
           </div>
         </div>
       </div>
@@ -135,19 +127,13 @@ export function AuditLogsPage() {
             placeholder="작업 검색 (예: PATCH /admin/users)"
             onSearch={(next) => filters.patch({ action: next, page: null })}
           />
-          <Select
-            value={actorType}
-            onChange={(e) => filters.patch({ actor_type: e.target.value, page: null })}
-          >
+          <Select value={actorType} onChange={(e) => filters.patch({ actor_type: e.target.value, page: null })}>
             <option value="">수행자: 전체</option>
             <option value="admin">관리자</option>
             <option value="system">시스템</option>
             <option value="cli">서버 CLI</option>
           </Select>
-          <Select
-            value={objectType}
-            onChange={(e) => filters.patch({ object_type: e.target.value, page: null })}
-          >
+          <Select value={objectType} onChange={(e) => filters.patch({ object_type: e.target.value, page: null })}>
             <option value="">대상: 전체</option>
             {AUDIT_OBJECT_TYPES.map(([value, label]) => (
               <option key={value} value={value}>
@@ -160,10 +146,7 @@ export function AuditLogsPage() {
         {query.isPending ? (
           <LoadingState />
         ) : query.isError ? (
-          <ErrorState
-            message={errorMessage(query.error)}
-            onRetry={() => void query.refetch()}
-          />
+          <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />
         ) : (
           <>
             <DataTable
@@ -183,17 +166,14 @@ export function AuditLogsPage() {
         )}
       </div>
 
-      <Modal
-        open={detail !== null}
-        title={`활동 내역 #${detail?.id ?? ""}`}
-        size="lg"
-        onClose={() => setDetail(null)}
-      >
+      <Modal open={detail !== null} title={`활동 내역 #${detail?.id ?? ""}`} size="lg" onClose={() => setDetail(null)}>
         {detail && (
           <div className="hgadm-text-md">
             <dl className="hgadm-dl">
               <dt>시각</dt>
-              <dd><Timestamp at={detail.occurred_at} /></dd>
+              <dd>
+                <Timestamp at={detail.occurred_at} />
+              </dd>
               <dt>수행자</dt>
               <dd>
                 {actorName(detail, true)} ({actorTypeLabel(detail.actor_type)})

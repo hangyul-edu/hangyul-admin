@@ -78,7 +78,11 @@ describe("DataHealthPage", () => {
   it("warns when a projection lags, errors or a check found a discrepancy", async () => {
     const d = healthy();
     d.consumers[0] = { ...d.consumers[0], lag_events: 42, error_count: 1, last_error: "boom" };
-    d.recent_runs[0] = { ...d.recent_runs[0], kind: "reconciliation", discrepancies: [{ metric: "attempts", source: 3, events: 2 }] };
+    d.recent_runs[0] = {
+      ...d.recent_runs[0],
+      kind: "reconciliation",
+      discrepancies: [{ metric: "attempts", source: 3, events: 2 }],
+    };
     dataHealth.mockResolvedValue(d);
     renderPage();
     expect(await screen.findByText("확인이 필요해요")).toBeInTheDocument();

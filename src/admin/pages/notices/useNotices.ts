@@ -18,7 +18,8 @@ export function useNoticeList() {
     idOf: (n) => n.notice_id,
     save: (ids) => adminApi.reorderNotices(ids),
   });
-  const groupIds = (pinned: boolean) => (query.data?.items ?? []).filter((n) => n.pinned === pinned).map((n) => n.notice_id);
+  const groupIds = (pinned: boolean) =>
+    (query.data?.items ?? []).filter((n) => n.pinned === pinned).map((n) => n.notice_id);
   return { query, reorder, groupIds };
 }
 

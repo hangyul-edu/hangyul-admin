@@ -111,7 +111,8 @@ export function CatalogImportPage() {
       )}
       {!state.revisionOk && (
         <Notice tone="danger" icon={ShieldAlert} title="앱 데이터베이스가 이 기능보다 오래된 버전이에요">
-          마이그레이션을 먼저 적용하세요 (현재 {db.revisions.join(", ") || "없음"} → 필요 {db.expected_revisions?.join(", ")}).
+          마이그레이션을 먼저 적용하세요 (현재 {db.revisions.join(", ") || "없음"} → 필요{" "}
+          {db.expected_revisions?.join(", ")}).
         </Notice>
       )}
       <Stepper current={state.current} done={state.doneSteps} />
@@ -135,7 +136,10 @@ export function CatalogImportPage() {
           onClose={() => setConfirmOpen(false)}
           onImport={(confirm) =>
             state.latestPlan &&
-            startImport.mutate({ plan_job_id: state.latestPlan.job_id, ...confirm }, { onSuccess: () => setConfirmOpen(false) })
+            startImport.mutate(
+              { plan_job_id: state.latestPlan.job_id, ...confirm },
+              { onSuccess: () => setConfirmOpen(false) },
+            )
           }
         />
       )}

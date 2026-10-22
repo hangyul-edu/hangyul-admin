@@ -46,7 +46,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     (id: number, duration: number) => {
       const existing = timers.current.get(id);
       if (existing) clearTimeout(existing);
-      timers.current.set(id, setTimeout(() => dismiss(id), duration));
+      timers.current.set(
+        id,
+        setTimeout(() => dismiss(id), duration),
+      );
     },
     [dismiss],
   );
@@ -100,9 +103,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             className={`hg-toast ${t.kind !== "default" ? `hg-toast--${t.kind}` : ""} ${t.icon ? "" : "hg-toast--plain"}`}
           >
             {t.icon && (
-              <span className="hg-toast__icon">
-                {t.kind === "success" ? "✓" : t.kind === "error" ? "✕" : "🔔"}
-              </span>
+              <span className="hg-toast__icon">{t.kind === "success" ? "✓" : t.kind === "error" ? "✕" : "🔔"}</span>
             )}
             {t.message}
           </div>

@@ -1,7 +1,18 @@
 import { useEffect, useState } from "react";
 import type { GeneratedDetail } from "../../api";
 import { errorMessage } from "../../../lib/http";
-import { Badge, Button, Dl, ErrorState, Field, LoadingState, Modal, statusLabel, statusTone, Textarea } from "../../components/kit";
+import {
+  Badge,
+  Button,
+  Dl,
+  ErrorState,
+  Field,
+  LoadingState,
+  Modal,
+  statusLabel,
+  statusTone,
+  Textarea,
+} from "../../components/kit";
 import { formatDateTime } from "../../lib/format";
 import { topikTypeLabel } from "../../lib/topik";
 import { useTopicNames } from "../../lib/topicNames";
@@ -37,7 +48,8 @@ export function GeneratedDetailModal({
   useEffect(() => setNote(savedNote), [shownId, savedNote]);
 
   const item = detail.data;
-  const decide = (status: "approved" | "rejected") => item && review.mutate({ contentId: item.content_id, status, note });
+  const decide = (status: "approved" | "rejected") =>
+    item && review.mutate({ contentId: item.content_id, status, note });
 
   return (
     <Modal
@@ -88,7 +100,10 @@ export function GeneratedDetailModal({
               ["TOPIK 유형", item.topik_question_type ? topikTypeLabel(item.topik_question_type) : null],
               ["언어", item.language],
               ["요청 사용자", item.created_by_user_id],
-              ["검수", item.reviewed_by ? `${item.reviewed_by} · ${formatDateTime(item.reviewed_at)}` : "아직 검수되지 않음"],
+              [
+                "검수",
+                item.reviewed_by ? `${item.reviewed_by} · ${formatDateTime(item.reviewed_at)}` : "아직 검수되지 않음",
+              ],
               ["검수 메모", item.review_note],
             ]}
           />

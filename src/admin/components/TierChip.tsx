@@ -18,11 +18,7 @@ export function TierChip({ tier }: { tier: string }) {
   return (
     <span
       className="hgadm-tier"
-      style={
-        color
-          ? { color, background: `${color}1f`, borderColor: `${color}59` }
-          : undefined
-      }
+      style={color ? { color, background: `${color}1f`, borderColor: `${color}59` } : undefined}
     >
       <span className="hgadm-tier__dot" style={color ? { background: color } : undefined} />
       {tierName(tier)}

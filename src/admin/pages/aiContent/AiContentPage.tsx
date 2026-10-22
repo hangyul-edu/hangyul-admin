@@ -82,15 +82,19 @@ export function AiContentPage() {
         <div>
           <h1>AI 생성 콘텐츠 검수</h1>
           <div className="hgadm-page-head__desc">
-            AI가 생성한 문장·문제 라이브러리입니다. 원본 데이터와 생성 조건을 확인하고 승인/반려하거나, 품질이 낮은 항목은 재사용
-            목록에서 제외하세요.
+            AI가 생성한 문장·문제 라이브러리입니다. 원본 데이터와 생성 조건을 확인하고 승인/반려하거나, 품질이 낮은
+            항목은 재사용 목록에서 제외하세요.
           </div>
         </div>
       </div>
 
       <div className="hgadm-card">
         <div className="hgadm-toolbar">
-          <SearchBox value={q} placeholder="생성 내용·주제 검색" onSearch={(next) => filters.patch({ q: next, page: null })} />
+          <SearchBox
+            value={q}
+            placeholder="생성 내용·주제 검색"
+            onSearch={(next) => filters.patch({ q: next, page: null })}
+          />
           <Select value={reviewStatus} onChange={(e) => filters.patch({ review_status: e.target.value, page: null })}>
             <option value="pending">검수 대기</option>
             <option value="approved">승인됨</option>

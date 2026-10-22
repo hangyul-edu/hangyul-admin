@@ -58,10 +58,19 @@ describe("UsersPage", () => {
 
   it("marks a person who withdrew and signed up again with how many times", async () => {
     const row = {
-      email: "back@talkhangyul.co.kr", name: "돌아온 학습자", nickname: null,
-      phone_masked: null, role: "member", status: "active", subscription_status: null,
-      plan_id: null, plan_name: null, created_at: "2026-07-01T00:00:00Z", deactivated_at: null,
-      has_password: true, social_providers: [],
+      email: "back@talkhangyul.co.kr",
+      name: "돌아온 학습자",
+      nickname: null,
+      phone_masked: null,
+      role: "member",
+      status: "active",
+      subscription_status: null,
+      plan_id: null,
+      plan_name: null,
+      created_at: "2026-07-01T00:00:00Z",
+      deactivated_at: null,
+      has_password: true,
+      social_providers: [],
     };
     listUsers.mockResolvedValue({
       items: [
@@ -106,9 +115,7 @@ describe("UsersPage", () => {
     renderPage();
     // The name is the label; nickname and email sit under it on one line.
     expect(await screen.findByText("학습자")).toBeInTheDocument();
-    expect(
-      screen.getByText("hangyul-fan · learner@talkhangyul.co.kr"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("hangyul-fan · learner@talkhangyul.co.kr")).toBeInTheDocument();
     expect(screen.getByText("+821••••1234")).toBeInTheDocument();
     // Status badges render the Korean label, not the raw backend enum.
     expect(screen.getByText("무료 체험")).toBeInTheDocument();
@@ -169,17 +176,13 @@ describe("UsersPage", () => {
     renderPage();
     await screen.findByText(/사용자/);
     // The column header sorts on what it displays, not on the old email label.
-    expect(listUsers).toHaveBeenCalledWith(
-      expect.objectContaining({ sort: "created_at" }),
-    );
+    expect(listUsers).toHaveBeenCalledWith(expect.objectContaining({ sort: "created_at" }));
   });
 
   it("shows the empty state when no users match", async () => {
     listUsers.mockResolvedValue({ items: [], total: 0, page: 1, page_size: 25 });
     renderPage();
-    expect(
-      await screen.findByText("조건에 맞는 사용자가 없습니다."),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("조건에 맞는 사용자가 없습니다.")).toBeInTheDocument();
   });
 
   it("shows an error state with retry when the API fails", async () => {
@@ -232,9 +235,7 @@ describe("UsersPage", () => {
 
     expect(screen.getByText("계정 상태 안내")).toBeInTheDocument();
     // The two facts an admin cannot guess from the labels.
-    expect(
-      screen.getByText(/로그인되어 있던 모든 기기에서 즉시 로그아웃되고/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/로그인되어 있던 모든 기기에서 즉시 로그아웃되고/)).toBeInTheDocument();
     expect(screen.getByText(/관리자는 이 상태를 되돌릴 수 없습니다/)).toBeInTheDocument();
   });
 
@@ -247,14 +248,12 @@ describe("UsersPage", () => {
     // exist only once it is open. They are generated from the shared
     // vocabulary, so this fails if a label is changed in only one of the two
     // places it appears.
-    const trigger = Array.from(
-      document.querySelectorAll<HTMLButtonElement>(".hgadm-select-trigger"),
-    ).find((b) => b.textContent?.includes("상태: 전체"));
+    const trigger = Array.from(document.querySelectorAll<HTMLButtonElement>(".hgadm-select-trigger")).find((b) =>
+      b.textContent?.includes("상태: 전체"),
+    );
     await userEvent.setup().click(trigger!);
 
-    const options = Array.from(
-      document.querySelectorAll('[role="option"]'),
-    ).map((o) => o.textContent);
+    const options = Array.from(document.querySelectorAll('[role="option"]')).map((o) => o.textContent);
     expect(options).toEqual(["상태: 전체", "활성", "정지", "탈퇴"]);
   });
 });

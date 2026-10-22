@@ -13,12 +13,9 @@ import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 import { TimeseriesChart } from "./Dashboard";
 
-
 /** The tick labels, in DOM order — ascending, so bottom to top on screen. */
 function axisLabels(container: HTMLElement): string[] {
-  return Array.from(container.querySelectorAll("text[text-anchor='end']")).map(
-    (t) => t.textContent ?? "",
-  );
+  return Array.from(container.querySelectorAll("text[text-anchor='end']")).map((t) => t.textContent ?? "");
 }
 
 /** A 30-day series with the given values. */
@@ -56,12 +53,7 @@ describe("count charts", () => {
   });
 
   it("groups thousands on a large range", () => {
-    expect(axisLabels(renderChart([1200, 8400, 12_500]))).toEqual([
-      "0",
-      "5,000",
-      "10,000",
-      "15,000",
-    ]);
+    expect(axisLabels(renderChart([1200, 8400, 12_500]))).toEqual(["0", "5,000", "10,000", "15,000"]);
   });
 
   it("handles a single data point", () => {
@@ -91,21 +83,12 @@ describe("count charts", () => {
 describe("revenue charts", () => {
   it("labels ticks as money, not as bare numbers", () => {
     // 1299¢..5000¢ — the axis is in dollars because that is what it says.
-    expect(axisLabels(renderChart([1299, 2500, 5000], "USD"))).toEqual([
-      "$0",
-      "$25",
-      "$50",
-    ]);
+    expect(axisLabels(renderChart([1299, 2500, 5000], "USD"))).toEqual(["$0", "$25", "$50"]);
   });
 
   it("drops to cents rather than rounding a small month into duplicates", () => {
     // A $0.75 peak: whole-dollar ticks would have been `$0 $1 $1 $1`.
-    expect(axisLabels(renderChart([25, 50, 75], "USD"))).toEqual([
-      "$0.00",
-      "$0.25",
-      "$0.50",
-      "$0.75",
-    ]);
+    expect(axisLabels(renderChart([25, 50, 75], "USD"))).toEqual(["$0.00", "$0.25", "$0.50", "$0.75"]);
   });
 
   it("shows an empty revenue month as dollars, not as a collapsed axis", () => {
@@ -113,19 +96,13 @@ describe("revenue charts", () => {
   });
 
   it("groups a large revenue axis and keeps the symbol", () => {
-    expect(axisLabels(renderChart([1_234_500, 4_321_000], "USD"))).toEqual([
-      "$0",
-      "$25,000",
-      "$50,000",
-    ]);
+    expect(axisLabels(renderChart([1_234_500, 4_321_000], "USD"))).toEqual(["$0", "$25,000", "$50,000"]);
   });
 
   it("gives a wider gutter to a wider label, so nothing is clipped", () => {
     // The axis used to sit in a fixed 46px well; "$50,000" does not fit in it.
     const small = renderChart([0, 5], "USD").querySelector("text[text-anchor='end']")!;
-    const large = renderChart([1_234_500, 4_321_000], "USD").querySelector(
-      "text[text-anchor='end']",
-    )!;
+    const large = renderChart([1_234_500, 4_321_000], "USD").querySelector("text[text-anchor='end']")!;
     expect(Number(large.getAttribute("x"))).toBeGreaterThan(Number(small.getAttribute("x")));
   });
 
@@ -163,9 +140,7 @@ describe("the bars themselves", () => {
 describe("the date axis", () => {
   /** The x-axis labels, left to right. */
   function dayLabels(container: HTMLElement): string[] {
-    return Array.from(container.querySelectorAll("text[text-anchor='middle']")).map(
-      (t) => t.textContent ?? "",
-    );
+    return Array.from(container.querySelectorAll("text[text-anchor='middle']")).map((t) => t.textContent ?? "");
   }
 
   it("names the weekday alongside the date", () => {

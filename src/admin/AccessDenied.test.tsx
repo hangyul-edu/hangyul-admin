@@ -55,9 +55,7 @@ describe("admin auth denied state", () => {
   it("a 403 from /admin/me lands in 'denied', keeping the session for logout", async () => {
     httpGet.mockRejectedValue(new ApiError(403, "forbidden", "권한 없음"));
     renderWithProviders(<StatusProbe />);
-    await waitFor(() =>
-      expect(screen.getByTestId("status")).toHaveTextContent("denied"),
-    );
+    await waitFor(() => expect(screen.getByTestId("status")).toHaveTextContent("denied"));
     // Session was NOT cleared — the user still needs it to log out.
     expect(storage.clearAdminSession).not.toHaveBeenCalled();
   });
@@ -65,9 +63,7 @@ describe("admin auth denied state", () => {
   it("a 401 (invalid session) signs out instead", async () => {
     httpGet.mockRejectedValue(new ApiError(401, "unauthorized", "만료"));
     renderWithProviders(<StatusProbe />);
-    await waitFor(() =>
-      expect(screen.getByTestId("status")).toHaveTextContent("signed-out"),
-    );
+    await waitFor(() => expect(screen.getByTestId("status")).toHaveTextContent("signed-out"));
     expect(storage.clearAdminSession).toHaveBeenCalled();
   });
 });
@@ -75,10 +71,8 @@ describe("admin auth denied state", () => {
 describe("AccessDenied screen", () => {
   it("names the signed-in account and fully logs out on click", async () => {
     httpGet.mockImplementation((path: string) => {
-      if (path === "/admin/me")
-        return Promise.reject(new ApiError(403, "forbidden", "권한 없음"));
-      if (path === "/users/me")
-        return Promise.resolve({ email: "member@talkhangyul.co.kr", nickname: "멤버" });
+      if (path === "/admin/me") return Promise.reject(new ApiError(403, "forbidden", "권한 없음"));
+      if (path === "/users/me") return Promise.resolve({ email: "member@talkhangyul.co.kr", nickname: "멤버" });
       return Promise.reject(new Error(`unexpected GET ${path}`));
     });
     httpPost.mockResolvedValue(undefined); // POST /auth/logout
@@ -89,17 +83,11 @@ describe("AccessDenied screen", () => {
         <AccessDenied />
       </>,
     );
-    expect(
-      await screen.findByText(/member@talkhangyul\.co\.kr/),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/member@talkhangyul\.co\.kr/)).toBeInTheDocument();
     expect(screen.getByText("관리자 권한이 없습니다")).toBeInTheDocument();
 
-    await userEvent.click(
-      screen.getByRole("button", { name: "로그아웃하고 관리자 로그인으로 이동" }),
-    );
-    await waitFor(() =>
-      expect(screen.getByTestId("status")).toHaveTextContent("signed-out"),
-    );
+    await userEvent.click(screen.getByRole("button", { name: "로그아웃하고 관리자 로그인으로 이동" }));
+    await waitFor(() => expect(screen.getByTestId("status")).toHaveTextContent("signed-out"));
     // Server-side revocation + client storage wipe both happened.
     expect(httpPost).toHaveBeenCalledWith("/auth/logout", { refresh_token: "ref" });
     expect(storage.clearAdminSession).toHaveBeenCalled();

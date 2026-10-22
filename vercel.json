@@ -7,7 +7,5 @@
     { "source": "/admin", "destination": "/", "permanent": true },
     { "source": "/admin/:path*", "destination": "/:path*", "permanent": true }
   ],
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
-  ]
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
 }

@@ -31,8 +31,7 @@ export function formatInZone(value: string, timeZone: string): string {
     minute: "2-digit",
     hour12: false,
   }).formatToParts(date);
-  const get = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find((p) => p.type === type)?.value ?? "";
+  const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? "";
   // 24:00 is how ko-KR renders midnight under hour12:false; the league's weeks
   // open exactly then, and "24:00" on the start line reads as the wrong day.
   const hour = get("hour") === "24" ? "00" : get("hour");

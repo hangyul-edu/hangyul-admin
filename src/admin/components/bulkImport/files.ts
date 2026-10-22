@@ -24,7 +24,7 @@ export function parseItems(text: string): { items: Item[] | null; error: string 
   if (data && typeof data === "object" && !Array.isArray(data)) {
     data = (data as { items?: unknown }).items;
   }
-  if (!Array.isArray(data)) return { items: null, error: "목록([ ... ]) 또는 { \"items\": [ ... ] } 모양이어야 해요." };
+  if (!Array.isArray(data)) return { items: null, error: '목록([ ... ]) 또는 { "items": [ ... ] } 모양이어야 해요.' };
   if (data.length === 0) return { items: null, error: "항목이 하나도 없어요." };
   if (data.length > MAX_ITEMS)
     return {

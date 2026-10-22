@@ -80,8 +80,12 @@ beforeEach(() => {
       },
     ],
   });
-  vi.mocked(adminApi.listLectures).mockReset().mockResolvedValue({ items: [L1, L2], total: 2, page: 1, page_size: 25 });
-  vi.mocked(adminApi.reorderSeriesLectures).mockReset().mockResolvedValue({ items: [L2, L1] });
+  vi.mocked(adminApi.listLectures)
+    .mockReset()
+    .mockResolvedValue({ items: [L1, L2], total: 2, page: 1, page_size: 25 });
+  vi.mocked(adminApi.reorderSeriesLectures)
+    .mockReset()
+    .mockResolvedValue({ items: [L2, L1] });
 });
 
 describe("LecturesPage order", () => {

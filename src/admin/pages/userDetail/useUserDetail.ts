@@ -36,7 +36,10 @@ export function useUpdateUser(userId: string, onDone: () => void) {
  * hand out privileges. The action on this page is a shortcut to it, not a
  * bypass.
  */
-export function usePromoteToAdmin(userId: string, { onDone, onRefused }: { onDone: () => void; onRefused: () => void }) {
+export function usePromoteToAdmin(
+  userId: string,
+  { onDone, onRefused }: { onDone: () => void; onRefused: () => void },
+) {
   const qc = useQueryClient();
   const toast = useToast();
   const toastError = useToastError();

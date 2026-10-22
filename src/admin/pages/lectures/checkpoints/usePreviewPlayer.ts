@@ -121,7 +121,20 @@ export function usePreviewPlayer(duration: number, preview: UseQueryResult<{ url
     onStreamError: refreshStream,
   };
 
-  return { videoRef, now, playing, speed, videoError, seek, pause, togglePlay, previewTo, cycleSpeed, retry, videoEvents };
+  return {
+    videoRef,
+    now,
+    playing,
+    speed,
+    videoError,
+    seek,
+    pause,
+    togglePlay,
+    previewTo,
+    cycleSpeed,
+    retry,
+    videoEvents,
+  };
 }
 
 /**

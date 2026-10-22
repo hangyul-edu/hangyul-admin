@@ -75,11 +75,21 @@ export function DataHealthPage() {
       header: "상태",
       render: (c) => {
         const p = consumerProblems(c, now);
-        return p.length ? <Badge tone="danger">{p.join(", ")}</Badge> : <Badge tone="success" dot>정상</Badge>;
+        return p.length ? (
+          <Badge tone="danger">{p.join(", ")}</Badge>
+        ) : (
+          <Badge tone="success" dot>
+            정상
+          </Badge>
+        );
       },
     },
     { key: "lag", header: "밀린 이벤트", numeric: true, render: (c) => c.lag_events.toLocaleString() },
-    { key: "last", header: "마지막 성공", render: (c) => (c.last_success_at ? formatDateTime(c.last_success_at) : "없음") },
+    {
+      key: "last",
+      header: "마지막 성공",
+      render: (c) => (c.last_success_at ? formatDateTime(c.last_success_at) : "없음"),
+    },
     { key: "processed", header: "처리한 이벤트", numeric: true, render: (c) => c.events_processed.toLocaleString() },
     { key: "dups", header: "걸러 낸 중복", numeric: true, render: (c) => c.duplicates_suppressed.toLocaleString() },
     { key: "error", header: "마지막 오류", render: (c) => c.last_error ?? "—" },
@@ -107,7 +117,8 @@ export function DataHealthPage() {
       render: (r) =>
         r.discrepancies.length ? (
           <span>
-            <Badge tone="danger">불일치</Badge> <span className="hgadm-cell-mono">{JSON.stringify(r.discrepancies)}</span>
+            <Badge tone="danger">불일치</Badge>{" "}
+            <span className="hgadm-cell-mono">{JSON.stringify(r.discrepancies)}</span>
           </span>
         ) : (
           "—"
@@ -138,11 +149,18 @@ export function DataHealthPage() {
       )}
 
       <KpiRow>
-        <KpiCard icon={Radio} label="받은 학습 이벤트 (24시간)" value={i.events_24h.toLocaleString()} sub={`그중 앱에서 보낸 것 ${i.client_events_24h.toLocaleString()}`} />
+        <KpiCard
+          icon={Radio}
+          label="받은 학습 이벤트 (24시간)"
+          value={i.events_24h.toLocaleString()}
+          sub={`그중 앱에서 보낸 것 ${i.client_events_24h.toLocaleString()}`}
+        />
         <KpiCard
           icon={Clock3}
           label="마지막으로 받은 시각"
-          value={<span className="hgadm-text-lg">{i.last_received_at ? formatDateTime(i.last_received_at) : "없음"}</span>}
+          value={
+            <span className="hgadm-text-lg">{i.last_received_at ? formatDateTime(i.last_received_at) : "없음"}</span>
+          }
           sub={`기기 시계 오차로 보정 ${i.clock_skew_clamped_24h.toLocaleString()}건`}
         />
         <KpiCard
@@ -151,11 +169,21 @@ export function DataHealthPage() {
           value={d.failed_runs_24h.toLocaleString()}
           sub={`처리 대기 중인 삭제 요청 ${d.pending_erasures.toLocaleString()}건`}
         />
-        <KpiCard icon={FlaskConical} label="테스트용 합성 이벤트" value={i.synthetic_events_total.toLocaleString()} sub="지표 계산에서 빠져요" />
+        <KpiCard
+          icon={FlaskConical}
+          label="테스트용 합성 이벤트"
+          value={i.synthetic_events_total.toLocaleString()}
+          sub="지표 계산에서 빠져요"
+        />
       </KpiRow>
 
       <Panel title="집계 상태" description="이벤트를 지표로 바꾸는 집계 작업마다 밀린 양과 마지막 성공 시각이에요.">
-        <DataTable columns={consumerColumns} rows={d.consumers} rowKey={(c) => c.consumer} empty="아직 실행된 집계가 없어요." />
+        <DataTable
+          columns={consumerColumns}
+          rows={d.consumers}
+          rowKey={(c) => c.consumer}
+          empty="아직 실행된 집계가 없어요."
+        />
         <details className="hgins-more">
           <summary>최근 작업 기록 50건 (개발자용)</summary>
           <div className="hgins-more__body">

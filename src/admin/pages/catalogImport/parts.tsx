@@ -32,7 +32,17 @@ export function Progress({ job }: { job: CatalogJob }) {
   );
 }
 
-export function Fact({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: ReactNode; tone?: "good" | "bad" | "brand" }) {
+export function Fact({
+  label,
+  value,
+  hint,
+  tone,
+}: {
+  label: string;
+  value: ReactNode;
+  hint?: ReactNode;
+  tone?: "good" | "bad" | "brand";
+}) {
   return (
     <div className={`hgins-fact${tone ? ` hgins-fact--${tone}` : ""}`}>
       <div className="hgins-fact__label">{label}</div>

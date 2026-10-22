@@ -124,9 +124,7 @@ describe("notice editor", () => {
 
     await waitFor(() => expect(deleteNoticeTranslation).toHaveBeenCalledWith("ntc_1", "en"));
     const [, body] = updateNotice.mock.calls[0];
-    expect(body.translations).toEqual([
-      { locale: "ko", title: "점검 안내", body: "한 시간 동안 점검합니다." },
-    ]);
+    expect(body.translations).toEqual([{ locale: "ko", title: "점검 안내", body: "한 시간 동안 점검합니다." }]);
     expect(deleteNoticeTranslation).toHaveBeenCalledTimes(1);
   });
 
