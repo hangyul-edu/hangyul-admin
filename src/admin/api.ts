@@ -571,6 +571,8 @@ export interface AdminSubscriptionRow {
   user_id: string | null;
   user_email: string | null;
   plan_id: string | null;
+  /** The plan's display name; null without a plan or when the plan is gone. */
+  plan_name: string | null;
   status: string;
   provider: string | null;
   trial_expires_at: string | null;
@@ -578,6 +580,21 @@ export interface AdminSubscriptionRow {
   next_billing_at: string | null;
   cancel_at_period_end: boolean;
   created_at: string;
+}
+
+/** A plan the subscriptions list can be filtered by. */
+export interface AdminPlanOption {
+  plan_id: string;
+  name: string;
+}
+
+/**
+ * A page of subscriptions. `plan_options` names every plan — archived and
+ * older ones included, in the catalogue's order — whatever the filters, so
+ * the list is also the filter's source.
+ */
+export interface AdminSubscriptionsPage extends Page<AdminSubscriptionRow> {
+  plan_options: AdminPlanOption[];
 }
 
 export interface AdminInvoiceRow {
@@ -1338,7 +1355,7 @@ export const adminApi = {
     ),
 
   // Commerce
-  listSubscriptions: (params: Query) => http.get<Page<AdminSubscriptionRow>>("/admin/commerce/subscriptions", params),
+  listSubscriptions: (params: Query) => http.get<AdminSubscriptionsPage>("/admin/commerce/subscriptions", params),
   listInvoices: (params: Query) => http.get<Page<AdminInvoiceRow>>("/admin/commerce/invoices", params),
   listPayments: (params: Query) => http.get<Page<AdminPaymentRow>>("/admin/commerce/payments", params),
   refundPayment: (paymentId: string, body: AdminRefundRequest) =>

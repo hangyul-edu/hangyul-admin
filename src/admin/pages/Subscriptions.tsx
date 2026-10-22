@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { adminApi } from "../api";
 import type { AdminSubscriptionRow } from "../api";
@@ -61,14 +61,13 @@ export function SubscriptionsPage() {
         page,
         page_size: pageSize,
       }),
+    // The page also carries the plan filter's options (every plan, older ones
+    // included — they still renew), so the last page stays while the next
+    // one loads: the filter keeps its choices instead of emptying. The table
+    // itself shows the loading state meanwhile (isPlaceholderData below).
+    placeholderData: keepPreviousData,
   });
-  // The list carries plan ids only; the catalogue names them (and fills the
-  // plan filter, older plans included — they still renew).
-  const plans = useQuery({ queryKey: ["admin", "plans"], queryFn: adminApi.listPlans });
-  const planName = (id: string | null) => {
-    if (!id) return "—";
-    return plans.data?.plans.find((p) => p.plan_id === id)?.name ?? id;
-  };
+  const planOptions = query.data?.plan_options ?? [];
 
   const columns: Column<AdminSubscriptionRow>[] = [
     {
@@ -76,7 +75,8 @@ export function SubscriptionsPage() {
       header: "가입자",
       render: (s) => <div className="hgadm-cell-main">{s.user_email ?? "(탈퇴한 사용자)"}</div>,
     },
-    { key: "plan", header: "요금제", render: (s) => planName(s.plan_id) },
+    // Named by the server; a plan that is gone shows its id.
+    { key: "plan", header: "요금제", render: (s) => s.plan_name ?? s.plan_id ?? "—" },
     {
       key: "status",
       header: "상태",
@@ -153,15 +153,14 @@ export function SubscriptionsPage() {
             }}
           >
             <option value="">요금제: 전체</option>
-            {plans.data?.plans.map((p) => (
+            {planOptions.map((p) => (
               <option key={p.plan_id} value={p.plan_id}>
                 {p.name}
-                {p.slot === null ? " (이전 요금제)" : ""}
               </option>
             ))}
           </Select>
         </div>
-        {query.isPending ? (
+        {query.isPending || query.isPlaceholderData ? (
           <LoadingState />
         ) : query.isError ? (
           <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />
