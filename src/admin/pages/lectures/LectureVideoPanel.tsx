@@ -33,11 +33,14 @@ export function LectureVideoPanel({
   canWrite,
   checkpointCount,
   onChanged,
+  onUploadingChange,
 }: {
   lecture: AdminLecture;
   canWrite: boolean;
   checkpointCount: number;
   onChanged: () => void;
+  /** Told when an upload starts and ends, so the page can keep this panel mounted meanwhile. */
+  onUploadingChange?: (uploading: boolean) => void;
 }) {
   const toast = useToast();
   const toastError = useToastError();
@@ -51,6 +54,8 @@ export function LectureVideoPanel({
   // it streaming in the background with nothing on screen to show it.
   const abortRef = useRef<(() => void) | null>(null);
   useEffect(() => () => abortRef.current?.(), []);
+  const uploading = transfer !== null;
+  useEffect(() => onUploadingChange?.(uploading), [uploading, onUploadingChange]);
 
   const key = ["admin", "lecture-videos", lecture.lecture_id];
   const videos = useQuery({

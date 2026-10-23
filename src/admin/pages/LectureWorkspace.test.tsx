@@ -13,7 +13,28 @@ import { ApiError } from "../../lib/http";
 import { LectureWorkspacePage } from "./LectureWorkspace";
 
 vi.mock("../auth", () => ({ useAdminAuth: () => ({ can: () => true }) }));
-vi.mock("./lectures/LectureVideoPanel", () => ({ LectureVideoPanel: () => <div>video-panel</div> }));
+/** Unmounts of the stand-in video panel: a real one would stop its upload then. */
+const panel = vi.hoisted(() => ({ unmounts: 0 }));
+vi.mock("./lectures/LectureVideoPanel", async () => {
+  const { useEffect } = await import("react");
+  return {
+    LectureVideoPanel: ({ onUploadingChange }: { onUploadingChange?: (uploading: boolean) => void }) => {
+      useEffect(
+        () => () => {
+          panel.unmounts += 1;
+        },
+        [],
+      );
+      return (
+        <div>
+          video-panel
+          <button onClick={() => onUploadingChange?.(true)}>start-upload</button>
+          <button onClick={() => onUploadingChange?.(false)}>end-upload</button>
+        </div>
+      );
+    },
+  };
+});
 vi.mock("./lectures/CheckpointEditor", () => ({ CheckpointEditor: () => <div>checkpoint-editor</div> }));
 vi.mock("../api", async () => {
   const actual = await vi.importActual<typeof import("../api")>("../api");
@@ -74,6 +95,7 @@ function renderAt(url: string, lecture: AdminLectureDetail = LECTURE) {
 }
 
 beforeEach(() => {
+  panel.unmounts = 0;
   vi.mocked(adminApi.getLecture).mockReset();
   vi.mocked(adminApi.listLectures).mockReset();
   vi.mocked(adminApi.listCourses).mockResolvedValue({ items: [] } as never);
@@ -128,6 +150,28 @@ describe("LectureWorkspacePage", () => {
   });
 });
 
+describe("LectureWorkspacePage upload across tabs", () => {
+  it("keeps the video panel, and its upload, mounted while another tab is open", async () => {
+    renderAt("/lectures/lec_1?tab=video");
+    await userEvent.click(await screen.findByRole("button", { name: "start-upload" }));
+    await userEvent.click(screen.getByRole("tab", { name: /체크포인트/ }));
+    expect(screen.getByText("checkpoint-editor")).toBeInTheDocument();
+    expect(panel.unmounts).toBe(0);
+    // Hidden meanwhile, so only the open tab is shown.
+    expect(screen.getByText("video-panel").closest("section")).not.toBeVisible();
+
+    await userEvent.click(screen.getByRole("tab", { name: /영상/ }));
+    expect(screen.getByText("video-panel").closest("section")).toBeVisible();
+    expect(panel.unmounts).toBe(0);
+
+    // Once the upload ends, the panel goes with its tab as before.
+    await userEvent.click(screen.getByRole("tab", { name: /기본 정보/ }));
+    await userEvent.click(screen.getByRole("button", { name: "end-upload", hidden: true }));
+    expect(panel.unmounts).toBe(1);
+    expect(screen.queryByText("video-panel")).toBeNull();
+  });
+});
+
 describe("LectureWorkspacePage requests", () => {
   it("reads the lecture and its place in the series from the detail endpoint alone", async () => {
     renderAt("/lectures/lec_1?tab=info", { ...LECTURE, series_position: 3, series_lecture_count: 7 });
@@ -161,6 +205,17 @@ describe("LectureWorkspacePage requests", () => {
     expect(await screen.findByText(/2번째 \/ 2개/)).toBeInTheDocument();
     expect(adminApi.getLecture).toHaveBeenCalledTimes(2);
     expect(adminApi.listLectures).not.toHaveBeenCalled();
+  });
+
+  it("keeps the cached lecture on screen when a background refetch fails", async () => {
+    const { qc } = renderAt("/lectures/lec_1?tab=video");
+    expect(await screen.findByText("video-panel")).toBeInTheDocument();
+    vi.mocked(adminApi.getLecture).mockRejectedValue(new Error("network down"));
+    await qc.invalidateQueries({ queryKey: ["admin", "lecture"] });
+    await waitFor(() => expect(adminApi.getLecture).toHaveBeenCalledTimes(2));
+    expect(screen.getByText("video-panel")).toBeInTheDocument();
+    expect(screen.queryByText("network down")).toBeNull();
+    expect(panel.unmounts).toBe(0);
   });
 
   it("says the lecture is missing on a 404", async () => {

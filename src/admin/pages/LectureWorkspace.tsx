@@ -46,6 +46,10 @@ export function LectureWorkspacePage() {
   const { can } = useAdminAuth();
   const canWrite = can("content:write");
   const [editing, setEditing] = useState(false);
+  // A video upload running in the 영상 tab. The tab stays mounted (hidden)
+  // until it ends: unmounting the panel stops the upload, which is meant for
+  // leaving the page, not for a look at another tab.
+  const [uploading, setUploading] = useState(false);
   const [params, setParams] = useSearchParams();
   // The list's filters when the lecture was opened from it — kept for the
   // whole visit, since switching tabs replaces the URL (and its state).
@@ -90,10 +94,12 @@ export function LectureWorkspacePage() {
   }, [qc, lectureId]);
 
   if (lecture.isPending) return <LoadingState />;
-  if (lecture.isError)
-    return <ErrorState message={errorMessage(lecture.error)} onRetry={() => void lecture.refetch()} />;
-
+  // Only a lecture that never loaded is an error page. A failed background
+  // refetch keeps the cached one on screen, so it does not tear down the tabs
+  // (and an upload running in one of them).
   const l = lecture.data;
+  if (!l) return <ErrorState message={errorMessage(lecture.error)} onRetry={() => void lecture.refetch()} />;
+
   const videoReady = l.video_status === "ready";
   const steps: [Tab, string, string, StepState][] = [
     ["info", "기본 정보", l.title, "done"],
@@ -236,8 +242,14 @@ export function LectureWorkspacePage() {
         </section>
       )}
 
-      {tab === "video" && (
-        <section className="hgadm-card" role="tabpanel" id="lw-panel-video" aria-labelledby="lw-tab-video">
+      {(tab === "video" || uploading) && (
+        <section
+          className="hgadm-card"
+          role="tabpanel"
+          id="lw-panel-video"
+          aria-labelledby="lw-tab-video"
+          hidden={tab !== "video"}
+        >
           <div className="hgadm-card__head">
             <div className="hgadm-card__title">영상</div>
             {l.video_status && <Badge tone={statusTone(l.video_status)}>{statusLabel(l.video_status)}</Badge>}
@@ -248,6 +260,7 @@ export function LectureWorkspacePage() {
               canWrite={canWrite}
               checkpointCount={l.checkpoint_count}
               onChanged={refreshLecture}
+              onUploadingChange={setUploading}
             />
           </div>
           {videoReady && <NextStep onClick={() => setTab("checkpoints")}>다음: 체크포인트 설정</NextStep>}

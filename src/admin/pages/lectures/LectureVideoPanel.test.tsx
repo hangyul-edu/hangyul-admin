@@ -86,7 +86,9 @@ const READY: AdminLectureVideo = {
   deleted_at: null,
 };
 
-function renderPanel(props: Partial<{ checkpointCount: number }> = {}) {
+function renderPanel(
+  props: Partial<{ checkpointCount: number; onUploadingChange: (uploading: boolean) => void }> = {},
+) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}>
@@ -96,6 +98,7 @@ function renderPanel(props: Partial<{ checkpointCount: number }> = {}) {
           canWrite
           checkpointCount={props.checkpointCount ?? 0}
           onChanged={() => {}}
+          onUploadingChange={props.onUploadingChange}
         />
       </ToastProvider>
     </QueryClientProvider>,
@@ -162,6 +165,21 @@ describe("LectureVideoPanel upload", () => {
 
     unmount();
     expect(abort).toHaveBeenCalled();
+  });
+
+  it("tells the page while an upload runs, so it can keep the panel mounted", async () => {
+    let finish!: () => void;
+    tusUploadToUrl.mockReturnValue({ promise: new Promise<void>((r) => (finish = r)), abort: vi.fn() });
+    const onUploadingChange = vi.fn();
+    renderPanel({ onUploadingChange });
+    await screen.findByText(/영상 파일을 끌어다 놓거나/);
+    expect(onUploadingChange).toHaveBeenLastCalledWith(false);
+    fireEvent.change(input(), { target: { files: [file()] } });
+    await waitFor(() => expect(onUploadingChange).toHaveBeenLastCalledWith(true));
+    await waitFor(() => expect(tusUploadToUrl).toHaveBeenCalledTimes(1));
+    finish();
+    await waitFor(() => expect(onUploadingChange).toHaveBeenLastCalledWith(false));
+    expect(deleteLectureVideo).not.toHaveBeenCalled();
   });
 
   it("removes the session's video row when the transfer fails", async () => {
