@@ -116,6 +116,7 @@ export const apiErrorsAdminKo = {
     sentence_batch_invalid: "{items}번째 문장을 확인해 주세요.",
     blank_answer_missing: "빈칸마다 정답을 입력해 주세요.",
     blank_outside_sentence: "빈칸 위치가 한국어 문장 밖에 있어요.",
+    blank_invalid: "빈칸 번호나 허용 답안 형식이 올바르지 않아요.",
     question_not_found: "문제를 찾을 수 없어요.",
     question_archived: "보관된 문제예요.",
     question_owned_elsewhere: "다른 강의의 체크포인트에 쓰이는 문제예요.",
