@@ -210,11 +210,15 @@ export function quizProblem(d: QuizDraft): string | null {
   return null;
 }
 
-/** Choices renumbered 1..n, keeping which one is correct. */
+/**
+ * Choices renumbered 1..n, keeping which one is correct. When the correct
+ * choice itself was removed none is correct, so saving asks for one again
+ * rather than quietly making another choice the answer.
+ */
 function renumber(d: QuizDraft, choices: { key: string; text: string }[]): QuizDraft {
   const correctIndex = choices.findIndex((c) => c.key === d.correct_choice);
   const next = choices.map((c, i) => ({ key: String(i + 1), text: c.text }));
-  return { ...d, choices: next, correct_choice: next[Math.max(0, correctIndex)]?.key ?? "1" };
+  return { ...d, choices: next, correct_choice: correctIndex < 0 ? "" : next[correctIndex].key };
 }
 
 export function QuizFields({

@@ -232,6 +232,30 @@ describe("CheckpointEditor", () => {
     expect(adminApi.listSentences).not.toHaveBeenCalled();
   });
 
+  it("asks for the answer again when the correct choice is removed", async () => {
+    // Regression: removing the correct choice quietly made choice 1 the answer.
+    withItems([QUESTION]);
+    renderEditor(TOPIK);
+    await video();
+    await userEvent.click(screen.getByRole("button", { name: /TOPIK 문제 추가/ }));
+    await userEvent.type(screen.getByLabelText("문제"), "알맞은 인사말을 고르십시오.");
+    await userEvent.type(screen.getByLabelText("보기 1"), "안녕하세요");
+    await userEvent.type(screen.getByLabelText("보기 2"), "감사합니다");
+    await userEvent.type(screen.getByLabelText("보기 3"), "미안합니다");
+    await userEvent.type(screen.getByLabelText("보기 4"), "괜찮습니다");
+    await userEvent.click(screen.getByRole("radio", { name: "정답: 보기 3" }));
+
+    // Removing another choice keeps the same answer under its new number.
+    await userEvent.click(screen.getByRole("button", { name: "보기 1 삭제" }));
+    expect(screen.getByRole("radio", { name: "정답: 보기 2" })).toBeChecked();
+    expect(screen.getByLabelText("보기 2")).toHaveValue("미안합니다");
+
+    await userEvent.click(screen.getByRole("button", { name: "보기 2 삭제" }));
+    expect(screen.getByText("정답 보기를 고르세요.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "저장" })).toBeDisabled();
+    expect(screen.getByRole("radio", { name: "정답: 보기 1" })).not.toBeChecked();
+  });
+
   it("says what is missing before a question can be saved", async () => {
     withItems([QUESTION]);
     renderEditor(TOPIK);
