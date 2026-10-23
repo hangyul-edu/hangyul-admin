@@ -246,7 +246,7 @@ export function QuizzesPage() {
       <ConfirmDialog
         open={deleting !== null}
         title="문제 삭제"
-        message="문제를 영구 삭제할까요? 사용자 풀이 이력·북마크도 함께 삭제됩니다."
+        message="문제를 영구 삭제할까요? 사용자가 저장한 오답·북마크와 모의고사 문항 칸은 삭제되고, 풀이 기록·이력은 남지만 이 문제와의 연결이 끊어집니다."
         danger
         confirmLabel="삭제"
         loading={remove.isPending}
