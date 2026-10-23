@@ -154,6 +154,7 @@ export function UnassignedMembersPage() {
           <SearchBox
             value={q}
             placeholder="이름·닉네임·이메일 검색"
+            maxLength={254}
             onSearch={(next) => filters.patch({ q: next, page: null })}
           />
           {/* Two controls because they are two questions: why they have no

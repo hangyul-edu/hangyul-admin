@@ -193,3 +193,39 @@ describe("the 시각 column", () => {
     }
   });
 });
+
+describe("a row the payment provider's webhook wrote", () => {
+  // Billing records a refund or payment the provider settled with
+  // actor_type "webhook" — the row to find when reconciling a refund.
+  const webhook = entry({
+    actor_type: "webhook",
+    actor_id: null,
+    actor_name: null,
+    actor_email: null,
+    action: "payment.refund",
+    ip_address: null,
+  });
+
+  it("names the actor type instead of showing the raw value", async () => {
+    renderPage([webhook]);
+    expect(await screen.findByText("결제사 웹훅")).toBeInTheDocument();
+    expect(screen.queryByText("webhook")).not.toBeInTheDocument();
+  });
+
+  it("can be filtered to on its own", async () => {
+    renderPage([webhook]);
+    await screen.findByText("결제사 웹훅");
+    await userEvent.click(screen.getByRole("button", { name: /수행자: 전체/ }));
+    await userEvent.click(screen.getByRole("option", { name: "결제사 웹훅" }));
+    await waitFor(() =>
+      expect(listAuditLogs).toHaveBeenLastCalledWith(expect.objectContaining({ actor_type: "webhook" })),
+    );
+  });
+});
+
+describe("the 작업 search", () => {
+  it("stops at the API's 64-character cap, so a pasted route never 422s the list", async () => {
+    renderPage([entry()]);
+    expect(await screen.findByPlaceholderText("작업 검색 (예: PATCH /admin/users)")).toHaveAttribute("maxLength", "64");
+  });
+});

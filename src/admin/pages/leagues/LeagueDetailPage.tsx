@@ -87,7 +87,12 @@ export function LeagueDetailPage() {
 
       <div className="hgadm-card">
         <div className="hgadm-toolbar">
-          <SearchBox value={q} placeholder="이름·닉네임·이메일 검색" onSearch={(next) => filters.patch({ q: next })} />
+          <SearchBox
+            value={q}
+            placeholder="이름·닉네임·이메일 검색"
+            maxLength={254}
+            onSearch={(next) => filters.patch({ q: next })}
+          />
           {q && (
             <span className="hgadm-muted">
               {members.length.toLocaleString()}명 표시 / 전체 {memberTotal.toLocaleString()}명

@@ -188,6 +188,7 @@ export function UsersPage() {
           <SearchBox
             value={q}
             placeholder="이메일·닉네임·이름·ID·전화번호 검색"
+            maxLength={254}
             onSearch={(next) => filters.patch({ q: next, page: null })}
           />
           <Select value={role} onChange={(e) => filters.patch({ role: e.target.value, page: null })}>

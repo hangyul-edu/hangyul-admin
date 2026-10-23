@@ -38,6 +38,7 @@ export function MemberLookup() {
         <SearchBox
           value={term}
           placeholder="회원 이름·닉네임·이메일 검색"
+          maxLength={254}
           onSearch={(next) => filters.patch({ member: next })}
         />
       </div>

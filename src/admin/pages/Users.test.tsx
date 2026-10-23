@@ -256,4 +256,10 @@ describe("UsersPage", () => {
     const options = Array.from(document.querySelectorAll('[role="option"]')).map((o) => o.textContent);
     expect(options).toEqual(["상태: 전체", "활성", "정지", "탈퇴"]);
   });
+
+  it("caps the search at the API's 254 characters, so a long paste never 422s the list", () => {
+    listUsers.mockResolvedValue({ items: [], total: 0, page: 1, page_size: 25 });
+    renderPage();
+    expect(screen.getByPlaceholderText("이메일·닉네임·이름·ID·전화번호 검색")).toHaveAttribute("maxLength", "254");
+  });
 });

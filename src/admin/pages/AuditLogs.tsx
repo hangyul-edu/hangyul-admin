@@ -22,8 +22,14 @@ import { AUDIT_OBJECT_TYPES, cliOperator, describeAuditAction, objectTypeLabel }
 import { personName, personNameWithEmail } from "../lib/adminIdentity";
 
 /** Who performed a row, as the 수행자 filter names them. `cli` = run on the
- *  server's command line (no portal account acted). */
-const ACTOR_TYPE_LABEL: Record<string, string> = { admin: "관리자", system: "시스템", cli: "서버 CLI" };
+ *  server's command line (no portal account acted); `webhook` = billing
+ *  recording what the payment provider reported (e.g. a refund it settled). */
+const ACTOR_TYPE_LABEL: Record<string, string> = {
+  admin: "관리자",
+  system: "시스템",
+  cli: "서버 CLI",
+  webhook: "결제사 웹훅",
+};
 
 function actorTypeLabel(type: string): string {
   return ACTOR_TYPE_LABEL[type] ?? type;
@@ -125,6 +131,7 @@ export function AuditLogsPage() {
           <SearchBox
             value={action}
             placeholder="작업 검색 (예: PATCH /admin/users)"
+            maxLength={64}
             onSearch={(next) => filters.patch({ action: next, page: null })}
           />
           <Select value={actorType} onChange={(e) => filters.patch({ actor_type: e.target.value, page: null })}>
@@ -132,6 +139,7 @@ export function AuditLogsPage() {
             <option value="admin">관리자</option>
             <option value="system">시스템</option>
             <option value="cli">서버 CLI</option>
+            <option value="webhook">결제사 웹훅</option>
           </Select>
           <Select value={objectType} onChange={(e) => filters.patch({ object_type: e.target.value, page: null })}>
             <option value="">대상: 전체</option>
