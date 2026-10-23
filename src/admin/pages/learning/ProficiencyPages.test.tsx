@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -278,9 +278,52 @@ describe("실력 판정 detail", () => {
     await userEvent.type(screen.getByPlaceholderText("사유(10자 이상)"), "외부 시험 결과로 확인한 정정입니다");
     expect(submit).toBeEnabled();
     await userEvent.click(submit);
+    // Nothing is sent until the change is confirmed.
+    expect(api.correct).not.toHaveBeenCalled();
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "정정 기록" }));
     expect(api.correct).toHaveBeenCalledWith(
       "u1",
       expect.objectContaining({ track: "conversation", reason: "외부 시험 결과로 확인한 정정입니다" }),
+    );
+  });
+
+  it("starts the correction at the learner's levels, so changing one keeps the other", async () => {
+    // Regression: the form started at 없음 for both, and a correction sets
+    // both as sent, so changing only the provisional level erased the confirmed one.
+    api.learner.mockResolvedValue(
+      detail({
+        can_correct: true,
+        states: {
+          conversation: {
+            status: "confirmed",
+            confirmed_level: 5,
+            provisional_level: 6,
+            confirmed_at: "2026-09-01T00:00:00Z",
+            policy_version: "conv-promo-v1",
+          },
+        },
+      }),
+    );
+    api.correct.mockResolvedValue({ decision_id: "pdc_1" });
+    wrap(<ProficiencyDetailPage />, "/learning/proficiency/u1", "/learning/proficiency/:userId");
+    await userEvent.click(await screen.findByRole("tab", { name: "정정·재처리" }));
+    // The kit's Select is a button showing the chosen option, plus a listbox.
+    expect(screen.getByRole("button", { name: "확인 레벨" })).toHaveTextContent("레벨 5");
+    expect(screen.getByRole("button", { name: "임시 레벨" })).toHaveTextContent("임시 레벨 6");
+
+    await userEvent.click(screen.getByRole("button", { name: "임시 레벨" }));
+    await userEvent.click(await screen.findByRole("option", { name: "임시 레벨 4" }));
+    await userEvent.type(screen.getByPlaceholderText("사유(10자 이상)"), "임시 배치를 다시 맞추는 정정입니다");
+    await userEvent.click(screen.getByRole("button", { name: "정정 기록" }));
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveTextContent("확인 레벨 5 → 레벨 5");
+    expect(dialog).toHaveTextContent("임시 레벨 6 → 레벨 4");
+    await userEvent.click(within(dialog).getByRole("button", { name: "정정 기록" }));
+    await waitFor(() =>
+      expect(api.correct).toHaveBeenCalledWith(
+        "u1",
+        expect.objectContaining({ track: "conversation", confirmed_level: 5, provisional_level: 4 }),
+      ),
     );
   });
 });

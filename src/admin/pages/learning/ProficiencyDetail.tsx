@@ -18,6 +18,7 @@ import { useToast, useToastError } from "../../../hooks/toast";
 import {
   Badge,
   Button,
+  ConfirmDialog,
   DataTable,
   Dl,
   ErrorState,
@@ -176,7 +177,9 @@ export function ProficiencyDetailPage() {
         />
       )}
       {tab === "history" && <HistoryPanel d={d} track={track} />}
-      {tab === "correct" && d.can_correct && <CorrectionPanel key={track} userId={userId} track={track} />}
+      {tab === "correct" && d.can_correct && (
+        <CorrectionPanel key={track} userId={userId} track={track} current={d.states[track]} />
+      )}
     </div>
   );
 }
@@ -845,13 +848,26 @@ function HistoryPanel({ d, track }: { d: ProficiencyDetail; track: ProficiencyTr
 
 /* --------------------------------------------------------- correction */
 
-function CorrectionPanel({ userId, track }: { userId: string; track: ProficiencyTrack }) {
+function CorrectionPanel({
+  userId,
+  track,
+  current,
+}: {
+  userId: string;
+  track: ProficiencyTrack;
+  /** The learner's stored levels on this track (none yet: no state row). */
+  current: ProficiencyDetail["states"][string] | undefined;
+}) {
   const qc = useQueryClient();
   const toast = useToast();
   const toastError = useToastError();
-  const [confirmed, setConfirmed] = useState("");
-  const [provisional, setProvisional] = useState("");
+  // A correction sets both levels as sent (null clears one), so the form
+  // starts at the learner's current levels: changing one keeps the other.
+  const initial = (n: number | null | undefined) => (n == null ? "" : String(n));
+  const [confirmed, setConfirmed] = useState(() => initial(current?.confirmed_level));
+  const [provisional, setProvisional] = useState(() => initial(current?.provisional_level));
   const [reason, setReason] = useState("");
+  const [asking, setAsking] = useState(false);
   const max = track === "topik" ? 6 : 10;
   const done = () => {
     setReason("");
@@ -867,6 +883,7 @@ function CorrectionPanel({ userId, track }: { userId: string; track: Proficiency
       }),
     onSuccess: () => {
       toast.success("정정을 기록했습니다.");
+      setAsking(false);
       done();
     },
     onError: toastError,
@@ -880,6 +897,9 @@ function CorrectionPanel({ userId, track }: { userId: string; track: Proficiency
     onError: toastError,
   });
   const ok = reason.trim().length >= 10;
+  const level = (v: string) => (v ? levelText(track, Number(v)) : "없음");
+  const change = (label: string, before: number | null | undefined, after: string) =>
+    `${label} ${level(initial(before))} → ${level(after)}`;
   return (
     <div className="hgadm-card">
       <p className="hgadm-cell-sub">
@@ -911,13 +931,31 @@ function CorrectionPanel({ userId, track }: { userId: string; track: Proficiency
         placeholder="사유(10자 이상)"
       />
       <div className="hgadm-toolbar">
-        <Button variant="primary" disabled={!ok || correct.isPending} onClick={() => correct.mutate()}>
+        <Button variant="primary" disabled={!ok || correct.isPending} onClick={() => setAsking(true)}>
           정정 기록
         </Button>
         <Button disabled={!ok || reprocess.isPending} onClick={() => reprocess.mutate()}>
           저장된 증거로 다시 판정
         </Button>
       </div>
+      <ConfirmDialog
+        open={asking}
+        title="레벨 정정"
+        message={
+          <>
+            {change("확인", current?.confirmed_level, confirmed)}
+            <br />
+            {change("임시", current?.provisional_level, provisional)}
+            <br />
+            이대로 정정할까요? 사유와 함께 감사 기록에 남습니다.
+          </>
+        }
+        danger
+        confirmLabel="정정 기록"
+        loading={correct.isPending}
+        onConfirm={() => correct.mutate()}
+        onCancel={() => setAsking(false)}
+      />
     </div>
   );
 }
