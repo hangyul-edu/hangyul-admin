@@ -19,13 +19,15 @@ function heatStyle(ratio: Ratio): CSSProperties | undefined {
   return { background: `rgba(37, 99, 235, ${alpha.toFixed(2)})` };
 }
 
-function RetentionCell({ ratio, notYet }: { ratio: Ratio; notYet: number }) {
+function RetentionCell({ ratio, notYet }: { ratio: Ratio; notYet: number | null }) {
   return (
     <div>
       <span className="hgadm-heat" style={heatStyle(ratio)}>
         <RatioView ratio={ratio} />
       </span>
-      {notYet > 0 && <div className="hgadm-cell-sub">아직 날짜가 안 된 회원 {notYet.toLocaleString()}명</div>}
+      {notYet != null && notYet > 0 && (
+        <div className="hgadm-cell-sub">아직 날짜가 안 된 회원 {notYet.toLocaleString()}명</div>
+      )}
     </div>
   );
 }

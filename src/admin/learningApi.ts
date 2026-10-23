@@ -109,9 +109,9 @@ export interface CohortRow {
   d1: Ratio;
   d7: Ratio;
   d30: Ratio;
-  d1_not_yet_eligible: number;
-  d7_not_yet_eligible: number;
-  d30_not_yet_eligible: number;
+  d1_not_yet_eligible: number | null;
+  d7_not_yet_eligible: number | null;
+  d30_not_yet_eligible: number | null;
 }
 
 export interface Cohorts {
