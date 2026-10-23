@@ -289,7 +289,11 @@ export function MiscTab({ user }: { user: User }) {
         <DataTable
           columns={DEVICE_COLUMNS}
           rows={user.devices}
-          rowKey={(d) => `${d.platform}:${d.app_version ?? ""}:${d.last_seen_at ?? ""}`}
+          // The API returns devices without an id, and two phones of the same
+          // platform and build (or never seen) would share any key built from
+          // their fields. The list is the server's order and never reordered
+          // here, so the position is a stable key.
+          rowKey={(d) => String(user.devices.indexOf(d))}
           empty="등록된 기기가 없습니다."
         />
       </Card>

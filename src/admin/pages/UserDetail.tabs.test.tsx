@@ -14,6 +14,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../hooks/toast";
 import { UserDetailPage } from "./UserDetail";
+import { MiscTab } from "./userDetail/tabs";
 import { adminApi } from "../api";
 
 vi.mock("../api", async () => {
@@ -286,5 +287,21 @@ describe("온보딩", () => {
     await userEvent.click(screen.getByRole("button", { name: "온보딩" }));
 
     expect(screen.getByText("온보딩을 완료하지 않았습니다.")).toBeInTheDocument();
+  });
+});
+
+describe("등록 기기", () => {
+  it("lists two devices with the same platform and build as two rows, without a key clash", async () => {
+    // The API sends no device id; two phones registered from the same build
+    // and never seen since are identical row for row.
+    const phone = { platform: "ios", app_version: "1.4.0", locale: "ko", is_active: true, last_seen_at: null };
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      render(<MiscTab user={member({ devices: [phone, { ...phone }] })} />);
+      expect(screen.getAllByText("1.4.0")).toHaveLength(2);
+      expect(error.mock.calls.flat().join(" ")).not.toMatch(/same key/);
+    } finally {
+      error.mockRestore();
+    }
   });
 });
