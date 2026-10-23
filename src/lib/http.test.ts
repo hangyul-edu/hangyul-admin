@@ -138,3 +138,16 @@ describe("apiFetch token refresh", () => {
     expect(s.onExpired).not.toHaveBeenCalled();
   });
 });
+
+describe("apiFetch target", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("never sends the bearer token to a host other than the API", async () => {
+    session("a1", "r1");
+    const fetchMock = vi.fn(async () => res(200, { ok: true }));
+    vi.stubGlobal("fetch", fetchMock);
+    await http.get("https://elsewhere.example/file");
+    const [url] = fetchMock.mock.calls[0] as unknown as [string];
+    expect(new URL(url).host).toBe(window.location.host);
+  });
+});

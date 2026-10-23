@@ -132,8 +132,11 @@ interface RequestOptions {
   responseType?: "json" | "text";
 }
 
+// Always under the API: every request carries the admin's bearer token, so
+// a path is never taken as an absolute URL that could point somewhere else
+// (a server-supplied media link, say) and hand the token to that host.
 function buildUrl(path: string, query?: RequestOptions["query"]): string {
-  const url = new URL(path.startsWith("http") ? path : API_BASE_URL + path, window.location.origin);
+  const url = new URL(API_BASE_URL + path, window.location.origin);
   if (query) {
     for (const [k, v] of Object.entries(query)) {
       if (v !== undefined && v !== null && v !== "") url.searchParams.set(k, String(v));
