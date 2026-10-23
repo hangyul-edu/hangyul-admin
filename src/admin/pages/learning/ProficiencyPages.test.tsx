@@ -363,7 +363,7 @@ describe("판정 기준·검증", () => {
       model_vs_human: {},
       by_background_proxy: {},
       by_recording_condition: {},
-      leakage: { learners_in_both_splits: [], families_in_both_splits: [] },
+      leakage: { learners_in_both_splits: 0, families_in_both_splits: [] },
       post_promotion: { promoted_learners: 0, observations: 0, success_rate: null },
       status: "insufficient_validation_data",
       claim: B("자동 테스트와 이 보고서는 평가 타당성을 증명하지 않습니다."),

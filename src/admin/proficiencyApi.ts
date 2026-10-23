@@ -244,7 +244,7 @@ interface ValidationReport {
   model_vs_human: Record<string, Record<string, Agreement>>;
   by_background_proxy: Record<string, Agreement>;
   by_recording_condition: Record<string, Agreement>;
-  leakage: { learners_in_both_splits: string[]; families_in_both_splits: string[] };
+  leakage: { learners_in_both_splits: number; families_in_both_splits: string[] };
   post_promotion: { promoted_learners: number; observations: number; success_rate: number | null };
   status: string;
   claim: Bi;

@@ -248,7 +248,7 @@ export function ProficiencyPolicyPage() {
               ],
               [
                 "보정·검증 자료가 섞인 경우",
-                `회원 ${v.leakage.learners_in_both_splits.length}명 · 과제 유형 ${v.leakage.families_in_both_splits.length}개`,
+                `회원 ${v.leakage.learners_in_both_splits}명 · 과제 유형 ${v.leakage.families_in_both_splits.length}개`,
               ],
             ]}
           />
