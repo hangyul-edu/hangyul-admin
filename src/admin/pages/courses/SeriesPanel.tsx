@@ -17,6 +17,7 @@ import type { LanguageDraft } from "../../components/LanguageFields";
 import { MoveButtons, OrderNumber, useReorder } from "../../components/ordering";
 import { LessonOrder } from "./LessonOrder";
 import { ImageDropzone } from "../../components/ImageDropzone";
+import { useDirtyBaseline, useGuardedClose } from "../../hooks/useUnsavedChangesGuard";
 
 interface SeriesDraft {
   text: LanguageDraft;
@@ -202,59 +203,15 @@ export function SeriesPanel({ course, canWrite }: { course: AdminCourse; canWrit
         )}
       </div>
 
-      <Modal
-        open={draft !== null}
-        title={editing ? "시리즈 수정" : "시리즈 추가"}
-        size="lg"
-        onClose={() => setDraft(null)}
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setDraft(null)}>
-              취소
-            </Button>
-            <Button
-              variant="primary"
-              loading={save.isPending}
-              disabled={!draft?.text.en.title.trim()}
-              onClick={() => draft && save.mutate(draft)}
-            >
-              저장
-            </Button>
-          </>
-        }
-      >
-        {draft && (
-          <div>
-            <LanguageFields
-              noun="시리즈"
-              titleMaxLength={120}
-              value={draft.text}
-              onChange={(text) => setDraft({ ...draft, text })}
-            />
-            <SeriesThumbnail
-              value={draft.thumbnail_url}
-              onChange={(url) => setDraft({ ...draft, thumbnail_url: url })}
-            />
-            <Field label="레벨" hint="앱의 시리즈 카드 왼쪽 아래에 영어로 표시돼요. ‘없음’이면 표시하지 않아요.">
-              <Select
-                aria-label="레벨"
-                value={draft.level}
-                onChange={(e) => setDraft({ ...draft, level: e.target.value as SeriesLevel | "" })}
-              >
-                <option value="">없음</option>
-                {LEVELS.map(([value, chip, korean]) => (
-                  <option key={value} value={value}>
-                    {`${chip} (${korean})`}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            {!editing && (
-              <p className="hgadm-field__hint">새 시리즈는 이 코스의 맨 뒤에 놓여요. 순서는 카드의 ← / → 로 바꿔요.</p>
-            )}
-          </div>
-        )}
-      </Modal>
+      {draft && (
+        <SeriesEditor
+          draft={draft}
+          setDraft={setDraft}
+          editing={editing !== null}
+          saving={save.isPending}
+          onSave={(d) => save.mutate(d)}
+        />
+      )}
 
       <Modal
         open={ordering !== null}
@@ -292,6 +249,81 @@ export function SeriesPanel({ course, canWrite }: { course: AdminCourse; canWrit
         onCancel={() => setDeleting(null)}
       />
     </section>
+  );
+}
+
+/**
+ * Adding or editing a series. Mounted only while open, so its unsaved-changes
+ * guard (the page's one route blocker) is not held while the course editor is.
+ */
+function SeriesEditor({
+  draft,
+  setDraft,
+  editing,
+  saving,
+  onSave,
+}: {
+  draft: SeriesDraft;
+  setDraft: (draft: SeriesDraft | null) => void;
+  editing: boolean;
+  saving: boolean;
+  onSave: (draft: SeriesDraft) => void;
+}) {
+  const { dirty } = useDirtyBaseline(draft);
+  const guard = useGuardedClose(dirty, () => setDraft(null));
+  return (
+    <>
+      <Modal
+        open
+        title={editing ? "시리즈 수정" : "시리즈 추가"}
+        size="lg"
+        onClose={guard.requestClose}
+        footer={
+          <>
+            <Button variant="ghost" onClick={guard.requestClose}>
+              취소
+            </Button>
+            <Button
+              variant="primary"
+              loading={saving}
+              disabled={!draft.text.en.title.trim()}
+              onClick={() => onSave(draft)}
+            >
+              저장
+            </Button>
+          </>
+        }
+      >
+        <div>
+          <LanguageFields
+            noun="시리즈"
+            titleMaxLength={120}
+            value={draft.text}
+            onChange={(text) => setDraft({ ...draft, text })}
+          />
+          <SeriesThumbnail value={draft.thumbnail_url} onChange={(url) => setDraft({ ...draft, thumbnail_url: url })} />
+          <Field label="레벨" hint="앱의 시리즈 카드 왼쪽 아래에 영어로 표시돼요. ‘없음’이면 표시하지 않아요.">
+            <Select
+              aria-label="레벨"
+              value={draft.level}
+              onChange={(e) => setDraft({ ...draft, level: e.target.value as SeriesLevel | "" })}
+            >
+              <option value="">없음</option>
+              {LEVELS.map(([value, chip, korean]) => (
+                <option key={value} value={value}>
+                  {`${chip} (${korean})`}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          {!editing && (
+            <p className="hgadm-field__hint">새 시리즈는 이 코스의 맨 뒤에 놓여요. 순서는 카드의 ← / → 로 바꿔요.</p>
+          )}
+        </div>
+      </Modal>
+
+      {guard.dialog}
+    </>
   );
 }
 

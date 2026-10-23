@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MemoryRouter } from "react-router-dom";
+import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { ToastProvider } from "../../hooks/toast";
 import { adminApi, type AdminCourse, type AdminSeries } from "../api";
 import { CoursesPage } from "./Courses";
@@ -73,9 +73,10 @@ function renderPage(url = "/courses") {
   return render(
     <QueryClientProvider client={qc}>
       <ToastProvider>
-        <MemoryRouter initialEntries={[url]}>
-          <CoursesPage />
-        </MemoryRouter>
+        {/* A data router: the editors' unsaved-changes guards need one. */}
+        <RouterProvider
+          router={createMemoryRouter([{ path: "/courses", element: <CoursesPage /> }], { initialEntries: [url] })}
+        />
       </ToastProvider>
     </QueryClientProvider>,
   );
@@ -329,5 +330,57 @@ describe("CoursesPage order", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: "1-2 자기소개 위로 이동" }));
     await waitFor(() => expect(adminApi.reorderSeriesLectures).toHaveBeenCalledWith("ser_kit", ["l2", "l1"]));
     expect(adminApi.listLectures).toHaveBeenCalledWith({ series_id: "ser_kit", page_size: 100 });
+  });
+});
+
+describe("CoursesPage unsaved course draft", () => {
+  it("asks before an edited draft is dismissed, and keeps it on 계속 편집", async () => {
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "+ 코스 추가" }));
+    await userEvent.type(screen.getByLabelText(/코스 제목 · 영어/), "Speak Korean");
+    await userEvent.keyboard("{Escape}");
+    expect(await screen.findByText("저장하지 않은 변경이 있습니다")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "계속 편집" }));
+    expect(screen.getByLabelText(/코스 제목 · 영어/)).toHaveValue("Speak Korean");
+
+    await userEvent.click(screen.getByRole("button", { name: "취소" }));
+    await userEvent.click(await screen.findByRole("button", { name: "나가기" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "코스 추가" })).toBeNull());
+  });
+
+  it("closes an untouched draft at once", async () => {
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "+ 코스 추가" }));
+    expect(screen.getByRole("dialog", { name: "코스 추가" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "취소" }));
+    expect(screen.queryByRole("dialog", { name: "코스 추가" })).toBeNull();
+    expect(screen.queryByText("저장하지 않은 변경이 있습니다")).toBeNull();
+  });
+});
+
+describe("CoursesPage unsaved series draft", () => {
+  it("asks before an edited draft is dismissed, and keeps it on 계속 편집", async () => {
+    renderPage("/courses?course_id=crs_1");
+    const panel = await screen.findByRole("region", { name: /의 시리즈/ });
+    await userEvent.click(within(panel).getByRole("button", { name: "+ 시리즈 추가" }));
+    await userEvent.type(screen.getByLabelText(/시리즈 제목 · 영어/), "PATTERN KIT");
+    await userEvent.keyboard("{Escape}");
+    expect(await screen.findByText("저장하지 않은 변경이 있습니다")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "계속 편집" }));
+    expect(screen.getByLabelText(/시리즈 제목 · 영어/)).toHaveValue("PATTERN KIT");
+
+    await userEvent.click(screen.getByRole("button", { name: "취소" }));
+    await userEvent.click(await screen.findByRole("button", { name: "나가기" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "시리즈 추가" })).toBeNull());
+  });
+
+  it("closes an untouched draft at once", async () => {
+    renderPage("/courses?course_id=crs_1");
+    const panel = await screen.findByRole("region", { name: /의 시리즈/ });
+    await userEvent.click(within(panel).getByRole("button", { name: "+ 시리즈 추가" }));
+    expect(screen.getByRole("dialog", { name: "시리즈 추가" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "취소" }));
+    expect(screen.queryByRole("dialog", { name: "시리즈 추가" })).toBeNull();
+    expect(screen.queryByText("저장하지 않은 변경이 있습니다")).toBeNull();
   });
 });

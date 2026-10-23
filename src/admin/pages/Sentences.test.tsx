@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { RouterProvider, createMemoryRouter, useLocation } from "react-router-dom";
 import { ToastProvider } from "../../hooks/toast";
 import { SentencesPage } from "./Sentences";
 import { adminApi } from "../api";
@@ -47,19 +47,23 @@ function renderPage() {
   return render(
     <QueryClientProvider client={qc}>
       <ToastProvider>
-        <MemoryRouter initialEntries={["/sentences"]}>
-          <Routes>
-            <Route
-              path="/sentences"
-              element={
-                <>
-                  <SentencesPage />
-                  <Loc />
-                </>
-              }
-            />
-          </Routes>
-        </MemoryRouter>
+        {/* A data router: the editor's unsaved-changes guard needs one. */}
+        <RouterProvider
+          router={createMemoryRouter(
+            [
+              {
+                path: "/sentences",
+                element: (
+                  <>
+                    <SentencesPage />
+                    <Loc />
+                  </>
+                ),
+              },
+            ],
+            { initialEntries: ["/sentences"] },
+          )}
+        />
       </ToastProvider>
     </QueryClientProvider>,
   );
@@ -200,5 +204,34 @@ describe("SentencesPage editor", () => {
     await userEvent.click(await screen.findByRole("button", { name: "삭제" }));
     expect(await screen.findByText(/저장한 문장 기록은 삭제되고, 학습 이력·발음 시도는 남지만/)).toBeInTheDocument();
     expect(screen.queryByText(/학습 이력·저장 기록도 함께 삭제됩니다/)).not.toBeInTheDocument();
+  });
+});
+
+describe("SentencesPage unsaved sentence draft", () => {
+  it("asks before an edited draft is dismissed, and keeps it on 계속 편집", async () => {
+    listSentences.mockResolvedValue({ items: [], total: 0, page: 1, page_size: 25 } as never);
+    sentenceTopics.mockResolvedValue({ topics: [] } as never);
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "+ 문장 추가" }));
+    await userEvent.type(screen.getByLabelText(/한국어 문장/), "안녕하세요");
+    await userEvent.keyboard("{Escape}");
+    expect(await screen.findByText("저장하지 않은 변경이 있습니다")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "계속 편집" }));
+    expect(screen.getByLabelText(/한국어 문장/)).toHaveValue("안녕하세요");
+
+    await userEvent.click(screen.getByRole("button", { name: "취소" }));
+    await userEvent.click(await screen.findByRole("button", { name: "나가기" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "문장 추가" })).toBeNull());
+  });
+
+  it("closes an untouched draft at once", async () => {
+    listSentences.mockResolvedValue({ items: [], total: 0, page: 1, page_size: 25 } as never);
+    sentenceTopics.mockResolvedValue({ topics: [] } as never);
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "+ 문장 추가" }));
+    expect(screen.getByRole("dialog", { name: "문장 추가" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "취소" }));
+    expect(screen.queryByRole("dialog", { name: "문장 추가" })).toBeNull();
+    expect(screen.queryByText("저장하지 않은 변경이 있습니다")).toBeNull();
   });
 });

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { RouterProvider, createMemoryRouter, useLocation } from "react-router-dom";
 import { ToastProvider } from "../../hooks/toast";
 import { QuizzesPage, criteriaGraded, draftFromQuiz, draftToBody } from "./Quizzes";
 import { adminApi } from "../api";
@@ -40,19 +40,23 @@ function renderPage() {
   return render(
     <QueryClientProvider client={qc}>
       <ToastProvider>
-        <MemoryRouter initialEntries={["/quizzes"]}>
-          <Routes>
-            <Route
-              path="/quizzes"
-              element={
-                <>
-                  <QuizzesPage />
-                  <Loc />
-                </>
-              }
-            />
-          </Routes>
-        </MemoryRouter>
+        {/* A data router: the editor's unsaved-changes guard needs one. */}
+        <RouterProvider
+          router={createMemoryRouter(
+            [
+              {
+                path: "/quizzes",
+                element: (
+                  <>
+                    <QuizzesPage />
+                    <Loc />
+                  </>
+                ),
+              },
+            ],
+            { initialEntries: ["/quizzes"] },
+          )}
+        />
       </ToastProvider>
     </QueryClientProvider>,
   );
@@ -253,5 +257,32 @@ describe("quiz editor body (PUT replaces the question wholesale)", () => {
     expect(criteriaGraded(short)).toBe(false);
     const open = { ...short, blanks: [{ label: "ㄱ", answer: "" }] };
     expect(criteriaGraded(open)).toBe(true);
+  });
+});
+
+describe("QuizzesPage unsaved question draft", () => {
+  it("asks before an edited draft is dismissed, and keeps it on 계속 편집", async () => {
+    listQuizzes.mockResolvedValue({ items: [], total: 0, limit: 25, offset: 0 } as never);
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "+ 문제 추가" }));
+    await userEvent.type(screen.getByLabelText(/문제 지문/), "알맞은 것을 고르십시오.");
+    await userEvent.keyboard("{Escape}");
+    expect(await screen.findByText("저장하지 않은 변경이 있습니다")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "계속 편집" }));
+    expect(screen.getByLabelText(/문제 지문/)).toHaveValue("알맞은 것을 고르십시오.");
+
+    await userEvent.click(screen.getByRole("button", { name: "취소" }));
+    await userEvent.click(await screen.findByRole("button", { name: "나가기" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "문제 추가" })).toBeNull());
+  });
+
+  it("closes an untouched draft at once", async () => {
+    listQuizzes.mockResolvedValue({ items: [], total: 0, limit: 25, offset: 0 } as never);
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "+ 문제 추가" }));
+    expect(screen.getByRole("dialog", { name: "문제 추가" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "취소" }));
+    expect(screen.queryByRole("dialog", { name: "문제 추가" })).toBeNull();
+    expect(screen.queryByText("저장하지 않은 변경이 있습니다")).toBeNull();
   });
 });

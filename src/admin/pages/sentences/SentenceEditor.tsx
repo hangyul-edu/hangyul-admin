@@ -1,49 +1,59 @@
 import { CONVERSATION_LEVELS } from "../../../lib/levels";
 import { Button, Field, Input, Modal, Select, Textarea } from "../../components/kit";
+import { useDirtyBaseline, useGuardedClose } from "../../hooks/useUnsavedChangesGuard";
 import { useTopicNames } from "../../lib/topicNames";
 import type { SentenceDraft } from "./draft";
 
-/** Creating or editing a sentence. */
-export function SentenceEditor({
-  draft,
-  setDraft,
-  editing,
-  saving,
-  onSave,
-}: {
+interface SentenceEditorProps {
   draft: SentenceDraft | null;
   setDraft: (draft: SentenceDraft | null) => void;
   editing: boolean;
   saving: boolean;
   onSave: (draft: SentenceDraft) => void;
-}) {
+}
+
+/** Creating or editing a sentence. */
+export function SentenceEditor(props: SentenceEditorProps) {
+  // Mounted only while open: the unsaved-changes guard compares against the
+  // sentence as the editor opened on it.
+  return props.draft ? <OpenSentenceEditor {...props} draft={props.draft} /> : null;
+}
+
+function OpenSentenceEditor({
+  draft,
+  setDraft,
+  editing,
+  saving,
+  onSave,
+}: SentenceEditorProps & { draft: SentenceDraft }) {
   const { topicName, isNamed } = useTopicNames();
-  const close = () => setDraft(null);
-  const patch = (changes: Partial<SentenceDraft>) => draft && setDraft({ ...draft, ...changes });
-  const topic = draft?.topic.trim() ?? "";
+  const { dirty } = useDirtyBaseline(draft);
+  const guard = useGuardedClose(dirty, () => setDraft(null));
+  const patch = (changes: Partial<SentenceDraft>) => setDraft({ ...draft, ...changes });
+  const topic = draft.topic.trim();
   return (
-    <Modal
-      open={draft !== null}
-      title={editing ? "문장 수정" : "문장 추가"}
-      size="lg"
-      onClose={close}
-      footer={
-        <>
-          <Button variant="ghost" onClick={close}>
-            취소
-          </Button>
-          <Button
-            variant="primary"
-            loading={saving}
-            disabled={!draft?.korean.trim() || !draft?.translation.trim()}
-            onClick={() => draft && onSave(draft)}
-          >
-            저장
-          </Button>
-        </>
-      }
-    >
-      {draft && (
+    <>
+      <Modal
+        open
+        title={editing ? "문장 수정" : "문장 추가"}
+        size="lg"
+        onClose={guard.requestClose}
+        footer={
+          <>
+            <Button variant="ghost" onClick={guard.requestClose}>
+              취소
+            </Button>
+            <Button
+              variant="primary"
+              loading={saving}
+              disabled={!draft.korean.trim() || !draft.translation.trim()}
+              onClick={() => onSave(draft)}
+            >
+              저장
+            </Button>
+          </>
+        }
+      >
         <div>
           <Field
             label="한국어 문장"
@@ -103,7 +113,8 @@ export function SentenceEditor({
             />
           </Field>
         </div>
-      )}
-    </Modal>
+      </Modal>
+      {guard.dialog}
+    </>
   );
 }

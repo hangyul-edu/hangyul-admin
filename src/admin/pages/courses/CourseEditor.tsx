@@ -1,47 +1,51 @@
 import { Button, Field, Modal, Select } from "../../components/kit";
+import { useDirtyBaseline, useGuardedClose } from "../../hooks/useUnsavedChangesGuard";
 import { ImageDropzone } from "../../components/ImageDropzone";
 import { LanguageFields } from "../../components/LanguageFields";
 import { TRACKS } from "../../lib/tracks";
 import type { CourseDraft } from "./useCourses";
 
-/** Creating or editing a course: its track (fixed once created), text and cover. */
-export function CourseEditor({
-  draft,
-  setDraft,
-  editing,
-  saving,
-  onSave,
-}: {
+interface CourseEditorProps {
   draft: CourseDraft | null;
   setDraft: (draft: CourseDraft | null) => void;
   editing: boolean;
   saving: boolean;
   onSave: (draft: CourseDraft) => void;
-}) {
-  const close = () => setDraft(null);
+}
+
+/** Creating or editing a course: its track (fixed once created), text and cover. */
+export function CourseEditor(props: CourseEditorProps) {
+  // Mounted only while open, so its unsaved-changes guard (the page's one
+  // route blocker) is not held while the series editor below is open.
+  return props.draft ? <OpenCourseEditor {...props} draft={props.draft} /> : null;
+}
+
+function OpenCourseEditor({ draft, setDraft, editing, saving, onSave }: CourseEditorProps & { draft: CourseDraft }) {
+  const { dirty } = useDirtyBaseline(draft);
+  const guard = useGuardedClose(dirty, () => setDraft(null));
   return (
-    <Modal
-      open={draft !== null}
-      title={editing ? "코스 수정" : "코스 추가"}
-      size="lg"
-      onClose={close}
-      footer={
-        <>
-          <Button variant="ghost" onClick={close}>
-            취소
-          </Button>
-          <Button
-            variant="primary"
-            loading={saving}
-            disabled={!draft?.text.en.title.trim()}
-            onClick={() => draft && onSave(draft)}
-          >
-            저장
-          </Button>
-        </>
-      }
-    >
-      {draft && (
+    <>
+      <Modal
+        open
+        title={editing ? "코스 수정" : "코스 추가"}
+        size="lg"
+        onClose={guard.requestClose}
+        footer={
+          <>
+            <Button variant="ghost" onClick={guard.requestClose}>
+              취소
+            </Button>
+            <Button
+              variant="primary"
+              loading={saving}
+              disabled={!draft.text.en.title.trim()}
+              onClick={() => onSave(draft)}
+            >
+              저장
+            </Button>
+          </>
+        }
+      >
         <div>
           <div className="hgadm-form-grid">
             <Field
@@ -88,7 +92,8 @@ export function CourseEditor({
             </div>
           </Field>
         </div>
-      )}
-    </Modal>
+      </Modal>
+      {guard.dialog}
+    </>
   );
 }

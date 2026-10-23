@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from "react";
 import { X } from "lucide-react";
 import { TOPIK_GRADES } from "../../../lib/levels";
 import { Button, Field, Input, Modal, Select, Textarea } from "../../components/kit";
+import { useDirtyBaseline, useGuardedClose } from "../../hooks/useUnsavedChangesGuard";
 import { TopikTypeSelect } from "../../components/TopikTypeSelect";
 import { TOPIK_SECTIONS, typeForSection } from "../../lib/topik";
 import { criteriaGraded, FORMATS, type QuizDraft } from "./draft";
@@ -9,16 +10,7 @@ import { ListeningAudioField } from "./ListeningAudioField";
 
 type SetDraft = Dispatch<SetStateAction<QuizDraft | null>>;
 
-/** Creating or replacing a question. The fields shown follow the format and material. */
-export function QuizEditor({
-  draft,
-  setDraft,
-  editingId,
-  canWrite,
-  saving,
-  onSave,
-  onAudioUploaded,
-}: {
+interface QuizEditorProps {
   draft: QuizDraft | null;
   setDraft: SetDraft;
   editingId: string | null;
@@ -26,31 +18,44 @@ export function QuizEditor({
   saving: boolean;
   onSave: (draft: QuizDraft) => void;
   onAudioUploaded: () => void;
-}) {
-  const close = () => setDraft(null);
+}
+
+/** Creating or replacing a question. The fields shown follow the format and material. */
+export function QuizEditor(props: QuizEditorProps) {
+  // Mounted only while open: the unsaved-changes guard compares against the
+  // question as the editor opened on it.
+  return props.draft ? <OpenQuizEditor {...props} draft={props.draft} /> : null;
+}
+
+function OpenQuizEditor({
+  draft,
+  setDraft,
+  editingId,
+  canWrite,
+  saving,
+  onSave,
+  onAudioUploaded,
+}: QuizEditorProps & { draft: QuizDraft }) {
+  const { dirty } = useDirtyBaseline(draft);
+  const guard = useGuardedClose(dirty, () => setDraft(null));
   return (
-    <Modal
-      open={draft !== null}
-      title={editingId ? "문제 수정" : "문제 추가"}
-      size="xl"
-      onClose={close}
-      footer={
-        <>
-          <Button variant="ghost" onClick={close}>
-            취소
-          </Button>
-          <Button
-            variant="primary"
-            loading={saving}
-            disabled={!draft?.prompt.trim()}
-            onClick={() => draft && onSave(draft)}
-          >
-            저장
-          </Button>
-        </>
-      }
-    >
-      {draft && (
+    <>
+      <Modal
+        open
+        title={editingId ? "문제 수정" : "문제 추가"}
+        size="xl"
+        onClose={guard.requestClose}
+        footer={
+          <>
+            <Button variant="ghost" onClick={guard.requestClose}>
+              취소
+            </Button>
+            <Button variant="primary" loading={saving} disabled={!draft.prompt.trim()} onClick={() => onSave(draft)}>
+              저장
+            </Button>
+          </>
+        }
+      >
         <EditorFields
           draft={draft}
           setDraft={setDraft}
@@ -58,8 +63,9 @@ export function QuizEditor({
           canWrite={canWrite}
           onAudioUploaded={onAudioUploaded}
         />
-      )}
-    </Modal>
+      </Modal>
+      {guard.dialog}
+    </>
   );
 }
 
