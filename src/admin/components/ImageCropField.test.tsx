@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { ImageCropField } from "./ImageCropField";
 import type { ImageCrop } from "../../lib/imageCrop";
@@ -61,6 +61,40 @@ function Harness({
 }
 
 describe("ImageCropField", () => {
+  it("ignores a replaced image that finishes loading after the new one", async () => {
+    // Images that load only when told to, each with its own size.
+    const loads: {
+      img: { naturalWidth: number; naturalHeight: number; onload: (() => void) | null };
+      size: typeof naturalSize;
+    }[] = [];
+    (globalThis as { Image: unknown }).Image = class {
+      naturalWidth = 0;
+      naturalHeight = 0;
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      set src(url: string) {
+        loads.push({
+          img: this,
+          size: url.endsWith("old.png") ? { width: 1200, height: 800 } : { width: 1005, height: 536 },
+        });
+      }
+    };
+    const fire = (i: number) =>
+      act(() => {
+        const { img, size } = loads[i];
+        img.naturalWidth = size.width;
+        img.naturalHeight = size.height;
+        img.onload?.();
+      });
+    const field = (url: string) => <ImageCropField imageUrl={url} value={null} onChange={vi.fn()} />;
+
+    const { rerender } = render(field("https://cdn.example.com/old.png"));
+    rerender(field("https://cdn.example.com/new.png"));
+    fire(1);
+    fire(0);
+    expect(await screen.findByText(/올린 이미지 1005 × 536px/)).toBeInTheDocument();
+  });
+
   it("warns when the upload's ratio differs from 15:8 and shows its size", async () => {
     naturalSize = { width: 1200, height: 800 };
     render(<Harness onChange={vi.fn()} />);

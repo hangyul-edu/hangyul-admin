@@ -61,10 +61,18 @@ export function ImageCropField({
   useEffect(() => {
     setNatural(null);
     setFailed(false);
+    // A replaced image may still be loading: only the current one may report,
+    // or a late answer for the old one would size the crop against the wrong
+    // aspect ratio (or call a good image unreadable).
+    let live = true;
     const img = new Image();
-    img.onload = () => setNatural({ width: img.naturalWidth, height: img.naturalHeight });
-    img.onerror = () => setFailed(true);
+    img.onload = () => live && setNatural({ width: img.naturalWidth, height: img.naturalHeight });
+    img.onerror = () => live && setFailed(true);
     img.src = imageUrl;
+    return () => {
+      live = false;
+      img.onload = img.onerror = null;
+    };
   }, [imageUrl]);
 
   if (failed) return <p className="hgadm-cell-sub">이미지를 불러오지 못해 노출 영역을 고를 수 없어요.</p>;
