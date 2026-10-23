@@ -10,7 +10,7 @@
  *   5xx, time-box) must not wipe the stored session.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ApiError, NetworkError } from "../lib/http";
 
@@ -58,6 +58,7 @@ function renderProvider() {
   return setAuthHandlers.mock.calls[setAuthHandlers.mock.calls.length - 1][0] as {
     getAccessToken: () => string | null;
     getRefreshToken: () => string | null;
+    onExpired: () => void;
   };
 }
 
@@ -96,6 +97,31 @@ describe("multi-tab refresh", () => {
 
     storage.loadAdminSession.mockReturnValue(session("sid-other", 1));
     expect(handlers.getRefreshToken()).toBe(mine.refreshToken);
+  });
+});
+
+describe("signing out an expired session", () => {
+  it("leaves a different session another tab stored since", async () => {
+    storage.loadAdminSession.mockReturnValue(session("sid-1", 1));
+    const handlers = renderProvider();
+    await waitFor(() => expect(screen.getByTestId("status")).toHaveTextContent("signed-in"));
+
+    // Another tab logged out and signed in again: storage now holds sid-other.
+    storage.loadAdminSession.mockReturnValue(session("sid-other", 1));
+    act(() => handlers.onExpired());
+    await waitFor(() => expect(screen.getByTestId("status")).toHaveTextContent("signed-out"));
+    expect(storage.clearAdminSession).not.toHaveBeenCalled();
+  });
+
+  it("clears this tab's session, even after another tab rotated it", async () => {
+    storage.loadAdminSession.mockReturnValue(session("sid-1", 1));
+    const handlers = renderProvider();
+    await waitFor(() => expect(screen.getByTestId("status")).toHaveTextContent("signed-in"));
+
+    storage.loadAdminSession.mockReturnValue(session("sid-1", 2));
+    act(() => handlers.onExpired());
+    await waitFor(() => expect(screen.getByTestId("status")).toHaveTextContent("signed-out"));
+    expect(storage.clearAdminSession).toHaveBeenCalled();
   });
 });
 

@@ -77,8 +77,14 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   }
 
   function hardSignOut() {
+    const held = sessionRef.current;
     sessionRef.current = null;
-    clearAdminSession();
+    // The stored pair is shared by every tab. Clear it only while it is still
+    // this tab's server session: if another tab has since signed in (another
+    // admin, or the same one again), wiping it would sign that tab out on its
+    // next load and orphan its server session.
+    const stored = loadAdminSession();
+    if (stored && held && isSameSession(stored, held)) clearAdminSession();
     // Belt-and-braces: the admin app itself only uses its localStorage key,
     // but a full logout must leave no client-side auth trace behind.
     try {
@@ -184,6 +190,13 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     [status, me],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+/** Whether two pairs belong to one sign-in: the same `sid`, or the very same token. */
+function isSameSession(a: AdminStoredSession, b: AdminStoredSession): boolean {
+  if (a.refreshToken === b.refreshToken) return true;
+  const sid = sessionIdOf(a.refreshToken);
+  return sid !== null && sid === sessionIdOf(b.refreshToken);
 }
 
 /** A failure that says nothing about the session itself: no answer, a 5xx, or the time-box. */
