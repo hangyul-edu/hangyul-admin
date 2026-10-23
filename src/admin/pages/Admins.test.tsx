@@ -81,6 +81,7 @@ describe("AdminsPage", () => {
     const invalidate = renderPage();
     await userEvent.click(await screen.findByRole("button", { name: "+ 관리자 추가" }));
     await userEvent.type(screen.getByLabelText(/대상 이메일/), "new@talkhangyul.co.kr");
+    await userEvent.click(screen.getByRole("button", { name: "다음" }));
     await userEvent.click(screen.getByRole("button", { name: "권한 부여" }));
     await waitFor(() =>
       expect(grantAdmin).toHaveBeenCalledWith(
@@ -88,5 +89,61 @@ describe("AdminsPage", () => {
       ),
     );
     await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ["admin", "users"] }));
+  });
+});
+
+describe("granting admin access", () => {
+  /** The tier `Select` is the kit's custom listbox; its trigger shows the
+   *  current option in `__value` (beside invisible copies of every option). */
+  const tierValue = () => document.querySelector(".hgadm-select-trigger__value");
+
+  async function fillGrant(email: string, tierLabel?: RegExp) {
+    await userEvent.click(await screen.findByRole("button", { name: "+ 관리자 추가" }));
+    await userEvent.type(screen.getByLabelText(/대상 이메일/), email);
+    if (tierLabel) {
+      await userEvent.click(tierValue()!);
+      await userEvent.click(screen.getByRole("option", { name: tierLabel }));
+    }
+  }
+
+  it("asks for a confirmation naming the account and the tier before granting", async () => {
+    renderPage();
+    await fillGrant("boss@talkhangyul.co.kr", /^최고 관리자/);
+    await userEvent.click(screen.getByRole("button", { name: "다음" }));
+
+    expect(grantAdmin).not.toHaveBeenCalled();
+    expect(
+      await screen.findByText(/boss@talkhangyul\.co\.kr 계정이 '최고 관리자' 등급의 관리자가 됩니다/),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "권한 부여" }));
+    await waitFor(() =>
+      expect(grantAdmin).toHaveBeenCalledWith(
+        expect.objectContaining({ email: "boss@talkhangyul.co.kr", admin_role: "super_admin" }),
+      ),
+    );
+  });
+
+  it("starts the next grant back at 뷰어, not at the tier just granted", async () => {
+    renderPage();
+    await fillGrant("boss@talkhangyul.co.kr", /^최고 관리자/);
+    await userEvent.click(screen.getByRole("button", { name: "다음" }));
+    await userEvent.click(screen.getByRole("button", { name: "권한 부여" }));
+    await waitFor(() => expect(grantAdmin).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.queryByLabelText(/대상 이메일/)).not.toBeInTheDocument());
+
+    await userEvent.click(screen.getByRole("button", { name: "+ 관리자 추가" }));
+    expect(screen.getByLabelText(/대상 이메일/)).toHaveValue("");
+    expect(tierValue()).toHaveTextContent(/^뷰어 —/);
+  });
+
+  it("starts at 뷰어 again after a grant was abandoned with 취소", async () => {
+    renderPage();
+    await fillGrant("boss@talkhangyul.co.kr", /^최고 관리자/);
+    await userEvent.click(screen.getByRole("button", { name: "취소" }));
+
+    await userEvent.click(screen.getByRole("button", { name: "+ 관리자 추가" }));
+    expect(screen.getByLabelText(/대상 이메일/)).toHaveValue("");
+    expect(tierValue()).toHaveTextContent(/^뷰어 —/);
+    expect(grantAdmin).not.toHaveBeenCalled();
   });
 });

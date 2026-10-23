@@ -19,7 +19,6 @@ import {
   Select,
   Timestamp,
 } from "../components/kit";
-import {} from "../lib/format";
 import type { Column } from "../components/kit";
 import { ADMIN_TIERS as TIERS, ADMIN_TIER_LABEL as TIER_LABEL, DEFAULT_GRANT_TIER } from "../lib/adminTiers";
 import { personName, personNameWithEmail } from "../lib/adminIdentity";
@@ -33,6 +32,7 @@ export function AdminsPage() {
   const [email, setEmail] = useState("");
   const [tier, setTier] = useState<AdminTier>(DEFAULT_GRANT_TIER);
   const [note, setNote] = useState("");
+  const [confirmingGrant, setConfirmingGrant] = useState(false);
   const [editing, setEditing] = useState<AdminAccount | null>(null);
   const [editTier, setEditTier] = useState<AdminTier>(DEFAULT_GRANT_TIER);
   const [revoking, setRevoking] = useState<AdminAccount | null>(null);
@@ -67,13 +67,27 @@ export function AdminsPage() {
     mutationFn: () => adminApi.grantAdmin({ email, admin_role: tier, note: note || undefined }),
     onSuccess: () => {
       toast.success("관리자 권한을 부여했어요.");
+      setConfirmingGrant(false);
       setGrantOpen(false);
-      setEmail("");
-      setNote("");
       refresh();
     },
-    onError: toastError,
+    // Back to the form, so the reason (unknown email, already an admin) is
+    // read next to the fields it is about.
+    onError: (error) => {
+      setConfirmingGrant(false);
+      toastError(error);
+    },
   });
+
+  /* Every grant starts from a blank form at the read-only tier. Keeping the
+     last grant's tier meant that after making one 최고 관리자, the next "+ 관리자
+     추가" preselected full access — see DEFAULT_GRANT_TIER. */
+  function openGrant() {
+    setEmail("");
+    setTier(DEFAULT_GRANT_TIER);
+    setNote("");
+    setGrantOpen(true);
+  }
 
   const update = useMutation({
     mutationFn: (target: AdminAccount) => adminApi.updateAdmin(target.user_id, { admin_role: editTier }),
@@ -161,7 +175,7 @@ export function AdminsPage() {
           </div>
         </div>
         <div className="hgadm-page-head__actions">
-          <Button variant="primary" onClick={() => setGrantOpen(true)}>
+          <Button variant="primary" onClick={openGrant}>
             + 관리자 추가
           </Button>
         </div>
@@ -194,13 +208,8 @@ export function AdminsPage() {
             <Button variant="ghost" onClick={() => setGrantOpen(false)}>
               취소
             </Button>
-            <Button
-              variant="primary"
-              loading={grant.isPending}
-              disabled={!email.includes("@")}
-              onClick={() => grant.mutate()}
-            >
-              권한 부여
+            <Button variant="primary" disabled={!email.includes("@")} onClick={() => setConfirmingGrant(true)}>
+              다음
             </Button>
           </>
         }
@@ -252,6 +261,19 @@ export function AdminsPage() {
           </Select>
         </Field>
       </Modal>
+
+      {/* The same confirm as promoting from a member's detail page: a grant
+          hands out portal access, so the tier is read back before it lands. */}
+      <ConfirmDialog
+        open={confirmingGrant}
+        title="관리자 권한을 부여할까요?"
+        message={`${email} 계정이 '${TIER_LABEL[tier] ?? tier}' 등급의 관리자가 됩니다. 이 변경은 관리자 활동 기록에 남습니다.`}
+        danger
+        loading={grant.isPending}
+        confirmLabel="권한 부여"
+        onConfirm={() => grant.mutate()}
+        onCancel={() => setConfirmingGrant(false)}
+      />
 
       <ConfirmDialog
         open={revoking !== null}
