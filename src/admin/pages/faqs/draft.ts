@@ -61,10 +61,35 @@ export function emptyFaqDraft(): FaqDraft {
   return { category: "getting_started", published: true, text: emptyText() };
 }
 
-/** A language counts as authored only when BOTH fields pass the API's 2-char
- *  minimum — a half-filled language would be rejected by the server. */
+/** The API's minimum for a question and for an answer. */
+const MIN_LENGTH = 2;
+
+/**
+ * A language's state: `complete` (both fields pass the API's minimum),
+ * `cleared` (both empty — not authored, or deliberately removed) or `partial`
+ * (anything else).
+ *
+ * `partial` is an error, not "not authored". Saving used to drop it and then
+ * delete the live translation it stood for, so clearing an English question to
+ * retype it and saving a Korean fix took the English FAQ out of the app.
+ */
+export type LanguageState = "complete" | "cleared" | "partial";
+
+export function languageState(text: FaqText | undefined): LanguageState {
+  const question = text?.question.trim() ?? "";
+  const answer = text?.answer.trim() ?? "";
+  if (question.length >= MIN_LENGTH && answer.length >= MIN_LENGTH) return "complete";
+  return !question && !answer ? "cleared" : "partial";
+}
+
 function isComplete(text: FaqText | undefined): boolean {
-  return !!text && text.question.trim().length >= 2 && text.answer.trim().length >= 2;
+  return languageState(text) === "complete";
+}
+
+/** What a too-short field of a half-filled language says, or null. */
+export function fieldError(text: FaqText | undefined, value: string): string | null {
+  if (languageState(text) !== "partial" || value.trim().length >= MIN_LENGTH) return null;
+  return "2자 이상 입력해 주세요. 이 언어를 지우려면 질문과 답변을 모두 비워 주세요.";
 }
 
 /**
@@ -86,6 +111,16 @@ function draftLocales(draft: FaqDraft): string[] {
 
 export function completedLocales(draft: FaqDraft): string[] {
   return draftLocales(draft).filter((code) => isComplete(draft.text[code]));
+}
+
+/** Locales left half-filled; any one of them blocks the save. */
+export function partialLocales(draft: FaqDraft): string[] {
+  return draftLocales(draft).filter((code) => languageState(draft.text[code]) === "partial");
+}
+
+/** Whether the admin emptied both of this locale's fields — the only case a save may delete it. */
+export function isCleared(draft: FaqDraft, locale: string): boolean {
+  return languageState(draft.text[locale]) === "cleared";
 }
 
 export function draftFrom(faq: AdminFaq): FaqDraft {

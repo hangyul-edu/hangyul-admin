@@ -1,7 +1,14 @@
 import { useState } from "react";
-import { Button, Field, Input, Modal, Textarea } from "../../components/kit";
+import { Button, ConfirmDialog, Field, Input, Modal, Textarea } from "../../components/kit";
 import { useDirtyBaseline, useGuardedClose } from "../../hooks/useUnsavedChangesGuard";
-import { draftTranslations, type NoticeDraft } from "./draft";
+import {
+  NOTICE_LANGUAGE_LABEL,
+  clearedLocales,
+  draftTranslations,
+  fieldError,
+  languageStates,
+  type NoticeDraft,
+} from "./draft";
 
 /** What counts as an edit: the text as it would be saved (trimmed), pinning and publishing. */
 function editedFields(d: NoticeDraft) {
@@ -44,8 +51,18 @@ export function NoticeEditor({
   const guard = useGuardedClose(dirty, onClose);
   const close = guard.requestClose;
   const patch = (changes: Partial<NoticeDraft>) => setDraft((d) => ({ ...d, ...changes }));
-  // At least one language fully written; a half-filled one is not sent.
-  const valid = draftTranslations(draft).length > 0;
+  // At least one language fully written, and none half-filled: a half-filled
+  // language blocks the save (its short field says why) rather than being
+  // dropped — dropping it would delete the live translation it stands for.
+  const valid = draftTranslations(draft).length > 0 && !Object.values(languageStates(draft)).includes("partial");
+  // Languages this save deletes from the live notice: authored when the
+  // editor opened, both fields emptied now. Named in a confirm, since a
+  // deleted translation cannot be brought back.
+  const initialStates = languageStates(initial);
+  const removing = clearedLocales(draft).filter((locale) => initialStates[locale] === "complete");
+  const [confirmingRemoval, setConfirmingRemoval] = useState(false);
+  const save = () => (removing.length > 0 ? setConfirmingRemoval(true) : onSave(draft));
+  const error = (locale: string, value: string) => fieldError(draft, locale, value);
   return (
     <>
       <Modal
@@ -58,7 +75,7 @@ export function NoticeEditor({
             <Button variant="ghost" onClick={close}>
               취소
             </Button>
-            <Button variant="primary" loading={saving} disabled={!valid} onClick={() => onSave(draft)}>
+            <Button variant="primary" loading={saving} disabled={!valid} onClick={save}>
               저장
             </Button>
           </>
@@ -67,18 +84,18 @@ export function NoticeEditor({
         <div>
           <div className="hgadm-grid-2">
             <div>
-              <Field label="제목 (한국어)" required>
+              <Field label="제목 (한국어)" required error={error("ko", draft.ko_title)}>
                 <Input value={draft.ko_title} maxLength={200} onChange={(e) => patch({ ko_title: e.target.value })} />
               </Field>
-              <Field label="본문 (한국어)" required>
+              <Field label="본문 (한국어)" required error={error("ko", draft.ko_body)}>
                 <Textarea rows={7} value={draft.ko_body} onChange={(e) => patch({ ko_body: e.target.value })} />
               </Field>
             </div>
             <div>
-              <Field label="제목 (영어)">
+              <Field label="제목 (영어)" error={error("en", draft.en_title)}>
                 <Input value={draft.en_title} maxLength={200} onChange={(e) => patch({ en_title: e.target.value })} />
               </Field>
-              <Field label="본문 (영어)">
+              <Field label="본문 (영어)" error={error("en", draft.en_body)}>
                 <Textarea rows={7} value={draft.en_body} onChange={(e) => patch({ en_body: e.target.value })} />
               </Field>
             </div>
@@ -102,6 +119,18 @@ export function NoticeEditor({
           )}
         </div>
       </Modal>
+      <ConfirmDialog
+        open={confirmingRemoval}
+        title="번역을 삭제할까요?"
+        message={`${removing.map((l) => NOTICE_LANGUAGE_LABEL[l] ?? l).join(", ")} 제목과 본문을 모두 비웠어요. 저장하면 앱에서 이 공지의 해당 언어 번역이 삭제되고 되돌릴 수 없어요.`}
+        danger
+        confirmLabel="삭제하고 저장"
+        onConfirm={() => {
+          setConfirmingRemoval(false);
+          onSave(draft);
+        }}
+        onCancel={() => setConfirmingRemoval(false)}
+      />
       {guard.dialog}
     </>
   );

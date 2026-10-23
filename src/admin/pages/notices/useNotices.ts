@@ -3,7 +3,7 @@ import { adminApi } from "../../api";
 import type { AdminNotice } from "../../api";
 import { useToast, useToastError } from "../../../hooks/toast";
 import { useReorder } from "../../components/ordering";
-import { draftTranslations, type NoticeDraft } from "./draft";
+import { clearedLocales, draftTranslations, type NoticeDraft } from "./draft";
 
 const NOTICES_KEY = ["admin", "notices"];
 
@@ -40,13 +40,12 @@ export function useNoticeMutations({ onSaved, onDeleted }: { onSaved: () => void
 
       const saved = await adminApi.updateNotice(id, body);
       // PATCH only upserts, so a ko/en language the admin cleared has to be
-      // removed explicitly — otherwise the old text stays live. Never the last
-      // one: `translations` is non-empty to get here. Locales this editor has
-      // no fields for are left alone.
-      const kept = new Set(translations.map((t) => t.locale));
-      const removed = saved.translations
-        .map((t) => t.locale)
-        .filter((locale) => (locale === "ko" || locale === "en") && !kept.has(locale));
+      // removed explicitly — otherwise the old text stays live. Only one whose
+      // title and body were both emptied (the editor refuses a half-filled
+      // one), and never the last: `translations` is non-empty to get here.
+      // Locales this editor has no fields for are left alone.
+      const cleared = new Set(clearedLocales(draft));
+      const removed = saved.translations.map((t) => t.locale).filter((locale) => cleared.has(locale));
       let latest = saved;
       for (const locale of removed) latest = await adminApi.deleteNoticeTranslation(id, locale);
       return latest;

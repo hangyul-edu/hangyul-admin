@@ -230,6 +230,11 @@ describe("authoring both languages", () => {
     await userEvent.clear(screen.getByLabelText(/답변 \(English\)/));
     await userEvent.click(screen.getByRole("button", { name: "저장" }));
 
+    // A deleted translation cannot be brought back, so the language is named first.
+    expect(await screen.findByText(/^English 질문과 답변을 모두 비웠어요/)).toBeInTheDocument();
+    expect(updateFaq).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "삭제하고 저장" }));
+
     await waitFor(() => expect(updateFaq).toHaveBeenCalled());
     // Korean is upserted…
     expect(updateFaq.mock.calls[0][1].translations).toEqual([
@@ -237,5 +242,22 @@ describe("authoring both languages", () => {
     ]);
     // …and English is deleted, since PATCH alone would have left it in place.
     await waitFor(() => expect(deleteFaqTranslation).toHaveBeenCalledWith("faq_1", "en"));
+  });
+
+  it("never deletes a live language the admin left half-filled", async () => {
+    // Clearing the English question to retype it, then fixing the Korean and
+    // saving, used to drop English from the draft and delete it from the app.
+    renderPage();
+    await screen.findByText("가입은 어떻게 하나요?");
+    await userEvent.click(screen.getAllByRole("button", { name: "수정" })[0]);
+    await userEvent.clear(screen.getByLabelText(/질문 \(English\)/));
+    await userEvent.type(screen.getByLabelText(/답변 \(한국어\)/), "!");
+
+    const submit = screen.getByRole("button", { name: "저장" });
+    expect(submit).toBeDisabled();
+    expect(screen.getByText(/이 언어를 지우려면 질문과 답변을 모두 비워 주세요/)).toBeInTheDocument();
+    await userEvent.click(submit);
+    expect(updateFaq).not.toHaveBeenCalled();
+    expect(deleteFaqTranslation).not.toHaveBeenCalled();
   });
 });

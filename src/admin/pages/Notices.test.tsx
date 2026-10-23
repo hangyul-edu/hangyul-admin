@@ -122,26 +122,50 @@ describe("notice editor", () => {
     await userEvent.clear(screen.getByLabelText("본문 (영어)"));
     await userEvent.click(screen.getByRole("button", { name: "저장" }));
 
+    // A deleted translation cannot be brought back, so the language is named first.
+    expect(await screen.findByText(/^영어 제목과 본문을 모두 비웠어요/)).toBeInTheDocument();
+    expect(updateNotice).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "삭제하고 저장" }));
+
     await waitFor(() => expect(deleteNoticeTranslation).toHaveBeenCalledWith("ntc_1", "en"));
     const [, body] = updateNotice.mock.calls[0];
     expect(body.translations).toEqual([{ locale: "ko", title: "점검 안내", body: "한 시간 동안 점검합니다." }]);
     expect(deleteNoticeTranslation).toHaveBeenCalledTimes(1);
   });
 
-  it("does not send a half-filled language the server would reject", async () => {
+  it("refuses a half-filled language instead of quietly leaving it out", async () => {
     renderPage();
     await screen.findByText("점검 안내");
     await userEvent.click(screen.getByRole("button", { name: "+ 공지 작성" }));
     await userEvent.type(screen.getByLabelText(/제목 \(한국어\)/), "  새 공지  ");
     await userEvent.type(screen.getByLabelText(/본문 \(한국어\)/), "내용입니다");
-    // Title only: no body, so English is not authored.
+    // Title only: the server would reject it, and the admin meant to write it.
     await userEvent.type(screen.getByLabelText("제목 (영어)"), "New notice");
-    await userEvent.click(screen.getByRole("button", { name: "저장" }));
 
+    expect(screen.getByRole("button", { name: "저장" })).toBeDisabled();
+    expect(screen.getByLabelText(/^본문 \(영어\)/)).toBeInTheDocument();
+    expect(screen.getByText(/이 언어를 지우려면 제목과 본문을 모두 비워 주세요/)).toBeInTheDocument();
+
+    await userEvent.clear(screen.getByLabelText(/^제목 \(영어\)/));
+    await userEvent.click(screen.getByRole("button", { name: "저장" }));
     await waitFor(() => expect(createNotice).toHaveBeenCalledTimes(1));
     expect(createNotice.mock.calls[0][0].translations).toEqual([
       { locale: "ko", title: "새 공지", body: "내용입니다" },
     ]);
+  });
+
+  it("never deletes a live language the admin left half-filled", async () => {
+    // Clearing the English title to retype it, then fixing the Korean and
+    // saving, used to drop English from the draft and delete it from the app.
+    await openEditor();
+    await userEvent.clear(screen.getByLabelText("제목 (영어)"));
+    await userEvent.type(screen.getByLabelText(/제목 \(한국어\)/), "!");
+
+    expect(screen.getByRole("button", { name: "저장" })).toBeDisabled();
+    expect(screen.getByText(/이 언어를 지우려면 제목과 본문을 모두 비워 주세요/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "저장" }));
+    expect(updateNotice).not.toHaveBeenCalled();
+    expect(deleteNoticeTranslation).not.toHaveBeenCalled();
   });
 
   it("keeps both languages when both are still filled", async () => {

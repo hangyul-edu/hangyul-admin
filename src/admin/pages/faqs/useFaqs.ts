@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { adminApi } from "../../api";
 import type { AdminFaq } from "../../api";
 import { useToast, useToastError } from "../../../hooks/toast";
-import { draftTranslations, type FaqDraft } from "./draft";
+import { draftTranslations, isCleared, type FaqDraft } from "./draft";
 
 export const FAQS_KEY = ["admin", "faqs"];
 
@@ -27,11 +27,12 @@ export function useFaqMutations({ onSaved, onDeleted }: { onSaved: () => void; o
 
       const saved = await adminApi.updateFaq(editing.faq_id, body);
       // PATCH only upserts, so a language the admin cleared has to be removed
-      // explicitly. Never the last one — the editor requires one filled in.
-      const kept = new Set(translations.map((t) => t.locale));
+      // explicitly. Only one whose question and answer were both emptied (the
+      // editor refuses a half-filled one), and never the last — the editor
+      // requires one filled in.
       let latest = saved;
       for (const { locale } of editing.translations) {
-        if (!kept.has(locale)) latest = await adminApi.deleteFaqTranslation(editing.faq_id, locale);
+        if (isCleared(draft, locale)) latest = await adminApi.deleteFaqTranslation(editing.faq_id, locale);
       }
       return latest;
     },

@@ -1,7 +1,18 @@
 import { useState } from "react";
-import { Button, Field, Input, Modal, Select, Textarea } from "../../components/kit";
+import { Button, ConfirmDialog, Field, Input, Modal, Select, Textarea } from "../../components/kit";
 import { useDirtyBaseline, useGuardedClose } from "../../hooks/useUnsavedChangesGuard";
-import { AUTHORING_LANGUAGES, CATEGORIES, completedLocales, type FaqDraft, type FaqText } from "./draft";
+import {
+  AUTHORING_LANGUAGES,
+  CATEGORIES,
+  LANGUAGE_LABEL,
+  completedLocales,
+  fieldError,
+  isCleared,
+  languageState,
+  partialLocales,
+  type FaqDraft,
+  type FaqText,
+} from "./draft";
 
 /** What counts as an edit: each language's text as it would be saved (trimmed), the category, publishing. */
 function editedFields(d: FaqDraft) {
@@ -46,6 +57,14 @@ export function FaqEditor({
       const current = d.text[code] ?? { question: "", answer: "" };
       return { ...d, text: { ...d.text, [code]: { ...current, ...changes } } };
     });
+  // Languages this save deletes from the live FAQ: authored when the editor
+  // opened, both fields emptied now. Named in a confirm, since a deleted
+  // translation cannot be brought back.
+  const removing = Object.keys(initial.text).filter(
+    (code) => languageState(initial.text[code]) === "complete" && isCleared(draft, code),
+  );
+  const [confirmingRemoval, setConfirmingRemoval] = useState(false);
+  const save = () => (removing.length > 0 ? setConfirmingRemoval(true) : onSave(draft));
   return (
     <>
       <Modal
@@ -62,9 +81,11 @@ export function FaqEditor({
               variant="primary"
               loading={saving}
               // At least one language must be fully filled in — the API rejects a
-              // FAQ with no translations, and a half-filled language.
-              disabled={completedLocales(draft).length === 0}
-              onClick={() => onSave(draft)}
+              // FAQ with no translations — and none half-filled: that blocks the
+              // save (its short field says why) rather than being dropped, which
+              // would delete the live translation it stands for.
+              disabled={completedLocales(draft).length === 0 || partialLocales(draft).length > 0}
+              onClick={save}
             >
               저장
             </Button>
@@ -90,14 +111,21 @@ export function FaqEditor({
           {AUTHORING_LANGUAGES.map(({ code, nativeLabel }) => (
             <div key={code} className="hgadm-form-section">
               <div className="hgadm-form-section__title">{nativeLabel}</div>
-              <Field label={`질문 (${nativeLabel})`} hint="2~300자">
+              <Field
+                label={`질문 (${nativeLabel})`}
+                hint="2~300자"
+                error={fieldError(draft.text[code], draft.text[code]?.question ?? "")}
+              >
                 <Input
                   value={draft.text[code]?.question ?? ""}
                   maxLength={300}
                   onChange={(e) => setText(code, { question: e.target.value })}
                 />
               </Field>
-              <Field label={`답변 (${nativeLabel})`}>
+              <Field
+                label={`답변 (${nativeLabel})`}
+                error={fieldError(draft.text[code], draft.text[code]?.answer ?? "")}
+              >
                 <Textarea
                   rows={5}
                   value={draft.text[code]?.answer ?? ""}
@@ -107,7 +135,7 @@ export function FaqEditor({
             </div>
           ))}
           <p className="hgadm-muted hgadm-text-xs hgadm-mt-0">
-            한 언어만 입력해도 저장됩니다. 비워 둔 언어의 사용자에게는 입력된 언어가 대신 보여집니다.
+            한 언어만 입력해도 저장됩니다. 질문과 답변을 모두 비워 둔 언어의 사용자에게는 입력된 언어가 대신 보여집니다.
           </p>
           <label className="hgadm-checkbox">
             <input
@@ -119,6 +147,18 @@ export function FaqEditor({
           </label>
         </div>
       </Modal>
+      <ConfirmDialog
+        open={confirmingRemoval}
+        title="번역을 삭제할까요?"
+        message={`${removing.map((l) => LANGUAGE_LABEL[l] ?? l).join(", ")} 질문과 답변을 모두 비웠어요. 저장하면 앱에서 이 FAQ의 해당 언어 번역이 삭제되고 되돌릴 수 없어요.`}
+        danger
+        confirmLabel="삭제하고 저장"
+        onConfirm={() => {
+          setConfirmingRemoval(false);
+          onSave(draft);
+        }}
+        onCancel={() => setConfirmingRemoval(false)}
+      />
       {guard.dialog}
     </>
   );
