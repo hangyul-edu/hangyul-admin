@@ -20,12 +20,24 @@ export function loadAdminSession(): AdminStoredSession | null {
   }
 }
 
+// Both best-effort, like every other access here: storage can be missing or
+// refuse writes (blocked site data, a full quota). The auth provider holds the
+// session in memory as well, so signing in still works for this tab, and
+// signing out still reaches the login screen.
 export function saveAdminSession(session: AdminStoredSession): void {
-  localStorage.setItem(KEY, JSON.stringify(session));
+  try {
+    localStorage.setItem(KEY, JSON.stringify(session));
+  } catch {
+    /* storage unavailable: the session lives in this tab only */
+  }
 }
 
 export function clearAdminSession(): void {
-  localStorage.removeItem(KEY);
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    /* storage unavailable: nothing was stored */
+  }
 }
 
 // --- UI preferences ---------------------------------------------------------
