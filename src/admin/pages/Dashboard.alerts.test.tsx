@@ -232,3 +232,35 @@ describe("dashboard alerts", () => {
     expect(screen.queryByText("채점 멈춤 3건")).not.toBeInTheDocument();
   });
 });
+
+/* The server sends a tier's out-of-scope sections empty (`revenue: null`,
+   no payments, no admin actions) and refuses the revenue charts. The page
+   must still render, and leave those cards out rather than show them as
+   "nothing yet". */
+describe("dashboard sections behind other scopes", () => {
+  const SCOPED = { ...OVERVIEW, revenue: null, recent_payments: [], recent_admin_actions: [] } as MetricsOverview;
+
+  it("leaves revenue, payments and admin activity out for a content manager", async () => {
+    scopes = ["content:read", "content:write", "users:read", "ops:read"];
+    renderPage(SCOPED);
+
+    expect(await screen.findByText("전체 사용자")).toBeInTheDocument();
+    expect(screen.getByText("최근 가입")).toBeInTheDocument();
+    expect(screen.queryByText("통화별 매출")).not.toBeInTheDocument();
+    expect(screen.queryByText("결제 실패 (24시간)")).not.toBeInTheDocument();
+    expect(screen.queryByText("최근 결제")).not.toBeInTheDocument();
+    expect(screen.queryByText("최근 관리자 활동")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "매출 (KRW)" })).not.toBeInTheDocument();
+    expect(adminApi.metricsMonthlyRevenue).not.toHaveBeenCalled();
+  });
+
+  it("shows revenue and payments but not admin activity without audit:read", async () => {
+    scopes = ["users:read", "content:read", "commerce:read", "ops:read"];
+    renderPage({ ...OVERVIEW, recent_admin_actions: [] } as MetricsOverview);
+
+    expect(await screen.findByText("통화별 매출")).toBeInTheDocument();
+    expect(screen.getByText("최근 결제")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "매출 (KRW)" })).toBeInTheDocument();
+    expect(screen.queryByText("최근 관리자 활동")).not.toBeInTheDocument();
+  });
+});

@@ -79,6 +79,8 @@ export function AlertList({ alerts, can }: { alerts: MetricsOverview["alerts"]; 
 /**
  * The six headline numbers, each linking to the page behind it. Revenue is
  * not one of them: it is reported per currency, side by side, in its own card.
+ * Payment failures come with the revenue block, so without `commerce:read`
+ * (no `revenue`) that tile is left out.
  */
 export function HeadlineStats({ data, can }: { data: MetricsOverview; can: Can }) {
   return (
@@ -96,13 +98,15 @@ export function HeadlineStats({ data, can }: { data: MetricsOverview; can: Can }
         value={(data.subscriptions.active + data.subscriptions.trialing).toLocaleString()}
         sub={`체험 ${data.subscriptions.trialing} · 해지 예약 ${data.subscriptions.canceling}`}
       />
-      <Stat
-        to={can("commerce:read") ? "/payments?status=failed" : undefined}
-        label="결제 실패 (24시간)"
-        value={data.revenue.failed_payments_24h.toLocaleString()}
-        sub="최근 24시간 동안 실패한 결제"
-        subTone={data.revenue.failed_payments_24h > 0 ? "down" : undefined}
-      />
+      {data.revenue && (
+        <Stat
+          to={can("commerce:read") ? "/payments?status=failed" : undefined}
+          label="결제 실패 (24시간)"
+          value={data.revenue.failed_payments_24h.toLocaleString()}
+          sub="최근 24시간 동안 실패한 결제"
+          subTone={data.revenue.failed_payments_24h > 0 ? "down" : undefined}
+        />
+      )}
       <Stat
         to={can("analytics:read") ? "/learning" : undefined}
         label="오늘 학습 활동"
@@ -178,7 +182,7 @@ export function RevenueCard({
   onMonths,
   can,
 }: {
-  revenue: MetricsOverview["revenue"];
+  revenue: NonNullable<MetricsOverview["revenue"]>;
   query: UseQueryResult<MonthlyRevenueResponse>;
   months: number;
   onMonths: (months: number) => void;
@@ -190,8 +194,9 @@ export function RevenueCard({
         <div>
           <div className="hgadm-card__title">통화별 매출</div>
           <div className="hgadm-cell-sub hgadm-mt-4">
-            원화(KRW)와 미국 달러(USD) 결제는 환산하거나 합산하지 않고 통화별로 따로 집계합니다. 한국 시간(KST) 달력 월
-            기준이며, 마지막 달은 아직 진행 중입니다.
+            원화(KRW)와 미국 달러(USD) 결제는 환산하거나 합산하지 않고 통화별로 따로 집계합니다. 매출은 결제일 기준으로
+            환불액을 뺀 금액이고, 30일 환불은 최근 30일 동안 환불한 금액입니다. 한국 시간(KST) 달력 월 기준이며, 마지막
+            달은 아직 진행 중입니다.
           </div>
         </div>
         <TabSwitch options={MONTH_RANGES} value={months} onChange={onMonths} />
@@ -233,8 +238,8 @@ export function RevenueCard({
 
 const METRICS = [
   { value: "signups", label: "신규 가입" },
-  { value: "revenue_krw", label: "결제 금액 (KRW)" },
-  { value: "revenue_usd", label: "결제 금액 (USD)" },
+  { value: "revenue_krw", label: "매출 (KRW)" },
+  { value: "revenue_usd", label: "매출 (USD)" },
   { value: "active_learners", label: "학습 사용자" },
   { value: "attendance", label: "출석 체크인" },
 ] as const;
@@ -248,17 +253,21 @@ export function DailyTrendCard({
   query,
   metric,
   onMetric,
+  can,
 }: {
   query: UseQueryResult<TimeseriesResponse>;
   metric: string;
   onMetric: (metric: string) => void;
+  can: Can;
 }) {
   const currency = metricCurrency(metric);
+  // The payment series need `commerce:read`, as the payments page does.
+  const metrics = METRICS.filter((m) => !metricCurrency(m.value) || can("commerce:read"));
   return (
     <div className="hgadm-card hgadm-section">
       <div className="hgadm-card__head">
         <div className="hgadm-card__title">최근 30일 일별 현황</div>
-        <TabSwitch<string> options={METRICS} value={metric} onChange={onMetric} />
+        <TabSwitch<string> options={metrics} value={metric} onChange={onMetric} />
       </div>
       <div className="hgadm-card__body">
         {query.isPending ? (
@@ -270,7 +279,7 @@ export function DailyTrendCard({
             <TimeseriesChart points={query.data.points} money={currency} />
             {currency && (
               <div className="hgadm-cell-sub hgadm-mt-8">
-                {currency} 결제 금액입니다. 다른 통화 결제는 포함하지 않습니다.
+                {currency} 결제에서 환불액을 뺀 매출입니다. 다른 통화 결제는 포함하지 않습니다.
               </div>
             )}
           </>

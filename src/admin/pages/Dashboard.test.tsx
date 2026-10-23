@@ -298,14 +298,18 @@ describe("DashboardPage revenue", () => {
     renderPage();
     await screen.findByText("통화별 매출");
 
-    expect(screen.queryByRole("button", { name: "결제 금액" })).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "결제 금액 (KRW)" }));
+    expect(screen.queryByRole("button", { name: "매출" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "매출 (KRW)" }));
     await waitFor(() => expect(metricsTimeseries).toHaveBeenCalledWith("revenue_krw", 30));
-    expect(await screen.findByText("KRW 결제 금액입니다. 다른 통화 결제는 포함하지 않습니다.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("KRW 결제에서 환불액을 뺀 매출입니다. 다른 통화 결제는 포함하지 않습니다."),
+    ).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "결제 금액 (USD)" }));
+    await user.click(screen.getByRole("button", { name: "매출 (USD)" }));
     await waitFor(() => expect(metricsTimeseries).toHaveBeenCalledWith("revenue_usd", 30));
-    expect(await screen.findByText("USD 결제 금액입니다. 다른 통화 결제는 포함하지 않습니다.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("USD 결제에서 환불액을 뺀 매출입니다. 다른 통화 결제는 포함하지 않습니다."),
+    ).toBeInTheDocument();
   });
 
   it("requests 12 months of revenue by default", async () => {
@@ -406,12 +410,12 @@ describe("DashboardPage revenue", () => {
     // Both come from the same server-side query; the fixture mirrors that, and
     // the assertion documents the invariant the backend guarantees.
     for (const series of MONTHLY.series) {
-      const kpi = OVERVIEW.revenue.by_currency.find((e) => e.currency === series.currency)!;
+      const kpi = OVERVIEW.revenue!.by_currency.find((e) => e.currency === series.currency)!;
       const last = series.points[series.points.length - 1];
       expect(last.value_cents).toBe(kpi.this_month_cents);
-      expect(last.month).toBe(OVERVIEW.revenue.this_month);
+      expect(last.month).toBe(OVERVIEW.revenue!.this_month);
     }
-    expect(MONTHLY.current_month).toBe(OVERVIEW.revenue.this_month);
+    expect(MONTHLY.current_month).toBe(OVERVIEW.revenue!.this_month);
   });
 });
 

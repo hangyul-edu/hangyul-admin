@@ -201,7 +201,11 @@ function RecentCard({
   );
 }
 
-/** The three recent-activity cards, each linking to its full list when the admin can open it. */
+/**
+ * The recent-activity cards, each linking to its full list. Payments and admin
+ * actions are shown only to an admin who can open those lists — the server
+ * sends them empty otherwise, and an empty card would read as "none".
+ */
 export function RecentActivity({ data, can }: { data: MetricsOverview; can: (scope: string) => boolean }) {
   return (
     <div className="hgadm-recent-stack">
@@ -210,20 +214,20 @@ export function RecentActivity({ data, can }: { data: MetricsOverview; can: (sco
           <SignupRow key={u.user_id} user={u} />
         ))}
       </RecentCard>
-      <RecentCard title="최근 결제" more={can("commerce:read") ? "/payments" : undefined} empty="결제 내역이 없습니다.">
-        {data.recent_payments.map((p) => (
-          <PaymentRow key={p.payment_id} payment={p} />
-        ))}
-      </RecentCard>
-      <RecentCard
-        title="최근 관리자 활동"
-        more={can("audit:read") ? "/audit-logs" : undefined}
-        empty="기록이 없습니다."
-      >
-        {data.recent_admin_actions.map((a) => (
-          <AdminActivityRow key={a.id} entry={a} />
-        ))}
-      </RecentCard>
+      {can("commerce:read") && (
+        <RecentCard title="최근 결제" more="/payments" empty="결제 내역이 없습니다.">
+          {data.recent_payments.map((p) => (
+            <PaymentRow key={p.payment_id} payment={p} />
+          ))}
+        </RecentCard>
+      )}
+      {can("audit:read") && (
+        <RecentCard title="최근 관리자 활동" more="/audit-logs" empty="기록이 없습니다.">
+          {data.recent_admin_actions.map((a) => (
+            <AdminActivityRow key={a.id} entry={a} />
+          ))}
+        </RecentCard>
+      )}
     </div>
   );
 }

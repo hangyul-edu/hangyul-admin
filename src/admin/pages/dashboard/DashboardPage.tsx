@@ -9,9 +9,10 @@ import { AlertList, DailyTrendCard, HeadlineStats, RevenueCard } from "./section
 
 /**
  * The dashboard's reads, started together so the charts load alongside the
- * overview rather than after it. The overview refreshes each minute.
+ * overview rather than after it. The overview refreshes each minute. The
+ * monthly revenue needs `commerce:read`, so it is not asked for without it.
  */
-function useDashboardData() {
+function useDashboardData(commerce: boolean) {
   const overview = useQuery({
     queryKey: ["admin", "metrics", "overview"],
     queryFn: adminApi.metricsOverview,
@@ -26,13 +27,14 @@ function useDashboardData() {
   const monthly = useQuery({
     queryKey: ["admin", "metrics", "monthly-revenue", months],
     queryFn: () => adminApi.metricsMonthlyRevenue(months),
+    enabled: commerce,
   });
   return { overview, series, metric, setMetric, monthly, months, setMonths };
 }
 
 export function DashboardPage() {
   const { can } = useAdminAuth();
-  const { overview, series, metric, setMetric, monthly, months, setMonths } = useDashboardData();
+  const { overview, series, metric, setMetric, monthly, months, setMonths } = useDashboardData(can("commerce:read"));
 
   if (overview.isPending) return <LoadingState label="지표를 불러오는 중…" />;
   if (overview.isError)
@@ -52,8 +54,10 @@ export function DashboardPage() {
       </div>
       <AlertList alerts={data.alerts ?? []} can={can} />
       <HeadlineStats data={data} can={can} />
-      <RevenueCard revenue={data.revenue} query={monthly} months={months} onMonths={setMonths} can={can} />
-      <DailyTrendCard query={series} metric={metric} onMetric={setMetric} />
+      {data.revenue && can("commerce:read") && (
+        <RevenueCard revenue={data.revenue} query={monthly} months={months} onMonths={setMonths} can={can} />
+      )}
+      <DailyTrendCard query={series} metric={metric} onMetric={setMetric} can={can} />
       <RecentActivity data={data} can={can} />
     </div>
   );

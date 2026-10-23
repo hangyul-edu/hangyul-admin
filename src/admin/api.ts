@@ -64,14 +64,17 @@ export interface MetricsOverview {
     suspended: number;
     canceling: number;
   };
+  /** Null for an admin without `commerce:read`, as `recent_payments` is then
+   *  empty; `recent_admin_actions` is empty without `audit:read`. */
   revenue: {
     /** One entry per priced currency (KRW, then USD), always both. Amounts in
-     *  different currencies are never added together or converted. */
+     *  different currencies are never added together or converted. Net of
+     *  refunds. */
     by_currency: CurrencyRevenue[];
     /** `YYYY-MM` the month figures cover — stated by the server, not derived here. */
     this_month: string;
     failed_payments_24h: number;
-  };
+  } | null;
   learning: {
     sessions_today: number;
     active_learners_today: number;
@@ -128,8 +131,9 @@ export interface TimeseriesResponse {
 export interface CurrencyRevenue {
   currency: string;
   today_cents: number;
-  /** This CALENDAR month, 1st → now. Not a rolling 30-day window. */
+  /** This CALENDAR month, 1st → now, net of refunds. Not a rolling 30-day window. */
   this_month_cents: number;
+  /** Refunded in the last 30 days, by when the refund was made. */
   refunded_30d_cents: number;
 }
 
