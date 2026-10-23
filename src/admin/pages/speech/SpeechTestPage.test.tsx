@@ -432,6 +432,75 @@ describe("녹음 업로드 테스트", () => {
     expect(screen.getByRole("button", { name: "녹음 시작" })).toBeDisabled();
     expect(screen.getByText(/settings:write 권한이 필요합니다/)).toBeInTheDocument();
   });
+
+  /** A browser that can record: MediaRecorder exists, and getUserMedia is under the test's control. */
+  function withRecorder(construct: () => void = () => {}) {
+    class FakeRecorder {
+      static isTypeSupported = () => true;
+      state = "inactive";
+      mimeType = "audio/webm";
+      ondataavailable: unknown = null;
+      onerror: unknown = null;
+      onstop: unknown = null;
+      constructor() {
+        construct();
+      }
+      start() {
+        this.state = "recording";
+      }
+      stop() {
+        this.state = "inactive";
+      }
+    }
+    vi.stubGlobal("MediaRecorder", FakeRecorder);
+    const track = { stop: vi.fn() };
+    let grant!: () => void;
+    const getUserMedia = vi.fn(
+      () => new Promise<MediaStream>((resolve) => (grant = () => resolve({ getTracks: () => [track] } as never))),
+    );
+    Object.defineProperty(navigator, "mediaDevices", {
+      configurable: true,
+      value: { getUserMedia, addEventListener: vi.fn(), removeEventListener: vi.fn() },
+    });
+    return { getUserMedia, track, grant: () => grant() };
+  }
+
+  it("opens one microphone however often 녹음 시작 is clicked while it opens", async () => {
+    const mic = withRecorder();
+    try {
+      const user = userEvent.setup();
+      renderPage();
+      await screen.findAllByText("로컬 Whisper");
+      const start = screen.getByRole("button", { name: "녹음 시작" });
+      await user.click(start);
+      expect(start).toBeDisabled();
+      await user.click(start);
+      expect(mic.getUserMedia).toHaveBeenCalledTimes(1);
+
+      await act(async () => mic.grant());
+      expect(await screen.findByRole("button", { name: /녹음 중지/ })).toBeInTheDocument();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("releases the microphone when the recorder cannot start", async () => {
+    const mic = withRecorder(() => {
+      throw new Error("unsupported mimeType");
+    });
+    try {
+      const user = userEvent.setup();
+      renderPage();
+      await screen.findAllByText("로컬 Whisper");
+      await user.click(screen.getByRole("button", { name: "녹음 시작" }));
+      await act(async () => mic.grant());
+      expect(await screen.findByText(/녹음을 시작하지 못했습니다: unsupported mimeType/)).toBeInTheDocument();
+      expect(mic.track.stop).toHaveBeenCalled();
+      expect(screen.getByRole("button", { name: "녹음 시작" })).toBeEnabled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
 
 describe("채점 미리보기", () => {

@@ -44,6 +44,8 @@ function pickContainer(): { mime: string; ext: string } | null {
 
 type State =
   | { kind: "idle" }
+  /** Waiting for the microphone (the permission prompt, or opening the device). */
+  | { kind: "starting" }
   | { kind: "recording"; startedAt: number }
   | { kind: "uploading" }
   | { kind: "done"; result: TranscribeResult; blobBytes: number }
@@ -56,6 +58,9 @@ export function UploadTest({ canWrite }: { canWrite: boolean }) {
   const chunksRef = useRef<Blob[]>([]);
   const stopTimer = useRef<number | null>(null);
   const mounted = useRef(true);
+  // Set from the click until the recorder runs: a second click while the
+  // microphone is opening would open another stream and lose track of the first.
+  const starting = useRef(false);
 
   const supported =
     typeof MediaRecorder !== "undefined" &&
@@ -101,11 +106,22 @@ export function UploadTest({ canWrite }: { canWrite: boolean }) {
   };
 
   const startRecording = async () => {
+    if (starting.current || recorderRef.current) return;
+    starting.current = true;
+    try {
+      await openRecorder();
+    } finally {
+      starting.current = false;
+    }
+  };
+
+  const openRecorder = async () => {
     const container = pickContainer();
     if (!container) {
       setState({ kind: "error", message: "이 브라우저는 Opus/WebM, Ogg, MP4 중 어느 형식으로도 녹음할 수 없습니다." });
       return;
     }
+    setState({ kind: "starting" });
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -117,9 +133,16 @@ export function UploadTest({ canWrite }: { canWrite: boolean }) {
       stream.getTracks().forEach((t) => t.stop());
       return;
     }
+    let recorder: MediaRecorder;
+    try {
+      recorder = new MediaRecorder(stream, { mimeType: container.mime });
+    } catch (e) {
+      stream.getTracks().forEach((t) => t.stop());
+      setState({ kind: "error", message: `녹음을 시작하지 못했습니다: ${e instanceof Error ? e.message : String(e)}` });
+      return;
+    }
     streamRef.current = stream;
     chunksRef.current = [];
-    const recorder = new MediaRecorder(stream, { mimeType: container.mime });
     recorderRef.current = recorder;
     recorder.ondataavailable = (ev: BlobEvent) => {
       if (ev.data && ev.data.size > 0) chunksRef.current.push(ev.data);
@@ -185,8 +208,8 @@ export function UploadTest({ canWrite }: { canWrite: boolean }) {
               <Button
                 variant="primary"
                 onClick={() => void startRecording()}
-                disabled={disabledReason !== null || state.kind === "uploading"}
-                loading={state.kind === "uploading"}
+                disabled={disabledReason !== null || state.kind === "uploading" || state.kind === "starting"}
+                loading={state.kind === "uploading" || state.kind === "starting"}
               >
                 <Mic size={15} aria-hidden /> 녹음 시작
               </Button>
