@@ -82,7 +82,7 @@ const COLUMNS: Column<TranscriptRow>[] = [
 
 export function RealtimeTest({ canRun }: { canRun: boolean }) {
   const t = useRealtimeTest();
-  const busy = t.phase === "opening" || t.phase === "connecting";
+  const busy = t.phase === "opening" || t.phase === "connecting" || t.phase === "stopping";
   const active = t.connected || busy;
   const phaseTone = t.phase === "error" ? "danger" : t.phase === "idle" ? "neutral" : "success";
   const session = t.session;

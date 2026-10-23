@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SpeechTestPage } from "./SpeechTestPage";
+import { useRealtimeTest } from "./useRealtimeTest";
 import { speechApi } from "../../speechApi";
 import type { GradeResult, SpeechSession, SpeechStatus } from "../../speechApi";
 import { ApiError } from "../../../lib/http";
@@ -310,6 +311,69 @@ describe("실시간 마이크 테스트", () => {
     await waitFor(() => expect(lk.disconnect).toHaveBeenCalled());
     await waitFor(() => expect(api.endSession).toHaveBeenCalledWith("spch_abc"));
     expect(await screen.findByText("대기")).toBeInTheDocument();
+  });
+
+  it("keeps 중지 and 시작 disabled while the stop waits for the agent", async () => {
+    const user = userEvent.setup();
+    api.openSession.mockResolvedValue(session());
+    renderPage();
+    await screen.findAllByText("로컬 Whisper");
+    await user.click(screen.getByRole("button", { name: "시작" }));
+    await screen.findByText("듣는 중");
+
+    await user.click(screen.getByRole("button", { name: "중지" }));
+    await waitFor(() => expect(lk.setMicrophoneEnabled).toHaveBeenCalledWith(false));
+    expect(screen.getByText("중지하는 중")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "중지" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "시작" })).not.toBeInTheDocument();
+    // A late speaking signal from the agent does not bring 중지 back.
+    agentMessage({ type: "vad", state: "speaking" });
+    expect(screen.getByText("중지하는 중")).toBeInTheDocument();
+
+    agentMessage({ type: "stopped", in_flight: 0 });
+    expect(await screen.findByText("대기")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "시작" })).toBeEnabled();
+    expect(lk.disconnect).toHaveBeenCalledTimes(1);
+    expect(api.endSession).toHaveBeenCalledWith("spch_abc");
+  });
+
+  it("does not reset a newer session when an earlier stop settles late", async () => {
+    api.openSession.mockResolvedValueOnce(session()).mockResolvedValueOnce({ ...session(), session_id: "spch_def" });
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(() => useRealtimeTest(), {
+      wrapper: ({ children }) => <QueryClientProvider client={qc}>{children}</QueryClientProvider>,
+    });
+    // Let the mount-time device listing load the (mocked) livekit-client first.
+    await waitFor(() => expect(lk.getLocalDevices).toHaveBeenCalled());
+    await act(async () => {
+      await result.current.start();
+    });
+    expect(result.current.phase).toBe("listening");
+    const firstRoomHandler = lk.handlers.dataReceived;
+
+    let firstStop!: Promise<void>;
+    act(() => {
+      firstStop = result.current.stop();
+    });
+    expect(result.current.phase).toBe("stopping");
+    await act(async () => {
+      await result.current.start();
+    });
+    expect(result.current.phase).toBe("listening");
+
+    // The first room's agent confirms its stop only now.
+    await act(async () => {
+      firstRoomHandler(
+        new TextEncoder().encode(JSON.stringify({ type: "stopped" })),
+        undefined,
+        undefined,
+        "hangyul.speech",
+      );
+      await firstStop;
+    });
+    expect(api.endSession).toHaveBeenCalledWith("spch_abc");
+    expect(api.endSession).not.toHaveBeenCalledWith("spch_def");
+    expect(result.current.phase).toBe("listening");
   });
 
   it("logs an undelivered or failed transcript as an error", async () => {

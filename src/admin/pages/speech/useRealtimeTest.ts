@@ -9,7 +9,7 @@ import { speechApi } from "../../speechApi";
 import type { AgentMessage, GradeVerdict, SpeechSession, TranscriptStatus, TranscriptView } from "../../speechApi";
 import { ApiError, errorMessage } from "../../../lib/http";
 
-type Phase = "idle" | "opening" | "connecting" | "listening" | "speaking" | "transcribing" | "error";
+type Phase = "idle" | "opening" | "connecting" | "listening" | "speaking" | "transcribing" | "stopping" | "error";
 
 /**
  * After 중지, how long to wait for the agent to close the utterance in flight
@@ -24,6 +24,7 @@ export const PHASE_TEXT: Record<Phase, string> = {
   listening: "듣는 중",
   speaking: "말하는 중",
   transcribing: "인식 중",
+  stopping: "중지하는 중",
   error: "오류",
 };
 
@@ -108,6 +109,11 @@ export function useRealtimeTest() {
   const polledSeq = useRef(0);
   const seenKeys = useRef<Map<string, string>>(new Map());
   const mounted = useRef(true);
+  /**
+   * Bumped by every 시작, so a 중지 that is still waiting for the agent does
+   * not reset the phase of a session opened after it.
+   */
+  const attempt = useRef(0);
 
   expectedRef.current = expected;
 
@@ -212,6 +218,9 @@ export function useRealtimeTest() {
     }
   }, []);
 
+  /** The agent's speaking/transcribing signals, which must not undo a 중지 in progress. */
+  const setLivePhase = useCallback((next: Phase) => setPhase((p) => (p === "stopping" ? p : next)), []);
+
   const onMessage = useCallback(
     (payload: Uint8Array, topic: string | undefined, dataTopic: string) => {
       if (topic !== dataTopic) return;
@@ -233,18 +242,18 @@ export function useRealtimeTest() {
         case "vad":
           if (msg.state === "speaking") {
             setVad((v) => ({ ...v, speaking: true }));
-            setPhase("speaking");
+            setLivePhase("speaking");
           } else {
             silenceTimes.current.push(now);
             setVad((v) => ({ ...v, speaking: false }));
-            setPhase(pendingTranscriptions.current > 0 ? "transcribing" : "listening");
+            setLivePhase(pendingTranscriptions.current > 0 ? "transcribing" : "listening");
           }
           break;
         case "transcribing": {
           pendingTranscriptions.current += 1;
           const started = silenceTimes.current.shift();
           if (started !== undefined) utteranceStarted.current.set(msg.utterance_id, started);
-          setPhase("transcribing");
+          setLivePhase("transcribing");
           break;
         }
         case "transcript": {
@@ -288,11 +297,12 @@ export function useRealtimeTest() {
         }
       }
     },
-    [addRow, logError, settleStop],
+    [addRow, logError, settleStop, setLivePhase],
   );
 
   const start = useCallback(async () => {
     if (roomRef.current) return;
+    attempt.current += 1;
     setPhase("opening");
     setRealtimeUnavailable(false);
     setRows([]);
@@ -364,6 +374,11 @@ export function useRealtimeTest() {
     roomRef.current = null;
     sessionIdRef.current = null;
     dataTopicRef.current = null;
+    const mine = attempt.current;
+    // The wait below can take seconds; show it, and keep 중지 from being
+    // pressed again (a second press would find nothing to stop and bring
+    // back 시작 while this one is still leaving the room).
+    if (room || sessionId) setPhase("stopping");
     if (room) {
       // 중지 is final: tell the agent so it closes the utterance in flight
       // now (no 1.1 s pause), mute, and leave the room only once that
@@ -393,7 +408,7 @@ export function useRealtimeTest() {
         logError(`세션을 닫지 못했습니다: ${errorMessage(e)}`);
       }
     }
-    if (!mounted.current) return;
+    if (!mounted.current || attempt.current !== mine) return;
     setVad({ level: 0, speaking: false });
     setPhase("idle");
   }, [logError]);
@@ -418,7 +433,8 @@ export function useRealtimeTest() {
   const poll = useQuery({
     queryKey: ["admin", "speech", "session", sessionId, "transcripts"],
     queryFn: () => speechApi.sessionTranscripts(sessionId!, polledSeq.current),
-    enabled: connected && sessionId !== null,
+    // Kept up while 중지 waits for the agent's last transcript, in case its data message is lost.
+    enabled: (connected || phase === "stopping") && sessionId !== null,
     refetchInterval: 3_000,
     refetchIntervalInBackground: true,
   });
