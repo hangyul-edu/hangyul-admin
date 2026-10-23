@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { BulkCheckResult, BulkCheckRow } from "../../api";
 import { useToast, useToastError } from "../../../hooks/toast";
@@ -32,7 +32,18 @@ export function useBulkImport({
   const [skipDuplicates, setSkipDuplicates] = useState(true);
   const [filter, setFilter] = useState<Filter>("all");
 
+  // Which check the report must come from. Mutation callbacks run for every
+  // check, superseded ones too, so a slow check of an earlier file (or of one
+  // loaded before the dialog was closed) would otherwise land its verdicts
+  // over the current file's items, and the wrong rows would be imported.
+  const checkSeq = useRef(0);
+  const checking = useMutation({ mutationFn: check });
+
   const reset = () => {
+    checkSeq.current += 1;
+    // An abandoned check no longer counts as "checking": the next file can be
+    // picked at once.
+    checking.reset();
     setSource(null);
     setItems(null);
     setReport(null);
@@ -40,8 +51,6 @@ export function useBulkImport({
     setFilter("all");
     setSkipDuplicates(true);
   };
-
-  const checking = useMutation({ mutationFn: check, onSuccess: setReport, onError: toastError });
 
   const importing = useMutation({
     mutationFn: submit,
@@ -58,9 +67,18 @@ export function useBulkImport({
     const parsed = parseItems(text);
     setParseError(parsed.error);
     if (!parsed.items) return;
+    const seq = ++checkSeq.current;
     setSource(from);
     setItems(parsed.items);
-    checking.mutate(parsed.items);
+    setReport(null);
+    checking.mutate(parsed.items, {
+      onSuccess: (r) => {
+        if (seq === checkSeq.current) setReport(r);
+      },
+      onError: (e) => {
+        if (seq === checkSeq.current) toastError(e);
+      },
+    });
   };
 
   const readFile = async (file: File) => {

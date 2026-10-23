@@ -143,6 +143,37 @@ describe("BulkImportButton", () => {
     await waitFor(() => expect(check).toHaveBeenCalledOnce());
     expect(check.mock.calls[0][0]).toEqual(ITEMS);
   });
+
+  it("never pairs a check that comes back late with a file loaded after it", async () => {
+    const { check, submit } = setup();
+    const pending: ((r: BulkCheckResult) => void)[] = [];
+    check.mockImplementation(() => new Promise<BulkCheckResult>((resolve) => pending.push(resolve)));
+    const other = [{ korean: "넷", translation: "four" }];
+
+    // File A is still being checked when the dialog is closed; file B is
+    // loaded after reopening. A's verdicts arrive last-but-one, B's after.
+    await upload(jsonFile(ITEMS, "a.json"));
+    await waitFor(() => expect(check).toHaveBeenCalledOnce());
+    await userEvent.click(screen.getAllByRole("button", { name: "닫기" })[0]);
+    await upload(jsonFile(other, "b.json"));
+    await waitFor(() => expect(check).toHaveBeenCalledTimes(2));
+
+    pending[0](REPORT);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.queryByRole("button", { name: /건 추가$/ })).not.toBeInTheDocument();
+
+    pending[1]({
+      total: 1,
+      ready: 1,
+      invalid: 0,
+      duplicates: 0,
+      rows: [{ index: 0, ok: true, summary: "넷", errors: [], warnings: [], duplicate: null, duplicate_of: null }],
+    });
+    expect(await screen.findByText(/b\.json · 아직 저장하지 않았어요/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "1건 추가" }));
+    await waitFor(() => expect(submit).toHaveBeenCalledOnce());
+    expect(submit.mock.calls[0][0]).toEqual(other);
+  });
 });
 
 describe("parseItems", () => {

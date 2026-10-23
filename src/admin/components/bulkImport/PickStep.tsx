@@ -33,7 +33,8 @@ export function PickStep({
           e.preventDefault();
           setDragging(false);
           const file = e.dataTransfer.files?.[0];
-          if (file) void state.readFile(file);
+          // One file at a time: a new one waits until the current check is back.
+          if (file && !state.checking) void state.readFile(file);
         }}
       >
         <input
@@ -41,6 +42,7 @@ export function PickStep({
           accept=".json,application/json"
           aria-label="JSON 파일 선택"
           className="hgins-sr"
+          disabled={state.checking}
           onChange={(e) => {
             const file = e.target.files?.[0];
             if (file) void state.readFile(file);
