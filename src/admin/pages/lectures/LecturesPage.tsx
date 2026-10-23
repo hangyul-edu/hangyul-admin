@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import type { AdminLecture } from "../../api";
@@ -145,6 +145,16 @@ export function LecturesPage() {
   // The workspace's back link returns to this list as filtered now.
   const open = (l: AdminLecture) => nav(`/lectures/${l.lecture_id}`, { state: { listSearch: location.search } });
 
+  // A lecture just created opens once its form has unmounted: while the form
+  // is up its unsaved-changes guard holds every navigation, and the one sent
+  // from its onSaved would be held and then dropped with the form.
+  const [created, setCreated] = useState<AdminLecture | null>(null);
+  useEffect(() => {
+    if (!created || creating) return;
+    setCreated(null);
+    open(created);
+  });
+
   const orderColumn: Column<AdminLecture> = {
     key: "order",
     header: "앱 표시 순서",
@@ -247,7 +257,7 @@ export function LecturesPage() {
           onSaved={(created) => {
             setCreating(false);
             refresh();
-            open(created);
+            setCreated(created);
           }}
         />
       )}

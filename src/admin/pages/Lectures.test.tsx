@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, RouterProvider, createMemoryRouter, useLocation } from "react-router-dom";
 import { ToastProvider } from "../../hooks/toast";
 import { adminApi, type AdminLecture } from "../api";
 import { LecturesPage } from "./Lectures";
@@ -22,6 +22,7 @@ vi.mock("../api", async () => {
       listSeries: vi.fn(),
       listLectures: vi.fn(),
       reorderSeriesLectures: vi.fn(),
+      createLecture: vi.fn(),
     },
   };
 });
@@ -136,5 +137,42 @@ describe("LecturesPage back to the course", () => {
     renderAt("/lectures");
     await screen.findByText("강의·영상 관리");
     expect(screen.queryByRole("link", { name: /시리즈 목록/ })).toBeNull();
+  });
+});
+
+describe("LecturesPage add", () => {
+  it("opens the new lecture's workspace after 만들고 영상 올리기", async () => {
+    // Regression: the form's unsaved-changes guard held the navigation sent
+    // from its onSaved, and dropped it when the form closed.
+    vi.mocked(adminApi.listCourses).mockResolvedValue({
+      items: [{ course_id: "crs_1", track_id: "track_conversation", title: "Speak Korean Instantly" }],
+    } as never);
+    vi.mocked(adminApi.createLecture).mockResolvedValue(lesson("lec_new", "Hello"));
+    function Workspace() {
+      return <div>workspace {useLocation().pathname}</div>;
+    }
+    const router = createMemoryRouter(
+      [
+        { path: "/lectures", element: <LecturesPage /> },
+        { path: "/lectures/:id", element: <Workspace /> },
+      ],
+      { initialEntries: ["/lectures?course_id=crs_1&series_id=ser_kit"] },
+    );
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <ToastProvider>
+          <RouterProvider router={router} />
+        </ToastProvider>
+      </QueryClientProvider>,
+    );
+    await screen.findByText("1-1 Greetings");
+    await userEvent.click(screen.getByRole("button", { name: "+ 강의 추가" }));
+    await userEvent.type(await screen.findByLabelText(/강의 제목 · 영어/), "Hello");
+    await userEvent.click(screen.getByRole("button", { name: "만들고 영상 올리기" }));
+
+    expect(await screen.findByText("workspace /lectures/lec_new")).toBeInTheDocument();
+    expect(router.state.location.state).toEqual({ listSearch: "?course_id=crs_1&series_id=ser_kit" });
+    expect(screen.queryByText("저장하지 않은 변경이 있습니다")).toBeNull();
   });
 });
