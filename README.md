@@ -101,6 +101,11 @@ is a current address and is never rewritten.
 `VITE_*` values are inlined at build time: change one, redeploy with the build
 cache cleared.
 
+`vercel.json` also sets the response headers: on every path `nosniff`, a
+`strict-origin-when-cross-origin` referrer policy, and `X-Frame-Options: DENY`
+with CSP `frame-ancestors 'none'` (no other site can frame the portal and steer
+an admin's clicks); on the hashed `/assets/*`, a year-long `immutable` cache.
+
 ### What the API needs to know about the portal
 
 | API setting         | Value                                                     | Why                                                                                                                                                                                                                                       |
