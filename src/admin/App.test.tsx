@@ -36,6 +36,9 @@ vi.mock("./pages/Login", () => ({
   },
 }));
 
+// Pages are lazy chunks: the first one can take a while under a busy run.
+const SLOW = { timeout: 5000 };
+
 function renderAt(path: string) {
   const router = createMemoryRouter(adminRoutes, { initialEntries: [path] });
   render(
@@ -57,7 +60,7 @@ describe("a route that crashes while rendering", () => {
 
   it("shows the portal's error panel inside the layout, not the router's default screen", async () => {
     renderAt("/users");
-    expect(await screen.findByText("화면을 표시하지 못했어요")).toBeInTheDocument();
+    expect(await screen.findByText("화면을 표시하지 못했어요", {}, SLOW)).toBeInTheDocument();
     expect(screen.getByText(/kaboom/)).toBeInTheDocument();
     expect(screen.queryByText("Unexpected Application Error!")).toBeNull();
     // The frame survives: the sidebar (with logout) is still there.
@@ -67,16 +70,16 @@ describe("a route that crashes while rendering", () => {
 
   it("clears once the operator moves to another page", async () => {
     const router = renderAt("/users");
-    await screen.findByText("화면을 표시하지 못했어요");
+    await screen.findByText("화면을 표시하지 못했어요", {}, SLOW);
     await userEvent.click(screen.getByRole("link", { name: /관리자 계정/ }));
-    expect(await screen.findByText("ADMINS PAGE")).toBeInTheDocument();
+    expect(await screen.findByText("ADMINS PAGE", {}, SLOW)).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/admins");
     expect(screen.queryByText("화면을 표시하지 못했어요")).toBeNull();
   });
 
   it("shows the full-screen crash card when the login screen itself throws", async () => {
     renderAt("/login");
-    expect(await screen.findByText("화면을 표시하지 못했어요")).toBeInTheDocument();
+    expect(await screen.findByText("화면을 표시하지 못했어요", {}, SLOW)).toBeInTheDocument();
     expect(screen.getByText("login kaboom")).toBeInTheDocument();
     expect(screen.queryByText("Unexpected Application Error!")).toBeNull();
   });
