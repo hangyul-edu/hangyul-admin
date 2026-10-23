@@ -6,7 +6,8 @@
  * it has not visited yet asks for a file that is gone. Vite reports that as a
  * `vite:preloadError` event; the fix is simply to load the new build. One
  * reload per address: if the new build fails too, the error reaches the
- * error boundary instead of a reload loop.
+ * page's route error element (src/admin/components/RouteError.tsx) instead
+ * of a reload loop.
  */
 export const CHUNK_RELOAD_KEY = "hangyul.chunkReload";
 

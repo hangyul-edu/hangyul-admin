@@ -12,6 +12,7 @@ import { DashboardPage } from "./pages/Dashboard";
 import { InsightsShell } from "./components/insights";
 import { homeFallback } from "./lib/homeFallback";
 import { clearChunkReloadMark } from "../lib/chunkReload";
+import { PageError, ShellError } from "./components/RouteError";
 
 /**
  * Every page but the dashboard is its own chunk, fetched the first time its
@@ -122,17 +123,21 @@ function HomeRoute() {
 // router is created: it reads the location once, when it is made.
 normalizeLegacyAddress();
 
-const router = createBrowserRouter(
-  createRoutesFromElements(
-    <>
-      <Route path="/login" element={<LoginPage />} />
-      <Route
-        element={
-          <RequireAdmin>
-            <AdminLayout />
-          </RequireAdmin>
-        }
-      >
+// Exported for the tests, which mount them in a memory router.
+export const adminRoutes = createRoutesFromElements(
+  <>
+    <Route path="/login" element={<LoginPage />} errorElement={<ShellError />} />
+    <Route
+      element={
+        <RequireAdmin>
+          <AdminLayout />
+        </RequireAdmin>
+      }
+      errorElement={<ShellError />}
+    >
+      {/* Pathless, so a page's crash renders inside the layout's outlet: the
+          sidebar and logout stay usable, and leaving the page clears it. */}
+      <Route errorElement={<PageError />}>
         <Route path="/" element={<HomeRoute />} />
         <Route
           path="/users"
@@ -441,9 +446,11 @@ const router = createBrowserRouter(
           element={<EmptyState icon={<Compass size={28} strokeWidth={1.75} />} title="페이지를 찾을 수 없습니다" />}
         />
       </Route>
-    </>,
-  ),
+    </Route>
+  </>,
 );
+
+const router = createBrowserRouter(adminRoutes);
 
 export function AdminApp() {
   return <RouterProvider router={router} />;
