@@ -143,6 +143,18 @@ describe("실력 판정 list", () => {
     expect(api.learners).toHaveBeenLastCalledWith(expect.objectContaining({ status: "unassessed" }));
   });
 
+  it("shows a provisional level as a recommendation, apart from the study level", async () => {
+    api.learners.mockResolvedValue({
+      items: [row({ status: "provisional", confirmed_level: 4, provisional_level: 6, study_level: 4 })],
+      total: 1,
+      page: 1,
+      page_size: 25,
+    });
+    wrap(<ProficiencyLearnersPage />, "/learning/proficiency", "/learning/proficiency");
+    expect(await screen.findByText("임시 레벨 6(추천)")).toBeInTheDocument();
+    expect(screen.getByText("학습 난이도 레벨 4")).toBeInTheDocument();
+  });
+
   it("hides the export without export permission", async () => {
     api.learners.mockResolvedValue({ items: [], total: 0, page: 1, page_size: 25 });
     wrap(<ProficiencyLearnersPage />, "/learning/proficiency", "/learning/proficiency");
@@ -202,6 +214,7 @@ function detail(over: Partial<ProficiencyDetail> = {}): ProficiencyDetail {
       confirmed_grade: null,
       provisional_grade: null,
       target_grade: null,
+      study_level: 3,
       basis: null,
       mocks_taken: 0,
       readiness: {
@@ -258,6 +271,26 @@ describe("실력 판정 detail", () => {
     expect(screen.getByText(/기술 오류\(녹음 등\) 1/)).toBeInTheDocument();
     expect(screen.getByText(/실제 수행 부족 2/)).toBeInTheDocument();
     expect(screen.queryByRole("tab", { name: "정정·재처리" })).not.toBeInTheDocument();
+  });
+
+  it("keeps the provisional level and the study level apart on both tracks", async () => {
+    const d = detail();
+    api.learner.mockResolvedValue(
+      detail({
+        conversation: { ...d.conversation, status: "provisional", provisional_level: 6, study_level: 4 },
+        topik: { ...d.topik, status: "provisional", provisional_grade: 5, study_level: 3 },
+      }),
+    );
+    const first = wrap(<ProficiencyDetailPage />, "/learning/proficiency/u1", "/learning/proficiency/:userId");
+    expect(await screen.findByText("임시 배치(추천, 학습 난이도 미반영)")).toBeInTheDocument();
+    expect(screen.getByText("레벨 6")).toBeInTheDocument();
+    expect(screen.getByText("학습 난이도(학습자 설정·확정 레벨로만 상향)")).toBeInTheDocument();
+    first.unmount();
+    wrap(<ProficiencyDetailPage />, "/learning/proficiency/u1?track=topik", "/learning/proficiency/:userId");
+    expect(await screen.findByText("임시 준비도(추천, 학습 난이도 미반영)")).toBeInTheDocument();
+    expect(screen.getByText("5급")).toBeInTheDocument();
+    expect(screen.getByText("학습 난이도(학습자 설정·확정 급수로만 상향)")).toBeInTheDocument();
+    expect(screen.getByText("3급")).toBeInTheDocument();
   });
 
   it("labels the retired rule's levels as legacy history", async () => {

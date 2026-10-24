@@ -104,6 +104,7 @@ interface TopikView {
   confirmed_grade: number | null;
   provisional_grade: number | null;
   target_grade: number | null;
+  study_level: number | null;
   basis: string | null;
   readiness: Record<
     "I" | "II",
