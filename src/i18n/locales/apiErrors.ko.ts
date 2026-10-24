@@ -130,6 +130,7 @@ export const apiErrorsKo = {
     "session.revision_not_found": "학습을 찾을 수 없어요. 다시 시작해 주세요.",
     "session.activities_open": "아직 끝나지 않은 문제가 있어요. 문제를 풀거나 건너뛴 뒤 마쳐 주세요.",
     "session.activity_not_found": "문제를 찾을 수 없어요.",
+    "session.no_audio": "이 문제에는 들을 음성이 없어요.",
     "session.activity_closed": "이미 끝난 문제예요.",
     "session.activity_replaced": "이 문제는 더 이상 이번 학습에 포함되어 있지 않아요.",
     "session.activity_withdrawn": "이 문제는 오류가 있어 제외되었어요. 채점되지 않아요.",
