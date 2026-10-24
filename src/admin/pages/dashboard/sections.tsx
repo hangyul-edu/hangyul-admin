@@ -4,6 +4,7 @@ import type { CurrencyRevenue, MetricsOverview, MonthlyRevenueResponse, Timeseri
 import { errorMessage } from "../../../lib/http";
 import { Badge, ErrorState, LoadingState, Stat } from "../../components/kit";
 import { formatMoney } from "../../lib/format";
+import { formatUsd } from "../../lib/usd";
 import { MonthlyRevenueChart, MonthlyRevenueLegend, TimeseriesChart } from "./charts";
 
 type Can = (scope: string) => boolean;
@@ -116,8 +117,12 @@ export function HeadlineStats({ data, can }: { data: MetricsOverview; can: Can }
       <Stat
         to={can("ai:read") ? "/learning/ai" : undefined}
         label="AI 비용 (이번 달)"
-        value={formatMoney(data.ai.llm_cost_month_usd_cents, "USD")}
-        sub={`호출 ${data.ai.llm_calls_30d.toLocaleString()}회/30일`}
+        value={formatUsd(data.ai.llm_cost_month_usd)}
+        sub={
+          data.ai.llm_cost_month_calls_cent_rounded > 0
+            ? `호출 ${data.ai.llm_calls_30d.toLocaleString()}회/30일 · 예전 호출 ${data.ai.llm_cost_month_calls_cent_rounded.toLocaleString()}건은 1센트 단위로 올림된 값`
+            : `호출 ${data.ai.llm_calls_30d.toLocaleString()}회/30일`
+        }
       />
       <Stat
         to={can("content:read") ? "/ai-content" : undefined}

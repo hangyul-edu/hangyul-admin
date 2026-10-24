@@ -76,7 +76,8 @@ describe("AiOpsPage", () => {
           max_attempts: 2,
           overridden: false,
           updated_by: null,
-          month_to_date_cents_estimated: 150,
+          month_to_date_usd_estimated: "1.504999999",
+          month_to_date_calls_cent_rounded: 2,
         },
       ],
     });
@@ -86,7 +87,7 @@ describe("AiOpsPage", () => {
       rate_card_version: "rc-2026-09-26",
       cost_note: "Estimated from the rate card.",
       groups: [],
-      legacy_unattributed: { calls: 0, cost_cents: 0, by_purpose: {} },
+      legacy_unattributed: { calls: 0, cost_usd: "0.000000000", calls_cost_cent_rounded: 0, by_purpose: {} },
     });
     api.tutorReliability.mockResolvedValue({
       overall: { ...EMPTY_RATIO, leaks: 0, leak_rate: null },
@@ -105,6 +106,45 @@ describe("AiOpsPage", () => {
     // Empty reliability sample and empty tables say so, never 0%.
     expect((await screen.findAllByText("아직 데이터 없음")).length).toBeGreaterThan(0);
     expect(screen.queryByText("0.0%")).not.toBeInTheDocument();
+  });
+
+  it("shows exact spend rounded once for display, and limits in whole cents", async () => {
+    api.aiUsage.mockResolvedValue({
+      window_days: 7,
+      currency: "USD",
+      rate_card_version: "rc-2026-10-06",
+      cost_note: "Estimated from the rate card.",
+      groups: [
+        {
+          feature: "customization.interpret",
+          model: "gemini-3.5-flash-lite",
+          prompt_version: "v1",
+          calls: 3,
+          outcomes: { ok: 3 },
+          retries: 0,
+          input_tokens: 3600,
+          output_tokens: 2700,
+          cost_usd_estimated: "0.007830000",
+          calls_cost_unavailable: 0,
+          calls_cost_cent_rounded: 1,
+          latency_ms_p50: 100,
+          latency_ms_p95: 120,
+          error_rate: 0,
+        },
+      ],
+      legacy_unattributed: { calls: 4, cost_usd: "0.000465000", calls_cost_cent_rounded: 0, by_purpose: {} },
+    });
+    renderPage();
+    // $1.504999999 is US$1.50 (half up at the cent), the 20¢ cap reads as cents.
+    expect(await screen.findByText("US$1.50")).toBeInTheDocument();
+    expect(screen.getByText("US$0.20")).toBeInTheDocument();
+    expect(screen.getByText("예전 호출 2건은 1센트 올림")).toBeInTheDocument();
+    // Three 0.261¢ calls are 0.783¢ summed exactly: US$0.01 half up (rounding
+    // each call first would have read US$0.03).
+    expect(await screen.findByText("US$0.01")).toBeInTheDocument();
+    expect(screen.getByText("예전 호출 1건은 1센트 올림")).toBeInTheDocument();
+    // Under half a cent: four places, never US$0.00.
+    expect(screen.getByText(/US\$0\.0005 \(추정\)은 위 표에 포함되지 않아요/)).toBeInTheDocument();
   });
 
   it("turns a feature off with a reason when allowed", async () => {

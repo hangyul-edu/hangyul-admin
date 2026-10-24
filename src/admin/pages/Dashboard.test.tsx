@@ -67,7 +67,9 @@ const OVERVIEW = {
   content: { quizzes: 10, sentences: 10, lectures: 3, notices: 1, banners: 0, faqs: 4 },
   ai: {
     llm_calls_30d: 100,
-    llm_cost_month_usd_cents: 500,
+    // 1,915 sub-cent calls: $4.998150000 — shown as US$5.00, never per call rounded.
+    llm_cost_month_usd: "4.998150000",
+    llm_cost_month_calls_cent_rounded: 3,
     generated_total: 20,
     generated_pending_review: 0,
   },
@@ -416,6 +418,35 @@ describe("DashboardPage revenue", () => {
       expect(last.month).toBe(OVERVIEW.revenue!.this_month);
     }
     expect(MONTHLY.current_month).toBe(OVERVIEW.revenue!.this_month);
+  });
+});
+
+describe("DashboardPage AI cost", () => {
+  beforeEach(() => {
+    metricsOverview.mockReset();
+    metricsTimeseries.mockReset();
+    metricsMonthlyRevenue.mockReset();
+    metricsTimeseries.mockResolvedValue({ metric: "signups", days: 30, points: [] });
+    metricsMonthlyRevenue.mockResolvedValue(MONTHLY);
+  });
+
+  it("rounds the exact month total to cents once and names the cent-rounded old calls", async () => {
+    metricsOverview.mockResolvedValue(OVERVIEW);
+    renderPage();
+    const tile = (await screen.findByText("AI 비용 (이번 달)")).closest(".hgadm-stat") as HTMLElement;
+    expect(within(tile).getByText("US$5.00")).toBeInTheDocument();
+    expect(within(tile).getByText(/예전 호출 3건은 1센트 단위로 올림된 값/)).toBeInTheDocument();
+  });
+
+  it("shows a month of sub-cent spend as what it cost, not as free", async () => {
+    metricsOverview.mockResolvedValue({
+      ...OVERVIEW,
+      ai: { ...OVERVIEW.ai, llm_cost_month_usd: "0.002610000", llm_cost_month_calls_cent_rounded: 0 },
+    });
+    renderPage();
+    const tile = (await screen.findByText("AI 비용 (이번 달)")).closest(".hgadm-stat") as HTMLElement;
+    expect(within(tile).getByText("US$0.0026")).toBeInTheDocument();
+    expect(within(tile).queryByText(/올림/)).not.toBeInTheDocument();
   });
 });
 

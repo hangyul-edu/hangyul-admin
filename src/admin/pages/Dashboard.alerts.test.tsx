@@ -77,7 +77,8 @@ const OVERVIEW = {
   content: { quizzes: 10, sentences: 10, lectures: 3, notices: 1, banners: 0, faqs: 4 },
   ai: {
     llm_calls_30d: 100,
-    llm_cost_month_usd_cents: 500,
+    llm_cost_month_usd: "5.000000000",
+    llm_cost_month_calls_cent_rounded: 0,
     generated_total: 20,
     generated_pending_review: 0,
   },

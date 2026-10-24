@@ -94,7 +94,10 @@ export interface MetricsOverview {
   };
   ai: {
     llm_calls_30d: number;
-    llm_cost_month_usd_cents: number;
+    /** Exact USD, nine places ("0.002610000"); format with `formatUsd`. */
+    llm_cost_month_usd: string;
+    /** Calls in that total recorded before exact costs, each rounded up to a whole cent. */
+    llm_cost_month_calls_cent_rounded: number;
     generated_pending_review: number;
     generated_total: number;
   };

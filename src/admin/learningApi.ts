@@ -70,10 +70,13 @@ export interface OverviewSide {
   ai_cost: {
     metric: string;
     currency: string;
-    attributed_cents_estimated: number;
-    unattributed_cents_estimated: number;
+    /** Exact USD strings (nine places); format with `formatUsd`. */
+    attributed_usd_estimated: string;
+    unattributed_usd_estimated: string;
     calls_cost_unavailable: number;
-    per_session_cents: number | null;
+    /** Calls recorded before exact costs, each rounded up to a whole cent. */
+    calls_cost_cent_rounded: number;
+    per_session_usd: string | null;
     denominator: string;
     status: MetricStatus;
   };
@@ -533,7 +536,10 @@ export interface AiFeature {
   max_attempts: number;
   overridden: boolean;
   updated_by: string | null;
-  month_to_date_cents_estimated: number;
+  /** Exact USD (nine places); format with `formatUsd`. */
+  month_to_date_usd_estimated: string;
+  /** Calls in it recorded before exact costs, each rounded up to a whole cent. */
+  month_to_date_calls_cent_rounded: number;
 }
 
 export interface AiUsageGroup {
@@ -545,8 +551,10 @@ export interface AiUsageGroup {
   retries: number;
   input_tokens: number;
   output_tokens: number;
-  cost_cents_estimated: number;
+  /** Exact USD (nine places); format with `formatUsd`. */
+  cost_usd_estimated: string;
   calls_cost_unavailable: number;
+  calls_cost_cent_rounded: number;
   latency_ms_p50: number | null;
   latency_ms_p95: number | null;
   error_rate: number | null;
@@ -692,7 +700,12 @@ export const learningApi = {
       rate_card_version: string;
       cost_note: string;
       groups: AiUsageGroup[];
-      legacy_unattributed: { calls: number; cost_cents: number; by_purpose: Record<string, number> };
+      legacy_unattributed: {
+        calls: number;
+        cost_usd: string;
+        calls_cost_cent_rounded: number;
+        by_purpose: Record<string, number>;
+      };
     }>("/admin/ai/usage", { days }),
   tutorTurns: (params: Query) =>
     http.get<PageOf<TutorTurnRow> & { transcripts_included: boolean }>("/admin/ai/tutor/turns", params),

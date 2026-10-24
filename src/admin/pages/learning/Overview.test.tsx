@@ -45,10 +45,11 @@ function side(): OverviewSide {
     ai_cost: {
       metric: "ai_cost@1",
       currency: "USD",
-      attributed_cents_estimated: 0,
-      unattributed_cents_estimated: 0,
+      attributed_usd_estimated: "0.000000000",
+      unattributed_usd_estimated: "0.000000000",
       calls_cost_unavailable: 0,
-      per_session_cents: null,
+      calls_cost_cent_rounded: 0,
+      per_session_usd: null,
       denominator: "sessions",
       status: "no_eligible_data",
     },
@@ -132,5 +133,31 @@ describe("LearningOverviewPage drill-down links", () => {
     renderPage();
     await screen.findByText("학습 성과");
     expect(detailLinks()).toContain("/learning/learners?review_overdue=true");
+  });
+});
+
+describe("LearningOverviewPage AI cost per session", () => {
+  it("shows the exact per-session cost and an exact change, rounded only for display", async () => {
+    scopes = ["analytics:read"];
+    const cost = (perSession: string, centRounded: number) => ({
+      ...side().ai_cost,
+      status: "ok" as const,
+      attributed_usd_estimated: "1.000000000",
+      unattributed_usd_estimated: "0.004650000",
+      calls_cost_cent_rounded: centRounded,
+      per_session_usd: perSession,
+    });
+    vi.mocked(learningApi.overview).mockResolvedValue({
+      ...OVERVIEW,
+      current: { ...side(), ai_cost: cost("0.002610000", 2) },
+      comparison: { ...side(), ai_cost: cost("0.001300000", 0) },
+    });
+    renderPage();
+    // 0.261¢ a session reads as such, not as US$0.00 or a whole cent.
+    expect(await screen.findByText("US$0.0026")).toBeInTheDocument();
+    // 0.261¢ − 0.130¢: the difference is taken exactly, then rounded once.
+    const trend = screen.getByText("+US$0.0013").closest(".hgins-trend");
+    expect(trend?.className).toContain("hgins-trend--bad"); // cost going up is bad
+    expect(screen.getByText(/학습 외 AI 비용 US\$0\.0047 · 예전 호출 2건은 1센트 올림/)).toBeInTheDocument();
   });
 });

@@ -5,6 +5,7 @@ import { learningApi } from "../../learningApi";
 import type { Change, OverviewSide, Ratio } from "../../learningApi";
 import { useUrlFilters } from "../../lib/urlFilters";
 import { metricGuide } from "../../lib/metricGuide";
+import { formatUsd, subtractUsd } from "../../lib/usd";
 import { errorMessage } from "../../../lib/http";
 import { useAdminAuth } from "../../auth";
 import { ErrorState, LoadingState } from "../../components/kit";
@@ -74,8 +75,12 @@ const GROUPS: { title: string; description: string; rows: { key: RatioKey; link:
   },
 ];
 
-function usd(cents: number | null): string {
-  return cents === null ? "—" : `$${(cents / 100).toFixed(2)}`;
+/** The per-session AI cost change. The exact difference is taken before it is rounded for display. */
+function aiCostTrend(current: string | null, comparison: string | null) {
+  if (current === null || comparison === null) return null;
+  const delta = subtractUsd(current, comparison);
+  const sign = delta === 0n ? 0 : delta > 0n ? 1 : -1;
+  return trendOf(sign, "down", `${delta >= 0n ? "+" : "−"}${formatUsd(delta < 0n ? -delta : delta)}`);
 }
 
 /** The KPI value for a ratio: the percentage, or why there is none. */
@@ -166,23 +171,21 @@ export function LearningOverviewPage() {
               label={<MetricLabel metric={cur.ai_cost.metric} />}
               value={
                 cur.ai_cost.status === "ok" ? (
-                  usd(cur.ai_cost.per_session_cents)
+                  cur.ai_cost.per_session_usd === null ? (
+                    "—"
+                  ) : (
+                    formatUsd(cur.ai_cost.per_session_usd)
+                  )
                 ) : (
                   <span className="hgins-nodata">{statusText(cur.ai_cost.status)}</span>
                 )
               }
-              trend={
-                cur.ai_cost.per_session_cents !== null && cmp.ai_cost.per_session_cents !== null
-                  ? trendOf(
-                      cur.ai_cost.per_session_cents - cmp.ai_cost.per_session_cents,
-                      "down",
-                      `${cur.ai_cost.per_session_cents >= cmp.ai_cost.per_session_cents ? "+" : "−"}${usd(
-                        Math.abs(cur.ai_cost.per_session_cents - cmp.ai_cost.per_session_cents),
-                      )}`,
-                    )
-                  : null
-              }
-              sub={`추정치 · 학습 외 AI 비용 ${usd(cur.ai_cost.unattributed_cents_estimated)}`}
+              trend={aiCostTrend(cur.ai_cost.per_session_usd, cmp.ai_cost.per_session_usd)}
+              sub={`추정치 · 학습 외 AI 비용 ${formatUsd(cur.ai_cost.unattributed_usd_estimated)}${
+                cur.ai_cost.calls_cost_cent_rounded > 0
+                  ? ` · 예전 호출 ${cur.ai_cost.calls_cost_cent_rounded.toLocaleString()}건은 1센트 올림`
+                  : ""
+              }`}
             />
           </KpiRow>
 

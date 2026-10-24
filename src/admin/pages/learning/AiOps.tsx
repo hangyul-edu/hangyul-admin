@@ -25,7 +25,8 @@ import { useUrlFilters } from "../../lib/urlFilters";
 import { TUTOR_FAILURE_LABEL, TUTOR_LEAK_LABEL, TUTOR_MODE_LABEL, codeLabel } from "../../lib/codeLabels";
 import { useAdminAuth } from "../../auth";
 import { useToast, useToastError } from "../../../hooks/toast";
-import { formatDateTime } from "../../lib/format";
+import { formatDateTime, formatMoney } from "../../lib/format";
+import { formatUsd } from "../../lib/usd";
 
 const FEATURE_LABEL: Record<string, string> = {
   "customization.interpret": "맞춤 요청 해석",
@@ -56,10 +57,6 @@ const ROUTE_LABEL: Record<string, string> = {
   fallback: "기본 안내",
   refused: "정답 노출 차단",
 };
-
-function usd(cents: number): string {
-  return `$${(cents / 100).toFixed(2)}`;
-}
 
 /** The share of reviews that found a leak, so 1 in 2 and 1 in 500 differ. */
 function leakRateText(rate: number | null): string {
@@ -133,15 +130,27 @@ function FeaturesSection() {
       key: "user",
       header: "회원 1명 하루 한도",
       numeric: true,
-      render: (f) => (f.per_user_daily_cents ? usd(f.per_user_daily_cents) : "제한 없음"),
+      render: (f) => (f.per_user_daily_cents ? formatMoney(f.per_user_daily_cents, "USD") : "제한 없음"),
     },
     {
       key: "month",
       header: "월 한도",
       numeric: true,
-      render: (f) => (f.monthly_cents ? usd(f.monthly_cents) : "제한 없음"),
+      render: (f) => (f.monthly_cents ? formatMoney(f.monthly_cents, "USD") : "제한 없음"),
     },
-    { key: "spent", header: "이번 달 사용 (추정)", numeric: true, render: (f) => usd(f.month_to_date_cents_estimated) },
+    {
+      key: "spent",
+      header: "이번 달 사용 (추정)",
+      numeric: true,
+      render: (f) => (
+        <div>
+          {formatUsd(f.month_to_date_usd_estimated)}
+          {f.month_to_date_calls_cent_rounded > 0 && (
+            <div className="hgadm-cell-sub">예전 호출 {f.month_to_date_calls_cent_rounded}건은 1센트 올림</div>
+          )}
+        </div>
+      ),
+    },
     {
       key: "action",
       header: "",
@@ -241,9 +250,12 @@ function UsageSection() {
       numeric: true,
       render: (g) => (
         <div>
-          {usd(g.cost_cents_estimated)}
+          {formatUsd(g.cost_usd_estimated)}
           {g.calls_cost_unavailable > 0 && (
             <div className="hgadm-cell-sub">비용 확인 안 됨 {g.calls_cost_unavailable}건</div>
+          )}
+          {g.calls_cost_cent_rounded > 0 && (
+            <div className="hgadm-cell-sub">예전 호출 {g.calls_cost_cent_rounded}건은 1센트 올림</div>
           )}
         </div>
       ),
@@ -296,7 +308,8 @@ function UsageSection() {
           <p className="hgins-cta__hint hgadm-mt-12">
             비용은 단가표({q.data.rate_card_version}) 기준 추정치로, 실제 청구 금액과 다를 수 있어요. 기능이 정해지지
             않은 예전 호출 {q.data.legacy_unattributed.calls.toLocaleString()}건 ·{" "}
-            {usd(q.data.legacy_unattributed.cost_cents)} (추정)은 위 표에 포함되지 않아요.
+            {formatUsd(q.data.legacy_unattributed.cost_usd)} (추정)은 위 표에 포함되지 않아요. 정밀 비용 도입 전에
+            기록되어 다시 계산할 수 없었던 호출은 호출마다 1센트 단위로 올림된 값 그대로예요(“1센트 올림”으로 표시).
           </p>
         </>
       )}
