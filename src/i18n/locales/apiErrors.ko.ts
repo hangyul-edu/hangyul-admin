@@ -56,6 +56,8 @@ export const apiErrorsKo = {
     // Verification codes
     phone_verification_failed: "휴대폰 인증을 확인하지 못했어요. 인증을 다시 진행해 주세요.",
     phone_verification_expired: "인증 시간이 지났어요. 인증번호를 다시 요청해 주세요.",
+    phone_number_invalid: "휴대폰 번호를 확인해 주세요. 국가 번호를 포함해 정확히 입력해야 해요.",
+    phone_country_unsupported: "이 국가의 번호로는 아직 인증 문자를 보낼 수 없어요. 다른 번호를 입력해 주세요.",
     phone_number_undeliverable: "이 번호로는 인증 문자를 보낼 수 없어요. 번호를 확인하거나 다른 번호를 입력해 주세요.",
     social_signup_expired: "가입 시간이 지났어요. 처음부터 다시 로그인해 주세요.",
     email_verification_failed: "이메일 인증을 확인하지 못했어요. 인증을 다시 진행해 주세요.",
@@ -211,10 +213,14 @@ export const apiErrorsKo = {
     challenge_not_found: "인증번호를 다시 요청해 주세요.",
     resend_cooldown: "{retry_after_seconds}초 후에 인증번호를 다시 요청할 수 있어요.",
     verification_hourly_limit: "인증 요청이 너무 많아요. 1시간 후에 다시 시도해 주세요.",
+    verification_daily_limit: "오늘 이 번호(주소)로 보낸 인증번호가 너무 많아요. 내일 다시 시도해 주세요.",
+    verification_network_limit: "지금 사용 중인 네트워크에서 인증 요청이 너무 많아요. 잠시 후 다시 시도해 주세요.",
+    verification_account_limit: "이 계정의 인증 요청이 너무 많아요. 잠시 후 다시 시도해 주세요.",
 
     // Account
     current_password: "현재 비밀번호가 맞지 않아요.",
     no_password: "비밀번호 없이 소셜 로그인으로 가입한 계정이에요.",
+    server_reauthentication_required: "탈퇴하려면 연결된 계정으로 다시 로그인해 본인 확인을 해 주세요.",
     no_match_email_phone: "이메일과 휴대폰 번호가 일치하는 계정이 없어요.",
     no_match_name_phone: "이름과 휴대폰 번호가 일치하는 계정이 없어요.",
     deleted: "탈퇴한 계정이에요.",
