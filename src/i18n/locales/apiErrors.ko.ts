@@ -170,6 +170,7 @@ export const apiErrorsKo = {
     "proficiency.empty_answer": "먼저 답을 입력하거나 녹음해 주세요.",
     "proficiency.item_not_found": "문제를 찾을 수 없어요.",
     "proficiency.mock_content_unavailable": "모의고사를 만들 문제가 아직 부족해요.",
+    "proficiency.mock_time_up": "모의고사 시간이 끝나 답을 더 바꿀 수 없어요. 제출하면 결과를 볼 수 있어요.",
     "proficiency.no_audio": "이 문제에는 음성이 없어요.",
     "proficiency.no_delayed_check_due": "아직 복습 평가 시기가 아니에요.",
     "proficiency.no_unseen_tasks": "이 레벨에서 새로 풀 평가 문제가 없어요.",
@@ -184,6 +185,9 @@ export const apiErrorsKo = {
     "proficiency.turns_missing": "모든 대화에 답한 뒤 마쳐 주세요.",
     "proficiency.voice_empty": "목소리가 들리지 않았어요. 다시 녹음해 주세요.",
     "proficiency.voice_required": "이 평가는 말로 답해야 해요.",
+    "exam.attempt_expired": "시험 시간이 끝나 답을 더 바꿀 수 없어요.",
+    "exam.attempt_finalized": "이미 제출한 시험이에요.",
+    "exam.unknown_question": "이 시험에 없는 문제예요.",
 
     // AI features
     ai_content_rejected: "AI가 알맞은 내용을 만들지 못했어요. 다시 시도해 주세요.",
