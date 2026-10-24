@@ -305,3 +305,32 @@ describe("등록 기기", () => {
     }
   });
 });
+
+describe("쿠폰 지급 내역", () => {
+  it("marks a coupon voided when the queue was removed, and labels it 무효", () => {
+    // SUBS-1: coupons are no longer queued behind a subscription. A grant that
+    // was waiting was voided (never activated) and its code given back.
+    const grant = {
+      grant_id: "cpg_1",
+      coupon_id: "cpn_1",
+      batch_id: "cpb_1",
+      batch_name: "제휴 30일",
+      duration_days: 30,
+      activated_at: null,
+      expires_at: null,
+    };
+    render(
+      <MiscTab
+        user={member({
+          coupons: [
+            { ...grant, status: "void", void_reason: "coupon_queue_removed" },
+            { ...grant, grant_id: "cpg_2", status: "active", void_reason: null },
+          ],
+        })}
+      />,
+    );
+    expect(screen.getByText("무효")).toBeInTheDocument();
+    expect(screen.getAllByText("대기 폐지 · 코드 반환")).toHaveLength(1);
+    expect(screen.queryByText("사용 대기")).not.toBeInTheDocument();
+  });
+});

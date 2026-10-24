@@ -119,6 +119,7 @@ export const apiErrorsKo = {
     coupon_already_redeemed: "이미 사용한 쿠폰이에요.",
     coupon_revoked: "사용이 중지된 쿠폰이에요.",
     coupon_expired: "사용 기간이 지난 쿠폰이에요.",
+    coupon_subscription_active: "구독 중에는 쿠폰을 등록할 수 없어요. 현재 구독이 끝난 뒤에 등록해 주세요.",
 
     // Learning sessions
     "session.not_found": "학습을 찾을 수 없어요.",

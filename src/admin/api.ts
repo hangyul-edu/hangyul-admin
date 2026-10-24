@@ -351,9 +351,13 @@ export interface AdminUserDetail {
     batch_id: string;
     batch_name: string | null;
     duration_days: number;
+    /** `active`, `consumed` or `void` (never started: it was waiting behind a
+     *  subscription when coupons stopped being queued; its code was given back). */
     status: string;
     activated_at: string | null;
     expires_at: string | null;
+    /** Why a `void` grant was voided (`coupon_queue_removed`); null otherwise. */
+    void_reason: string | null;
   }[];
   devices: {
     platform: string;

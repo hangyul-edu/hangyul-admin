@@ -259,7 +259,18 @@ export function LearningTab({ user }: { user: User }) {
 const COUPON_COLUMNS: Column<User["coupons"][number]>[] = [
   { key: "coupon", header: "쿠폰", render: (c) => c.batch_name ?? "(이름 없는 배치)" },
   { key: "days", header: "기간", render: (c) => `${c.duration_days}일` },
-  { key: "status", header: "상태", render: (c) => <Badge tone={statusTone(c.status)}>{statusLabel(c.status)}</Badge> },
+  {
+    key: "status",
+    header: "상태",
+    render: (c) => (
+      <>
+        <Badge tone={statusTone(c.status)}>{statusLabel(c.status)}</Badge>
+        {/* Coupons are no longer queued behind a subscription: a grant left
+          waiting was voided and its code given back (migration 0102). */}
+        {c.void_reason === "coupon_queue_removed" && <div className="hgadm-cell-sub">대기 폐지 · 코드 반환</div>}
+      </>
+    ),
+  },
   { key: "expires", header: "만료", render: (c) => formatDateTime(c.expires_at) },
 ];
 

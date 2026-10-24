@@ -139,12 +139,12 @@ const STATUS_LABELS: Record<string, string> = {
   processing: "변환 중",
   ready: "재생 가능",
   deleted: "삭제됨",
-  // 쿠폰 코드(unused/redeemed/revoked)와 지급 이용권(queued/active/consumed)
+  // 쿠폰 코드(unused/redeemed/revoked)와 지급 이용권(active/consumed/void —
+  // void는 청구서와 같은 "무효")
   unused: "미사용",
   redeemed: "사용됨",
   consumed: "사용 완료",
   revoked: "회수됨",
-  queued: "사용 대기",
   // 검수 / 요금제. Account status is NOT here: `users.status` has its own
   // vocabulary in `lib/accountStatus.ts`, because an account and a
   // subscription both have an `active` that means different things, and this
@@ -177,7 +177,6 @@ export function statusTone(status: string | null | undefined): BadgeTone {
     case "processing":
     case "uploading":
     case "open":
-    case "queued":
     case "grace_period":
     case "payment_pending":
       return "warning";
