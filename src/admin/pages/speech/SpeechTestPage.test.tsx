@@ -138,6 +138,7 @@ function session(): SpeechSession {
       compute_type: "int8",
     },
     agent_online: true,
+    protocol: 2,
     agents: [],
   };
 }
@@ -156,10 +157,24 @@ function gradeResult(over: Partial<GradeResult> = {}): GradeResult {
   };
 }
 
-/** What the agent would publish on the room's data topic. */
+/** What the page published to the agent, in order. */
+function published(): Record<string, unknown>[] {
+  return lk.publishData.mock.calls.map(
+    (call) => JSON.parse(new TextDecoder().decode((call as unknown as [Uint8Array])[0])) as Record<string, unknown>,
+  );
+}
+
+/** The take the page started last. */
+function lastTake(): unknown {
+  const starts = published().filter((m) => m.type === "start");
+  return starts[starts.length - 1]?.take_id;
+}
+
+/** What the agent would publish on the room's data topic, about the page's take (unless it names another). */
 function agentMessage(msg: Record<string, unknown>, topic = "hangyul.speech") {
+  const body = { take_id: lastTake(), ...msg };
   act(() => {
-    lk.handlers.dataReceived(new TextEncoder().encode(JSON.stringify(msg)), undefined, undefined, topic);
+    lk.handlers.dataReceived(new TextEncoder().encode(JSON.stringify(body)), undefined, undefined, topic);
   });
 }
 
@@ -296,15 +311,29 @@ describe("실시간 마이크 테스트", () => {
     // A message on another topic is not the agent's.
     agentMessage({ type: "transcript", utterance_id: "x", text: "무시" }, "other.topic");
     expect(screen.queryByText("무시")).not.toBeInTheDocument();
+    // Nor is one about another take (a replay from an earlier test recording).
+    agentMessage({
+      take_id: "take_earlier",
+      type: "transcript",
+      utterance_id: "y",
+      transcript_id: "trn_y",
+      text: "지난 녹음",
+      status: "ok",
+    });
+    expect(screen.queryByText("지난 녹음")).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "중지" }));
     // The agent is told the take is over before the microphone is muted, and
     // the room is left only once it confirms nothing is still being transcribed.
-    await waitFor(() => expect(lk.publishData).toHaveBeenCalledTimes(1));
-    expect(JSON.parse(new TextDecoder().decode(lk.publishData.mock.calls[0][0] as Uint8Array))).toEqual({
-      type: "stop",
-    });
-    expect(lk.publishData.mock.calls[0][1]).toEqual({ reliable: true, topic: "hangyul.speech" });
+    await waitFor(() => expect(lk.publishData).toHaveBeenCalledTimes(2));
+    const take = lastTake();
+    expect(take).toEqual(expect.stringMatching(/^take_/));
+    // 시작 announced the take before the microphone opened; 중지 ends that take.
+    expect(published()).toEqual([
+      { type: "start", take_id: take },
+      { type: "stop", take_id: take },
+    ]);
+    expect(lk.publishData.mock.calls[1][1]).toEqual({ reliable: true, topic: "hangyul.speech" });
     await waitFor(() => expect(lk.setMicrophoneEnabled).toHaveBeenCalledWith(false));
     expect(lk.disconnect).not.toHaveBeenCalled();
     agentMessage({ type: "stopped", in_flight: 0 });
@@ -350,6 +379,7 @@ describe("실시간 마이크 테스트", () => {
     });
     expect(result.current.phase).toBe("listening");
     const firstRoomHandler = lk.handlers.dataReceived;
+    const firstTake = lastTake();
 
     let firstStop!: Promise<void>;
     act(() => {
@@ -364,7 +394,7 @@ describe("실시간 마이크 테스트", () => {
     // The first room's agent confirms its stop only now.
     await act(async () => {
       firstRoomHandler(
-        new TextEncoder().encode(JSON.stringify({ type: "stopped" })),
+        new TextEncoder().encode(JSON.stringify({ type: "stopped", take_id: firstTake, in_flight: 0 })),
         undefined,
         undefined,
         "hangyul.speech",

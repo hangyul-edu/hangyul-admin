@@ -1,7 +1,9 @@
 // The realtime microphone test: opens a speech session, joins its LiveKit
 // room, publishes the microphone and turns the STT agent's data messages into
 // a transcript log. Polls the session's stored transcripts as a fallback so a
-// missed data message still shows up.
+// missed data message still shows up. One 시작 → 중지 is one session with one
+// take: the agent only transcribes speech inside a take the app started
+// (`{type:"start", take_id}`), and stamps every message with its id.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { Room } from "livekit-client";
@@ -63,9 +65,22 @@ function isRealtimeUnavailable(error: unknown): boolean {
   return error instanceof ApiError && error.code === "speech.realtime_unavailable";
 }
 
-/** `stop`: the take is over — the agent closes the utterance in flight now instead of waiting for silence. */
-function stopMessage(): Uint8Array<ArrayBuffer> {
-  return new Uint8Array(new TextEncoder().encode(JSON.stringify({ type: "stop" })));
+/**
+ * The take messages: `start` before the microphone opens (no subject — a test
+ * recording answers nothing), and `stop` — the take is over, the agent closes
+ * the utterance in flight now instead of waiting for silence.
+ */
+function takeMessage(type: "start" | "stop", takeId: string): Uint8Array<ArrayBuffer> {
+  return new Uint8Array(new TextEncoder().encode(JSON.stringify({ type, take_id: takeId })));
+}
+
+function newTakeId(): string {
+  const c = globalThis.crypto;
+  const random =
+    c && typeof c.randomUUID === "function"
+      ? c.randomUUID()
+      : `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
+  return `take_${random}`;
 }
 
 /**
@@ -100,6 +115,8 @@ export function useRealtimeTest() {
   const roomRef = useRef<Room | null>(null);
   const sessionIdRef = useRef<string | null>(null);
   const dataTopicRef = useRef<string | null>(null);
+  /** The take of this 시작 → 중지 (its room's only one). */
+  const takeRef = useRef<string | null>(null);
   /** A 중지 in progress: resolved once the agent confirmed the stop and nothing is being transcribed. */
   const stopWait = useRef<{ stopped: boolean; resolve: () => void } | null>(null);
   const expectedRef = useRef("");
@@ -222,13 +239,20 @@ export function useRealtimeTest() {
   const setLivePhase = useCallback((next: Phase) => setPhase((p) => (p === "stopping" ? p : next)), []);
 
   const onMessage = useCallback(
-    (payload: Uint8Array, topic: string | undefined, dataTopic: string) => {
+    (payload: Uint8Array, topic: string | undefined, dataTopic: string, takeId: string) => {
       if (topic !== dataTopic) return;
       const msg = parseMessage(payload);
       if (!msg || !mounted.current) return;
+      // Only this room's take: anything else is not what this test recorded.
+      if (!("take_id" in msg) || msg.take_id !== takeId) return;
       const now = performance.now();
       switch (msg.type) {
+        case "error":
+        case "cancelled":
+          logError(`에이전트가 테이크를 받지 못했습니다 (${msg.type === "error" ? msg.code : "cancelled"}).`);
+          break;
         case "stopped":
+          if (msg.reason === "timeout") logError("테이크가 너무 길어 에이전트가 중지했습니다.");
           // Everything heard before 중지 has been announced; an utterance it
           // cut short is already being transcribed (`transcribing` came first).
           if (stopWait.current) {
@@ -338,8 +362,10 @@ export function useRealtimeTest() {
     const { Room, RoomEvent } = livekit;
     const room = new Room();
     roomRef.current = room;
+    const takeId = newTakeId();
+    takeRef.current = takeId;
     room.on(RoomEvent.DataReceived, (payload, _participant, _kind, topic) =>
-      onMessage(payload, topic, opened.data_topic),
+      onMessage(payload, topic, opened.data_topic, takeId),
     );
     room.on(RoomEvent.Disconnected, (reason) => {
       if (roomRef.current !== room || !mounted.current) return;
@@ -351,6 +377,11 @@ export function useRealtimeTest() {
 
     try {
       await room.connect(opened.url, opened.token);
+      // The agent hears speech only inside a take: announce it before the microphone opens.
+      await room.localParticipant.publishData(takeMessage("start", takeId), {
+        reliable: true,
+        topic: opened.data_topic,
+      });
       await room.localParticipant.setMicrophoneEnabled(true);
       if (deviceId) await room.switchActiveDevice("audioinput", deviceId);
     } catch (e) {
@@ -371,6 +402,8 @@ export function useRealtimeTest() {
     const room = roomRef.current;
     const sessionId = sessionIdRef.current;
     const dataTopic = dataTopicRef.current;
+    const takeId = takeRef.current;
+    takeRef.current = null;
     roomRef.current = null;
     sessionIdRef.current = null;
     dataTopicRef.current = null;
@@ -388,7 +421,11 @@ export function useRealtimeTest() {
         stopWait.current = { stopped: false, resolve };
       });
       try {
-        await room.localParticipant.publishData(stopMessage(), { reliable: true, topic: dataTopic ?? undefined });
+        if (takeId)
+          await room.localParticipant.publishData(takeMessage("stop", takeId), {
+            reliable: true,
+            topic: dataTopic ?? undefined,
+          });
       } catch {
         // The room is gone; the bound below ends the wait.
       }

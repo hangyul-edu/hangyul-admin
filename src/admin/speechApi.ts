@@ -41,6 +41,8 @@ export interface AgentWorker {
   version: string | null;
   hostname: string | null;
   rooms_active: number;
+  /** The app ↔ agent protocol it speaks; below 2 (no takes) it is not offered to the apps. */
+  protocol?: number;
 }
 
 export interface SpeechStatus {
@@ -91,6 +93,7 @@ export interface SpeechSession {
   provider: SessionProvider;
   agent_online: boolean;
   agents: AgentWorker[];
+  protocol: number;
 }
 
 export interface SpeechAvailability {
@@ -99,6 +102,7 @@ export interface SpeechAvailability {
   agent_online: boolean;
   provider: SessionProvider;
   data_topic: string;
+  protocol: number;
 }
 
 export type TranscriptStatus = "ok" | "no_speech" | "failed";
@@ -108,6 +112,9 @@ export interface TranscriptView {
   session_id: string;
   seq: number;
   utterance_id: string;
+  /** The take (one 시작 → 중지 recording) it was heard in. */
+  take_id: string | null;
+  take_subject: string | null;
   text: string;
   language: string | null;
   provider: string;
@@ -180,15 +187,20 @@ export interface GradeResult {
 
 /* ---- Data messages the STT agent publishes into the LiveKit room ---- */
 
+/** Every message names the take it is about (`take_id`; null between takes). */
 export type AgentMessage =
-  | { type: "vad"; state: "speaking" }
-  | { type: "vad"; state: "silence"; speech_ms: number }
+  | { type: "started"; take_id: string }
+  | { type: "cancelled"; take_id: string; reason?: "superseded" }
+  | { type: "error"; code: string; take_id?: string | null }
+  | { type: "vad"; take_id: string | null; state: "speaking" }
+  | { type: "vad"; take_id: string | null; state: "silence"; speech_ms: number }
   /** Answers the app's `stop` once everything heard before it has been reported. */
-  | { type: "stopped"; in_flight: number }
-  | { type: "vad_level"; probability: number; speaking: boolean }
-  | { type: "transcribing"; utterance_id: string; audio_duration_ms: number }
+  | { type: "stopped"; take_id: string; in_flight: number; reason?: "timeout" }
+  | { type: "vad_level"; take_id: string | null; probability: number; speaking: boolean }
+  | { type: "transcribing"; take_id: string; utterance_id: string; audio_duration_ms: number }
   | {
       type: "transcript";
+      take_id: string;
       utterance_id: string;
       transcript_id: string | null;
       seq: number | null;
@@ -208,7 +220,8 @@ export const speechApi = {
   status: () => http.get<SpeechStatus>("/admin/speech/status"),
   availability: () => http.get<SpeechAvailability>("/speech/availability"),
   openSession: (language = "ko-KR") =>
-    http.post<SpeechSession>("/speech/sessions", { purpose: "admin_test", context: {}, language }),
+    // protocol 2: the page runs each 시작 → 중지 as one take (see useRealtimeTest).
+    http.post<SpeechSession>("/speech/sessions", { purpose: "admin_test", context: {}, language, protocol: 2 }),
   endSession: (sessionId: string) => http.post<void>(`/speech/sessions/${sessionId}/end`),
   sessionTranscripts: (sessionId: string, afterSeq = 0) =>
     http.get<SessionTranscripts>(`/speech/sessions/${sessionId}/transcripts`, { after_seq: afterSeq }),

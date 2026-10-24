@@ -57,6 +57,9 @@ export const apiErrorsAdminKo = {
     "speech.transcript_used": "이미 답안으로 제출된 인식 결과예요.",
     "speech.transcript_expired": "인식 결과가 만료되었어요. 다시 말해 주세요.",
     "speech.transcript_invalid": "인식 결과 형식이 올바르지 않아요.",
+    "speech.take_mismatch": "다른 테이크(녹음)의 인식 결과예요.",
+    "speech.take_required": "인식 결과에 테이크 id(take_id)가 없어요.",
+    "speech.client_outdated": "이 화면은 이전 음성 프로토콜을 써요. 새로고침해 주세요.",
     "speech.agent_unauthorized": "STT 에이전트 키가 일치하지 않아요 (LIVEKIT_AGENT_SHARED_SECRET).",
     "speech.agent_not_configured": "STT 에이전트 공유 키(LIVEKIT_AGENT_SHARED_SECRET)가 설정되지 않았어요.",
 
