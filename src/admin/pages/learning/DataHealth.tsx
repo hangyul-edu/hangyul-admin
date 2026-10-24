@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { learningApi } from "../../learningApi";
 import type { DataHealth } from "../../learningApi";
-import { Activity, AlertTriangle, CheckCircle2, Clock3, FlaskConical, Radio } from "lucide-react";
+import { Activity, AlertTriangle, CheckCircle2, Clock3, Radio } from "lucide-react";
 import { Badge, DataTable, ErrorState, LoadingState, Timestamp } from "../../components/kit";
 import { KpiCard, KpiRow, Notice, PageHero, Panel } from "../../components/insights";
 import type { Column } from "../../components/kit";
@@ -47,7 +47,7 @@ export function DataHealthPage() {
       icon={Activity}
       eyebrow="학습 인사이트 · 기준·데이터 상태"
       title="데이터 집계 상태"
-      description="학습 인사이트의 모든 수치는 앱이 보낸 학습 이벤트를 모아 계산해요. 여기에 문제가 있으면 다른 화면의 수치를 쓰기 전에 먼저 확인하세요."
+      description="학습 인사이트의 모든 수치는 서버가 학습 활동마다 기록한 이벤트를 모아 계산해요. 여기에 문제가 있으면 다른 화면의 수치를 쓰기 전에 먼저 확인하세요."
     />
   );
   if (query.isLoading)
@@ -153,7 +153,7 @@ export function DataHealthPage() {
           icon={Radio}
           label="받은 학습 이벤트 (24시간)"
           value={i.events_24h.toLocaleString()}
-          sub={`그중 앱에서 보낸 것 ${i.client_events_24h.toLocaleString()}`}
+          sub={`마지막 이벤트 번호 ${i.max_seq.toLocaleString()}`}
         />
         <KpiCard
           icon={Clock3}
@@ -161,19 +161,12 @@ export function DataHealthPage() {
           value={
             <span className="hgadm-text-lg">{i.last_received_at ? formatDateTime(i.last_received_at) : "없음"}</span>
           }
-          sub={`기기 시계 오차로 보정 ${i.clock_skew_clamped_24h.toLocaleString()}건`}
         />
         <KpiCard
           icon={AlertTriangle}
           label="실패한 집계 작업 (24시간)"
           value={d.failed_runs_24h.toLocaleString()}
           sub={`처리 대기 중인 삭제 요청 ${d.pending_erasures.toLocaleString()}건`}
-        />
-        <KpiCard
-          icon={FlaskConical}
-          label="테스트용 합성 이벤트"
-          value={i.synthetic_events_total.toLocaleString()}
-          sub="지표 계산에서 빠져요"
         />
       </KpiRow>
 

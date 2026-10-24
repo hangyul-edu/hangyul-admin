@@ -19,9 +19,6 @@ function healthy(): DataHealth {
       max_seq: 10,
       last_received_at: new Date().toISOString(),
       events_24h: 10,
-      client_events_24h: 1,
-      clock_skew_clamped_24h: 0,
-      synthetic_events_total: 0,
     },
     consumers: [
       {
@@ -73,6 +70,14 @@ describe("DataHealthPage", () => {
     dataHealth.mockResolvedValue(healthy());
     renderPage();
     expect(await screen.findByText(/모든 집계가 정상이에요/)).toBeInTheDocument();
+  });
+
+  it("shows intake without client, clock-skew or synthetic counts the API no longer has", async () => {
+    dataHealth.mockResolvedValue(healthy());
+    renderPage();
+    expect(await screen.findByText("받은 학습 이벤트 (24시간)")).toBeInTheDocument();
+    expect(screen.getByText("마지막 이벤트 번호 10")).toBeInTheDocument();
+    expect(screen.queryByText(/앱에서 보낸 것|시계 오차|합성 이벤트/)).not.toBeInTheDocument();
   });
 
   it("warns when a projection lags, errors or a check found a discrepancy", async () => {

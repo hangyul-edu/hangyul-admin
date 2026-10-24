@@ -587,9 +587,6 @@ export interface DataHealth {
     max_seq: number;
     last_received_at: string | null;
     events_24h: number;
-    client_events_24h: number;
-    clock_skew_clamped_24h: number;
-    synthetic_events_total: number;
   };
   consumers: {
     consumer: string;
