@@ -3295,6 +3295,42 @@ a.hgadm-recent--link:hover {
   margin: 0;
   overflow-wrap: break-word;
 }
+/* A card's live summary (e.g. which TTS engine runs and which stands in). */
+.hgadm-cfg__summary {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.hgadm-cfg__summary .hgadm-cfg__facts {
+  margin: 0;
+}
+/* Each line's dt/dd sit in the parent grid. */
+.hgadm-cfg__fact {
+  display: contents;
+}
+.hgadm-cfg__facts dd.is-ok {
+  color: var(--hgadm-success);
+  font-weight: 700;
+}
+.hgadm-cfg__facts dd.is-warning {
+  color: var(--hgadm-pending);
+  font-weight: 700;
+}
+.hgadm-cfg__facts dd.is-danger {
+  color: var(--hgadm-danger);
+  font-weight: 700;
+}
+@media (max-width: 560px) {
+  .hgadm-cfg__summary .hgadm-cfg__facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px 0;
+  }
+  .hgadm-cfg__summary .hgadm-cfg__facts dd {
+    margin-bottom: 8px;
+  }
+}
 .hgadm-cfg__muted-small {
   display: flex;
   gap: 6px;

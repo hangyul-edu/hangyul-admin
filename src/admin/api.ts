@@ -1219,6 +1219,15 @@ export interface IntegrationCheck {
   used_unsaved_values: boolean;
   details?: ConnectionDetail[] | null;
 }
+/**
+ * A read-only line under a card: what its saved values amount to right now
+ * (e.g. the TTS card: which engine makes audio and which one stands in).
+ */
+export interface IntegrationFact {
+  label: string;
+  value: string;
+  tone: "ok" | "warning" | "danger" | "neutral";
+}
 export interface IntegrationSettings {
   id: string;
   group: string;
@@ -1232,6 +1241,7 @@ export interface IntegrationSettings {
   testable: boolean;
   restart_pending: string[];
   last_check: IntegrationCheck | null;
+  facts: IntegrationFact[];
   fields: SettingField[];
 }
 interface SettingsGroup {

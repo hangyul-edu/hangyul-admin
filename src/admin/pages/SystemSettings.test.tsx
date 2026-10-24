@@ -70,6 +70,7 @@ function sendgrid(over: Partial<IntegrationSettings> = {}): IntegrationSettings 
     testable: true,
     restart_pending: [],
     last_check: null,
+    facts: [],
     fields: [
       field({}),
       field({
@@ -774,5 +775,127 @@ describe("payment provider cards", () => {
     expect(within(d).getByText(/조회 전용입니다/)).toBeInTheDocument();
     expect(within(d).getByRole("checkbox", { name: "토스페이먼츠 카드 자동결제 사용" })).toBeDisabled();
     expect(within(d).queryByRole("button", { name: /연결 테스트/ })).toBeNull();
+  });
+});
+
+describe("TTS engine card", () => {
+  const ttsCard = (over: Partial<IntegrationSettings> = {}): IntegrationSettings => ({
+    ...sendgrid(),
+    id: "tts",
+    group: "speech",
+    name: "음성 합성 엔진",
+    description: "한국어 예문과 강의 음성을 만드는 기본 엔진과 대체 규칙입니다.",
+    kind: "settings",
+    status: "settings",
+    status_label: "",
+    toggle: null,
+    testable: false,
+    facts: [
+      { label: "ElevenLabs", value: "설정됨", tone: "ok" },
+      { label: "Google 음성 합성", value: "설정됨", tone: "ok" },
+      { label: "지금 음성을 만드는 엔진", value: "ElevenLabs (기본 엔진)", tone: "ok" },
+      {
+        label: "대체 엔진",
+        value: "Google 음성 합성 — ElevenLabs이(가) 음성을 만들지 못하면 대신 만듭니다",
+        tone: "ok",
+      },
+    ],
+    fields: [
+      field({
+        key: "tts_provider",
+        label: "기본 엔진",
+        kind: "choice",
+        required: false,
+        secret: null,
+        value: "auto",
+        env_var: "TTS_PROVIDER",
+        choices: [
+          { value: "auto", label: "자동 (ElevenLabs 우선, 없으면 Google)" },
+          { value: "elevenlabs", label: "ElevenLabs" },
+          { value: "google_cloud", label: "Google 음성 합성" },
+        ],
+      }),
+      field({
+        key: "tts_fallback_enabled",
+        label: "대체 엔진 사용",
+        kind: "bool",
+        required: false,
+        secret: null,
+        value: true,
+        env_var: "TTS_FALLBACK_ENABLED",
+      }),
+    ],
+    ...over,
+  });
+  const speechPage = (integration: IntegrationSettings): SettingsPageData => ({
+    ...page(),
+    groups: [{ id: "speech", label: "음성", description: "", integrations: [integration] }],
+  });
+  const ttsDetail = () => screen.findByRole("form", { name: "음성 합성 엔진" });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    scopes = ["settings:read", "settings:write"];
+  });
+
+  it("shows which engines are configured, which one runs and which one stands in", async () => {
+    api.systemSettings.mockResolvedValue(speechPage(ttsCard()));
+    renderPage("/settings?item=tts");
+    const d = await ttsDetail();
+    const summary = within(d).getByRole("region", { name: "현재 상태" });
+    expect(within(summary).getByText("지금 음성을 만드는 엔진").nextSibling).toHaveTextContent(
+      "ElevenLabs (기본 엔진)",
+    );
+    expect(within(summary).getByText("대체 엔진").nextSibling).toHaveTextContent(/^Google 음성 합성/);
+    expect(within(d).getByRole("button", { name: "기본 엔진" })).toHaveTextContent(
+      "자동 (ElevenLabs 우선, 없으면 Google)",
+    );
+  });
+
+  it("flags a selection that cannot run", async () => {
+    const card = ttsCard({
+      facts: [
+        { label: "Google 음성 합성", value: "미설정 (API 키 필요)", tone: "neutral" },
+        {
+          label: "지금 음성을 만드는 엔진",
+          value: "ElevenLabs — 선택한 Google 음성 합성이(가) 설정되지 않아 대신 씁니다",
+          tone: "warning",
+        },
+      ],
+    });
+    api.systemSettings.mockResolvedValue(speechPage(card));
+    renderPage("/settings?item=tts");
+    const d = await ttsDetail();
+    expect(within(d).getByText(/설정되지 않아 대신 씁니다/)).toHaveClass("is-warning");
+  });
+
+  it("saves the primary engine and the fallback rule as separate settings", async () => {
+    api.systemSettings.mockResolvedValue(speechPage(ttsCard()));
+    api.saveIntegration.mockResolvedValue({
+      integration: ttsCard(),
+      applied: { tts_provider: "live", tts_fallback_enabled: "live" },
+      message: "저장했습니다. 바로 적용되었습니다.",
+    });
+    renderPage("/settings?item=tts");
+    const d = await ttsDetail();
+    await userEvent.click(within(d).getByRole("button", { name: "기본 엔진" }));
+    await userEvent.click(await screen.findByRole("option", { name: "Google 음성 합성" }));
+    await userEvent.click(within(d).getByRole("checkbox", { name: "대체 엔진 사용" }));
+    await userEvent.click(saveButton(d));
+    await waitFor(() =>
+      expect(api.saveIntegration).toHaveBeenCalledWith("tts", {
+        changes: [
+          { key: "tts_provider", action: "set", value: "google_cloud" },
+          { key: "tts_fallback_enabled", action: "set", value: false },
+        ],
+      }),
+    );
+  });
+
+  it("shows no summary on a card without one", async () => {
+    api.systemSettings.mockResolvedValue(page());
+    renderPage();
+    const d = await detail();
+    expect(within(d).queryByRole("region", { name: "현재 상태" })).toBeNull();
   });
 });

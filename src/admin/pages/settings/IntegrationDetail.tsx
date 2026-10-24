@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { AlertTriangle, ArrowLeft, CheckCircle2, Info, XCircle } from "lucide-react";
-import type { IntegrationSettings } from "../../api";
+import type { IntegrationFact, IntegrationSettings } from "../../api";
 import { errorMessage } from "../../../lib/http";
 import { Button, ConfirmDialog, Switch } from "../../components/kit";
 import { ModelOverview } from "../../components/ModelPicker";
@@ -90,6 +90,8 @@ export function IntegrationDetail({
         />
       )}
 
+      {integration.facts.length > 0 && <FactsBox facts={integration.facts} />}
+
       {integration.testable && (
         <ConnectionBox
           last={integration.last_check}
@@ -153,6 +155,22 @@ export function IntegrationDetail({
         onConfirm={() => form.save.mutate(false, { onSettled: () => setConfirmOff(false) })}
       />
     </form>
+  );
+}
+
+/** What the saved values amount to now, as the server worked it out (read-only). */
+function FactsBox({ facts }: { facts: IntegrationFact[] }) {
+  return (
+    <section className="hgadm-cfg__summary" aria-label="현재 상태">
+      <dl className="hgadm-cfg__facts">
+        {facts.map((fact) => (
+          <div key={fact.label} className="hgadm-cfg__fact">
+            <dt>{fact.label}</dt>
+            <dd className={`is-${fact.tone}`}>{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 
