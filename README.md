@@ -46,6 +46,7 @@ labels there.
 | `VITE_API_BASE_URL`   | API base URL. **Leave empty** for local development → the portal calls `/api`, which the dev server proxies. Deployed builds **must** set the API's https URL, e.g. `https://api.talkhangyul.com` (see §5). | _(empty → `/api`)_      |
 | `VITE_DEV_BACKEND`    | Where the dev server forwards `/api` (dev only).                                                                                                                                                            | `http://127.0.0.1:8000` |
 | `VITE_MEMBER_APP_URL` | The member app's address, for the "멤버 앱으로 돌아가기" link on the access-denied screen. Optional.                                                                                                        | _(empty → no link)_     |
+| `CSP_LIVEKIT_URL`     | Build only: the LiveKit server the page's Content-Security-Policy lets the speech test page reach — the API's `LIVEKIT_URL`, e.g. `wss://livekit.example.com` (§5).                                         | _(empty → blocked)_     |
 
 `VITE_*` values are inlined at build time: change one, rebuild.
 
@@ -95,18 +96,44 @@ is a current address and is never rewritten.
 | Git repository        | `hangyul-edu/hangyul-admin`                                                                                                                                                                            |
 | Root Directory        | the repository root                                                                                                                                                                                    |
 | Framework preset      | Vite — `vercel.json` sets build `npm run build`, output `dist`, every route → `index.html` (real files such as `/assets/*` are served first), and the `/admin/…` redirects above                       |
-| Node.js               | 20.19+ or 22.12+ (`engines` in `package.json`)                                                                                                                                                         |
+| Node.js               | 22.x — Vercel takes it from `engines` in `package.json` (`^22.22.0`)                                                                                                                                   |
 | `VITE_API_BASE_URL`   | **Required.** The API's https URL, no `/api` suffix, e.g. `https://api.talkhangyul.com`. A Vercel build without an https value fails on purpose: the `/api` default would call the portal's own domain |
 | `VITE_MEMBER_APP_URL` | Optional — the member app's address, e.g. `https://talkhangyul.com` (the access-denied screen links to it)                                                                                             |
+| `CSP_LIVEKIT_URL`     | The API's `LIVEKIT_URL` (`wss://…`). Empty → the page's policy blocks LiveKit on the speech test page; the build log warns                                                                             |
 | Domain                | the portal's domain, e.g. `admin.talkhangyul.com`; the portal opens at `https://<admin-domain>/`                                                                                                       |
 
-`VITE_*` values are inlined at build time: change one, redeploy with the build
-cache cleared.
+`VITE_*` and `CSP_LIVEKIT_URL` values are read at build time: change one,
+redeploy with the build cache cleared.
 
 `vercel.json` also sets the response headers: on every path `nosniff`, a
-`strict-origin-when-cross-origin` referrer policy, and `X-Frame-Options: DENY`
-with CSP `frame-ancestors 'none'` (no other site can frame the portal and steer
-an admin's clicks); on the hashed `/assets/*`, a year-long `immutable` cache.
+`strict-origin-when-cross-origin` referrer policy, `X-Frame-Options: DENY`
+and the Content-Security-Policy header below (no other site can frame the
+portal and steer an admin's clicks); on the hashed `/assets/*`, a year-long
+`immutable` cache.
+
+### Content-Security-Policy
+
+The portal keeps its session in `localStorage`, so the policy is the backstop
+if an XSS ever slips through. Two policies are enforced together;
+`src/csp.ts` lists every source and why it is there:
+
+- **The header** (`vercel.json`, the same on every deployment): scripts only
+  from the portal itself — no inline script, no `eval`; styles from the
+  portal and Google Fonts, no inline styles; no plugins, no frames in or out
+  (`frame-src 'none'`, `frame-ancestors 'none'`), `base-uri 'self'`, forms
+  only to the portal, fetches over https/wss only.
+- **The page's `<meta>`**, written into `index.html` by the build: the same,
+  with `connect-src` narrowed to this build's `VITE_API_BASE_URL`,
+  `CSP_LIVEKIT_URL`, Cloudflare Stream playback and the tus upload host
+  (`upload.videodelivery.net`).
+
+Images and media may come from any https host, because the storage bucket,
+CDN and Stream account are admin-editable API settings. The boot watchdog is
+`public/boot-watchdog.js`, not an inline script, and builds its message
+with DOM calls (no style attributes). The build fails if `index.html` gains
+an inline script, and `src/csp.test.ts` checks the header against
+`src/csp.ts`; a new third-party script, style or API host must be added to
+`src/csp.ts` and `vercel.json` together.
 
 ### What the API needs to know about the portal
 
@@ -117,17 +144,20 @@ an admin's clicks); on the hashed `/assets/*`, a year-long `immutable` cache.
 The portal signs in with email and password only, so it needs no social-login
 or payment-return settings.
 
-Any other static host works the same way: publish `dist/` and serve
-`index.html` for every route that is not a file (SPA fallback).
+Any other static host works the same way: publish `dist/`, serve
+`index.html` for every route that is not a file (SPA fallback), and send the
+response headers in `vercel.json`.
 
 ## 6. Project structure
 
 ```
 hangyul-admin/
-├─ index.html              # entry; a boot watchdog explains a blocked/failed load
+├─ index.html              # entry
+├─ public/boot-watchdog.js # explains a blocked/failed load
 ├─ vite.config.ts          # dev server :5174, /api → backend
-├─ vercel.json
+├─ vercel.json             # build, redirects, response headers
 └─ src/
+   ├─ csp.ts               # the Content-Security-Policy (header + the build's <meta>)
    ├─ admin/               # the portal: main.tsx, App.tsx (router, at the domain root),
    │                       #   auth.tsx (admin session + scopes), api clients,
    │                       #   components/, pages/, lib/, styles/ (hgadm-*, hgins-* and hg-* classes),

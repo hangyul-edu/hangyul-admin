@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
+import { cspMetaPlugin } from "./src/csp";
 
 // The admin portal is served at the root of its own domain — by this dev
 // server, by `vite preview` and by its own Vercel deployment. The API never
@@ -14,8 +15,9 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   const backend = env.VITE_DEV_BACKEND || "http://127.0.0.1:8000";
   requireApiUrlOnVercel(env);
+  warnWithoutLivekitOnVercel(env);
   return {
-    plugins: [react()],
+    plugins: [react(), cspMetaPlugin({ apiBaseUrl: env.VITE_API_BASE_URL, livekitUrl: env.CSP_LIVEKIT_URL })],
     server: {
       port: 5174,
       proxy: {
@@ -68,4 +70,16 @@ function requireApiUrlOnVercel(env: Record<string, string>): void {
         `environment variables; got ${url ? JSON.stringify(url) : "nothing"}.`,
     );
   }
+}
+
+/** The Content-Security-Policy written into the page (src/csp.ts) lets
+ * livekit-client reach only the LiveKit server named here. Without it the
+ * speech test page cannot stream the microphone, so say so in the build log;
+ * a deployment without LiveKit leaves it empty on purpose. */
+function warnWithoutLivekitOnVercel(env: Record<string, string>): void {
+  if (!env.VERCEL || (env.CSP_LIVEKIT_URL ?? "").trim()) return;
+  console.warn(
+    "CSP_LIVEKIT_URL is not set: the page's Content-Security-Policy will block LiveKit on the speech test page. " +
+      "Set it to the API's LIVEKIT_URL (e.g. wss://livekit.example.com).",
+  );
 }
