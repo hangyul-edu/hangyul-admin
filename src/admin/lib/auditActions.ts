@@ -400,6 +400,22 @@ const SENSITIVE_READ_COPY: Record<string, ActionCopy> = {
     ko: "콘텐츠 버전 정답 포함 조회",
     en: "Viewed a content version including its answer key",
   },
+  "READ /admin/content-catalog/versions/{version_id}/submit": {
+    ko: "검수 요청 후 정답 포함 조회",
+    en: "Viewed a content version's answer key on submitting it for review",
+  },
+  "READ /admin/content-catalog/versions/{version_id}/reviews": {
+    ko: "검수 후 정답 포함 조회",
+    en: "Viewed a content version's answer key on reviewing it",
+  },
+  "READ /admin/content-catalog/versions/{version_id}/publish": {
+    ko: "게시 후 정답 포함 조회",
+    en: "Viewed a content version's answer key on publishing it",
+  },
+  "READ /admin/content-catalog/versions/{version_id}/retire": {
+    ko: "회수 후 정답 포함 조회",
+    en: "Viewed a content version's answer key on retiring it",
+  },
   "READ /admin/learning-analytics/learners": { ko: "학습자 목록 조회", en: "Viewed the learner directory" },
   "READ /admin/learning-analytics/simulate": {
     ko: "학습자 상태 조회(시뮬레이션)",
