@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import type { AdminLecture } from "../../api";
@@ -143,17 +143,23 @@ export function LecturesPage() {
   const remove = useDeleteLecture(() => setDeleting(null));
 
   // The workspace's back link returns to this list as filtered now.
-  const open = (l: AdminLecture) => nav(`/lectures/${l.lecture_id}`, { state: { listSearch: location.search } });
+  const open = useCallback(
+    (l: AdminLecture) => nav(`/lectures/${l.lecture_id}`, { state: { listSearch: location.search } }),
+    [nav, location.search],
+  );
 
   // A lecture just created opens once its form has unmounted: while the form
   // is up its unsaved-changes guard holds every navigation, and the one sent
   // from its onSaved would be held and then dropped with the form.
-  const [created, setCreated] = useState<AdminLecture | null>(null);
+  // A ref, not state: it only hands the lecture to the effect after the
+  // render that closed the form, and showing it would change nothing.
+  const createdRef = useRef<AdminLecture | null>(null);
   useEffect(() => {
+    const created = createdRef.current;
     if (!created || creating) return;
-    setCreated(null);
+    createdRef.current = null;
     open(created);
-  });
+  }, [creating, open]);
 
   const orderColumn: Column<AdminLecture> = {
     key: "order",
@@ -255,9 +261,9 @@ export function LecturesPage() {
           initialSeriesId={value.seriesId || undefined}
           onClose={() => setCreating(false)}
           onSaved={(created) => {
+            createdRef.current = created;
             setCreating(false);
             refresh();
-            setCreated(created);
           }}
         />
       )}

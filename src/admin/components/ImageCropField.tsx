@@ -52,22 +52,30 @@ export function ImageCropField({
   value: ImageCrop | null;
   onChange: (crop: ImageCrop | null) => void;
 }) {
-  const [natural, setNatural] = useState<{ width: number; height: number } | null>(null);
-  const [failed, setFailed] = useState(false);
+  // What loading `url` found: its pixel size, or that it could not be read.
+  // Kept with its URL, so a replaced image reads as "loading" until its own
+  // answer arrives, without resetting state from the effect.
+  const [probe, setProbe] = useState<{
+    url: string;
+    natural: { width: number; height: number } | null;
+    failed: boolean;
+  } | null>(null);
+  const natural = probe?.url === imageUrl ? probe.natural : null;
+  const failed = probe?.url === imageUrl && probe.failed;
   const canvasRef = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
   const whereId = useId();
 
   useEffect(() => {
-    setNatural(null);
-    setFailed(false);
     // A replaced image may still be loading: only the current one may report,
     // or a late answer for the old one would size the crop against the wrong
     // aspect ratio (or call a good image unreadable).
     let live = true;
     const img = new Image();
-    img.onload = () => live && setNatural({ width: img.naturalWidth, height: img.naturalHeight });
-    img.onerror = () => live && setFailed(true);
+    img.onload = () =>
+      live &&
+      setProbe({ url: imageUrl, natural: { width: img.naturalWidth, height: img.naturalHeight }, failed: false });
+    img.onerror = () => live && setProbe({ url: imageUrl, natural: null, failed: true });
     img.src = imageUrl;
     return () => {
       live = false;

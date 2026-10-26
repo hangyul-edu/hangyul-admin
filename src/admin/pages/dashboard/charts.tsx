@@ -140,7 +140,7 @@ function BarChart({
   // Where the hovered bar sits on screen, captured on enter. The tooltip is
   // placed against the viewport rather than against the chart, so it needs the
   // bar in viewport coordinates.
-  const anchorRef = useRef<Rect | null>(null);
+  const [anchor, setAnchor] = useState<Rect | null>(null);
   const width = 920;
   const height = 220;
 
@@ -237,7 +237,7 @@ function BarChart({
                 height={innerH}
                 fill="transparent"
                 onMouseEnter={(e) => {
-                  anchorRef.current = e.currentTarget.getBoundingClientRect();
+                  setAnchor(e.currentTarget.getBoundingClientRect());
                   setHover(i);
                 }}
               />
@@ -262,7 +262,7 @@ function BarChart({
         })}
       </svg>
       {hovered && (
-        <ChartTooltip anchor={anchorRef.current}>
+        <ChartTooltip anchor={anchor}>
           <strong>{hovered.caption}</strong> · {fmt(hovered.value)}
           {hovered.partial && " (진행 중)"}
         </ChartTooltip>

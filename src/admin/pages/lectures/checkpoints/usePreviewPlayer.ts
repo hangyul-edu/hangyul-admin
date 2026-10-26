@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { SyntheticEvent } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { roundTime } from "../../../lib/videoFile";
+import { useLatest } from "../../../hooks/useLatest";
 import { LEAD_IN_SECONDS, type Draft } from "./model";
 
 const SPEEDS = [1, 0.5] as const;
@@ -155,25 +156,24 @@ export function useEditorKeys({
   seek: (seconds: number) => number;
   moveDraft: (to: number) => void;
 }) {
-  const latest = useRef({ now, draft, togglePlay, seek, moveDraft });
-  latest.current = { now, draft, togglePlay, seek, moveDraft };
+  const latestRef = useLatest({ now, draft, togglePlay, seek, moveDraft });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       if (el && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(el.tagName))) return;
       const step = e.shiftKey ? 0.1 : 1;
-      const { now: at, draft: d } = latest.current;
+      const { now: at, draft: d } = latestRef.current;
       if (e.key === " ") {
         e.preventDefault();
-        latest.current.togglePlay();
+        latestRef.current.togglePlay();
       } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
         e.preventDefault();
         const delta = e.key === "ArrowLeft" ? -step : step;
-        if (d) latest.current.moveDraft(d.at + delta);
-        else latest.current.seek(at + delta);
+        if (d) latestRef.current.moveDraft(d.at + delta);
+        else latestRef.current.seek(at + delta);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [latestRef]);
 }

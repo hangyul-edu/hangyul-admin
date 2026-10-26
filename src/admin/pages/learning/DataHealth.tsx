@@ -65,7 +65,9 @@ export function DataHealthPage() {
       </div>
     );
   const d = query.data!;
-  const now = Date.now();
+  // Judged as of when this snapshot was fetched: the figures are that moment's,
+  // and rendering stays pure (the same data always reads the same).
+  const now = query.dataUpdatedAt;
   const problems = healthProblems(d, now);
 
   const consumerColumns: Column<Consumer>[] = [

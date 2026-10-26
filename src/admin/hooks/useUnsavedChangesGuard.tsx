@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useBlocker } from "react-router-dom";
 import { UnsavedChangesDialog, type GuardWording } from "../components/UnsavedChangesDialog";
+import { useLatest } from "./useLatest";
 
 /* ---------- Dirty tracking ---------- */
 
@@ -72,13 +73,15 @@ export function useDirtyBaseline<T>(
 
   const dirty = values !== null && values !== undefined && entry !== null && !deepEqual(entry.snapshot, take(values));
 
-  const latest = useRef({ values, key, take });
-  latest.current = { values, key, take };
-  const reset = useCallback((next?: T) => {
-    const { values: current, key: k, take: snap } = latest.current;
-    const v = next ?? current;
-    setBaseline(v === null || v === undefined ? null : { key: k, snapshot: snap(v) });
-  }, []);
+  const latestRef = useLatest({ values, key, take });
+  const reset = useCallback(
+    (next?: T) => {
+      const { values: current, key: k, take: snap } = latestRef.current;
+      const v = next ?? current;
+      setBaseline(v === null || v === undefined ? null : { key: k, snapshot: snap(v) });
+    },
+    [latestRef],
+  );
 
   return { dirty, reset };
 }
@@ -162,10 +165,9 @@ export function useGuardedClose(isDirty: boolean, close: () => void, options: Gu
   };
   const requestClose = () => confirmDiscard(close);
 
-  // Edits gone while the question is up: nothing to lose, so the question goes.
-  useEffect(() => {
-    if (!isDirty && pending) setPending(null);
-  }, [isDirty, pending]);
+  // Edits gone while the question is up: nothing to lose, so the question goes
+  // (adjusted while rendering, so it is never drawn for a clean form).
+  if (!isDirty && pending) setPending(null);
 
   const asking = route.blocked || pending !== null;
   const stay = () => {

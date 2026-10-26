@@ -24,6 +24,7 @@ import {
   X,
 } from "lucide-react";
 import { formatDateTimeParts } from "../lib/format";
+import { useLatest } from "../hooks/useLatest";
 
 /* ---------- Button ---------- */
 
@@ -273,7 +274,7 @@ export function Select({
         return next;
       });
     },
-    [options.length, options],
+    [options],
   );
 
   function onTriggerKey(e: ReactKeyboardEvent) {
@@ -500,8 +501,7 @@ export function Modal({
 }) {
   // The latest onClose, read at key time: depending on it would re-run the
   // effect on every render and reorder the stack.
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  const onCloseRef = useLatest(onClose);
   useEffect(() => {
     if (!open) return;
     const id = Symbol("modal");
@@ -516,7 +516,8 @@ export function Modal({
       openModals.splice(openModals.indexOf(id), 1);
       if (openModals.length === 0) document.body.style.overflow = "";
     };
-  }, [open]);
+    // onCloseRef is the same ref on every render.
+  }, [open, onCloseRef]);
 
   if (!open) return null;
   return (
@@ -787,13 +788,13 @@ export function Thumb({
   /** For a cropped preview: how the image sits inside the frame. */
   imgStyle?: CSSProperties;
 }) {
-  const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [src]);
-  const showImage = Boolean(src) && !failed;
+  // The address that failed to load: a new `src` gets its own try.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const showImage = Boolean(src) && failedSrc !== src;
   return (
     <span className={`${className} hgadm-thumb-frame`}>
       {showImage ? (
-        <img src={src!} alt={alt} loading="lazy" style={imgStyle} onError={() => setFailed(true)} />
+        <img src={src!} alt={alt} loading="lazy" style={imgStyle} onError={() => setFailedSrc(src!)} />
       ) : (
         <span
           className="hgadm-thumb-frame__missing"
@@ -823,7 +824,12 @@ export function SearchBox({
 }) {
   const [draft, setDraft] = useState(value);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => setDraft(value), [value]);
+  // A new value from outside (the URL, a reset) replaces what is typed.
+  const [seenValue, setSeenValue] = useState(value);
+  if (seenValue !== value) {
+    setSeenValue(value);
+    setDraft(value);
+  }
   // A search still pending when the box unmounts must not fire: the list
   // pages route it into the URL, so it would navigate an admin who had just
   // opened a row's detail page straight back to the list.

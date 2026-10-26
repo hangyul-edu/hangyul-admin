@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Globe2, Info, Languages, Smartphone } from "lucide-react";
@@ -25,16 +25,13 @@ export function NotificationSettingsPage() {
 
   const query = useQuery({ queryKey: QUERY_KEY, queryFn: adminApi.getDailyReminder });
 
-  const [time, setTime] = useState("");
-  const [touched, setTouched] = useState(false);
+  // What the admin typed; null until they edit. The box shows the server's
+  // value until then, and again after a save, but never over an edit in
+  // progress — a background refetch must not eat what the admin is typing.
+  const [draft, setDraft] = useState<string | null>(null);
   const saved = query.data?.daily_reminder_time ?? "";
-
-  // Adopt the server's value once it lands, and again after a save, but never
-  // over an edit in progress — a background refetch must not eat what the
-  // admin is typing.
-  useEffect(() => {
-    if (saved && !touched) setTime(saved);
-  }, [saved, touched]);
+  const touched = draft !== null;
+  const time = draft ?? saved;
 
   const error = touched ? validateReminderTime(time) : null;
   const dirty = touched && time !== saved;
@@ -45,8 +42,7 @@ export function NotificationSettingsPage() {
     mutationFn: () => adminApi.updateDailyReminder({ daily_reminder_time: time }),
     onSuccess: (result) => {
       qc.setQueryData(QUERY_KEY, result);
-      setTouched(false);
-      setTime(result.daily_reminder_time);
+      setDraft(null);
       toast.success(`발송 시각을 ${result.daily_reminder_time}으로 변경했어요.`);
     },
     onError: toastError,
@@ -88,10 +84,7 @@ export function NotificationSettingsPage() {
                   <Input
                     className="hgadm-w-md hgadm-tabular"
                     value={time}
-                    onChange={(e) => {
-                      setTouched(true);
-                      setTime(e.target.value);
-                    }}
+                    onChange={(e) => setDraft(e.target.value)}
                     disabled={!canEdit || save.isPending}
                     maxLength={5}
                     inputMode="numeric"
@@ -114,10 +107,7 @@ export function NotificationSettingsPage() {
                     <Button
                       variant="ghost"
                       disabled={save.isPending || time === DEFAULT_TIME}
-                      onClick={() => {
-                        setTouched(true);
-                        setTime(DEFAULT_TIME);
-                      }}
+                      onClick={() => setDraft(DEFAULT_TIME)}
                     >
                       기본값({DEFAULT_TIME})으로
                     </Button>

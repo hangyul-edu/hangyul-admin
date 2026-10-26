@@ -22,14 +22,16 @@ const CANDIDATES: { mime: string; ext: string }[] = [
 /**
  * How long the take has run, to a tenth of a second. Its own component, so
  * the five ticks a second re-render this one span and not the whole section.
+ * It is shown only while recording, so each take mounts a fresh clock that
+ * counts from when it appeared — the moment recording started.
  */
-function RecordingClock({ startedAt }: { startedAt: number }) {
+function RecordingClock() {
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
-    setElapsed(0);
+    const startedAt = Date.now();
     const id = window.setInterval(() => setElapsed(Date.now() - startedAt), 200);
     return () => window.clearInterval(id);
-  }, [startedAt]);
+  }, []);
   return (
     <span className="hgadm-speech__elapsed hgadm-tabular" role="timer" aria-live="off">
       <span className="hgadm-speech__rec-dot" aria-hidden /> {(elapsed / 1000).toFixed(1)}초 / 15초
@@ -46,7 +48,7 @@ type State =
   | { kind: "idle" }
   /** Waiting for the microphone (the permission prompt, or opening the device). */
   | { kind: "starting" }
-  | { kind: "recording"; startedAt: number }
+  | { kind: "recording" }
   | { kind: "uploading" }
   | { kind: "done"; result: TranscribeResult; blobBytes: number }
   | { kind: "error"; message: string };
@@ -165,8 +167,7 @@ export function UploadTest({ canWrite }: { canWrite: boolean }) {
       }
       void upload(blob, container.ext);
     };
-    const startedAt = Date.now();
-    setState({ kind: "recording", startedAt });
+    setState({ kind: "recording" });
     recorder.start(250);
     stopTimer.current = window.setTimeout(() => stopRecording(), MAX_RECORD_MS);
   };
@@ -214,7 +215,7 @@ export function UploadTest({ canWrite }: { canWrite: boolean }) {
                 <Mic size={15} aria-hidden /> 녹음 시작
               </Button>
             )}
-            {state.kind === "recording" && <RecordingClock startedAt={state.startedAt} />}
+            {state.kind === "recording" && <RecordingClock />}
             {state.kind === "uploading" && (
               <span className="hgadm-muted hgadm-text-sm">
                 <Upload size={14} aria-hidden /> 업로드하고 인식하는 중…

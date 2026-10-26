@@ -10,6 +10,7 @@ import type { Room } from "livekit-client";
 import { speechApi } from "../../speechApi";
 import type { AgentMessage, GradeVerdict, SpeechSession, TranscriptStatus, TranscriptView } from "../../speechApi";
 import { ApiError, errorMessage } from "../../../lib/http";
+import { useLatest } from "../../hooks/useLatest";
 
 type Phase = "idle" | "opening" | "connecting" | "listening" | "speaking" | "transcribing" | "stopping" | "error";
 
@@ -119,7 +120,7 @@ export function useRealtimeTest() {
   const takeRef = useRef<string | null>(null);
   /** A 중지 in progress: resolved once the agent confirmed the stop and nothing is being transcribed. */
   const stopWait = useRef<{ stopped: boolean; resolve: () => void } | null>(null);
-  const expectedRef = useRef("");
+  const expectedRef = useLatest(expected);
   const silenceTimes = useRef<number[]>([]);
   const utteranceStarted = useRef<Map<string, number>>(new Map());
   const pendingTranscriptions = useRef(0);
@@ -131,8 +132,6 @@ export function useRealtimeTest() {
    * not reset the phase of a session opened after it.
    */
   const attempt = useRef(0);
-
-  expectedRef.current = expected;
 
   const connected = phase === "listening" || phase === "speaking" || phase === "transcribing";
 
@@ -156,6 +155,7 @@ export function useRealtimeTest() {
 
   useEffect(() => {
     mounted.current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async: it sets state only after awaiting LiveKit's device list, never synchronously in the effect.
     void refreshDevices(false);
     const media = typeof navigator !== "undefined" ? navigator.mediaDevices : undefined;
     const onChange = () => void refreshDevices(false);
@@ -175,23 +175,26 @@ export function useRealtimeTest() {
   }, [refreshDevices]);
 
   /** Grade a recognised line against 기대 답안, when one is set. */
-  const gradeRow = useCallback((key: string, text: string, status: TranscriptStatus) => {
-    const expectedText = expectedRef.current.trim();
-    if (!expectedText) return;
-    const update = (grade: TranscriptRow["grade"]) => {
-      if (!mounted.current) return;
-      setRows((prev) => prev.map((r) => (r.key === key ? { ...r, grade } : r)));
-    };
-    if (status !== "ok" || !text.trim()) {
-      update({ state: "done", verdict: "no_speech", explanation: "인식된 음성이 없어 채점하지 않았습니다." });
-      return;
-    }
-    update({ state: "pending" });
-    speechApi
-      .grade({ transcript: text, expected: expectedText, accepted: [], mode: "reading" })
-      .then((result) => update({ state: "done", verdict: result.verdict, explanation: result.explanation }))
-      .catch((e) => update({ state: "failed", message: errorMessage(e) }));
-  }, []);
+  const gradeRow = useCallback(
+    (key: string, text: string, status: TranscriptStatus) => {
+      const expectedText = expectedRef.current.trim();
+      if (!expectedText) return;
+      const update = (grade: TranscriptRow["grade"]) => {
+        if (!mounted.current) return;
+        setRows((prev) => prev.map((r) => (r.key === key ? { ...r, grade } : r)));
+      };
+      if (status !== "ok" || !text.trim()) {
+        update({ state: "done", verdict: "no_speech", explanation: "인식된 음성이 없어 채점하지 않았습니다." });
+        return;
+      }
+      update({ state: "pending" });
+      speechApi
+        .grade({ transcript: text, expected: expectedText, accepted: [], mode: "reading" })
+        .then((result) => update({ state: "done", verdict: result.verdict, explanation: result.explanation }))
+        .catch((e) => update({ state: "failed", message: errorMessage(e) }));
+    },
+    [expectedRef],
+  );
 
   const addRow = useCallback(
     (row: TranscriptRow) => {

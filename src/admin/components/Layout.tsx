@@ -185,7 +185,6 @@ export function AdminLayout() {
   // outside it and on Escape.
   const narrow = useNarrowViewport();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const expanded = narrow ? drawerOpen : !collapsed;
   // Groups the admin folded away (expanded sidebar only; the icon rail always
   // shows every item). The group holding the current page never folds.
   const [folded, setFolded] = useState<string[]>(loadFoldedNavGroups);
@@ -193,6 +192,17 @@ export function AdminLayout() {
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const { pathname } = useLocation();
+  // The drawer closes when a menu item takes the admin to another page, and
+  // when the screen widens back (the stored preference applies there).
+  // Adjusted while rendering, as React advises for state that follows a
+  // prop, rather than by an effect that renders the open drawer once more.
+  const drawerKey = `${pathname} ${narrow}`;
+  const [drawerKeySeen, setDrawerKeySeen] = useState(drawerKey);
+  if (drawerKeySeen !== drawerKey) {
+    setDrawerKeySeen(drawerKey);
+    setDrawerOpen(false);
+  }
+  const expanded = narrow ? drawerOpen : !collapsed;
   // Resolved once against every target, not per link: "most specific wins"
   // is a decision about the whole menu, and a link cannot make it alone.
   // A page an item stands for (`also`) counts as that item's own path.
@@ -213,9 +223,6 @@ export function AdminLayout() {
     active?.scrollIntoView?.({ block: "nearest" });
   }, [activeTo, me]);
 
-  // The drawer closes when a menu item takes the admin to another page, and
-  // when the screen widens back (the stored preference applies there).
-  useEffect(() => setDrawerOpen(false), [pathname, narrow]);
   useEffect(() => {
     if (!drawerOpen) return;
     const onKey = (e: KeyboardEvent) => {

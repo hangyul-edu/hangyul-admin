@@ -17,7 +17,7 @@ export function parseItems(text: string): { items: Item[] | null; error: string 
   let data: unknown;
   try {
     // A BOM from Excel / Windows editors is not JSON.
-    data = JSON.parse(text.replace(/^﻿/, ""));
+    data = JSON.parse(text.replace(/^\uFEFF/, ""));
   } catch (e) {
     return { items: null, error: `JSON 형식이 올바르지 않아요: ${(e as Error).message}` };
   }

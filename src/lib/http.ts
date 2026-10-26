@@ -184,7 +184,7 @@ async function apiFetch<T = unknown>(path: string, opts: RequestOptions = {}): P
 
   if (res.status === 204) return undefined as T;
 
-  let data: any = null;
+  let data: unknown = null;
   const text = await res.text();
   if (res.ok && responseType === "text") return text as T;
   if (text) {
@@ -196,11 +196,30 @@ async function apiFetch<T = unknown>(path: string, opts: RequestOptions = {}): P
   }
 
   if (!res.ok) {
-    const code = data?.code || data?.title || "error";
-    const detail = data?.detail || friendlyFallback(res.status);
-    throw new ApiError(res.status, code, detail, data?.details, pickFieldErrors(data?.errors));
+    const body: ProblemBody = isRecord(data) ? data : {};
+    const code = textOf(body.code) || textOf(body.title) || "error";
+    const detail = textOf(body.detail) || friendlyFallback(res.status);
+    throw new ApiError(
+      res.status,
+      code,
+      detail,
+      isRecord(body.details) ? body.details : undefined,
+      pickFieldErrors(body.errors),
+    );
   }
   return data as T;
+}
+
+/** The members of an error body this client reads (a problem document, or `{ detail }`). */
+type ProblemBody = { code?: unknown; title?: unknown; detail?: unknown; details?: unknown; errors?: unknown };
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** A string member as sent, or "" for anything else. */
+function textOf(value: unknown): string {
+  return typeof value === "string" ? value : "";
 }
 
 function friendlyFallback(status: number): string {

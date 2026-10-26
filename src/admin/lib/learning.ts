@@ -45,7 +45,7 @@ export const DIMENSION_LABEL: Record<string, string> = {
 
 export async function downloadExport(exportId: string, filename: string): Promise<void> {
   const csv = await learningApi.downloadExport(exportId);
-  const blob = new Blob(["﻿", csv], { type: "text/csv;charset=utf-8" });
+  const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

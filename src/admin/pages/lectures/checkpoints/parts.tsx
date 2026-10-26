@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from "react";
+import { memo, useState } from "react";
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { Play } from "lucide-react";
 import type { AdminCheckpoint } from "../../../api";
@@ -301,10 +301,14 @@ function TimeInput({
 }) {
   const [text, setText] = useState(formatPrecise(value));
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
+  // A new time from outside (the preview, a marker) replaces what is typed;
+  // adjusted while rendering, so the stale text is never drawn.
+  const [shownValue, setShownValue] = useState(value);
+  if (shownValue !== value) {
+    setShownValue(value);
     setText(formatPrecise(value));
     setError(null);
-  }, [value]);
+  }
 
   function commit() {
     const seconds = parseTime(text);

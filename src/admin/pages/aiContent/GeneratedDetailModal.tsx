@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { GeneratedDetail } from "../../api";
 import { errorMessage } from "../../../lib/http";
 import { Badge, Button, Dl, ErrorState, Field, LoadingState, Modal, Textarea } from "../../components/kit";
@@ -26,16 +26,21 @@ export function GeneratedDetailModal({
 }) {
   const detail = useGeneratedDetail(contentId);
   const { topicName } = useTopicNames();
-  const [note, setNote] = useState("");
-  const review = useReviewGenerated(() => setNote(""));
 
   // The note belongs to the item on screen. A review always writes the note
   // it is sent (an omitted one clears the saved note), so the box starts from
   // what is saved rather than empty — and never carries text typed for a
-  // different item.
+  // different item. Reset while rendering when the item or its saved note
+  // changes, rather than from an effect a render later.
   const shownId = detail.data?.content_id;
   const savedNote = detail.data?.review_note ?? "";
-  useEffect(() => setNote(savedNote), [shownId, savedNote]);
+  const [note, setNote] = useState(savedNote);
+  const [noteFor, setNoteFor] = useState({ id: shownId, saved: savedNote });
+  if (noteFor.id !== shownId || noteFor.saved !== savedNote) {
+    setNoteFor({ id: shownId, saved: savedNote });
+    setNote(savedNote);
+  }
+  const review = useReviewGenerated(() => setNote(""));
 
   const item = detail.data;
   const decide = (status: "approved" | "rejected") =>

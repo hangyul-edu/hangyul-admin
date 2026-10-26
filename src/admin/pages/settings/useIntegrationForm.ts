@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   adminApi,
@@ -9,6 +9,7 @@ import {
 } from "../../api";
 import { errorMessage } from "../../../lib/http";
 import { guessProvider, suggestedModel } from "../../lib/aiModels";
+import { useLatest } from "../../hooks/useLatest";
 import {
   MODELS_KEY,
   QUERY_KEY,
@@ -149,8 +150,7 @@ export function useIntegrationForm(integration: IntegrationSettings, onDirtyChan
 
   // What the provider change below reads at call time, so the callback itself
   // does not change with every edit.
-  const latest = useRef({ edits, models: models.data });
-  latest.current = { edits, models: models.data };
+  const latestRef = useLatest({ edits, models: models.data });
 
   // Changing a purpose's provider also moves its model to that provider's best
   // fit, so the pair never ends up mismatched (the admin can still pick
@@ -161,18 +161,18 @@ export function useIntegrationForm(integration: IntegrationSettings, onDirtyChan
       setEdit(providerKey, next === savedValue(fields, providerKey) ? null : { kind: "value", value: next });
       const modelKey = providerKey.replace(/_provider$/, "_model");
       const purpose: AiPurpose = modelKey.includes("generation") ? "generation" : "reasoning";
-      const edit = latest.current.edits[modelKey];
+      const edit = latestRef.current.edits[modelKey];
       const current = edit?.kind === "value" ? String(edit.value) : savedValue(fields, modelKey);
       const fits =
         (current && guessProvider(current) === next) ||
-        (latest.current.models?.models ?? []).some((m) => m.provider === next && m.id === current && m.compatible);
+        (latestRef.current.models?.models ?? []).some((m) => m.provider === next && m.id === current && m.compatible);
       if (!fits) {
-        const suggestion = suggestedModel(next, purpose, latest.current.models);
+        const suggestion = suggestedModel(next, purpose, latestRef.current.models);
         const savedModel = savedValue(fields, modelKey);
         if (suggestion) setEdit(modelKey, suggestion === savedModel ? null : { kind: "value", value: suggestion });
       }
     },
-    [integration, setEdit],
+    [integration, setEdit, latestRef],
   );
 
   const discard = () => {

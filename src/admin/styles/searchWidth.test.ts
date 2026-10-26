@@ -42,7 +42,7 @@ function placeholders(): { text: string; file: string }[] {
 function approxWidth(text: string): number {
   let w = 0;
   for (const ch of text) {
-    if (/[ᄀ-ᇿ　-ヿ㄰-㆏가-힯＀-｠]/.test(ch)) w += 13.5;
+    if (/[\u1100-\u11ff\u3000-\u30ff\u3130-\u318f\uac00-\ud7af\uff00-\uff60]/.test(ch)) w += 13.5;
     else if (ch === " ") w += 4;
     else w += 7.4;
   }

@@ -7,6 +7,7 @@ import { errorMessage } from "../../../lib/http";
 import { useToast, useToastError } from "../../../hooks/toast";
 import { Button, ConfirmDialog, ErrorState, LoadingState } from "../../components/kit";
 import { useDirtyBaseline, useGuardedClose } from "../../hooks/useUnsavedChangesGuard";
+import { useLatest } from "../../hooks/useLatest";
 import { formatPrecise, roundTime } from "../../lib/videoFile";
 import {
   KIND_COPY,
@@ -103,7 +104,7 @@ export function CheckpointEditor({ lecture, canWrite }: { lecture: AdminLecture;
   });
   const duration = list.data?.duration_seconds ?? 0;
   const items = list.data?.items ?? [];
-  const player = usePreviewPlayer(duration, preview);
+  const { videoRef, ...player } = usePreviewPlayer(duration, preview);
   const { save, remove } = useCheckpointMutations(lecture, kind, {
     onSaved: () => setDraft(null),
     onDeleted: () => {
@@ -129,10 +130,9 @@ export function CheckpointEditor({ lecture, canWrite }: { lecture: AdminLecture;
     });
   // The list's callbacks, stable across the preview's time updates (they
   // read the current `select` and player through a ref).
-  const latest = useRef({ select, previewTo: player.previewTo });
-  latest.current = { select, previewTo: player.previewTo };
-  const selectFromList = useCallback((c: AdminCheckpoint) => latest.current.select(c), []);
-  const previewFromList = useCallback((c: AdminCheckpoint) => latest.current.previewTo(c.at_second), []);
+  const latestRef = useLatest({ select, previewTo: player.previewTo });
+  const selectFromList = useCallback((c: AdminCheckpoint) => latestRef.current.select(c), [latestRef]);
+  const previewFromList = useCallback((c: AdminCheckpoint) => latestRef.current.previewTo(c.at_second), [latestRef]);
   /** Move the draft's time, and the preview with it, so the frame is in view. */
   const moveDraft = (to: number) => {
     if (!draft) return;
@@ -177,7 +177,7 @@ export function CheckpointEditor({ lecture, canWrite }: { lecture: AdminLecture;
               <ErrorState message="영상을 불러오지 못했어요. 잠시 후 다시 시도해 주세요." onRetry={player.retry} />
             ) : (
               <StreamVideo
-                ref={player.videoRef}
+                ref={videoRef}
                 src={preview.data.url}
                 className="hgadm-cpe__video"
                 playsInline
@@ -273,7 +273,13 @@ export function CheckpointEditor({ lecture, canWrite }: { lecture: AdminLecture;
 }
 
 /** Play/pause, the clock, fine steps and the playback speed. */
-function PlayerControls({ player, duration }: { player: ReturnType<typeof usePreviewPlayer>; duration: number }) {
+function PlayerControls({
+  player,
+  duration,
+}: {
+  player: Omit<ReturnType<typeof usePreviewPlayer>, "videoRef">;
+  duration: number;
+}) {
   return (
     <div className="hgadm-cpe__controls">
       <Button size="sm" variant="primary" onClick={player.togglePlay} aria-label={player.playing ? "일시정지" : "재생"}>

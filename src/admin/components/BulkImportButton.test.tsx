@@ -180,7 +180,7 @@ describe("BulkImportButton", () => {
 describe("parseItems", () => {
   it("takes a bare array or an { items } envelope, and a BOM", () => {
     expect(parseItems('[{"a":1}]').items).toEqual([{ a: 1 }]);
-    expect(parseItems('﻿{"items":[{"a":1}]}').items).toEqual([{ a: 1 }]);
+    expect(parseItems('\uFEFF{"items":[{"a":1}]}').items).toEqual([{ a: 1 }]);
   });
 
   it("says what is wrong with the shape", () => {

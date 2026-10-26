@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import {
   AlertTriangle,
@@ -68,6 +68,15 @@ export function ModelPicker({
   // What the admin is typing to search. `null` = not searching.
   const [query, setQuery] = useState<string | null>(null);
   const [active, setActive] = useState(-1);
+  // Typing highlights the best match so Enter takes it; an untouched list has
+  // nothing highlighted, so Enter there never picks a model by accident. Reset
+  // while rendering whenever the query changes (React's pattern for state that
+  // follows other state), not by an effect that renders the stale row first.
+  const [activeQuery, setActiveQuery] = useState(query);
+  if (activeQuery !== query) {
+    setActiveQuery(query);
+    setActive(query ? 0 : -1);
+  }
   const [showIncompatible, setShowIncompatible] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -91,9 +100,11 @@ export function ModelPicker({
     return out;
   }, [usable, query]);
 
-  // Typing highlights the best match so Enter takes it; an untouched list has
-  // nothing highlighted, so Enter there never picks a model by accident.
-  useEffect(() => setActive(query ? 0 : -1), [query]);
+  const close = useCallback(() => {
+    setOpen(false);
+    setQuery(null);
+    setShowIncompatible(false);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -102,18 +113,13 @@ export function ModelPicker({
     };
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
-  }, [open]);
+  }, [open, close]);
 
   useEffect(() => {
     if (!open) return;
     listRef.current?.querySelector<HTMLElement>(`[data-row="${active}"]`)?.scrollIntoView?.({ block: "nearest" });
   }, [active, open]);
 
-  const close = () => {
-    setOpen(false);
-    setQuery(null);
-    setShowIncompatible(false);
-  };
   const openList = () => {
     setOpen(true);
     setQuery((q) => q ?? "");
