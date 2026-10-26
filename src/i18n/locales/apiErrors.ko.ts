@@ -189,6 +189,7 @@ export const apiErrorsKo = {
     "proficiency.voice_empty": "목소리가 들리지 않았어요. 다시 녹음해 주세요.",
     "proficiency.voice_required": "이 평가는 말로 답해야 해요.",
     "exam.attempt_expired": "시험 시간이 끝나 답을 더 바꿀 수 없어요.",
+    "exam.question_in_sitting": "지금 보고 있는 시험의 문제예요. 시험이 끝나면 따로 풀어 볼 수 있어요.",
     "exam.attempt_finalized": "이미 제출한 시험이에요.",
     "exam.unknown_question": "이 시험에 없는 문제예요.",
 
