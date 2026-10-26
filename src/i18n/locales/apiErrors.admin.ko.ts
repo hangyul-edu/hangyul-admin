@@ -165,7 +165,6 @@ export const apiErrorsAdminKo = {
 
     // Catalog import
     catalog_job_running: "이미 진행 중인 카탈로그 작업이 있어요. 끝난 뒤 다시 시도해 주세요.",
-    catalog_job_not_found: "카탈로그 작업을 찾을 수 없어요.",
     catalog_plan_not_found: "가져오기 계획을 찾을 수 없어요. 새로 계획을 만들어 주세요.",
     catalog_plan_stale: "계획을 만든 뒤 상황이 바뀌었어요. 새로 계획을 만들어 주세요.",
     catalog_plan_blocked: "계획에 충돌이나 빠진 항목이 있어 가져올 수 없어요.",
