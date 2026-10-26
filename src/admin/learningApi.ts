@@ -535,7 +535,6 @@ export interface AiFeature {
   timeout_seconds: number;
   max_attempts: number;
   overridden: boolean;
-  updated_by: string | null;
   /** Exact USD (nine places); format with `formatUsd`. */
   month_to_date_usd_estimated: string;
   /** Calls in it recorded before exact costs, each rounded up to a whole cent. */

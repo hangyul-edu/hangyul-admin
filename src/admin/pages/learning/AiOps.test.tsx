@@ -75,7 +75,6 @@ describe("AiOpsPage", () => {
           timeout_seconds: 8,
           max_attempts: 2,
           overridden: false,
-          updated_by: null,
           month_to_date_usd_estimated: "1.504999999",
           month_to_date_calls_cent_rounded: 2,
         },
