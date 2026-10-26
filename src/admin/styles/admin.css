@@ -1,9 +1,10 @@
 /* ============================================================
    Hangyul Admin — desktop-first design system.
-   Builds on the brand tokens in src/styles/theme.css (imported
-   before this file in src/admin/main.tsx). The member app's
-   global.css is NOT loaded here; every class the admin uses is
-   defined in this file.
+   The portal's only stylesheet base: its tokens and element
+   defaults are defined here, then the classes every page uses
+   (insights.css, bulkImport.css and checkpointContent.css add
+   the rest; all are imported in src/admin/main.tsx). Nothing is
+   shared with the member app's stylesheets.
    ============================================================ */
 
 :root {
@@ -13,26 +14,19 @@
   --hgadm-topbar-h: 60px;
   --hgadm-content-max: 1320px;
 
-  /* ---- Admin palette: premium blue + cool neutral (NO orange) ----
-     The admin is a separate app (index.html) that loads theme.css then this
-     file; redefining the brand scale here re-themes ONLY the admin, never the
-     member app. Every warm/orange brand token from theme.css is remapped to
-     blue so existing var(--brand-*) usages become blue automatically. */
+  /* ---- Palette: blue primary + cool (slate) neutrals ---- */
   --brand-50: #eff6ff;
   --brand-100: #dbeafe;
   --brand-200: #bfdbfe;
   --brand-300: #93c5fd;
   --brand-400: #60a5fa;
-  --brand-500: #2563eb; /* primary */
+  --brand-500: #2563eb; /* primary (index.html theme-color) */
   --brand-600: #1d4ed8;
   --brand-700: #1e40af;
-  --brand-800: #1e3a8a;
   --brand-gradient: linear-gradient(135deg, #3b82f6 0%, #2563eb 55%, #1d4ed8 100%);
   --brand-gradient-soft: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
-  --shadow-brand: 0 10px 24px rgba(37, 99, 235, 0.18);
   --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.28);
 
-  /* Cool neutral surfaces + ink (Slate) — override theme.css's warm scale */
   --bg: #f8fafc;
   --surface: #ffffff;
   --surface-2: #f8fafc;
@@ -45,17 +39,25 @@
   --line-strong: #cbd5e1;
   --border: #e2e8f0;
   --border-strong: #cbd5e1;
-  /* Neutral (non-orange) shadows + a blue/slate caution instead of amber */
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --shadow-lg: 0 14px 40px rgba(15, 23, 42, 0.12);
+
+  /* ---- Status ---- */
+  --info: #547cf1;
+  --info-bg: #eef2fe;
+  --success: #547cf1;
+  --success-bg: #eef2fe;
   --warning: #2563eb;
   --warning-bg: #eff6ff;
+  --danger: #f24147;
+  --danger-bg: #fdecec;
 
-  /* Semantic (use going forward; no amber/orange) */
+  /* Semantic, for newer screens */
   --hgadm-primary: #2563eb;
   --hgadm-primary-soft: #eff6ff;
   --hgadm-success: #16a34a;
   --hgadm-success-soft: #dcfce7;
+  /* Amber text for a value that needs attention: a stand-in title, a
+     speech-pipeline warning. */
+  --hgadm-warning: #b45309;
   --hgadm-danger: #dc2626;
   --hgadm-danger-soft: #fee2e2;
   --hgadm-info-soft: #eff6ff;
@@ -64,15 +66,78 @@
   --hgadm-neutral: #64748b;
   --hgadm-neutral-soft: #f1f5f9;
 
-  /* Spacing / radius / shadow scale */
+  /* ---- Type ---- */
+  /* Pretendard when the machine has it installed (the portal loads no web
+     font), otherwise the platform's UI face. */
+  --font-body:
+    Pretendard, "Pretendard Variable", -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo",
+    "Malgun Gothic", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* ---- Radius ---- */
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-xl: 28px;
+  --r-full: 999px;
   --hgadm-radius-sm: 8px;
   --hgadm-radius: 12px;
+
+  /* ---- Shadow ---- */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 6px 18px rgba(38, 44, 49, 0.08);
+  --shadow-lg: 0 14px 40px rgba(15, 23, 42, 0.12);
+  --shadow-brand: 0 10px 24px rgba(37, 99, 235, 0.18);
   --hgadm-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
   --hgadm-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
   --hgadm-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.1);
   /* Layered elevation for a more refined, tactile surface system */
   --hgadm-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 16px -6px rgba(15, 23, 42, 0.08);
   --hgadm-shadow-lift: 0 2px 6px rgba(15, 23, 42, 0.06), 0 14px 32px -12px rgba(15, 23, 42, 0.18);
+}
+
+/* ---------- Element defaults ---------- */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+html {
+  /* Keep the px type sizes as written: without this, mobile browsers inflate
+     small text on their own (Android Chrome's font boosting, iOS on
+     rotation), pushing copy out of its box. Pinch zoom and the browser's own
+     zoom still work. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  font: 400 15px/22.3px var(--font-body);
+  color: var(--ink);
+}
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0;
+  letter-spacing: 0;
+}
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+a {
+  color: var(--brand-500);
+  text-decoration: none;
 }
 
 /* ---------- Global polish ---------- */
@@ -222,7 +287,7 @@ body {
   gap: 10px;
   padding: 18px var(--brand-pad-x) 15px;
   margin-bottom: 4px;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-weight: 800;
   font-size: 17px;
   color: var(--ink);
@@ -549,7 +614,7 @@ body {
   gap: 12px;
 }
 .hgadm-card__title {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-weight: 800;
   font-size: 15px;
   letter-spacing: -0.01em;
@@ -665,7 +730,7 @@ body {
   gap: 6px;
 }
 .hgadm-stat__value {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 27px;
   font-weight: 800;
   margin-top: 5px;
@@ -928,7 +993,7 @@ body {
 }
 
 .hgadm-cell-mono {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   color: var(--ink-2);
   /* Escape hatch from the shell's keep-all: these hold IDs and tokens with no
@@ -1393,7 +1458,7 @@ body {
   padding: 18px 22px 12px;
 }
 .hgadm-modal__title {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-weight: 800;
   font-size: 17px;
 }
@@ -1450,7 +1515,7 @@ body {
   box-shadow: inset 0 0 0 1px rgba(220, 38, 38, 0.12);
 }
 .hgadm-confirm__title {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-weight: 800;
   font-size: 17px;
   letter-spacing: -0.01em;
@@ -1558,7 +1623,7 @@ body {
 }
 .hgadm-state__title {
   font-weight: 800;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 16px;
   color: var(--ink);
 }
@@ -2450,7 +2515,7 @@ a.hgadm-recent--link:hover {
 .hgadm-recent__tertiary {
   color: var(--ink-3);
   font-size: 11.5px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2493,7 +2558,7 @@ a.hgadm-recent--link:hover {
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 10px 12px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1.5;
   overflow-x: auto;
@@ -2616,7 +2681,7 @@ a.hgadm-recent--link:hover {
   flex: 1 !important;
 }
 .hgadm-mono {
-  font-family: var(--font-mono, monospace) !important;
+  font-family: var(--font-mono) !important;
 }
 /* Control widths: short numbers, short words, a sentence. */
 .hgadm-w-xs {
@@ -3196,7 +3261,7 @@ a.hgadm-recent--link:hover {
   padding-bottom: 24px;
 }
 .hgadm-cfg__panel-title {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 18px;
   font-weight: 800;
   margin: 0 0 16px;
@@ -3217,7 +3282,7 @@ a.hgadm-recent--link:hover {
   border: 1px solid var(--border);
 }
 .hgadm-cfg__stat-num {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 24px;
   font-weight: 800;
   line-height: 1;
@@ -3371,7 +3436,7 @@ a.hgadm-recent--link:hover {
   gap: 10px;
 }
 .hgadm-cfg__head-title h2 {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 20px;
   font-weight: 800;
   letter-spacing: -0.01em;
@@ -3581,7 +3646,7 @@ a.hgadm-recent--link:hover {
 }
 .hgadm-cfg__secret-input .hgadm-textarea {
   padding-right: 42px;
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-family: var(--font-mono);
   font-size: 12.5px;
 }
 .hgadm-cfg__eye {
@@ -3617,7 +3682,7 @@ a.hgadm-recent--link:hover {
   font-size: 12.5px;
 }
 .hgadm-cfg__saved {
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-family: var(--font-mono);
   color: var(--ink-2);
 }
 .hgadm-cfg__unset {
@@ -3667,7 +3732,7 @@ a.hgadm-recent--link:hover {
 }
 .hgadm-cfg__env {
   margin-left: 8px;
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-family: var(--font-mono);
   font-size: 11px;
   color: var(--ink-3);
   opacity: 0.75;
@@ -3843,7 +3908,7 @@ a.hgadm-recent--link:hover {
 .hgadm-model__input {
   width: 100%;
   padding-right: 40px;
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-family: var(--font-mono);
   font-size: 13px;
 }
 .hgadm-model__toggle {
@@ -3942,7 +4007,7 @@ a.hgadm-recent--link:hover {
   font-size: 13px;
 }
 .hgadm-model__id {
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-family: var(--font-mono);
   font-size: 12.5px;
   color: var(--ink);
   overflow-wrap: break-word;
@@ -4080,7 +4145,7 @@ a.hgadm-recent--link:hover {
   gap: 4px 8px;
 }
 .hgadm-models__id {
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-family: var(--font-mono);
   font-size: 14px;
   font-weight: 700;
   color: var(--ink);
@@ -4914,7 +4979,7 @@ a.hgadm-recent--link:hover {
 }
 /* The English title still holds Korean text left from before English became the base. */
 .hgadm-lang__standin {
-  color: var(--hgadm-warning, #b45309);
+  color: var(--hgadm-warning);
 }
 /* A title with its "영어 제목 필요" badge beside it. */
 .hgadm-title-row {
@@ -4997,16 +5062,16 @@ a.hgadm-recent--link:hover {
 }
 .hgadm-prof-chart__seg--1 polyline,
 .hgadm-prof-chart__seg--1 circle {
-  stroke: var(--positive);
-  fill: var(--positive);
+  stroke: var(--info);
+  fill: var(--info);
 }
 .hgadm-prof-chart__seg--1 polyline {
   fill: none;
 }
 .hgadm-prof-chart__seg--2 polyline,
 .hgadm-prof-chart__seg--2 circle {
-  stroke: var(--gray-6);
-  fill: var(--gray-6);
+  stroke: #5a636a;
+  fill: #5a636a;
 }
 .hgadm-prof-chart__seg--2 polyline {
   fill: none;
@@ -5130,8 +5195,10 @@ a.hgadm-recent--link:hover {
   font-weight: 600;
 }
 
-/* The plan card's ribbon as the app draws it (global.css .plan__ribbon):
-   as wide as its bold 15px white label, up to 158px, with the notched tail. */
+/* The plan card's ribbon as the member app draws it (its global.css
+   .plan__ribbon): as wide as its bold 15px white label, up to 158px, with the
+   notched tail, in the member app's orange — this is a preview of that badge,
+   so it keeps the member colour on purpose. */
 .hgadm-ribbon {
   position: relative;
   display: inline-flex;
@@ -5303,7 +5370,7 @@ img.hgadm-cover-preview {
   text-overflow: ellipsis;
   white-space: nowrap;
   vertical-align: bottom;
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font-family: var(--font-mono);
   font-size: 12px;
   color: var(--ink-2);
 }
@@ -5348,7 +5415,7 @@ img.hgadm-cover-preview {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: #b45309;
+  color: var(--hgadm-warning);
 }
 /* A row of label–value pairs that wraps: the facts about one thing, read
    left to right instead of down a two-column list. */
@@ -5437,7 +5504,7 @@ img.hgadm-cover-preview {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 16px;
   font-weight: 800;
   letter-spacing: -0.01em;
@@ -5508,7 +5575,7 @@ img.hgadm-cover-preview {
 }
 .hgadm-speech__metric-value {
   margin-top: 2px;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 20px;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -5691,7 +5758,7 @@ img.hgadm-cover-preview {
   padding: 1px 8px;
   border-radius: 999px;
   background: var(--hgadm-neutral-soft);
-  font-family: var(--font-mono, monospace);
+  font-family: var(--font-mono);
   font-size: 12px;
   color: var(--ink-2);
 }

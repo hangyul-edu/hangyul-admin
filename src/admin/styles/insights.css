@@ -179,7 +179,7 @@ button.hgins-tab {
   min-width: 0;
 }
 .hgins-kpi__value {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 28px;
   font-weight: 800;
   letter-spacing: -0.03em;

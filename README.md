@@ -171,11 +171,10 @@ hangyul-admin/
    ├─ i18n/                # Korean error wording (operator catalog apiErrors.admin.ko.ts
    │                       #   first, then the member catalog; messages.ts fallbacks)
    ├─ hooks/toast.tsx
-   ├─ components/StreamVideo.tsx
-   └─ styles/theme.css     # brand tokens; admin.css re-themes them blue
+   └─ components/StreamVideo.tsx
 ```
 
-`src/lib`, `src/i18n`, `src/hooks`, `src/components` and `src/styles` began as
+`src/lib`, `src/i18n`, `src/hooks` and `src/components` began as
 the member app's modules the portal used, and came along with their history
 when the two apps were split into separate repositories. They are this
 repository's own copies now, cut down to what the portal uses: it is

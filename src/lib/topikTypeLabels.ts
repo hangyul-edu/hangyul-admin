@@ -2,7 +2,7 @@
  * Korean display labels for the TOPIK question types, as the member app's
  * question-type picker shows them.
  *
- * Transcribed verbatim from the Korean dropdown frames:
+ * Transcribed verbatim from the member app's Korean dropdown frames in Figma:
  *   읽기 1916:25746   듣기 1718:36264   쓰기 1718:36265
  *
  * These are NOT the API's `title_en` / `title_ko`. Those are *descriptions*: the

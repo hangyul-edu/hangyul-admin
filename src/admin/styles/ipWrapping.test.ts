@@ -49,8 +49,11 @@ describe("IP addresses stay on one line", () => {
   it("still renders an IP in the monospace face", () => {
     // The opt-out must not cost the alignment that makes a column of addresses
     // scannable.
+    // jsdom leaves var() unsubstituted, so resolve the token by hand.
     const font = styleOf(AS_RENDERED[0][1], "t").fontFamily;
-    expect(font).toContain("monospace");
+    expect(font).toBe("var(--font-mono)");
+    const mono = getComputedStyle(document.documentElement).getPropertyValue("--font-mono");
+    expect(mono).toMatch(/\bmonospace$/);
   });
 
   it("handles a full-length IPv6 the same way", () => {

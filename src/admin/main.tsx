@@ -7,7 +7,6 @@ import { ToastProvider } from "../hooks/toast";
 import { AdminAuthProvider } from "./auth";
 import { AdminErrorBoundary } from "./components/ErrorBoundary";
 import { AdminApp } from "./App";
-import "../styles/theme.css";
 import "./styles/admin.css";
 import "./styles/insights.css";
 import "./styles/bulkImport.css";

@@ -9,7 +9,7 @@ export const LEAGUE_TIERS: LeagueTier[] = ["green", "lime", "yellow", "orange", 
 /**
  * Tier identity. The tier *name* is a proper noun and identical in both
  * languages; only the surrounding word differs ("Green 리그" / "Green League",
- * Figma LEG-002 1423:22087), so callers add the suffix.
+ * the member app's Figma LEG-002 1423:22087), so callers add the suffix.
  */
 export const TIER_META: Record<LeagueTier, { name: string; color: string }> = {
   green: { name: "Green", color: "#57b65a" },
