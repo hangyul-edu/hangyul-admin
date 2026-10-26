@@ -5,7 +5,6 @@ import {
   cspMetaPlugin,
   documentPolicy,
   insertCspMeta,
-  parsePolicy,
   serializePolicy,
 } from "./csp";
 // The files as committed: Vite reads them at test time.
@@ -21,6 +20,16 @@ function vercelHeaders(): Header[] {
 }
 function header(name: string): string | undefined {
   return vercelHeaders().find((h) => h.key.toLowerCase() === name.toLowerCase())?.value;
+}
+
+/** A policy string as directive → sources, to compare vercel.json's header with HEADER_POLICY. */
+function parsePolicy(value: string): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const part of value.split(";")) {
+    const [name, ...sources] = part.trim().split(/\s+/);
+    if (name) out[name.toLowerCase()] = sources;
+  }
+  return out;
 }
 
 const PRODUCTION = {

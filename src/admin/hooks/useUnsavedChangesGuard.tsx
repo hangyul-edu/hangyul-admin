@@ -10,7 +10,7 @@ import { useLatest } from "./useLatest";
  * and class instances (Dates become strings) fall away, so two snapshots can be
  * compared structurally without caring how the form holds them.
  */
-export function plainSnapshot(value: unknown): unknown {
+function plainSnapshot(value: unknown): unknown {
   return value === undefined ? null : (JSON.parse(JSON.stringify(value)) as unknown);
 }
 

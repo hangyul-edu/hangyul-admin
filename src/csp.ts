@@ -95,15 +95,6 @@ export function serializePolicy(policy: Policy): string {
     .join("; ");
 }
 
-export function parsePolicy(value: string): Record<string, string[]> {
-  const out: Record<string, string[]> = {};
-  for (const part of value.split(";")) {
-    const [name, ...sources] = part.trim().split(/\s+/);
-    if (name) out[name.toLowerCase()] = sources;
-  }
-  return out;
-}
-
 function apiOrigins(url: string | undefined): string[] {
   const value = (url ?? "").trim();
   // Relative ("/api") or empty: the portal's own origin, already 'self'.
@@ -139,7 +130,7 @@ function unique(values: string[]): string[] {
 }
 
 /** Matches a <script> element that has no src: an inline script. */
-export const INLINE_SCRIPT = /<script\b(?![^>]*\bsrc\s*=)[^>]*>/i;
+const INLINE_SCRIPT = /<script\b(?![^>]*\bsrc\s*=)[^>]*>/i;
 
 /**
  * Writes documentPolicy() into the built index.html, right after <meta

@@ -1,6 +1,6 @@
 import type { GoodDirection } from "./metricGuide";
 
-export type TrendTone = "good" | "bad" | "flat";
+type TrendTone = "good" | "bad" | "flat";
 
 export interface Trend {
   text: string;
