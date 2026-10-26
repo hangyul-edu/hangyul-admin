@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ApiError, NetworkError, http, setAuthHandlers } from "../lib/http";
@@ -6,30 +6,11 @@ import { sessionIdOf } from "./lib/sessionId";
 import { clearAdminSession, loadAdminSession, saveAdminSession } from "./lib/storage";
 import type { AdminStoredSession } from "./lib/storage";
 import type { AdminMe, TokenPair } from "./api";
-
-/**
- * "denied" = the stored session authenticates fine but the account has no
- * admin role (GET /admin/me → 403). The session is kept so the user can
- * perform a full logout (incl. server-side revocation) from the
- * access-denied screen — they must never be stranded without a way out.
- */
-type Status = "booting" | "signed-out" | "denied" | "signed-in";
-
-interface AdminAuthCtx {
-  status: Status;
-  me: AdminMe | null;
-  /** Email/password login; verifies the account holds an admin scope set. */
-  login: (email: string, password: string) => Promise<void>;
-  /** Revokes the server session and wipes every client trace, then lands on /login. */
-  logout: () => Promise<void>;
-  can: (scope: string) => boolean;
-}
-
-const Ctx = createContext<AdminAuthCtx | null>(null);
+import { AdminAuthContext, type AdminAuthCtx, type AuthStatus } from "./auth";
 
 export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
-  const [status, setStatus] = useState<Status>("booting");
+  const [status, setStatus] = useState<AuthStatus>("booting");
   const [me, setMe] = useState<AdminMe | null>(null);
   const sessionRef = useRef<AdminStoredSession | null>(loadAdminSession());
 
@@ -39,7 +20,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   // session (same `sid`), so this tab neither sends a revoked refresh token nor
   // signs every tab out after losing that race. A different session (another
   // admin signed in elsewhere) is never adopted. Mirrors the member app.
-  function currentSession(): AdminStoredSession | null {
+  const currentSession = useCallback((): AdminStoredSession | null => {
     const held = sessionRef.current;
     if (!held) return null;
     const stored = loadAdminSession();
@@ -48,35 +29,18 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       if (sid !== null && sid === sessionIdOf(stored.refreshToken)) sessionRef.current = stored;
     }
     return sessionRef.current;
-  }
-
-  useEffect(() => {
-    setAuthHandlers({
-      getAccessToken: () => currentSession()?.accessToken ?? null,
-      getRefreshToken: () => currentSession()?.refreshToken ?? null,
-      onRefreshed: (access, refresh, expiresIn) => {
-        sessionRef.current = {
-          accessToken: access,
-          refreshToken: refresh,
-          accessExpiresAt: Date.now() + expiresIn * 1000,
-        };
-        saveAdminSession(sessionRef.current);
-      },
-      onExpired: () => hardSignOut(),
-    });
-    // Wired once: the handlers read the session through the ref, never a closure.
   }, []);
 
-  function applyTokens(t: TokenPair) {
+  const applyTokens = useCallback((t: TokenPair) => {
     sessionRef.current = {
       accessToken: t.access_token,
       refreshToken: t.refresh_token,
       accessExpiresAt: Date.now() + (t.expires_in ?? 1800) * 1000,
     };
     saveAdminSession(sessionRef.current);
-  }
+  }, []);
 
-  function hardSignOut() {
+  const hardSignOut = useCallback(() => {
     const held = sessionRef.current;
     sessionRef.current = null;
     // The stored pair is shared by every tab. Clear it only while it is still
@@ -95,28 +59,48 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     setMe(null);
     setStatus("signed-out");
     qc.clear();
-  }
+  }, [qc]);
 
-  async function login(email: string, password: string): Promise<void> {
-    const tokens = await http.post<TokenPair>("/auth/login/email", { email, password }, { auth: false });
-    applyTokens(tokens);
-    try {
-      const profile = await http.get<AdminMe>("/admin/me");
-      setMe(profile);
-      setStatus("signed-in");
-    } catch (e) {
-      // Not an admin (403) or any other failure → drop the session again.
-      hardSignOut();
-      if (e instanceof ApiError && e.status === 403) {
-        // A plain Error: errorMessage shows its text, whereas an ApiError
-        // would show the generic catalog sentence for `forbidden` instead.
-        throw new Error("관리자 권한이 없는 계정이에요.");
+  useEffect(() => {
+    setAuthHandlers({
+      getAccessToken: () => currentSession()?.accessToken ?? null,
+      getRefreshToken: () => currentSession()?.refreshToken ?? null,
+      onRefreshed: (access, refresh, expiresIn) => {
+        sessionRef.current = {
+          accessToken: access,
+          refreshToken: refresh,
+          accessExpiresAt: Date.now() + expiresIn * 1000,
+        };
+        saveAdminSession(sessionRef.current);
+      },
+      onExpired: () => hardSignOut(),
+    });
+    // Wired once: both callbacks are stable, and read the session through the ref.
+  }, [currentSession, hardSignOut]);
+
+  const login = useCallback(
+    async (email: string, password: string): Promise<void> => {
+      const tokens = await http.post<TokenPair>("/auth/login/email", { email, password }, { auth: false });
+      applyTokens(tokens);
+      try {
+        const profile = await http.get<AdminMe>("/admin/me");
+        setMe(profile);
+        setStatus("signed-in");
+      } catch (e) {
+        // Not an admin (403) or any other failure → drop the session again.
+        hardSignOut();
+        if (e instanceof ApiError && e.status === 403) {
+          // A plain Error: errorMessage shows its text, whereas an ApiError
+          // would show the generic catalog sentence for `forbidden` instead.
+          throw new Error("관리자 권한이 없는 계정이에요.");
+        }
+        throw e;
       }
-      throw e;
-    }
-  }
+    },
+    [applyTokens, hardSignOut],
+  );
 
-  async function logout(): Promise<void> {
+  const logout = useCallback(async (): Promise<void> => {
     const refresh = sessionRef.current?.refreshToken;
     if (refresh) {
       try {
@@ -126,7 +110,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       }
     }
     hardSignOut();
-  }
+  }, [hardSignOut]);
 
   // Cold-start: restore the session and re-verify admin access. The check
   // is time-boxed — a hung request must degrade to the login form, never
@@ -175,7 +159,8 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+    // Once, on mount: hardSignOut is stable.
+  }, [hardSignOut]);
 
   const value = useMemo<AdminAuthCtx>(
     () => ({
@@ -185,11 +170,9 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       logout,
       can: (scope: string) => me?.scopes.includes(scope) ?? false,
     }),
-    // login/logout only close over refs and setters, so status and me are the
-    // only inputs that change what this value means.
-    [status, me],
+    [status, me, login, logout],
   );
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  return <AdminAuthContext.Provider value={value}>{children}</AdminAuthContext.Provider>;
 }
 
 /** Whether two pairs belong to one sign-in: the same `sid`, or the very same token. */
@@ -206,9 +189,3 @@ function isTransient(e: unknown): boolean {
 }
 
 class SessionCheckTimeout extends Error {}
-
-export function useAdminAuth(): AdminAuthCtx {
-  const c = useContext(Ctx);
-  if (!c) throw new Error("useAdminAuth must be used within AdminAuthProvider");
-  return c;
-}

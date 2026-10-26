@@ -27,11 +27,6 @@ export function BandBadge({ band }: { band: string }) {
   return <Badge tone={BAND_TONE[band] ?? "neutral"}>{BAND_LABEL[band] ?? band}</Badge>;
 }
 
-/** The route of one league's standings. */
-export function leaguePath(seasonId: string, groupId: string): string {
-  return `/leagues/${encodeURIComponent(seasonId)}/${encodeURIComponent(groupId)}`;
-}
-
 /** The back link the league sub-pages share. */
 export function BackToLeagues() {
   return (

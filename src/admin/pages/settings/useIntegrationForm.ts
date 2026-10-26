@@ -8,7 +8,7 @@ import {
   type SettingsPageData,
 } from "../../api";
 import { errorMessage } from "../../../lib/http";
-import { guessProvider, suggestedModel } from "../../components/ModelPicker";
+import { guessProvider, suggestedModel } from "../../lib/aiModels";
 import {
   MODELS_KEY,
   QUERY_KEY,

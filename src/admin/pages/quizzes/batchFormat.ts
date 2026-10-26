@@ -1,4 +1,4 @@
-import type { FieldDoc } from "../../components/BulkImportButton";
+import type { FieldDoc } from "../../components/bulkImport/files";
 
 /** The example file the bulk-import dialog offers for download. */
 export const BATCH_TEMPLATE = JSON.stringify(

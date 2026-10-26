@@ -7,7 +7,8 @@ import { formatClock, readVideoDuration } from "../../lib/videoFile";
 import { formatDateTime } from "../../lib/format";
 import { errorMessage } from "../../../lib/http";
 import { useToast, useToastError } from "../../../hooks/toast";
-import { Badge, Button, ConfirmDialog, ErrorState, LoadingState, statusLabel, statusTone } from "../../components/kit";
+import { Badge, Button, ConfirmDialog, ErrorState, LoadingState } from "../../components/kit";
+import { statusLabel, statusTone } from "../../lib/statusLabels";
 
 const IN_PROGRESS = ["pending", "uploading", "processing"];
 /** A video uploaded without a file name (the provider's own uploads) — never shown by its ID. */

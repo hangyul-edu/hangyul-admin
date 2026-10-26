@@ -17,7 +17,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
-import { AdminActivityRow } from "./Dashboard";
+import { AdminActivityRow } from "./dashboard/recent";
 import type { RecentAdminActionRow } from "../api";
 
 function entry(overrides: Partial<RecentAdminActionRow> = {}): RecentAdminActionRow {

@@ -12,12 +12,12 @@ import {
   ErrorState,
   LoadingState,
   Pagination,
-  statusLabel,
-  statusTone,
   Thumb,
 } from "../../components/kit";
+import { statusLabel, statusTone } from "../../lib/statusLabels";
 import type { Column } from "../../components/kit";
-import { StandInBadge, koreanTitle } from "../../components/LanguageFields";
+import { StandInBadge } from "../../components/LanguageFields";
+import { koreanTitle } from "../../lib/catalogLanguages";
 import { MoveButtons, OrderNumber } from "../../components/ordering";
 import { TRACK_LABEL } from "../../lib/tracks";
 import { useUrlFilters } from "../../lib/urlFilters";

@@ -3,8 +3,9 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ToastProvider } from "../../hooks/toast";
-import { CouponsPage, allCouponBatches } from "./Coupons";
+import { ToastProvider } from "../../hooks/ToastProvider";
+import { CouponsPage } from "./Coupons";
+import { allCouponBatches } from "../lib/couponBatches";
 import { adminApi, type CouponBatch } from "../api";
 
 vi.mock("../auth", () => ({

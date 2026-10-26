@@ -3,9 +3,9 @@ import { useSearchParams } from "react-router-dom";
 import { adminApi } from "../../api";
 import type { AdminCourse } from "../../api";
 import { useToast, useToastError } from "../../../hooks/toast";
-import { languageDraft, translationsOf } from "../../components/LanguageFields";
-import type { LanguageDraft } from "../../components/LanguageFields";
-import { useReorder } from "../../components/ordering";
+import { languageDraft, translationsOf } from "../../lib/catalogLanguages";
+import type { LanguageDraft } from "../../lib/catalogLanguages";
+import { useReorder } from "../../hooks/useReorder";
 
 const COURSES_KEY = ["admin", "courses"];
 

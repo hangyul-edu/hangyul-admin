@@ -3,7 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Link, RouterProvider, createMemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ToastProvider } from "../../hooks/toast";
+import { ToastProvider } from "../../hooks/ToastProvider";
 import { NotificationsPage } from "./Notifications";
 
 const { sendMarketingNotice } = vi.hoisted(() => ({ sendMarketingNotice: vi.fn() }));

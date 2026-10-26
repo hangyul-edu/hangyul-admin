@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { useState } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Badge, ConfirmDialog, DataTable, Modal, Pagination, SearchBox, statusLabel, statusTone } from "./kit";
+import { Badge, ConfirmDialog, DataTable, Modal, Pagination, SearchBox } from "./kit";
+import { statusLabel, statusTone } from "../lib/statusLabels";
 import { formatMoney } from "../lib/format";
 import type { Column } from "./kit";
 

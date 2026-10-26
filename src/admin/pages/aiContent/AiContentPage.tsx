@@ -12,10 +12,9 @@ import {
   Pagination,
   SearchBox,
   Select,
-  statusLabel,
-  statusTone,
   Timestamp,
 } from "../../components/kit";
+import { statusLabel, statusTone } from "../../lib/statusLabels";
 import type { Column } from "../../components/kit";
 import { topikTypeLabel } from "../../lib/topik";
 import { useUrlFilters } from "../../lib/urlFilters";

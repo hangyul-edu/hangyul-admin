@@ -25,7 +25,8 @@ vi.mock("../lib/http", async () => {
 });
 vi.mock("./lib/storage", () => storage);
 
-import { AdminAuthProvider, useAdminAuth } from "./auth";
+import { AdminAuthProvider } from "./AuthProvider";
+import { useAdminAuth } from "./auth";
 import { AccessDenied } from "./components/AccessDenied";
 
 function StatusProbe() {
@@ -104,7 +105,7 @@ describe("AccessDenied screen", () => {
       httpGet.mockImplementation(() => Promise.reject(new ApiError(403, "forbidden", "권한 없음")));
       // Fresh modules read the stubbed env; the provider must be the same fresh copy.
       const { AccessDenied: Fresh } = await import("./components/AccessDenied");
-      const { AdminAuthProvider: FreshProvider } = await import("./auth");
+      const { AdminAuthProvider: FreshProvider } = await import("./AuthProvider");
       render(
         <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
           <FreshProvider>

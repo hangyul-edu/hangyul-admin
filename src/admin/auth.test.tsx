@@ -30,7 +30,8 @@ vi.mock("../lib/http", async () => {
 });
 vi.mock("./lib/storage", () => storage);
 
-import { AdminAuthProvider, useAdminAuth } from "./auth";
+import { AdminAuthProvider } from "./AuthProvider";
+import { useAdminAuth } from "./auth";
 
 /** A token whose payload carries `sid` (unsigned — only the payload is read). */
 function jwt(sid: string, n: number): string {

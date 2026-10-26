@@ -3,7 +3,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import type { CurrencyRevenue, MetricsOverview, MonthlyRevenueResponse, TimeseriesResponse } from "../../api";
 import { errorMessage } from "../../../lib/http";
 import { Badge, ErrorState, LoadingState, Stat } from "../../components/kit";
-import { formatMoney } from "../../lib/format";
+import { formatMoney, monthLabel } from "../../lib/format";
 import { formatUsd } from "../../lib/usd";
 import { MonthlyRevenueChart, MonthlyRevenueLegend, TimeseriesChart } from "./charts";
 
@@ -16,12 +16,6 @@ const CURRENCY_NAMES: Record<string, string> = { KRW: "원화", USD: "미국 달
 function currencyHeading(currency: string): string {
   const name = CURRENCY_NAMES[currency];
   return name ? `${name} (${currency})` : currency;
-}
-
-/** `"2026-09"` → `"2026년 9월"`. The month string comes from the server. */
-export function monthLabel(month: string): string {
-  const [year, m] = month.split("-");
-  return `${year}년 ${Number(m)}월`;
 }
 
 /**

@@ -21,7 +21,8 @@ import {
 } from "../../components/kit";
 import type { Column } from "../../components/kit";
 import { KpiCard, KpiRow, PageHero, Panel, PeriodPicker } from "../../components/insights";
-import { BarList, MetricLabel, RatioView, TRACK_LABEL, windowParams } from "../../components/learning";
+import { BarList, MetricLabel, RatioView } from "../../components/learning";
+import { TRACK_LABEL, windowParams } from "../../lib/learning";
 import { errorMessage } from "../../../lib/http";
 
 const EXCLUSION_LABEL: Record<string, string> = {

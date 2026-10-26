@@ -1,10 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import type { VideoHTMLAttributes } from "react";
-
-/** True for an HLS playlist URL (the hosting provider's signed stream). */
-export function isHlsUrl(url: string): boolean {
-  return /\.m3u8(\?|#|$)/i.test(url);
-}
+import { isHlsUrl } from "../lib/hlsUrl";
 
 type StreamVideoProps = VideoHTMLAttributes<HTMLVideoElement> & {
   src: string;

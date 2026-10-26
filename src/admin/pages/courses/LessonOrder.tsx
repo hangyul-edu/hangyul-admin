@@ -3,11 +3,13 @@ import { adminApi } from "../../api";
 import type { AdminLecture, AdminSeries } from "../../api";
 import { errorMessage } from "../../../lib/http";
 import { ErrorState, LoadingState } from "../../components/kit";
-import { StandInBadge, koreanTitle } from "../../components/LanguageFields";
-import { MoveButtons, OrderNumber, useReorder } from "../../components/ordering";
+import { StandInBadge } from "../../components/LanguageFields";
+import { koreanTitle } from "../../lib/catalogLanguages";
+import { MoveButtons, OrderNumber } from "../../components/ordering";
+import { useReorder } from "../../hooks/useReorder";
 
 /** Every lesson of one series, which the series page (COU-002) lists top to bottom. */
-export function seriesLessonsKey(seriesId: string) {
+function seriesLessonsKey(seriesId: string) {
   return ["admin", "series-lessons", seriesId];
 }
 

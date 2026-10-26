@@ -17,7 +17,7 @@ import {
 } from "../../components/kit";
 import type { Column } from "../../components/kit";
 import { GraduationCap } from "lucide-react";
-import { TRACK_LABEL } from "../../components/learning";
+import { TRACK_LABEL } from "../../lib/learning";
 import { PageHero } from "../../components/insights";
 
 const PAGE_SIZE = 25;

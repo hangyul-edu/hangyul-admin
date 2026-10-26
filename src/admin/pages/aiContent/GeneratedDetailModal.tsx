@@ -1,18 +1,8 @@
 import { useEffect, useState } from "react";
 import type { GeneratedDetail } from "../../api";
 import { errorMessage } from "../../../lib/http";
-import {
-  Badge,
-  Button,
-  Dl,
-  ErrorState,
-  Field,
-  LoadingState,
-  Modal,
-  statusLabel,
-  statusTone,
-  Textarea,
-} from "../../components/kit";
+import { Badge, Button, Dl, ErrorState, Field, LoadingState, Modal, Textarea } from "../../components/kit";
+import { statusLabel, statusTone } from "../../lib/statusLabels";
 import { formatDateTime } from "../../lib/format";
 import { topikTypeLabel } from "../../lib/topik";
 import { useTopicNames } from "../../lib/topicNames";

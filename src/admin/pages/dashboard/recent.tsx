@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { MetricsOverview, RecentAdminActionRow } from "../../api";
-import { Badge, Timestamp, statusLabel, statusTone } from "../../components/kit";
+import { Badge, Timestamp } from "../../components/kit";
+import { statusLabel, statusTone } from "../../lib/statusLabels";
 import { personName } from "../../lib/adminIdentity";
 import { describeAuditAction, objectTypeLabel } from "../../lib/auditActions";
 import { formatMoney } from "../../lib/format";

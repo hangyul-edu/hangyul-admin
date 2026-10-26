@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ToastProvider } from "../../../hooks/toast";
+import { ToastProvider } from "../../../hooks/ToastProvider";
 import { CohortsPage } from "./Cohorts";
 import { learningApi } from "../../learningApi";
 import type { Cohorts, Ratio } from "../../learningApi";

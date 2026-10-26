@@ -1,7 +1,7 @@
 /**
  * The catalog's learning tracks, by the ids courses and lectures carry.
  * (Learning analytics names tracks differently — conversation / topik — and
- * keeps its own labels in components/learning.)
+ * keeps its own labels in lib/learning.)
  */
 export const TRACKS = [
   ["track_conversation", "회화"],

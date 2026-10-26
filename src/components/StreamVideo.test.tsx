@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, waitFor } from "@testing-library/react";
-import { StreamVideo, isHlsUrl } from "./StreamVideo";
+import { StreamVideo } from "./StreamVideo";
+import { isHlsUrl } from "../lib/hlsUrl";
 
 // A stand-in hls.js: records what the component asks of it and lets a test
 // raise the library's events (ERROR, FRAG_LOADED) by name.

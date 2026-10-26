@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { learningApi } from "../../learningApi";
 import type { ContentDiagnosticRow, ContentVersionDetail, ContentVersionSummary } from "../../learningApi";
-import { DIMENSION_LABEL, RatioView, TRACK_LABEL, pct } from "../../components/learning";
+import { RatioView } from "../../components/learning";
+import { DIMENSION_LABEL, TRACK_LABEL, pct } from "../../lib/learning";
 import {
   Badge,
   Button,

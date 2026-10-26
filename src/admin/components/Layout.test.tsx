@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { AdminLayout, activeNavTarget } from "./Layout";
+import { AdminLayout } from "./Layout";
+import { activeNavTarget } from "../lib/activeNav";
 
 /** Scopes the signed-in admin lacks (everything else is allowed). */
 let denied: string[] = [];

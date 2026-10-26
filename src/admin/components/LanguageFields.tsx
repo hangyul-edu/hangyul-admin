@@ -1,5 +1,6 @@
 import { useState } from "react";
-import type { CatalogTranslation } from "../api";
+import { CATALOG_LANGUAGES } from "../lib/catalogLanguages";
+import type { CatalogLocale, LanguageDraft, LanguageText } from "../lib/catalogLanguages";
 import { Badge, Input, Textarea } from "./kit";
 
 /**
@@ -12,15 +13,6 @@ import { Badge, Input, Textarea } from "./kit";
  * language; a ✓ marks the languages that have something written.
  */
 
-const CATALOG_LANGUAGES = [
-  { locale: "en", label: "영어", required: true },
-  { locale: "ko", label: "한국어", required: false },
-] as const;
-
-type CatalogLocale = (typeof CATALOG_LANGUAGES)[number]["locale"];
-type LanguageText = { title: string; description: string };
-export type LanguageDraft = Record<CatalogLocale, LanguageText>;
-
 const HANGUL = /[가-힣ㄱ-ㅎㅏ-ㅣ]/;
 
 /**
@@ -30,32 +22,6 @@ const HANGUL = /[가-힣ㄱ-ㅎㅏ-ㅣ]/;
  */
 function isStandInTitle(title: string | null | undefined): boolean {
   return !!title && HANGUL.test(title);
-}
-
-/** A form draft from an item's English text and its translations. */
-export function languageDraft(
-  item?: {
-    title: string;
-    description?: string | null;
-    translations?: CatalogTranslation[];
-  } | null,
-): LanguageDraft {
-  const ko = item?.translations?.find((t) => t.locale === "ko");
-  return {
-    en: { title: item?.title ?? "", description: item?.description ?? "" },
-    ko: { title: ko?.title ?? "", description: ko?.description ?? "" },
-  };
-}
-
-/** The non-English entries to send; a language with nothing written is left out. */
-export function translationsOf(draft: LanguageDraft): CatalogTranslation[] {
-  const ko = { title: draft.ko.title.trim(), description: draft.ko.description.trim() };
-  return ko.title || ko.description ? [{ locale: "ko", ...ko }] : [];
-}
-
-/** The Korean title, for a second line under the English one in lists. */
-export function koreanTitle(item: { translations?: CatalogTranslation[] }): string | null {
-  return item.translations?.find((t) => t.locale === "ko" && t.title.trim())?.title ?? null;
 }
 
 /** "영어 제목 필요" next to a title that is still a Korean stand-in. */

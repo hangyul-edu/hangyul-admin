@@ -3,7 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Cpu } from "lucide-react";
 import { learningApi } from "../../learningApi";
 import type { AiFeature, AiUsageGroup, TutorTurnRow } from "../../learningApi";
-import { RatioView, pct } from "../../components/learning";
+import { RatioView } from "../../components/learning";
+import { pct } from "../../lib/learning";
 import {
   Badge,
   Button,

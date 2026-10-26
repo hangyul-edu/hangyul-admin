@@ -8,7 +8,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ToastProvider } from "../../hooks/toast";
+import { ToastProvider } from "../../hooks/ToastProvider";
 import { ApiError } from "../../lib/http";
 import type { AdminInvoiceRow, AdminPaymentRow } from "../api";
 
@@ -35,8 +35,9 @@ vi.mock("../api", async () => {
 });
 vi.mock("../auth", () => ({ useAdminAuth: () => ({ can: (s: string) => scopes.has(s) }) }));
 
-const { PaymentsPage, parseRefundAmount, refundErrorMessage, retryBlockedMessage, retryErrorMessage } = await import(
-  "./Payments"
+const { PaymentsPage } = await import("./Payments");
+const { parseRefundAmount, refundErrorMessage, retryBlockedMessage, retryErrorMessage } = await import(
+  "../lib/paymentMessages"
 );
 
 function row(overrides: Partial<AdminPaymentRow> = {}): AdminPaymentRow {

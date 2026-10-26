@@ -9,7 +9,7 @@ import { TierChip } from "../../components/TierChip";
 import { leagueName, tierName } from "../../lib/leagueNames";
 import { useUrlFilters } from "../../lib/urlFilters";
 import { MemberLookup } from "./MemberLookup";
-import { leaguePath } from "./parts";
+import { leaguePath } from "./paths";
 import { useActiveLeagues } from "./queries";
 import { SeasonHeader } from "./SeasonHeader";
 

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import type { AdminPersonAccount, AdminUserDetail } from "../../api";
-import { Badge, Card, DataTable, Dl, Timestamp, statusLabel, statusTone } from "../../components/kit";
+import { Badge, Card, DataTable, Dl, Timestamp } from "../../components/kit";
+import { statusLabel, statusTone } from "../../lib/statusLabels";
 import type { Column } from "../../components/kit";
 import { TierChip } from "../../components/TierChip";
 import { accountStatusLabel, accountStatusTone } from "../../lib/accountStatus";

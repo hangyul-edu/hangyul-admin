@@ -10,7 +10,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { statusLabel, statusTone } from "../components/kit";
+import { statusLabel, statusTone } from "./statusLabels";
 import {
   DOCUMENTED_ACCOUNT_STATUSES,
   accountStatusDescription,

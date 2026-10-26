@@ -3,7 +3,7 @@ import { adminApi } from "../../api";
 import type { AdminBanner } from "../../api";
 import { useToast, useToastError } from "../../../hooks/toast";
 import type { ImageCrop } from "../../../lib/imageCrop";
-import { useReorder } from "../../components/ordering";
+import { useReorder } from "../../hooks/useReorder";
 import { fromAdminInputValue, toAdminInputValue } from "../../lib/format";
 
 const BANNERS_KEY = ["admin", "banners"];

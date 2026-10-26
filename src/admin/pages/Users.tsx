@@ -20,9 +20,8 @@ import {
   SearchBox,
   Select,
   Timestamp,
-  statusLabel,
-  statusTone,
 } from "../components/kit";
+import { statusLabel, statusTone } from "../lib/statusLabels";
 import type { Column } from "../components/kit";
 import { ROLE_LABELS } from "../lib/adminTiers";
 import { signInMethods } from "../lib/signInMethods";

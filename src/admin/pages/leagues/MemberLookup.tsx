@@ -7,7 +7,8 @@ import { TierChip } from "../../components/TierChip";
 import { personDetails, personName } from "../../lib/adminIdentity";
 import { leagueName, leaguePeriod } from "../../lib/leagueNames";
 import { useUrlFilters } from "../../lib/urlFilters";
-import { BandBadge, leaguePath } from "./parts";
+import { BandBadge } from "./parts";
+import { leaguePath } from "./paths";
 import { useMemberLookup } from "./queries";
 
 /**

@@ -9,7 +9,8 @@ import { useToast, useToastError } from "../../../hooks/toast";
 import { Button, DataTable, ErrorState, Input, LoadingState } from "../../components/kit";
 import type { Column } from "../../components/kit";
 import { EmptyHint, PageHero, Panel } from "../../components/insights";
-import { MetricLabel, RatioView, downloadExport } from "../../components/learning";
+import { MetricLabel, RatioView } from "../../components/learning";
+import { downloadExport } from "../../lib/learning";
 import { errorMessage } from "../../../lib/http";
 
 /** Heat cell: background opacity follows the value; numbers always stay visible. */

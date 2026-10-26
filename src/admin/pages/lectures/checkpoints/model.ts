@@ -2,7 +2,7 @@ import type { AdminCheckpoint, AdminCheckpointWrite, CheckpointInteractionType }
 import type { BadgeTone } from "../../../components/kit";
 import { roundTime } from "../../../lib/videoFile";
 import type { QuizDraft } from "../../quizzes/draft";
-import type { SentenceForm } from "../CheckpointContent";
+import type { SentenceForm } from "../contentForms";
 import {
   emptyQuiz,
   emptySentence,
@@ -12,7 +12,7 @@ import {
   sentenceBody,
   sentenceFormFrom,
   sentenceProblem,
-} from "../CheckpointContent";
+} from "../contentForms";
 
 /** The two modals a lecture can pause for (COU-006 conversation, COU-011 TOPIK). */
 export type ContentKind = "sentence" | "quiz";

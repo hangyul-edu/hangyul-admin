@@ -9,17 +9,10 @@ import { formatUsd, subtractUsd } from "../../lib/usd";
 import { errorMessage } from "../../../lib/http";
 import { useAdminAuth } from "../../auth";
 import { ErrorState, LoadingState } from "../../components/kit";
-import { KpiCard, KpiRow, PageHero, Panel, PeriodPicker, trendOf } from "../../components/insights";
-import {
-  BarList,
-  ChangeView,
-  MetricLabel,
-  RatioView,
-  StaleNotice,
-  pct,
-  statusText,
-  windowParams,
-} from "../../components/learning";
+import { KpiCard, KpiRow, PageHero, Panel, PeriodPicker } from "../../components/insights";
+import { trendOf } from "../../lib/trend";
+import { BarList, ChangeView, MetricLabel, RatioView, StaleNotice } from "../../components/learning";
+import { pct, statusText, windowParams } from "../../lib/learning";
 
 const ROUTE_LABEL: Record<string, string> = {
   stored_hint: "저장된 힌트로 답함",
@@ -51,7 +44,7 @@ type RatioKey =
   | "content_defect_rate";
 
 // Each metric links to the page that explains it, with the scope that page is
-// gated on (App.tsx): a link this tier cannot open is not shown.
+// gated on (routes.tsx): a link this tier cannot open is not shown.
 const GROUPS: { title: string; description: string; rows: { key: RatioKey; link: string; scope: string }[] }[] = [
   {
     title: "학습 성과",

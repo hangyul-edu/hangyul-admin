@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 import { AlertTriangle, Eye, EyeOff, RotateCcw } from "lucide-react";
 import type { AiPurpose, SettingField } from "../../api";
 import { ConfirmDialog, Input, Select, Switch, Textarea } from "../../components/kit";
-import { ModelPicker, ProviderChoice, modelWarnings } from "../../components/ModelPicker";
+import { ModelPicker, ProviderChoice } from "../../components/ModelPicker";
+import { modelWarnings } from "../../lib/aiModels";
 import type { Edit, ModelsState } from "./model";
 
 type OnEdit = (edit: Edit | null) => void;

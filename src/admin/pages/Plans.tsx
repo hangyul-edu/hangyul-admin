@@ -8,6 +8,7 @@ import { useAdminAuth } from "../auth";
 import { Badge, Button, DataTable, ErrorState, Field, Input, LoadingState, Modal, Switch } from "../components/kit";
 import type { Column } from "../components/kit";
 import { formatMoney, isZeroDecimal, moneyInputValue, parseMoneyInput } from "../lib/format";
+import { monthlyEquivalent } from "../lib/planPrice";
 
 /**
  * 요금제 관리 — the monthly and the yearly plan the app's purchase screen sells.
@@ -32,11 +33,6 @@ const CURRENCY_AUDIENCE: Record<string, string> = {
 
 /** What every subscription includes, whichever plan. */
 const INCLUDED = ["맞춤 학습 무제한", "모든 강의 수강", "AI 튜터(챗봇) 무제한"];
-
-/** What one interval's charge comes to per month (yearly ÷ 12, as the app shows it). */
-export function monthlyEquivalent(cents: number, interval: Plan["interval"]): number {
-  return interval === "year" ? Math.round(cents / 12) : cents;
-}
 
 function discountPercent(price: number, discounted: number | null): number {
   if (discounted === null || price <= 0 || discounted >= price) return 0;

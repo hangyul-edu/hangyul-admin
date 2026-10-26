@@ -6,13 +6,15 @@ import { ArrowLeft } from "lucide-react";
 import { adminApi } from "../api";
 import { useAdminAuth } from "../auth";
 import { ApiError, errorMessage } from "../../lib/http";
-import { Badge, Button, Dl, ErrorState, LoadingState, statusLabel, statusTone, Thumb } from "../components/kit";
+import { Badge, Button, Dl, ErrorState, LoadingState, Thumb } from "../components/kit";
+import { statusLabel, statusTone } from "../lib/statusLabels";
 import { formatClock } from "../lib/videoFile";
 import { LectureFormModal } from "./lectures/LectureFormModal";
 import { TRACK_LABEL } from "../lib/tracks";
 import { LectureVideoPanel } from "./lectures/LectureVideoPanel";
 import { CheckpointEditor } from "./lectures/CheckpointEditor";
-import { StandInBadge, koreanTitle } from "../components/LanguageFields";
+import { StandInBadge } from "../components/LanguageFields";
+import { koreanTitle } from "../lib/catalogLanguages";
 
 type StepState = "done" | "active" | "waiting";
 const TABS = ["info", "video", "checkpoints"] as const;

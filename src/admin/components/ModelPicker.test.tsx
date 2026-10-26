@@ -2,14 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import {
-  ModelOverview,
-  ModelPicker,
-  ProviderChoice,
-  guessProvider,
-  modelWarnings,
-  suggestedModel,
-} from "./ModelPicker";
+import { ModelOverview, ModelPicker, ProviderChoice } from "./ModelPicker";
+import { guessProvider, modelWarnings, suggestedModel } from "../lib/aiModels";
 import type { AiModelOption, AiModelsData, AiTierModel } from "../api";
 
 function option(id: string, provider: string, over: Partial<AiModelOption> = {}): AiModelOption {

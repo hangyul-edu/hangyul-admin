@@ -1,20 +1,14 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
-import { errorMessage } from "../lib/http";
+import { ToastContext, type ToastCtx, type ToastKind } from "./toast";
 
-type ToastKind = "success" | "error";
 interface Toast {
   id: number;
   kind: ToastKind;
   message: string;
 }
-interface ToastCtx {
-  success: (m: string) => void;
-  error: (m: string) => void;
-}
 
-const Ctx = createContext<ToastCtx | null>(null);
 let seq = 1;
 /** Visible time before auto-dismiss. */
 const DURATION_MS = 3000;
@@ -81,7 +75,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     [show],
   );
   return (
-    <Ctx.Provider value={value}>
+    <ToastContext.Provider value={value}>
       {children}
       {/* "hg-" prefix: plain ".toast" classes are hidden by ad-blocker
           cosmetic filters (EasyList carries a ##.toast rule). */}
@@ -93,24 +87,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           </div>
         ))}
       </div>
-    </Ctx.Provider>
+    </ToastContext.Provider>
   );
-}
-
-export function useToast(): ToastCtx {
-  const c = useContext(Ctx);
-  if (!c) throw new Error("useToast must be used within ToastProvider");
-  return c;
-}
-
-/**
- * Report a failed request to the user.
- *
- * Every mutation surfaces a failure the same way — the server's message when
- * it sent one, a safe fallback otherwise — so screens pass this straight to
- * `onError` instead of repeating the closure.
- */
-export function useToastError(): (error: unknown) => void {
-  const toast = useToast();
-  return useCallback((error: unknown) => toast.error(errorMessage(error)), [toast]);
 }

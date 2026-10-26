@@ -6,7 +6,8 @@ import type { AdminLecture } from "../../api";
 import { useToast, useToastError } from "../../../hooks/toast";
 import { Button, Field, Input, Modal, Select } from "../../components/kit";
 import { useDirtyBaseline, useGuardedClose } from "../../hooks/useUnsavedChangesGuard";
-import { LanguageFields, koreanTitle, languageDraft, translationsOf } from "../../components/LanguageFields";
+import { LanguageFields } from "../../components/LanguageFields";
+import { koreanTitle, languageDraft, translationsOf } from "../../lib/catalogLanguages";
 import type { CatalogTranslation } from "../../api";
 
 /** "English title (한국어 제목)" for a picker option — plain text only. */
@@ -14,7 +15,7 @@ function withKorean(item: { title: string; translations?: CatalogTranslation[] }
   const ko = koreanTitle(item);
   return ko && ko !== item.title ? `${item.title} (${ko})` : item.title;
 }
-import type { LanguageDraft } from "../../components/LanguageFields";
+import type { LanguageDraft } from "../../lib/catalogLanguages";
 import { TopikTypeSelect } from "../../components/TopikTypeSelect";
 import { ImageDropzone } from "../../components/ImageDropzone";
 import { TRACKS, TRACK_LABEL } from "../../lib/tracks";

@@ -285,3 +285,9 @@ export function formatDuration(seconds: number): string {
   if (m) return `${m}분 ${s}초`;
   return `${s}초`;
 }
+
+/** `"2026-09"` → `"2026년 9월"`. The month string comes from the server. */
+export function monthLabel(month: string): string {
+  const [year, m] = month.split("-");
+  return `${year}년 ${Number(m)}월`;
+}

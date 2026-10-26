@@ -7,9 +7,6 @@ import { PickStep } from "./bulkImport/PickStep";
 import { ReviewStep } from "./bulkImport/ReviewStep";
 import { useBulkImport } from "./bulkImport/useBulkImport";
 
-export { MAX_ITEMS, parseItems } from "./bulkImport/files";
-export type { FieldDoc } from "./bulkImport/files";
-
 /**
  * Bulk import for content catalogues (sentences, TOPIK questions) from a JSON
  * file — or pasted JSON — in three steps:

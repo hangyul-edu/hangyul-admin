@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { AdminErrorBoundary } from "./components/ErrorBoundary";
-import { adminRoutes } from "./App";
+import { adminRoutes } from "./routes";
 
 vi.mock("./auth", () => ({
   useAdminAuth: () => ({

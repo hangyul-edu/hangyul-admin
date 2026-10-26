@@ -8,7 +8,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider, createMemoryRouter } from "react-router-dom";
-import { ToastProvider } from "../../hooks/toast";
+import { ToastProvider } from "../../hooks/ToastProvider";
 import { adminApi, type AdminCourse, type AdminSeries } from "../api";
 import { CoursesPage } from "./Courses";
 

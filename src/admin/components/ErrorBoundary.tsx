@@ -15,7 +15,7 @@ interface State {
  * request outlive the navigation, and a failure (an expired access token, no
  * network) still leaves the client side cleared.
  */
-export function resetToLogin(): void {
+function resetToLogin(): void {
   const stored = loadAdminSession();
   if (stored) {
     try {
@@ -64,7 +64,7 @@ export function CrashScreen({ message }: { message: string }) {
 /**
  * Last line of defense outside the router: a crash in a provider must never
  * leave the admin app as a blank page. Crashes inside the router never get
- * here — the router catches them itself, and App.tsx gives its routes their
+ * here — the router catches them itself, and routes.tsx gives its routes their
  * own error elements (RouteError.tsx).
  */
 export class AdminErrorBoundary extends Component<{ children: ReactNode }, State> {

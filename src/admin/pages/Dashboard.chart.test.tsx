@@ -11,7 +11,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
-import { TimeseriesChart } from "./Dashboard";
+import { TimeseriesChart } from "./dashboard/charts";
 
 /** The tick labels, in DOM order — ascending, so bottom to top on screen. */
 function axisLabels(container: HTMLElement): string[] {

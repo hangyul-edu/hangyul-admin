@@ -33,16 +33,8 @@ import {
   Timestamp,
 } from "../../components/kit";
 import type { Column } from "../../components/kit";
-import {
-  ChangeView,
-  DIMENSION_LABEL,
-  MetricLabel,
-  RatioView,
-  STRENGTH_LABEL,
-  TRACK_LABEL,
-  pct,
-  statusText,
-} from "../../components/learning";
+import { ChangeView, MetricLabel, RatioView } from "../../components/learning";
+import { DIMENSION_LABEL, STRENGTH_LABEL, TRACK_LABEL, pct, statusText } from "../../lib/learning";
 
 type Tab = "overview" | "growth" | "evidence" | "timeline" | "sessions";
 

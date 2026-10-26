@@ -159,7 +159,8 @@ hangyul-admin/
 └─ src/
    ├─ csp.ts               # the Content-Security-Policy (header + the build's <meta>)
    ├─ admin/               # the portal: main.tsx, App.tsx (router, at the domain root),
-   │                       #   auth.tsx (admin session + scopes), api clients,
+   │                       #   routes.tsx, auth.ts + AuthProvider.tsx (admin session +
+   │                       #   scopes), api clients,
    │                       #   components/, pages/, lib/, styles/ (hgadm-*, hgins-* and hg-* classes),
    │                       #   hooks/ (useUnsavedChangesGuard + useDirtyBaseline + useGuardedClose: unsaved
    │                       #   edits — 연동·환경 설정, 알림 발송, 알림 설정, the 공지 / FAQ / 배너, 코스 /
@@ -170,7 +171,7 @@ hangyul-admin/
    │                       #   config, image crop, leagues, levels, HTML sanitizer…
    ├─ i18n/                # Korean error wording (operator catalog apiErrors.admin.ko.ts
    │                       #   first, then the member catalog; messages.ts fallbacks)
-   ├─ hooks/toast.tsx
+   ├─ hooks/toast.ts + ToastProvider.tsx
    └─ components/StreamVideo.tsx
 ```
 

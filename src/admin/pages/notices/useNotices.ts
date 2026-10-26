@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { adminApi } from "../../api";
 import type { AdminNotice } from "../../api";
 import { useToast, useToastError } from "../../../hooks/toast";
-import { useReorder } from "../../components/ordering";
+import { useReorder } from "../../hooks/useReorder";
 import { clearedLocales, draftTranslations, type NoticeDraft } from "./draft";
 
 const NOTICES_KEY = ["admin", "notices"];

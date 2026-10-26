@@ -6,15 +6,11 @@ import type { AdminCourse, AdminSeries, SeriesLevel } from "../../api";
 import { errorMessage } from "../../../lib/http";
 import { useToast, useToastError } from "../../../hooks/toast";
 import { Button, ConfirmDialog, ErrorState, Field, LoadingState, Modal, Select } from "../../components/kit";
-import {
-  LanguageFields,
-  StandInBadge,
-  koreanTitle,
-  languageDraft,
-  translationsOf,
-} from "../../components/LanguageFields";
-import type { LanguageDraft } from "../../components/LanguageFields";
-import { MoveButtons, OrderNumber, useReorder } from "../../components/ordering";
+import { LanguageFields, StandInBadge } from "../../components/LanguageFields";
+import { koreanTitle, languageDraft, translationsOf } from "../../lib/catalogLanguages";
+import type { LanguageDraft } from "../../lib/catalogLanguages";
+import { MoveButtons, OrderNumber } from "../../components/ordering";
+import { useReorder } from "../../hooks/useReorder";
 import { LessonOrder } from "./LessonOrder";
 import { ImageDropzone } from "../../components/ImageDropzone";
 import { useDirtyBaseline, useGuardedClose } from "../../hooks/useUnsavedChangesGuard";

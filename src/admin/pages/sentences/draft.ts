@@ -1,5 +1,5 @@
 import type { AdminSentence } from "../../api";
-import type { FieldDoc } from "../../components/BulkImportButton";
+import type { FieldDoc } from "../../components/bulkImport/files";
 
 /** The editor's working copy of a sentence. */
 export interface SentenceDraft {

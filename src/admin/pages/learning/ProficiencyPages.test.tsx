@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { ToastProvider } from "../../../hooks/toast";
+import { ToastProvider } from "../../../hooks/ToastProvider";
 import { proficiencyAdminApi } from "../../proficiencyApi";
 import type { ProficiencyDetail, ProficiencyRow } from "../../proficiencyApi";
 import { ProficiencyLearnersPage } from "./Proficiency";

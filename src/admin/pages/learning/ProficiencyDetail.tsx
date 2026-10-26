@@ -29,7 +29,8 @@ import {
   Timestamp,
 } from "../../components/kit";
 import type { BadgeTone, Column } from "../../components/kit";
-import { GrowthCell, STATUS_LABEL, levelText } from "./Proficiency";
+import { GrowthCell } from "./Proficiency";
+import { STATUS_LABEL, levelText } from "./proficiencyLabels";
 import {
   MOCK_STATUS_LABEL,
   READINESS_BASIS_LABEL,

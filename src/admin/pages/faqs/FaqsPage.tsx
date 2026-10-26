@@ -14,7 +14,8 @@ import {
   Switch,
 } from "../../components/kit";
 import type { Column } from "../../components/kit";
-import { MoveButtons, OrderNumber, useReorder } from "../../components/ordering";
+import { MoveButtons, OrderNumber } from "../../components/ordering";
+import { useReorder } from "../../hooks/useReorder";
 import {
   CATEGORIES,
   CATEGORY_LABEL,

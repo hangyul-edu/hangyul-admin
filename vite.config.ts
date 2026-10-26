@@ -34,7 +34,7 @@ export default defineConfig(({ mode }) => {
       emptyOutDir: true,
       sourcemap: mode !== "production",
       // The portal's own chunks are all under 400 kB (pages load on demand,
-      // src/admin/App.tsx). Only two third-party libraries exceed Vite's
+      // src/admin/routes.tsx). Only two third-party libraries exceed Vite's
       // 500 kB default, each fetched only when first needed and not
       // splittable further: hls.js (~593 kB, video preview on browsers
       // without native HLS) and livekit-client (~587 kB, the speech test).
@@ -43,7 +43,7 @@ export default defineConfig(({ mode }) => {
       chunkSizeWarningLimit: 600,
       rollupOptions: {
         output: {
-          // Pages are loaded on demand (src/admin/App.tsx). An icon or a
+          // Pages are loaded on demand (src/admin/routes.tsx). An icon or a
           // query hook used by two pages but not the dashboard would
           // otherwise be a chunk of a few hundred bytes, one more request
           // per page open; they travel with the entry instead.

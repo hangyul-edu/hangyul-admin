@@ -10,7 +10,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ToastProvider } from "../../../hooks/toast";
+import { ToastProvider } from "../../../hooks/ToastProvider";
 import type { AdminLecture, AdminLectureVideo } from "../../api";
 
 const listLectureVideos = vi.fn();

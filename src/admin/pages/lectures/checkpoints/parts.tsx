@@ -4,15 +4,8 @@ import { Play } from "lucide-react";
 import type { AdminCheckpoint } from "../../../api";
 import { Badge, Button } from "../../../components/kit";
 import { formatPrecise, parseTime, roundTime } from "../../../lib/videoFile";
-import {
-  CopyFromCatalog,
-  QuizFields,
-  SentenceFields,
-  emptyQuiz,
-  emptySentence,
-  quizFormFrom,
-  sentenceFormFrom,
-} from "../CheckpointContent";
+import { CopyFromCatalog, QuizFields, SentenceFields } from "../CheckpointContent";
+import { emptyQuiz, emptySentence, quizFormFrom, sentenceFormFrom } from "../contentForms";
 import { KIND_COPY, LEAD_IN_SECONDS, MIN_GAP_SECONDS, TYPE_LABEL, kindOf, type ContentKind, type Draft } from "./model";
 
 /**
