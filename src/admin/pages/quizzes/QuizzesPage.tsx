@@ -132,14 +132,12 @@ export function QuizzesPage() {
                 clear={adminApi.clearTopik}
                 countLabels={[
                   ["questions_archived", "문제"],
-                  ["exam_sets_archived", "모의고사"],
                   ["practice_sets", "AI 연습 세트"],
                   ["generated_questions", "AI 생성 문제"],
                 ]}
                 preservedLabels={[
                   ["quiz_histories_preserved", "풀이 이력"],
                   ["quiz_attempts_preserved", "풀이 기록"],
-                  ["exam_attempts_preserved", "모의고사 응시"],
                   ["saved_quizzes_preserved", "저장된 문제"],
                 ]}
                 invalidateKeys={[QUIZZES_KEY]}
@@ -246,7 +244,7 @@ export function QuizzesPage() {
       <ConfirmDialog
         open={deleting !== null}
         title="문제 삭제"
-        message="문제를 영구 삭제할까요? 사용자가 저장한 오답·북마크와 모의고사 문항 칸은 삭제되고, 풀이 기록·이력은 남지만 이 문제와의 연결이 끊어집니다."
+        message="문제를 영구 삭제할까요? 사용자가 저장한 오답·북마크는 삭제되고, 풀이 기록·이력은 남지만 이 문제와의 연결이 끊어집니다."
         danger
         confirmLabel="삭제"
         loading={remove.isPending}

@@ -877,12 +877,10 @@ interface SentenceCleanupCounts {
 /** See `SentenceCleanupCounts` for what the two suffixes mean. */
 interface TopikCleanupCounts {
   questions_archived: number;
-  exam_sets_archived: number;
   practice_sets: number;
   generated_questions: number;
   quiz_histories_preserved: number;
   quiz_attempts_preserved: number;
-  exam_attempts_preserved: number;
   saved_quizzes_preserved: number;
 }
 
