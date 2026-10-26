@@ -1287,7 +1287,7 @@ interface AiModelProvider {
   supported: boolean;
   enabled: boolean;
   key_configured: boolean;
-  listing: "live" | "suggested" | "no_key" | "disabled" | "error" | "unsupported";
+  listing: "live" | "no_key" | "error" | "unsupported";
   message: string;
 }
 export interface AiTierModel {
