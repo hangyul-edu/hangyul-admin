@@ -118,8 +118,8 @@ if an XSS ever slips through. Two policies are enforced together;
 `src/csp.ts` lists every source and why it is there:
 
 - **The header** (`vercel.json`, the same on every deployment): scripts only
-  from the portal itself — no inline script, no `eval`; styles from the
-  portal and Google Fonts, no inline styles; no plugins, no frames in or out
+  from the portal itself — no inline script, no `eval`; styles and fonts
+  only from the portal, no inline styles; no plugins, no frames in or out
   (`frame-src 'none'`, `frame-ancestors 'none'`), `base-uri 'self'`, forms
   only to the portal, fetches over https/wss only.
 - **The page's `<meta>`**, written into `index.html` by the build: the same,

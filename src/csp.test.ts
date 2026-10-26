@@ -64,9 +64,10 @@ describe("the Content-Security-Policy header (vercel.json)", () => {
     }
   });
 
-  it("allows scripts and styles from the portal and Google Fonts only, and no frames", () => {
+  it("allows scripts, styles and fonts from the portal only, and no frames", () => {
     expect(csp["script-src"]).toEqual(["'self'"]);
-    expect(csp["style-src"]).toEqual(["'self'", "https://fonts.googleapis.com"]);
+    expect(csp["style-src"]).toEqual(["'self'"]);
+    expect(csp["font-src"]).toEqual(["'self'", "data:"]);
     expect(csp["frame-src"]).toEqual(["'none'"]);
   });
 

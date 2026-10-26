@@ -16,7 +16,7 @@
  * Where each source comes from:
  * - script: the bundle and public/boot-watchdog.js. The build fails if an
  *   inline script appears.
- * - style: the bundle's CSS and the Google Fonts stylesheet (index.html).
+ * - style: the bundle's CSS only; the portal loads no web font.
  *   React's `style` props go through the CSSOM, which CSP does not govern;
  *   nothing writes style attributes as markup (the watchdog builds its
  *   message with DOM calls for this reason).
@@ -38,8 +38,6 @@ import type { Plugin } from "vite";
 
 export type Policy = Readonly<Record<string, readonly string[]>>;
 
-const FONT_CSS = "https://fonts.googleapis.com";
-const FONT_FILES = "https://fonts.gstatic.com";
 // Cloudflare Stream playback: customer-<code>.cloudflarestream.com, where the
 // code is an admin-editable API setting.
 const STREAM_PLAYBACK = "https://*.cloudflarestream.com";
@@ -49,8 +47,8 @@ const ANY_HTTPS_MEDIA = ["'self'", "data:", "blob:", "https:"];
 const HEAD: Policy = {
   "default-src": ["'self'"],
   "script-src": ["'self'"],
-  "style-src": ["'self'", FONT_CSS],
-  "font-src": ["'self'", "data:", FONT_FILES],
+  "style-src": ["'self'"],
+  "font-src": ["'self'", "data:"],
   "img-src": ANY_HTTPS_MEDIA,
   "media-src": ANY_HTTPS_MEDIA,
 };
