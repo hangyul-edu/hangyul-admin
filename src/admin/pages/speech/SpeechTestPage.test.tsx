@@ -12,7 +12,6 @@ import { ApiError } from "../../../lib/http";
 vi.mock("../../speechApi", () => ({
   speechApi: {
     status: vi.fn(),
-    availability: vi.fn(),
     openSession: vi.fn(),
     endSession: vi.fn(),
     sessionTranscripts: vi.fn(),

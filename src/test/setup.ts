@@ -56,18 +56,6 @@ if (typeof globalThis.localStorage === "undefined") {
   });
 }
 
-// jsdom has no IntersectionObserver (used by infinite-scroll sentinels). A no-op
-// stub is enough — tests drive pagination via the API mock, not real scrolling.
-class TestIntersectionObserver {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-  takeRecords() {
-    return [];
-  }
-}
-globalThis.IntersectionObserver = TestIntersectionObserver as unknown as typeof IntersectionObserver;
-
 // jsdom has no layout, so `window.scrollTo` only logs "Not implemented". Pages
 // scroll to the top on navigation; nothing under test depends on the offset.
 window.scrollTo = () => {};

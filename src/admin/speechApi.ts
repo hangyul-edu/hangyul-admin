@@ -96,15 +96,6 @@ export interface SpeechSession {
   protocol: number;
 }
 
-export interface SpeechAvailability {
-  realtime_available: boolean;
-  livekit_configured: boolean;
-  agent_online: boolean;
-  provider: SessionProvider;
-  data_topic: string;
-  protocol: number;
-}
-
 export type TranscriptStatus = "ok" | "no_speech" | "failed";
 
 export interface TranscriptView {
@@ -218,7 +209,6 @@ export type AgentMessage =
 
 export const speechApi = {
   status: () => http.get<SpeechStatus>("/admin/speech/status"),
-  availability: () => http.get<SpeechAvailability>("/speech/availability"),
   openSession: (language = "ko-KR") =>
     // protocol 2: the page runs each 시작 → 중지 as one take (see useRealtimeTest).
     http.post<SpeechSession>("/speech/sessions", { purpose: "admin_test", context: {}, language, protocol: 2 }),

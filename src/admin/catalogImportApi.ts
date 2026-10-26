@@ -84,5 +84,4 @@ export const catalogImportApi = {
   overview: () => http.get<CatalogImportOverview>(BASE),
   startPlan: () => http.post<CatalogJob>(`${BASE}/plan`),
   startImport: (body: StartImportBody) => http.post<CatalogJob>(`${BASE}/import`, body),
-  job: (jobId: string) => http.get<CatalogJob>(`${BASE}/jobs/${jobId}`),
 };

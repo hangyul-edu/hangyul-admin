@@ -3,29 +3,21 @@ import type { ReactNode } from "react";
 
 import { errorMessage } from "../lib/http";
 
-/** `notice`: Figma cp_G_03_toast — icon-less, centred, may span two lines. */
-type ToastKind = "default" | "success" | "error" | "notice";
-interface ToastOptions {
-  /** Show the leading status icon (default true; pass false for a clean message). */
-  icon?: boolean;
-  /** Visible time in ms before auto-dismiss (default 3000). */
-  duration?: number;
-}
+type ToastKind = "success" | "error";
 interface Toast {
   id: number;
   kind: ToastKind;
   message: string;
-  icon: boolean;
 }
 interface ToastCtx {
-  show: (message: string, kind?: ToastKind, opts?: ToastOptions) => void;
   success: (m: string) => void;
   error: (m: string) => void;
 }
 
 const Ctx = createContext<ToastCtx | null>(null);
 let seq = 1;
-const DEFAULT_DURATION = 3000;
+/** Visible time before auto-dismiss. */
+const DURATION_MS = 3000;
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -43,30 +35,28 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   // (Re)start the auto-dismiss timer for a toast — restarting keeps a repeated
   // message from stacking; the visible one just gets its countdown reset.
   const arm = useCallback(
-    (id: number, duration: number) => {
+    (id: number) => {
       const existing = timers.current.get(id);
       if (existing) clearTimeout(existing);
       timers.current.set(
         id,
-        setTimeout(() => dismiss(id), duration),
+        setTimeout(() => dismiss(id), DURATION_MS),
       );
     },
     [dismiss],
   );
 
   const show = useCallback(
-    (message: string, kind: ToastKind = "default", opts?: ToastOptions) => {
-      const duration = opts?.duration ?? DEFAULT_DURATION;
-      const icon = opts?.icon ?? kind !== "notice";
+    (message: string, kind: ToastKind) => {
       setToasts((list) => {
         const existing = list.find((x) => x.message === message && x.kind === kind);
         if (existing) {
-          arm(existing.id, duration); // same message already up → restart, don't stack
+          arm(existing.id); // same message already up → restart, don't stack
           return list;
         }
         const id = seq++;
-        arm(id, duration);
-        return [...list, { id, kind, message, icon }];
+        arm(id);
+        return [...list, { id, kind, message }];
       });
     },
     [arm],
@@ -85,7 +75,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   // lists the toast API) does not change identity whenever a toast appears.
   const value = useMemo<ToastCtx>(
     () => ({
-      show,
       success: (m) => show(m, "success"),
       error: (m) => show(m, "error"),
     }),
@@ -98,13 +87,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           cosmetic filters (EasyList carries a ##.toast rule). */}
       <div className="hg-toast-wrap" role="status" aria-live="polite" aria-atomic="true">
         {toasts.map((t) => (
-          <div
-            key={t.id}
-            className={`hg-toast ${t.kind !== "default" ? `hg-toast--${t.kind}` : ""} ${t.icon ? "" : "hg-toast--plain"}`}
-          >
-            {t.icon && (
-              <span className="hg-toast__icon">{t.kind === "success" ? "✓" : t.kind === "error" ? "✕" : "🔔"}</span>
-            )}
+          <div key={t.id} className={`hg-toast hg-toast--${t.kind}`}>
+            <span className="hg-toast__icon">{t.kind === "success" ? "✓" : "✕"}</span>
             {t.message}
           </div>
         ))}

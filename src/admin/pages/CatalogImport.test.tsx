@@ -18,7 +18,7 @@ vi.mock("../catalogImportApi", async () => {
   const actual = await vi.importActual<typeof import("../catalogImportApi")>("../catalogImportApi");
   return {
     ...actual,
-    catalogImportApi: { overview: vi.fn(), startPlan: vi.fn(), startImport: vi.fn(), job: vi.fn() },
+    catalogImportApi: { overview: vi.fn(), startPlan: vi.fn(), startImport: vi.fn() },
   };
 });
 

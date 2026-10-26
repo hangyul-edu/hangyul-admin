@@ -29,8 +29,6 @@
   --brand-800: #1e3a8a;
   --brand-gradient: linear-gradient(135deg, #3b82f6 0%, #2563eb 55%, #1d4ed8 100%);
   --brand-gradient-soft: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
-  --auth-orange: #2563eb;
-  --tier-orange: #2563eb;
   --shadow-brand: 0 10px 24px rgba(37, 99, 235, 0.18);
   --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.28);
 
@@ -43,7 +41,6 @@
   --ink-2: #334155;
   --ink-3: #64748b;
   --ink-muted: #64748b;
-  --muted: #64748b;
   --line: #e2e8f0;
   --line-strong: #cbd5e1;
   --border: #e2e8f0;
