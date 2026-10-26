@@ -1,7 +1,7 @@
 /**
  * Learning metrics in plain words.
  *
- * The server's metric dictionary (GET /admin/learning/metric-definitions) is
+ * The server's metric dictionary (GET /admin/learning-analytics/metric-definitions) is
  * the precise definition — numerator, denominator, inclusions, limits — and is
  * still one click away on every metric. This is the layer above it: what an
  * operator reads first. A short name, one sentence on what the number means,

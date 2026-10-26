@@ -1,7 +1,7 @@
 /**
  * The one vocabulary for a member account's status.
  *
- * `users.status` (`src/modules/auth/domain/entities.py:27`) is its own concept
+ * `users.status` (`AccountStatus` in `src/modules/auth/domain/entities.py`) is its own concept
  * and gets its own module, because the portal's shared `STATUS_LABELS` in the
  * component kit is a single flat map keyed by bare strings — shared with
  * subscriptions, payments, invoices, video uploads and coupons. An account and

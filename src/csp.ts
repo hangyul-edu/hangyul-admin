@@ -27,7 +27,7 @@
  *   first time an operator changes them; these two stay at any https host
  *   (plus blob: for local previews of picked files and hls.js's MediaSource,
  *   and data: for small inlined images).
- * - connect: the API (REST and SSE), LiveKit's signalling (wss) and its https
+ * - connect: the API, LiveKit's signalling (wss) and its https
  *   validate call (the speech test page), hls.js fetching Stream playlists
  *   and segments, and the tus upload of lecture videos to Cloudflare
  *   (upload.videodelivery.net, the Location the API's direct upload returns).

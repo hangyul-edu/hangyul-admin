@@ -3,7 +3,7 @@
  *
  * `crypto.randomUUID()` only exists in a *secure context* (HTTPS or
  * localhost). On a plain-HTTP origin — e.g. a dev/preview server reached by IP
- * like `http://10.0.0.5:5173` — it is `undefined`, so calling it throws
+ * like `http://10.0.0.5:5174` — it is `undefined`, so calling it throws
  * "crypto.randomUUID is not a function". This helper uses it when available and
  * otherwise falls back to `getRandomValues` (still cryptographically random),
  * then to `Math.random` as a last resort, so id generation never crashes.

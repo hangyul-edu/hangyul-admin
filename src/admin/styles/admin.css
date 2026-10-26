@@ -492,11 +492,11 @@ body {
 /* The title + description column.
    Every page writes this as a bare <div>, so it is selected by exclusion —
    the head only ever holds this block and the optional actions block. That
-   keeps the rule working on all 19 pages (and any new one) without each page
+   keeps the rule working on every page (and any new one) without each page
    having to opt in.
 
    Without a flex basis the column was `flex: 0 1 auto` with the actions
-   pinned at `flex-shrink: 0`, so on the eleven pages that have buttons the
+   pinned at `flex-shrink: 0`, so on the pages that have buttons the
    description was squeezed into a narrow ragged column beside them. It now
    GROWS to take the free space, and `min-width` stops it collapsing: once
    the row cannot give it 320px the actions wrap to their own line instead of
