@@ -24,11 +24,9 @@ const ROUTE_LABEL: Record<string, string> = {
 
 const CUSTOM_LABEL: Record<string, string> = {
   applied: "반영됨",
-  undone: "반영 후 회원이 되돌림",
   needs_clarification: "추가 질문 필요",
   rejected: "조건이 안 맞아 유지",
   conflicted: "다른 설정과 충돌",
-  cancelled: "회원이 취소",
   failed: "처리 실패",
   processing: "처리 중",
 };

@@ -92,7 +92,6 @@ describe("AiOpsPage", () => {
     api.tutorReliability.mockResolvedValue({
       overall: { ...EMPTY_RATIO, leaks: 0, leak_rate: null },
       by_route: {},
-      learner_satisfaction: { up: 0, down: 0 },
       note: "",
     });
     api.tutorTurns.mockResolvedValue({ items: [], total: 0, page: 1, page_size: 25, transcripts_included: false });

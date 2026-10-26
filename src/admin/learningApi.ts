@@ -574,7 +574,6 @@ export interface TutorTurnRow {
   prompt_version: string | null;
   policy_version: string;
   latency_ms: number | null;
-  learner_feedback: string | null;
   source_refs: Record<string, unknown>[];
   created_at: string;
   question: string | null;
@@ -714,7 +713,6 @@ export const learningApi = {
     http.get<{
       overall: TutorReliability;
       by_route: Record<string, TutorReliability>;
-      learner_satisfaction: { up: number; down: number };
       note: string;
     }>("/admin/ai/tutor/reliability"),
 };

@@ -376,11 +376,6 @@ function TutorSection() {
       header: "콘텐츠 오류 의심",
       render: (t) => (t.suspected_content_error ? <Badge tone="danger">의심</Badge> : "—"),
     },
-    {
-      key: "fb",
-      header: "회원 반응",
-      render: (t) => (t.learner_feedback === "up" ? "👍" : t.learner_feedback === "down" ? "👎" : "—"),
-    },
     ...(showText
       ? [
           {
@@ -429,13 +424,6 @@ function TutorSection() {
             <div className="hgins-fact__label">정답을 알려 준 답변</div>
             <div className="hgins-fact__value">{r.overall.leaks.toLocaleString()}건</div>
             <div className="hgins-fact__hint">힌트에서 정답이 노출된 경우 · {leakRateText(r.overall.leak_rate)}</div>
-          </div>
-          <div className="hgins-fact">
-            <div className="hgins-fact__label">회원 반응</div>
-            <div className="hgins-fact__value">
-              👍 {r.learner_satisfaction.up} · 👎 {r.learner_satisfaction.down}
-            </div>
-            <div className="hgins-fact__hint">만족도 (정확도와 별개)</div>
           </div>
           {Object.entries(r.by_route).map(([routeKey, v]) => (
             <div className="hgins-fact" key={routeKey}>
