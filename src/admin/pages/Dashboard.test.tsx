@@ -48,9 +48,8 @@ const OVERVIEW = {
     deactivated: 1,
     new_today: 3,
     new_7d: 9,
-    new_30d: 31,
   },
-  subscriptions: { active: 40, trialing: 5, in_grace: 0, suspended: 0, canceling: 2 },
+  subscriptions: { active: 40, trialing: 5, suspended: 0, canceling: 2 },
   revenue: {
     by_currency: [
       { currency: "KRW", today_cents: 9_900, this_month_cents: 1_234_000, refunded_30d_cents: 0 },
@@ -63,7 +62,6 @@ const OVERVIEW = {
     sessions_today: 12,
     active_learners_today: 8,
     minutes_today: 240,
-    attendance_today: 7,
   },
   content: { quizzes: 10, sentences: 10, lectures: 3, notices: 1, banners: 0, faqs: 4 },
   ai: {

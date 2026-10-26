@@ -64,7 +64,6 @@ function member(overrides: Record<string, unknown> = {}) {
     role: "member",
     admin_role: null,
     status: "active",
-    age_consent: true,
     marketing_opt_in: false,
     social_providers: [],
     has_password: true,
@@ -91,7 +90,6 @@ function member(overrides: Record<string, unknown> = {}) {
       attendance_days_30d: 0,
     },
     coupons: [],
-    person_id: "usr_target",
     reregistration_count: 0,
     accounts: [],
     ...overrides,
@@ -190,7 +188,6 @@ describe("performing the promotion", () => {
       name: "대상",
       nickname: "target",
       admin_role: "support_agent",
-      granted_by: "usr_me",
       note: null,
       granted_at: "2026-09-10T00:00:00Z",
     } as never);
@@ -245,7 +242,6 @@ describe("performing the promotion", () => {
       name: "대상",
       nickname: "target",
       admin_role: "viewer",
-      granted_by: "usr_me",
       note: null,
       granted_at: "2026-09-10T00:00:00Z",
     } as never);

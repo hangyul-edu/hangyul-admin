@@ -46,7 +46,6 @@ function member(overrides: Record<string, unknown> = {}) {
     role: "member",
     admin_role: null,
     status: "active",
-    age_consent: true,
     marketing_opt_in: false,
     social_providers: [],
     has_password: true,
@@ -58,7 +57,6 @@ function member(overrides: Record<string, unknown> = {}) {
     devices: [],
     friends_count: 0,
     notifications_unread: 0,
-    person_id: "usr_t",
     reregistration_count: 0,
     accounts: [
       {
@@ -132,7 +130,6 @@ describe("개요", () => {
        keeps the chain, each withdrawn account under the email it had. */
     userDetail.mockResolvedValue(
       member({
-        person_id: "usr_old",
         reregistration_count: 1,
         accounts: [
           {
@@ -316,7 +313,6 @@ describe("쿠폰 지급 내역", () => {
       batch_id: "cpb_1",
       batch_name: "제휴 30일",
       duration_days: 30,
-      activated_at: null,
       expires_at: null,
     };
     render(

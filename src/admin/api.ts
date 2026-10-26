@@ -55,12 +55,10 @@ export interface MetricsOverview {
     deactivated: number;
     new_today: number;
     new_7d: number;
-    new_30d: number;
   };
   subscriptions: {
     active: number;
     trialing: number;
-    in_grace: number;
     suspended: number;
     canceling: number;
   };
@@ -79,18 +77,12 @@ export interface MetricsOverview {
     sessions_today: number;
     active_learners_today: number;
     minutes_today: number;
-    attendance_today: number;
   };
   content: {
     courses: number;
     lectures: number;
-    lecture_videos_ready: number;
     sentences: number;
     quizzes: number;
-    exam_sets: number;
-    published_notices: number;
-    published_faqs: number;
-    active_banners: number;
   };
   ai: {
     llm_calls_30d: number;
@@ -285,7 +277,6 @@ export interface AdminUserDetail {
   role: string;
   admin_role: string | null;
   status: string;
-  age_consent: boolean;
   marketing_opt_in: boolean;
   social_providers: string[];
   has_password: boolean;
@@ -357,7 +348,6 @@ export interface AdminUserDetail {
     /** `active`, `consumed` or `void` (never started: it was waiting behind a
      *  subscription when coupons stopped being queued; its code was given back). */
     status: string;
-    activated_at: string | null;
     expires_at: string | null;
     /** Why a `void` grant was voided (`coupon_queue_removed`); null otherwise. */
     void_reason: string | null;
@@ -371,8 +361,6 @@ export interface AdminUserDetail {
   }[];
   friends_count: number;
   notifications_unread: number;
-  /** The person this account belongs to across withdrawals and re-signups. */
-  person_id: string;
   reregistration_count: number;
   /** Every account of that person, oldest first (this one included). */
   accounts: AdminPersonAccount[];
@@ -397,7 +385,6 @@ export interface AdminAccount {
   name: string;
   nickname: string | null;
   admin_role: string;
-  granted_by: string | null;
   note: string | null;
   granted_at: string | null;
 }
@@ -437,8 +424,6 @@ export interface AdminLeagueSummary {
 export interface AdminLeagueSeasonContext {
   season_id: string;
   name: string;
-  calendar_label: string;
-  week_ordinal: number;
   starts_at: string;
   ends_at: string;
   league_count: number;
@@ -501,7 +486,6 @@ export interface AdminUnassignedMember {
   role: string;
   created_at: string;
   last_activity_at: string | null;
-  days_since_activity: number | null;
   never_studied: boolean;
   days_since_signup: number;
   /**
@@ -616,7 +600,6 @@ export interface AdminInvoiceRow {
   user_email: string | null;
   subscription_id: string;
   plan_name: string;
-  subtotal_cents: number;
   discount_cents: number;
   total_cents: number;
   refunded_cents: number;
@@ -726,7 +709,6 @@ export interface PlanPrice {
   current_total_cents: number;
   current_monthly_cents: number;
   original_monthly_cents: number;
-  new_member_monthly_cents: number | null;
   discount_percent: number;
 }
 
@@ -784,7 +766,6 @@ export interface CouponBatch {
   valid_until: string | null;
   status: "active" | "revoked";
   created_at: string;
-  issued_by_user_id: string;
 }
 
 export interface CouponRow {
@@ -808,7 +789,6 @@ export interface AdminBanner {
   image_crop: ImageCrop | null;
   alt_text: string;
   action_url: string | null;
-  sort_order: number;
   is_active: boolean;
   starts_at: string | null;
   ends_at: string | null;
@@ -1145,7 +1125,6 @@ export interface AdminNotice {
   notice_id: string;
   translations: NoticeTranslation[];
   pinned: boolean;
-  display_order: number;
   published: boolean;
   published_at: string | null;
 }
@@ -1200,7 +1179,6 @@ export interface SettingField {
   value: string | number | boolean | null;
   secret: { is_set: boolean; hint: string | null } | null;
   updated_at: string | null;
-  updated_by: string | null;
 }
 /**
  * One line of a connection test's `details`. The AI tester reports each
@@ -1292,7 +1270,6 @@ interface AiModelProvider {
 }
 export interface AiTierModel {
   key: string;
-  provider_key: string;
   label: string;
   purpose: string;
   model: string;

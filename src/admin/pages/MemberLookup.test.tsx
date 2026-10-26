@@ -42,8 +42,6 @@ beforeEach(() => vi.clearAllMocks());
 const SUMMER: AdminLeagueSeasonContext = {
   season_id: "2026-W28",
   name: "2026 여름 시즌 6주차",
-  calendar_label: "2026 여름 시즌",
-  week_ordinal: 6,
   starts_at: "2026-07-06T04:00:00Z",
   ends_at: "2026-07-13T01:00:00Z",
   league_count: 8,
@@ -285,7 +283,6 @@ describe("the two clocks on the unassigned page", () => {
       created_at: "2026-01-02T00:00:00Z",
       // 2026-07-09 02:00 UTC is 11:00 in Seoul.
       last_activity_at: "2026-07-09T02:00:00Z",
-      days_since_activity: 3,
       never_studied: false,
       days_since_signup: 250,
       idle_days: 3,

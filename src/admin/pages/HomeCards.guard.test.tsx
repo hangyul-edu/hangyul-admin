@@ -27,7 +27,6 @@ const BANNER: AdminBanner = {
   image_crop: { x: 0.1, y: 0, width: 0.6, height: 1 },
   alt_text: "여름 이벤트",
   action_url: "/subscription",
-  sort_order: 0,
   is_active: true,
   starts_at: "2026-07-01T00:00:00Z",
   ends_at: "2026-08-01T00:00:00Z",

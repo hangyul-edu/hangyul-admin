@@ -36,7 +36,6 @@ const NOTICE: AdminNotice = {
   notice_id: "ntc_1",
   translations: [{ locale: "ko", title: "점검 안내", body: "한 시간 동안 점검합니다." }],
   pinned: false,
-  display_order: 0,
   published: true,
   published_at: "2026-09-01T00:00:00Z",
 };

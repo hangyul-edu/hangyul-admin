@@ -40,7 +40,6 @@ const OTHER: AdminAccount = {
   name: "운영 담당",
   nickname: null,
   admin_role: "operator",
-  granted_by: "usr_me",
   note: null,
   granted_at: "2026-09-01T00:00:00Z",
 };

@@ -32,8 +32,6 @@ const getLeague = vi.mocked(adminApi.getLeague);
 const SEASON: AdminLeagueSeasonContext = {
   season_id: "2026-W37",
   name: "2026 가을 시즌 2주차",
-  calendar_label: "2026 가을 시즌",
-  week_ordinal: 2,
   starts_at: "2026-09-07T04:00:00Z", // Mon 00:00 EDT
   ends_at: "2026-09-14T01:00:00Z", // Sun 21:00 EDT
   league_count: 4,

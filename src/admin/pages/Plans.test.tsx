@@ -51,12 +51,6 @@ function price(
     current_total_cents: current,
     current_monthly_cents: interval === "year" ? Math.round(current / 12) : current,
     original_monthly_cents: interval === "year" ? Math.round(price_cents / 12) : price_cents,
-    new_member_monthly_cents:
-      new_member_price_cents === null
-        ? null
-        : interval === "year"
-          ? Math.round(new_member_price_cents / 12)
-          : new_member_price_cents,
     discount_percent: 0,
   };
 }

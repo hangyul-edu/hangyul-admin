@@ -39,8 +39,6 @@ vi.mock("../auth", async () => {
 const SEASON = {
   season_id: "2026-W37",
   name: "2026 가을 시즌 2주차",
-  calendar_label: "2026 가을 시즌",
-  week_ordinal: 2,
   starts_at: "2026-09-07T04:00:00Z",
   ends_at: "2026-09-14T01:00:00Z",
   league_count: 4,
@@ -121,7 +119,6 @@ const USER = {
   devices: [],
   friend_count: 0,
   unread_notifications: 0,
-  person_id: "usr_mina",
   reregistration_count: 0,
   accounts: [],
 };

@@ -36,8 +36,6 @@ const listActiveLeagues = vi.mocked(adminApi.listActiveLeagues);
 const SEASON: AdminLeagueSeasonContext = {
   season_id: "2026-W28",
   name: "2026 여름 시즌 6주차",
-  calendar_label: "2026 여름 시즌",
-  week_ordinal: 6,
   starts_at: "2026-07-06T04:00:00Z",
   ends_at: "2026-07-13T01:00:00Z",
   league_count: 8,
@@ -55,7 +53,6 @@ function waiting(overrides: Partial<AdminUnassignedMember> = {}): AdminUnassigne
     role: "member",
     created_at: "2026-01-02T00:00:00Z",
     last_activity_at: "2026-07-04T02:00:00Z",
-    days_since_activity: 3,
     never_studied: false,
     days_since_signup: 250,
     idle_days: 3,
@@ -126,7 +123,6 @@ describe("the waiting list", () => {
         user_id: "usr_2",
         name: "박서준",
         state: "WAITING_FOR_ALLOCATION",
-        days_since_activity: 0,
         idle_days: 0,
       }),
     ]);
@@ -153,7 +149,6 @@ describe("the waiting list", () => {
     renderPage([
       waiting({
         last_activity_at: null,
-        days_since_activity: null,
         never_studied: true,
         days_since_signup: 3,
         idle_days: 3,
@@ -170,7 +165,6 @@ describe("the waiting list", () => {
     renderPage([
       waiting({
         last_activity_at: null,
-        days_since_activity: null,
         never_studied: true,
         days_since_signup: 2,
         idle_days: 2,
@@ -182,7 +176,7 @@ describe("the waiting list", () => {
   });
 
   it("says how long a dormant studier has been idle", async () => {
-    renderPage([waiting({ days_since_activity: 61, idle_days: 61 })]);
+    renderPage([waiting({ idle_days: 61 })]);
     await screen.findByText("김하늘");
 
     expect(screen.getByText("61일째 학습 없음")).toBeInTheDocument();

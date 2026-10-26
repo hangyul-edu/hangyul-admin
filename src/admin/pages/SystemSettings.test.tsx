@@ -52,7 +52,6 @@ function field(over: Partial<SettingField>): SettingField {
     value: null,
     secret: { is_set: true, hint: "••••9876" },
     updated_at: null,
-    updated_by: null,
     ...over,
   };
 }
@@ -552,7 +551,6 @@ describe("SystemSettingsPage — AI models", () => {
       tiers: [
         {
           key: "ai.reasoning_model",
-          provider_key: "ai.reasoning_provider",
           label: "추론용",
           purpose: "튜터 설명",
           model: "claude-sonnet-5",

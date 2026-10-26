@@ -331,7 +331,6 @@ function invoice(overrides: Partial<AdminInvoiceRow> = {}): AdminInvoiceRow {
     user_email: "member@talkhangyul.co.kr",
     subscription_id: "sub_1",
     plan_name: "프리미엄 월간",
-    subtotal_cents: 9900,
     discount_cents: 0,
     total_cents: 9900,
     refunded_cents: 0,

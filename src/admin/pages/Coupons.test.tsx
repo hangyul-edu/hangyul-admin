@@ -29,7 +29,6 @@ function batch(id: string, status: CouponBatch["status"]): CouponBatch {
     valid_until: null,
     status,
     created_at: "2026-09-01T00:00:00Z",
-    issued_by_user_id: "usr_admin",
   };
 }
 

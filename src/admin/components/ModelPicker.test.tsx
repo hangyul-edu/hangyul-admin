@@ -24,7 +24,6 @@ function option(id: string, provider: string, over: Partial<AiModelOption> = {})
 function tier(over: Partial<AiTierModel>): AiTierModel {
   return {
     key: "ai.generation_model",
-    provider_key: "ai.generation_provider",
     label: "생성용",
     purpose: "문장·문제 생성",
     model: "gpt-5-mini",
@@ -46,7 +45,6 @@ const DATA: AiModelsData = {
     tier({}),
     tier({
       key: "ai.reasoning_model",
-      provider_key: "ai.reasoning_provider",
       label: "추론용",
       purpose: "튜터 설명",
       model: "claude-old",
