@@ -21,7 +21,7 @@
 import type { BadgeTone } from "../components/kit";
 
 /** The values `users.status` can hold. */
-type AccountStatus = "active" | "suspended" | "deactivated" | "pending_verification";
+type AccountStatus = "active" | "suspended" | "deactivated";
 
 interface AccountStatusMeta {
   /** The one word this status is called, everywhere in the portal. */
@@ -29,11 +29,6 @@ interface AccountStatusMeta {
   tone: BadgeTone;
   /** What the state actually means for the member, for an admin to read. */
   description: string;
-  /**
-   * Whether admins are shown this as a state an account can be in — a filter
-   * option, a row in the status legend.
-   */
-  documented: boolean;
 }
 
 const META: Record<AccountStatus, AccountStatusMeta> = {
@@ -42,7 +37,6 @@ const META: Record<AccountStatus, AccountStatusMeta> = {
     tone: "success",
     description:
       "정상적으로 로그인하고 서비스를 이용할 수 있는 상태입니다. 가입 직후의 기본 상태이며, 관리자가 정지했다가 해제한 계정도 이 상태로 돌아옵니다.",
-    documented: true,
   },
   suspended: {
     label: "정지",
@@ -52,7 +46,6 @@ const META: Record<AccountStatus, AccountStatusMeta> = {
        immediate on every device and the copy says so. */
     description:
       "관리자가 이용을 제한한 상태입니다. 로그인되어 있던 모든 기기에서 즉시 로그아웃되고 다시 로그인할 수 없습니다. 계정과 학습 기록은 그대로 남아 있으며, 관리자가 다시 활성으로 되돌리면 회원이 새로 로그인해 이용할 수 있습니다.",
-    documented: true,
   },
   deactivated: {
     label: "탈퇴",
@@ -75,25 +68,12 @@ const META: Record<AccountStatus, AccountStatusMeta> = {
        are still in the database. */
     description:
       "회원이 직접 탈퇴한 상태입니다. 모든 기기에서 로그아웃되고 다시 로그인할 수 없습니다. 관리자는 이 상태를 되돌릴 수 없습니다. 같은 이메일·전화번호로 새 계정으로 다시 가입할 수 있으며, 이전 계정은 상세 화면의 계정 이력에서 확인할 수 있습니다.",
-    documented: true,
-  },
-  pending_verification: {
-    /* Declared in the enum (auth/domain/entities.py) and never assigned
-       anywhere in src/ or apps/. It is carried here so that a value the server
-       one day starts sending renders as Korean instead of as the bare string
-       `pending_verification`, but it is not offered as a filter and not listed
-       in the legend: an account cannot currently be in it, and documenting a
-       state that never occurs only invites an admin to look for it. */
-    label: "인증 대기",
-    tone: "warning",
-    description: "가입 인증을 마치지 않은 상태입니다. 현재 서비스에서는 사용되지 않습니다.",
-    documented: false,
   },
 };
 
 /** The statuses shown to admins as states an account can be in, in the order
  *  an account moves through them. */
-export const DOCUMENTED_ACCOUNT_STATUSES = (Object.keys(META) as AccountStatus[]).filter((s) => META[s].documented);
+export const DOCUMENTED_ACCOUNT_STATUSES = Object.keys(META) as AccountStatus[];
 
 function meta(status: string | null | undefined): AccountStatusMeta | null {
   if (!status) return null;

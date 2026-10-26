@@ -50,14 +50,6 @@ describe("the documented set", () => {
     expect(DOCUMENTED_ACCOUNT_STATUSES).toEqual(["active", "suspended", "deactivated"]);
   });
 
-  it("leaves out the status the server never assigns", () => {
-    // `pending_verification` is declared in the enum and written nowhere. It
-    // keeps a label so it would render in Korean if that changed, but
-    // documenting a state that cannot occur only sends admins looking for it.
-    expect(DOCUMENTED_ACCOUNT_STATUSES).not.toContain("pending_verification");
-    expect(accountStatusLabel("pending_verification")).toBe("인증 대기");
-  });
-
   it("explains every state it documents", () => {
     for (const status of DOCUMENTED_ACCOUNT_STATUSES) {
       expect(accountStatusDescription(status)?.length).toBeGreaterThan(20);
