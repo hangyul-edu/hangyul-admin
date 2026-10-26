@@ -8,7 +8,8 @@ import { personNameWithEmail } from "../lib/adminIdentity";
 import { Button } from "./kit";
 
 interface MemberProfile {
-  email: string;
+  /** Null for an account with no real address (a social sign-up without one). */
+  email: string | null;
   name: string | null;
   nickname: string | null;
 }
