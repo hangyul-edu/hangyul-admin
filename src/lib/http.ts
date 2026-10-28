@@ -226,6 +226,9 @@ function friendlyFallback(status: number): string {
   if (status >= 500) return "httpError.server";
   if (status === 404) return "httpError.notFound";
   if (status === 403) return "httpError.forbidden";
+  // A proxy in front of the API can refuse a large body before the API sees
+  // it, with no problem document: still say it was the size.
+  if (status === 413) return "httpError.tooLarge";
   return "httpError.badRequest";
 }
 

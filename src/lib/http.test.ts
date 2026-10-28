@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError, NetworkError, http, setAuthHandlers } from "./http";
+import { ApiError, NetworkError, errorMessage, http, setAuthHandlers } from "./http";
 
 /** Minimal Response-shaped stub (the request layer only reads these fields). */
 function res(status: number, body?: unknown) {
@@ -149,5 +149,38 @@ describe("apiFetch target", () => {
     await http.get("https://elsewhere.example/file");
     const [url] = fetchMock.mock.calls[0] as unknown as [string];
     expect(new URL(url).host).toBe(window.location.host);
+  });
+});
+
+describe("apiFetch upload refusals", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("says a proxy's bare 413 was the file's size", async () => {
+    session("a1", "r1");
+    // What a proxy in front of the API sends: HTML, no problem document.
+    const proxy413 = { ...res(413), text: async () => "<html>413 Request Entity Too Large</html>" };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => proxy413),
+    );
+    const error = await http.upload("/admin/media", new FormData()).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(errorMessage(error)).toBe("파일이 너무 커서 서버가 받지 않았어요. 더 작은 파일을 올려 주세요.");
+  });
+
+  it("words the server's own too-large refusal with its limit", async () => {
+    session("a1", "r1");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        res(422, {
+          code: "validation_error",
+          detail: "Video exceeds the 2 GiB limit.",
+          details: { reason: "video_too_large", max_mb: 2048 },
+        }),
+      ),
+    );
+    const error = await http.post("/admin/lectures/lec_1/video/upload-session", {}).catch((e: unknown) => e);
+    expect(errorMessage(error)).toBe("영상은 2048MB보다 작아야 해요.");
   });
 });
