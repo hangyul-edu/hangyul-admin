@@ -7,6 +7,7 @@ import { Notice } from "../../components/insights";
 import { speechApi } from "../../speechApi";
 import type { TranscribeResult } from "../../speechApi";
 import { errorMessage } from "../../../lib/http";
+import { SPEECH_UPLOAD, uploadProblem } from "../../lib/uploadLimits";
 import { Facts } from "./Facts";
 import { formatConfidence, formatMs, formatSeconds, providerLabel } from "./labels";
 
@@ -163,6 +164,13 @@ export function UploadTest({ canWrite }: { canWrite: boolean }) {
       chunksRef.current = [];
       if (blob.size === 0) {
         setState({ kind: "error", message: "녹음된 데이터가 없습니다. 마이크 권한과 입력 장치를 확인하세요." });
+        return;
+      }
+      // 15 s of Opus is far under the server's 2 MB, but a recorder that
+      // ignores the bitrate must not send what the server would refuse.
+      const refused = uploadProblem(blob, SPEECH_UPLOAD);
+      if (refused) {
+        setState({ kind: "error", message: refused });
         return;
       }
       void upload(blob, container.ext);

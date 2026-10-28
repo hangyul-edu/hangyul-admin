@@ -463,7 +463,7 @@ describe("녹음 업로드 테스트", () => {
   });
 
   /** A browser that can record: MediaRecorder exists, and getUserMedia is under the test's control. */
-  function withRecorder(construct: () => void = () => {}) {
+  function withRecorder(construct: () => void = () => {}, recorded: Blob[] = []) {
     class FakeRecorder {
       static isTypeSupported = () => true;
       state = "inactive";
@@ -479,6 +479,9 @@ describe("녹음 업로드 테스트", () => {
       }
       stop() {
         this.state = "inactive";
+        // What a real recorder does on stop: hand over the data, then end.
+        for (const data of recorded) (this.ondataavailable as (e: { data: Blob }) => void)?.({ data });
+        (this.onstop as () => void)?.();
       }
     }
     vi.stubGlobal("MediaRecorder", FakeRecorder);
@@ -508,6 +511,46 @@ describe("녹음 업로드 테스트", () => {
 
       await act(async () => mic.grant());
       expect(await screen.findByRole("button", { name: /녹음 중지/ })).toBeInTheDocument();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  /** Record, then stop: the clip goes to /admin/speech/transcribe unless it is refused first. */
+  async function recordAndStop(mic: ReturnType<typeof withRecorder>) {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findAllByText("로컬 Whisper");
+    await user.click(screen.getByRole("button", { name: "녹음 시작" }));
+    await act(async () => mic.grant());
+    await user.click(await screen.findByRole("button", { name: /녹음 중지/ }));
+  }
+  // MAX_SPEECH_BYTES in the API's src/common/audio/speech_audio.py.
+  const MAX_SPEECH_BYTES = 2 * 1024 * 1024;
+
+  it("does not send a recording over the server's 2 MB", async () => {
+    const mic = withRecorder(undefined, [new Blob([new Uint8Array(MAX_SPEECH_BYTES + 1)], { type: "audio/webm" })]);
+    try {
+      await recordAndStop(mic);
+      expect(await screen.findByText(/녹음은 2MB까지 올릴 수 있어요/)).toBeInTheDocument();
+      expect(api.transcribe).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("sends a recording of exactly 2 MB, and shows the server's refusal", async () => {
+    api.transcribe.mockRejectedValue(
+      new ApiError(422, "validation_error", "audio is empty or exceeds the 2 MB limit.", {
+        reason: "audio_too_large",
+      }),
+    );
+    const mic = withRecorder(undefined, [new Blob([new Uint8Array(MAX_SPEECH_BYTES)], { type: "audio/webm" })]);
+    try {
+      await recordAndStop(mic);
+      expect(await screen.findByText("녹음을 읽을 수 없거나 너무 커요. 다시 녹음해 주세요.")).toBeInTheDocument();
+      expect(api.transcribe).toHaveBeenCalledTimes(1);
+      expect((api.transcribe.mock.calls[0][0] as Blob).size).toBe(MAX_SPEECH_BYTES);
     } finally {
       vi.unstubAllGlobals();
     }

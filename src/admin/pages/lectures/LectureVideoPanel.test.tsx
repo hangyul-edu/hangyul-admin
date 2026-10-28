@@ -12,6 +12,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../../hooks/ToastProvider";
 import type { AdminLecture, AdminLectureVideo } from "../../api";
+import { ApiError } from "../../../lib/http";
 
 const listLectureVideos = vi.fn();
 const createVideoUploadSession = vi.fn();
@@ -196,5 +197,60 @@ describe("LectureVideoPanel upload", () => {
     expect(await screen.findByText(/길이 3:25/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "영상 교체" }));
     expect(screen.getByText(/체크포인트 3개가 있어요/)).toBeInTheDocument();
+  });
+});
+
+/** A file of `bytes` without allocating it: only `size` is read before sending. */
+function sized(bytes: number, type = "video/mp4") {
+  const f = new File(["x"], "big.mp4", { type });
+  Object.defineProperty(f, "size", { value: bytes });
+  return f;
+}
+// video_service.MAX_VIDEO_BYTES on the API.
+const MAX_VIDEO_BYTES = 2 * 1024 * 1024 * 1024;
+
+describe("LectureVideoPanel size and type check", () => {
+  it("refuses a video over the server's 2 GiB before any request", async () => {
+    renderPanel();
+    await screen.findByText(/영상 파일을 끌어다 놓거나/);
+    fireEvent.change(input(), { target: { files: [sized(MAX_VIDEO_BYTES + 1)] } });
+    expect(await screen.findByRole("alert")).toHaveTextContent("영상은 2,048MB까지 올릴 수 있어요.");
+    expect(readVideoDuration).not.toHaveBeenCalled();
+    expect(createVideoUploadSession).not.toHaveBeenCalled();
+    expect(tusUploadToUrl).not.toHaveBeenCalled();
+    expect(sendOfflineVideoFile).not.toHaveBeenCalled();
+  });
+
+  it("refuses a dropped file of a type the server does not take", async () => {
+    renderPanel();
+    const zone = await screen.findByText(/영상 파일을 끌어다 놓거나/);
+    fireEvent.drop(zone, { dataTransfer: { files: [sized(1000, "image/png")] } });
+    expect(await screen.findByRole("alert")).toHaveTextContent("올릴 수 없는 영상 형식이에요.");
+    expect(createVideoUploadSession).not.toHaveBeenCalled();
+  });
+
+  it("accepts a video of exactly 2 GiB, and a later good pick clears the refusal", async () => {
+    tusUploadToUrl.mockReturnValue({ promise: new Promise(() => {}), abort: vi.fn() });
+    renderPanel();
+    await screen.findByText(/영상 파일을 끌어다 놓거나/);
+    fireEvent.change(input(), { target: { files: [sized(MAX_VIDEO_BYTES + 1)] } });
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    fireEvent.change(input(), { target: { files: [sized(MAX_VIDEO_BYTES)] } });
+    await waitFor(() => expect(createVideoUploadSession).toHaveBeenCalledTimes(1));
+    expect(createVideoUploadSession.mock.calls[0][1]).toMatchObject({ file_size_bytes: MAX_VIDEO_BYTES });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("still shows the server's video_too_large refusal", async () => {
+    createVideoUploadSession.mockRejectedValue(
+      new ApiError(422, "validation_error", "Video exceeds the 2 GiB limit.", {
+        reason: "video_too_large",
+        max_mb: 2048,
+      }),
+    );
+    renderPanel();
+    await screen.findByText(/영상 파일을 끌어다 놓거나/);
+    fireEvent.change(input(), { target: { files: [file()] } });
+    expect(await screen.findByText("영상은 2048MB보다 작아야 해요.")).toBeInTheDocument();
   });
 });

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ToastProvider } from "../../hooks/ToastProvider";
+import { ApiError } from "../../lib/http";
 
 const uploadMedia = vi.fn();
 vi.mock("../api", async () => {
@@ -13,6 +14,14 @@ vi.mock("../api", async () => {
 const { ImageDropzone } = await import("./ImageDropzone");
 
 const png = (name: string) => new File(["x"], name, { type: "image/png" });
+/** An image of `bytes` without allocating it: only `size` is read before sending. */
+function sized(bytes: number, type = "image/png") {
+  const f = new File(["x"], "big.png", { type });
+  Object.defineProperty(f, "size", { value: bytes });
+  return f;
+}
+// _MAX_IMAGE_BYTES in the API's admin media router.
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 function renderZone(onUploaded = vi.fn()) {
   render(
@@ -23,7 +32,11 @@ function renderZone(onUploaded = vi.fn()) {
   return onUploaded;
 }
 
-beforeEach(() => uploadMedia.mockReset());
+// Braces: a function returned from beforeEach (mockReset returns the mock)
+// would be called as its teardown.
+beforeEach(() => {
+  uploadMedia.mockReset();
+});
 
 describe("ImageDropzone", () => {
   it("opens the file picker from the keyboard", async () => {
@@ -49,5 +62,41 @@ describe("ImageDropzone", () => {
     expect(uploadMedia).toHaveBeenCalledTimes(1);
     finish({ url: "https://cdn/a.png" });
     await waitFor(() => expect(onUploaded).toHaveBeenCalledWith("https://cdn/a.png"));
+  });
+
+  it("refuses an image over the server's 5 MB before any upload", async () => {
+    renderZone();
+    fireEvent.change(screen.getByLabelText("표지 이미지"), { target: { files: [sized(MAX_IMAGE_BYTES + 1)] } });
+    expect(await screen.findByRole("alert")).toHaveTextContent("이미지는 5MB까지 올릴 수 있어요.");
+    expect(uploadMedia).not.toHaveBeenCalled();
+  });
+
+  it("refuses a type the server does not take before any upload", async () => {
+    renderZone();
+    const zone = document.querySelector(".hgadm-dropzone")!;
+    fireEvent.drop(zone, { dataTransfer: { files: [sized(1000, "image/gif")] } });
+    expect(await screen.findByRole("alert")).toHaveTextContent("JPG, PNG, WebP 이미지만 올릴 수 있어요.");
+    expect(uploadMedia).not.toHaveBeenCalled();
+  });
+
+  it("uploads an image of exactly 5 MB", async () => {
+    uploadMedia.mockResolvedValue({ url: "https://cdn/big.png" });
+    const onUploaded = renderZone();
+    fireEvent.change(screen.getByLabelText("표지 이미지"), { target: { files: [sized(MAX_IMAGE_BYTES)] } });
+    await waitFor(() => expect(onUploaded).toHaveBeenCalledWith("https://cdn/big.png"));
+    expect(uploadMedia).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("still shows the server's image_too_large refusal", async () => {
+    uploadMedia.mockImplementation(async () => {
+      throw new ApiError(422, "validation_error", "Image exceeds the 5 MB limit.", {
+        reason: "image_too_large",
+        max_mb: 5,
+      });
+    });
+    renderZone();
+    fireEvent.change(screen.getByLabelText("표지 이미지"), { target: { files: [png("a.png")] } });
+    expect(await screen.findByText("사진은 5MB까지 올릴 수 있어요.")).toBeInTheDocument();
   });
 });

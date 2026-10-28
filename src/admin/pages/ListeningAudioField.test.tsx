@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -24,6 +24,20 @@ function renderField(quizId: string | null, onUploaded = vi.fn()) {
   );
   return onUploaded;
 }
+
+/** An MP3 of `bytes` without allocating it: only `size` is read before sending. */
+function mp3(bytes: number) {
+  const f = new File(["ID3"], "passage.mp3", { type: "audio/mpeg" });
+  Object.defineProperty(f, "size", { value: bytes });
+  return f;
+}
+// _LISTENING_AUDIO_MAX_BYTES in the API's quizzes admin router.
+const MAX_AUDIO_BYTES = 20 * 1024 * 1024;
+
+// Braces: a function returned from beforeEach would run as its teardown.
+beforeEach(() => {
+  vi.mocked(adminApi.uploadQuizAudio).mockReset();
+});
 
 describe("ListeningAudioField", () => {
   it("asks to save a new question before its audio goes up", () => {
@@ -55,5 +69,34 @@ describe("ListeningAudioField", () => {
     );
     expect(await screen.findByText(/중간에 잘려 있어요/)).toBeInTheDocument();
     expect(onUploaded).not.toHaveBeenCalled();
+  });
+
+  it("refuses an MP3 over the server's 20 MB before sending it", async () => {
+    renderField("quz_1");
+    await userEvent.upload(screen.getByLabelText("듣기 음원 (MP3)"), mp3(MAX_AUDIO_BYTES + 1));
+    expect(await screen.findByText(/듣기 음원은 20MB까지 올릴 수 있어요/)).toBeInTheDocument();
+    expect(adminApi.uploadQuizAudio).not.toHaveBeenCalled();
+  });
+
+  it("sends an MP3 of exactly 20 MB", async () => {
+    vi.mocked(adminApi.uploadQuizAudio).mockResolvedValue({ audio_duration_ms: 1000 } as AdminQuiz);
+    const onUploaded = renderField("quz_1");
+    const file = mp3(MAX_AUDIO_BYTES);
+    await userEvent.upload(screen.getByLabelText("듣기 음원 (MP3)"), file);
+    await waitFor(() => expect(onUploaded).toHaveBeenCalledWith(1000));
+    expect(adminApi.uploadQuizAudio).toHaveBeenCalledTimes(1);
+    expect(adminApi.uploadQuizAudio).toHaveBeenCalledWith("quz_1", file);
+  });
+
+  it("still shows the server's listening_audio_too_large refusal", async () => {
+    vi.mocked(adminApi.uploadQuizAudio).mockRejectedValue(
+      new ApiError(422, "validation_error", "듣기 음원은 20MB까지 올릴 수 있어요.", {
+        reason: "listening_audio_too_large",
+        max_mb: 20,
+      }),
+    );
+    renderField("quz_1");
+    await userEvent.upload(screen.getByLabelText("듣기 음원 (MP3)"), mp3(1000));
+    expect(await screen.findByText("듣기 음원은 20MB까지 올릴 수 있어요.")).toBeInTheDocument();
   });
 });

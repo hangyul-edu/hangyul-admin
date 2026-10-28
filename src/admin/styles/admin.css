@@ -1700,6 +1700,14 @@ body {
 .hgadm-dropzone input {
   display: none;
 }
+/* ImageDropzone: the zone, with a refused file's reason under it. */
+.hgadm-dropzone-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
 
 /* Carousel card image: choose the part the app shows (ImageCropField). The
    whole upload with the 15:8 area on it, and beside it the app's card
@@ -4997,6 +5005,9 @@ a.hgadm-recent--link:hover {
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
+}
+.hgadm-series__upload .hgadm-dropzone-wrap {
+  align-self: stretch;
 }
 .hgadm-series__upload .hgadm-dropzone {
   align-self: stretch;

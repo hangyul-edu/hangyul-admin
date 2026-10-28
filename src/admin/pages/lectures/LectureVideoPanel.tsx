@@ -4,6 +4,7 @@ import { adminApi } from "../../api";
 import type { AdminLecture, AdminLectureVideo } from "../../api";
 import { UploadAbortedError, tusUploadToUrl } from "../../lib/videoUpload";
 import { formatClock, readVideoDuration } from "../../lib/videoFile";
+import { VIDEO_UPLOAD, acceptOf, limitMb, uploadProblem } from "../../lib/uploadLimits";
 import { formatDateTime } from "../../lib/format";
 import { errorMessage } from "../../../lib/http";
 import { useToast, useToastError } from "../../../hooks/toast";
@@ -51,6 +52,9 @@ export function LectureVideoPanel({
   const [confirmReplace, setConfirmReplace] = useState(false);
   const [deleting, setDeleting] = useState<AdminLectureVideo | null>(null);
   const [showHistory, setShowHistory] = useState(false);
+  // A chosen file the server would refuse (type, or over its 2 GiB): said
+  // here, and nothing is sent — not even the upload session.
+  const [problem, setProblem] = useState<string | null>(null);
   // The running tus upload, so leaving the page stops it instead of leaving
   // it streaming in the background with nothing on screen to show it.
   const abortRef = useRef<(() => void) | null>(null);
@@ -90,6 +94,12 @@ export function LectureVideoPanel({
 
   async function upload(file: File | undefined) {
     if (!file || busyRef.current) return;
+    const refused = uploadProblem(file, VIDEO_UPLOAD);
+    setProblem(refused);
+    if (refused) {
+      if (fileRef.current) fileRef.current.value = "";
+      return;
+    }
     busyRef.current = true;
     const duration = await readVideoDuration(file);
     setTransfer({ name: file.name, duration, percent: 0 });
@@ -160,7 +170,7 @@ export function LectureVideoPanel({
       ref={fileRef}
       type="file"
       hidden
-      accept="video/mp4,video/quicktime,video/webm"
+      accept={acceptOf(VIDEO_UPLOAD)}
       onChange={(e) => void upload(e.target.files?.[0])}
     />
   );
@@ -200,7 +210,10 @@ export function LectureVideoPanel({
             }}
           >
             <strong>영상 파일을 끌어다 놓거나 클릭해서 올리세요</strong>
-            <span>mp4 · mov · webm, 최대 2GB. 길이는 파일에서 자동으로 읽어요.</span>
+            <span>
+              mp4 · mov · webm 등, 최대 {limitMb(VIDEO_UPLOAD).toLocaleString()}MB(2GB). 길이는 파일에서 자동으로
+              읽어요.
+            </span>
           </div>
         ) : (
           <div className="hgadm-muted">아직 영상이 없습니다.</div>
@@ -234,6 +247,12 @@ export function LectureVideoPanel({
             </div>
           )}
         </div>
+      )}
+
+      {problem && (
+        <p className="hgadm-field__error hgadm-mt-8" role="alert">
+          {problem}
+        </p>
       )}
 
       {incoming && (

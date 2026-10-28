@@ -1,13 +1,16 @@
+import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { adminApi } from "../../api";
 import { useToast, useToastError } from "../../../hooks/toast";
 import { Field, Input } from "../../components/kit";
+import { LISTENING_AUDIO_UPLOAD, limitMb, uploadProblem } from "../../lib/uploadLimits";
 
 /**
  * The listening passage's MP3. A question gets its audio once it exists, so a
  * new question is saved first. The server validates the file (a real,
  * complete MP3) and measures it; its answer fills in the audio length, and a
- * rejected file's reason is shown as is.
+ * rejected file's reason is shown as is. A file over the server's size limit
+ * is refused here, before it is sent; whether it is an MP3 is the server's call.
  */
 export function ListeningAudioField({
   quizId,
@@ -20,6 +23,7 @@ export function ListeningAudioField({
 }) {
   const toast = useToast();
   const toastError = useToastError();
+  const [problem, setProblem] = useState<string | null>(null);
   const upload = useMutation({
     mutationFn: (file: File) => adminApi.uploadQuizAudio(quizId as string, file),
     onSuccess: (quiz) => {
@@ -39,10 +43,11 @@ export function ListeningAudioField({
   return (
     <Field
       label="듣기 음원 (MP3)"
+      error={upload.isPending ? null : problem}
       hint={
         upload.isPending
           ? "파일을 확인하고 올리는 중…"
-          : "새 파일을 올리면 기존 음원을 바꿔요. MP3만, 최대 20MB·30분. 서버가 파일을 검사해 길이를 채워요."
+          : `새 파일을 올리면 기존 음원을 바꿔요. MP3만, 최대 ${limitMb(LISTENING_AUDIO_UPLOAD)}MB·30분. 서버가 파일을 검사해 길이를 채워요.`
       }
     >
       <Input
@@ -53,7 +58,10 @@ export function ListeningAudioField({
         onChange={(e) => {
           const file = e.target.files?.[0];
           e.target.value = "";
-          if (file) upload.mutate(file);
+          if (!file) return;
+          const refused = uploadProblem(file, LISTENING_AUDIO_UPLOAD);
+          setProblem(refused);
+          if (!refused) upload.mutate(file);
         }}
       />
     </Field>
