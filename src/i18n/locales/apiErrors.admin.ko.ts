@@ -126,6 +126,7 @@ export const apiErrorsAdminKo = {
     question_batch_invalid: "{items}번째 문제를 확인해 주세요.",
     question_batch_exists: "{items}번째 문제는 같은 ID의 문제가 이미 있어요.",
     question_not_listening: "듣기 문제에만 음원을 올릴 수 있어요.",
+    unknown_topik_question_type: "알 수 없는 TOPIK 문항 유형이에요. 목록에서 유형을 골라 주세요.",
     listening_audio_too_large: "듣기 음원은 {max_mb}MB까지 올릴 수 있어요.",
     audio_file_invalid: "{problem}",
     content_not_found: "콘텐츠를 찾을 수 없어요.",
