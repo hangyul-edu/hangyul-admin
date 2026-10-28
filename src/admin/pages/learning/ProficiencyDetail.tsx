@@ -594,6 +594,9 @@ function EvidencePanel({
   const toast = useToast();
   const toastError = useToastError();
   const [reason, setReason] = useState("");
+  // The row whose invalidation is being confirmed: it re-runs the learner's
+  // level decision, so it is asked first like a level correction.
+  const [confirming, setConfirming] = useState<EvidenceItem | null>(null);
   // Older pages by the server's cursor (50 rows a page), as on LearnerDetail.
   const [before, setBefore] = useState<string | undefined>(undefined);
   const q = useQuery({
@@ -604,9 +607,15 @@ function EvidencePanel({
     mutationFn: (id: string) => proficiencyAdminApi.invalidate(id, reason),
     onSuccess: () => {
       toast.success("증거를 무효 처리하고 다시 판정했습니다.");
+      setConfirming(null);
+      // A reason belongs to one row; the next one needs its own.
+      setReason("");
       qc.invalidateQueries({ queryKey: ["admin", "proficiency"] });
     },
-    onError: toastError,
+    onError: (error) => {
+      setConfirming(null);
+      toastError(error);
+    },
   });
   if (q.isLoading) return <LoadingState />;
   if (q.isError) return <ErrorState message={errorMessage(q.error)} onRetry={() => q.refetch()} />;
@@ -723,15 +732,15 @@ function EvidencePanel({
       render: (r) =>
         r.invalidated_at ? (
           <span className="hgadm-cell-sub">무효({r.invalidation_reason})</span>
-        ) : (
+        ) : r.observation_id ? (
           <Button
             size="sm"
             disabled={reason.trim().length < 10 || invalidate.isPending}
-            onClick={() => r.observation_id && invalidate.mutate(r.observation_id)}
+            onClick={() => setConfirming(r)}
           >
             무효 처리
           </Button>
-        ),
+        ) : null,
     });
   }
   return (
@@ -743,6 +752,7 @@ function EvidencePanel({
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="무효 처리 사유(10자 이상)"
+            aria-label="무효 처리 사유"
           />
           <span className="hgadm-cell-sub">사유는 감사 기록에 남습니다.</span>
         </div>
@@ -754,6 +764,16 @@ function EvidencePanel({
         empty="평가 증거가 없습니다."
       />
       {pager}
+      <ConfirmDialog
+        open={confirming !== null}
+        title="증거 무효 처리"
+        message={`${confirming?.capability_label?.ko ?? confirming?.capability_id ?? ""} 관찰을 판정에서 빼고 이 회원의 레벨을 다시 판정합니다. 판정 결과가 바뀔 수 있어요. 사유와 함께 감사 기록에 남습니다.`}
+        danger
+        confirmLabel="무효 처리"
+        loading={invalidate.isPending}
+        onConfirm={() => confirming?.observation_id && invalidate.mutate(confirming.observation_id)}
+        onCancel={() => setConfirming(null)}
+      />
       <p className="hgadm-cell-sub">
         맞춤 학습 실력 평가의 관찰만 표시됩니다. 강의·체크포인트·연습 활동은 증거로 기록되지 않습니다.
       </p>

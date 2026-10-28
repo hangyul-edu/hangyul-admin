@@ -412,3 +412,38 @@ describe("판정 기준·검증", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("실력 판정 evidence", () => {
+  it("asks before invalidating an observation, then sends it with the reason", async () => {
+    api.learner.mockResolvedValue(detail({ can_correct: true }));
+    api.evidence.mockResolvedValue({
+      items: [
+        {
+          observation_id: "obs_1",
+          session_id: "s1",
+          occurred_at: "2026-10-01T09:00:00Z",
+          local_date: "2026-10-01",
+          level: 3,
+          capability_id: "cap_order",
+          capability_label: B("음식 주문하기"),
+          outcome: "success",
+          counted: true,
+          valid: true,
+          scorer_trusted: true,
+          invalidated_at: null,
+        },
+      ],
+      next_before: null,
+    });
+    api.invalidate.mockResolvedValue({} as never);
+    wrap(<ProficiencyDetailPage />, "/learning/proficiency/u1", "/learning/proficiency/:userId");
+    await userEvent.click(await screen.findByRole("tab", { name: "평가 증거" }));
+    await userEvent.type(await screen.findByLabelText("무효 처리 사유"), "녹음 오류로 잘못 채점됨");
+    await userEvent.click(screen.getByRole("button", { name: "무효 처리" }));
+    expect(api.invalidate).not.toHaveBeenCalled();
+    const dialog = screen.getByRole("dialog", { name: "증거 무효 처리" });
+    expect(within(dialog).getByText(/음식 주문하기 관찰을 판정에서 빼고/)).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole("button", { name: "무효 처리" }));
+    await waitFor(() => expect(api.invalidate).toHaveBeenCalledWith("obs_1", "녹음 오류로 잘못 채점됨"));
+  });
+});
