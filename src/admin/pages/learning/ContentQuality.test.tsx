@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -19,6 +19,7 @@ vi.mock("../../learningApi", async () => {
       versions: vi.fn(),
       version: vi.fn(),
       publishVersion: vi.fn(),
+      reviewVersion: vi.fn(),
       blindView: vi.fn(),
       blindSolve: vi.fn(),
       metricDefinitions: vi.fn(),
@@ -218,17 +219,98 @@ describe("ContentQualityPage", () => {
     expect(screen.queryByRole("button", { name: "게시" })).not.toBeInTheDocument();
   });
 
-  it("publishes with content:publish", async () => {
-    scopes = ["content:read", "content:publish"];
+  async function openPublishable() {
+    scopes = ["content:read", "content:publish", "content:review"];
     api.version.mockResolvedValue({
       ...DETAIL,
       publication_check: { policy: "pub-v1", allowed: true, blockers: [] },
     });
-    api.publishVersion.mockResolvedValue({ ...DETAIL, lifecycle: "published" });
     renderAt("/learning/content?tab=queue");
     await userEvent.click(await screen.findByText(SUMMARY.preview));
+  }
+
+  it("asks before publishing, naming the version and what follows", async () => {
+    await openPublishable();
     await userEvent.click(await screen.findByRole("button", { name: "게시" }));
-    await waitFor(() => expect(api.publishVersion).toHaveBeenCalledWith("cv_1"));
+    const dialog = screen.getByRole("dialog", { name: "버전 게시" });
+    expect(dialog).toHaveTextContent(`“${SUMMARY.preview}” v1`);
+    expect(dialog).toHaveTextContent("학습자에게 바로 나오고");
+    expect(api.publishVersion).not.toHaveBeenCalled();
+  });
+
+  it("publishes nothing when the confirmation is cancelled", async () => {
+    await openPublishable();
+    await userEvent.click(await screen.findByRole("button", { name: "게시" }));
+    await userEvent.click(
+      within(screen.getByRole("dialog", { name: "버전 게시" })).getByRole("button", { name: "취소" }),
+    );
+    expect(screen.queryByRole("dialog", { name: "버전 게시" })).not.toBeInTheDocument();
+    expect(api.publishVersion).not.toHaveBeenCalled();
+  });
+
+  it("publishes once on confirm, with the reason, however often confirm is clicked", async () => {
+    let finish!: (v: ContentVersionDetail) => void;
+    api.publishVersion.mockImplementation(() => new Promise((r) => (finish = r)));
+    await openPublishable();
+    await userEvent.click(await screen.findByRole("button", { name: "게시" }));
+    const dialog = screen.getByRole("dialog", { name: "버전 게시" });
+    await userEvent.type(within(dialog).getByLabelText("게시 사유"), "검수 완료");
+    const confirm = within(dialog).getByRole("button", { name: "게시" });
+    await userEvent.click(confirm);
+    await userEvent.click(confirm);
+    expect(confirm).toBeDisabled();
+    expect(api.publishVersion).toHaveBeenCalledTimes(1);
+    expect(api.publishVersion).toHaveBeenCalledWith("cv_1", "검수 완료");
+    finish({ ...DETAIL, lifecycle: "published" });
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "버전 게시" })).not.toBeInTheDocument());
+    expect(api.publishVersion).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks before rejecting, keeps the reason in the dialog, and cancel records nothing", async () => {
+    await openPublishable();
+    await userEvent.click(await screen.findByRole("button", { name: "반려" }));
+    const dialog = screen.getByRole("dialog", { name: "버전 반려" });
+    expect(dialog).toHaveTextContent(`“${SUMMARY.preview}” v1`);
+    expect(dialog).toHaveTextContent("다시 검수하거나 게시할 수 없어요");
+    expect(within(dialog).getByLabelText("반려 사유")).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole("button", { name: "취소" }));
+    expect(api.reviewVersion).not.toHaveBeenCalled();
+  });
+
+  it("records one rejection, with its reason, on confirm", async () => {
+    let finish!: (v: ContentVersionDetail) => void;
+    api.reviewVersion.mockImplementation(() => new Promise((r) => (finish = r)));
+    await openPublishable();
+    await userEvent.click(await screen.findByRole("button", { name: "반려" }));
+    const dialog = screen.getByRole("dialog", { name: "버전 반려" });
+    await userEvent.type(within(dialog).getByLabelText("반려 사유"), "정답이 둘이에요");
+    const confirm = within(dialog).getByRole("button", { name: "반려" });
+    await userEvent.click(confirm);
+    await userEvent.click(confirm);
+    expect(api.reviewVersion).toHaveBeenCalledTimes(1);
+    expect(api.reviewVersion).toHaveBeenCalledWith("cv_1", {
+      decision: "rejected",
+      checklist: {},
+      note: "정답이 둘이에요",
+    });
+    finish({ ...DETAIL, lifecycle: "rejected" });
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "버전 반려" })).not.toBeInTheDocument());
+  });
+
+  it("asks before approving or requesting changes too", async () => {
+    api.reviewVersion.mockResolvedValue({ ...DETAIL, review_status: "approved" });
+    await openPublishable();
+    await userEvent.click(await screen.findByRole("button", { name: "수정 요청" }));
+    expect(screen.getByRole("dialog", { name: "수정 요청" })).toHaveTextContent("초안으로 돌아가고");
+    await userEvent.click(
+      within(screen.getByRole("dialog", { name: "수정 요청" })).getByRole("button", { name: "취소" }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "승인" }));
+    const dialog = screen.getByRole("dialog", { name: "검수 승인" });
+    expect(api.reviewVersion).not.toHaveBeenCalled();
+    await userEvent.click(within(dialog).getByRole("button", { name: "승인" }));
+    await waitFor(() => expect(api.reviewVersion).toHaveBeenCalledTimes(1));
+    expect(api.reviewVersion.mock.calls[0][1]).toMatchObject({ decision: "approved" });
   });
 
   it("does not offer to publish a version the publication check blocks", async () => {

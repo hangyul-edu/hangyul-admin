@@ -560,6 +560,33 @@ function BlindSolveModal({ versionId, onClose }: { versionId: string; onClose: (
   );
 }
 
+type ReviewDecision = "approved" | "changes_requested" | "rejected";
+
+/** What each review decision does to the version, said before it is recorded. */
+const DECISION_CONFIRM: Record<ReviewDecision, { title: string; consequence: string; noteLabel: string }> = {
+  approved: {
+    title: "검수 승인",
+    consequence: "승인을 기록할까요? 게시 조건을 채우면 게시할 수 있어요.",
+    noteLabel: "검수 메모",
+  },
+  changes_requested: {
+    title: "수정 요청",
+    consequence: "수정을 요청할까요? 버전이 초안으로 돌아가고, 고친 뒤 다시 검수를 요청해야 해요.",
+    noteLabel: "수정할 내용",
+  },
+  rejected: {
+    title: "버전 반려",
+    consequence: "반려할까요? 이 버전은 닫히고, 다시 검수하거나 게시할 수 없어요.",
+    noteLabel: "반려 사유",
+  },
+};
+
+/** The version as the confirmations name it: its text (shortened) and number. */
+function versionName(v: ContentVersionDetail): string {
+  const text = v.preview?.trim() || "(내용 없음)";
+  return `“${text.length > 40 ? `${text.slice(0, 40)}…` : text}” v${v.version_no}`;
+}
+
 function VersionModal({ versionId, onClose }: { versionId: string; onClose: () => void }) {
   const qc = useQueryClient();
   const toast = useToast();
@@ -570,6 +597,11 @@ function VersionModal({ versionId, onClose }: { versionId: string; onClose: () =
   const [retireOpen, setRetireOpen] = useState(false);
   const [retireReason, setRetireReason] = useState("");
   const [severity, setSeverity] = useState<"normal" | "critical">("normal");
+  // Publishing and a review decision change the version for good (a
+  // rejection closes it), so each waits for a confirmation that names it.
+  const [publishOpen, setPublishOpen] = useState(false);
+  const [publishReason, setPublishReason] = useState("");
+  const [decision, setDecision] = useState<ReviewDecision | null>(null);
   const q = useQuery({
     queryKey: ["admin", "learning", "version", versionId],
     queryFn: () => learningApi.version(versionId),
@@ -585,14 +617,21 @@ function VersionModal({ versionId, onClose }: { versionId: string; onClose: () =
     onError: toastError,
   });
   const review = useMutation({
-    mutationFn: (decision: string) =>
+    mutationFn: (decision: ReviewDecision) =>
       learningApi.reviewVersion(versionId, { decision, checklist, note: note || undefined }),
-    onSuccess: () => done("검수 결과를 기록했습니다."),
+    onSuccess: () => {
+      setDecision(null);
+      done("검수 결과를 기록했습니다.");
+    },
     onError: toastError,
   });
   const publish = useMutation({
-    mutationFn: () => learningApi.publishVersion(versionId),
-    onSuccess: () => done("게시했습니다."),
+    mutationFn: () => learningApi.publishVersion(versionId, publishReason.trim() || undefined),
+    onSuccess: () => {
+      setPublishOpen(false);
+      setPublishReason("");
+      done("게시했습니다.");
+    },
     onError: toastError,
   });
   const retire = useMutation({
@@ -730,7 +769,7 @@ function VersionModal({ versionId, onClose }: { versionId: string; onClose: () =
                 variant="primary"
                 loading={publish.isPending}
                 disabled={!v.publication_check.allowed}
-                onClick={() => publish.mutate()}
+                onClick={() => setPublishOpen(true)}
               >
                 게시
               </Button>
@@ -761,18 +800,78 @@ function VersionModal({ versionId, onClose }: { versionId: string; onClose: () =
                 <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} />
               </Field>
               <div className="hgadm-toolbar">
-                <Button variant="primary" loading={review.isPending} onClick={() => review.mutate("approved")}>
+                <Button variant="primary" loading={review.isPending} onClick={() => setDecision("approved")}>
                   승인
                 </Button>
-                <Button loading={review.isPending} onClick={() => review.mutate("changes_requested")}>
+                <Button loading={review.isPending} onClick={() => setDecision("changes_requested")}>
                   수정 요청
                 </Button>
-                <Button variant="danger-soft" loading={review.isPending} onClick={() => review.mutate("rejected")}>
+                <Button variant="danger-soft" loading={review.isPending} onClick={() => setDecision("rejected")}>
                   반려
                 </Button>
               </div>
             </div>
           )}
+
+          <ConfirmDialog
+            open={publishOpen}
+            title="버전 게시"
+            confirmLabel="게시"
+            loading={publish.isPending}
+            onCancel={() => {
+              setPublishOpen(false);
+              setPublishReason("");
+            }}
+            onConfirm={() => {
+              if (!publish.isPending) publish.mutate();
+            }}
+            message={
+              <div>
+                <p>
+                  <strong>{versionName(v)}</strong>을(를) 게시할까요? 학습자에게 바로 나오고, 지금 게시된 이전 버전은
+                  대체돼요. 내리려면 회수해야 해요.
+                </p>
+                <Field label="게시 사유" hint="선택 · 변경 이력에 남아요.">
+                  <Input
+                    value={publishReason}
+                    maxLength={300}
+                    onChange={(e) => setPublishReason(e.target.value)}
+                    aria-label="게시 사유"
+                  />
+                </Field>
+              </div>
+            }
+          />
+
+          <ConfirmDialog
+            open={decision !== null}
+            title={decision ? DECISION_CONFIRM[decision].title : ""}
+            danger={decision === "rejected"}
+            confirmLabel={decision ? REVIEW_DECISION_LABEL[decision] : "확인"}
+            loading={review.isPending}
+            onCancel={() => setDecision(null)}
+            onConfirm={() => {
+              if (decision && !review.isPending) review.mutate(decision);
+            }}
+            message={
+              decision && (
+                <div>
+                  <p>
+                    <strong>{versionName(v)}</strong>: {DECISION_CONFIRM[decision].consequence}
+                  </p>
+                  <Field label={DECISION_CONFIRM[decision].noteLabel} hint="선택 · 검수 기록에 남아요.">
+                    <Textarea
+                      value={note}
+                      rows={3}
+                      maxLength={2000}
+                      onChange={(e) => setNote(e.target.value)}
+                      aria-label={DECISION_CONFIRM[decision].noteLabel}
+                    />
+                  </Field>
+                </div>
+              )
+            }
+          />
 
           <ConfirmDialog
             open={retireOpen}
