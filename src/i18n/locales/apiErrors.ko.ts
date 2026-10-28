@@ -31,7 +31,7 @@ export const apiErrorsKo = {
     account_inactive: "이용할 수 없는 계정이에요.",
     account_temporarily_locked: "로그인 시도가 너무 많아요. 잠시 후 다시 시도해 주세요.",
     account_recovery_on_hold:
-      "휴대폰 번호를 바꾼 뒤 {hold_days}일 동안은 그 번호로 비밀번호를 재설정할 수 없어요. 기존 비밀번호로 로그인하거나 고객센터로 문의해 주세요.",
+      "휴대폰 번호를 바꾼 뒤 {hold_hours}시간 동안은 그 번호로 비밀번호를 재설정할 수 없어요. 기존 비밀번호로 로그인하거나 고객센터로 문의해 주세요.",
     agreement_required: "필수 약관에 모두 동의해 주세요.",
     terms_agreement_required: "먼저 필수 약관에 동의해 주세요.",
     user_not_found: "계정을 찾을 수 없어요.",
@@ -228,7 +228,7 @@ export const apiErrorsKo = {
     last_super_admin:
       "관리자 포털의 마지막 최고 관리자 계정은 탈퇴할 수 없어요. 다른 최고 관리자를 먼저 지정해 주세요.",
     contact_recently_changed:
-      "최근에 계정에 등록된 연락처라 7일 동안은 이 방법으로 연결할 수 없어요. 평소 쓰던 방법으로 로그인해 주세요.",
+      "최근에 계정에 등록된 연락처라 72시간 동안은 이 방법으로 연결할 수 없어요. 평소 쓰던 방법으로 로그인해 주세요.",
     provider_already_linked:
       "이미 가입된 계정에 같은 서비스의 다른 계정이 연결되어 있어요. 평소 쓰던 방법으로 로그인해 주세요.",
     image_required: "사진을 선택해 주세요.",
