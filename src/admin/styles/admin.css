@@ -1441,6 +1441,10 @@ body {
   flex-direction: column;
   animation: hgadm-pop 0.18s ease;
 }
+/* Focused on open so keyboard focus is inside; the box itself is not a control. */
+.hgadm-modal:focus {
+  outline: none;
+}
 .hgadm-modal--sm {
   max-width: 416px;
 }

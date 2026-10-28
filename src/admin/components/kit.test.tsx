@@ -218,4 +218,41 @@ describe("Modal stacking", () => {
     unmount();
     expect(document.body.style.overflow).toBe("");
   });
+
+  it("moves focus into the dialog, keeps Tab inside it, and hands focus back on close", async () => {
+    function Opener() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button onClick={() => setOpen(true)}>열기</button>
+          <button>뒤쪽</button>
+          <Modal open={open} title="대화상자" onClose={() => setOpen(false)}>
+            <button>첫째</button>
+            <button>둘째</button>
+          </Modal>
+        </>
+      );
+    }
+    render(<Opener />);
+    const opener = screen.getByRole("button", { name: "열기" });
+    opener.focus();
+    fireEvent.click(opener);
+    const dialog = screen.getByRole("dialog", { name: "대화상자" });
+    expect(dialog).toHaveFocus();
+
+    // From the dialog box itself, Tab enters at its first control (the ✕).
+    const close = screen.getByRole("button", { name: "닫기" });
+    const last = screen.getByRole("button", { name: "둘째" });
+    fireEvent.keyDown(document, { key: "Tab" });
+    expect(close).toHaveFocus();
+    // Off either end, it wraps rather than escaping to the page behind.
+    fireEvent.keyDown(document, { key: "Tab", shiftKey: true });
+    expect(last).toHaveFocus();
+    fireEvent.keyDown(document, { key: "Tab" });
+    expect(close).toHaveFocus();
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(opener).toHaveFocus();
+  });
 });

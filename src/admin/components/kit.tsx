@@ -481,6 +481,30 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
 // it answers Escape, and the page stays locked until the last one closes.
 const openModals: symbol[] = [];
 
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/** Keep Tab and Shift+Tab cycling inside the open dialog (aria-modal promises it). */
+function trapTab(e: KeyboardEvent, dialog: HTMLElement) {
+  const items = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE));
+  if (items.length === 0) {
+    e.preventDefault();
+    dialog.focus();
+    return;
+  }
+  const first = items[0];
+  const last = items[items.length - 1];
+  const active = document.activeElement;
+  const inside = active instanceof Node && dialog.contains(active) && active !== dialog;
+  if (e.shiftKey && (!inside || active === first)) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && (!inside || active === last)) {
+    e.preventDefault();
+    first.focus();
+  }
+}
+
 export function Modal({
   open,
   title,
@@ -502,12 +526,21 @@ export function Modal({
   // The latest onClose, read at key time: depending on it would re-run the
   // effect on every render and reorder the stack.
   const onCloseRef = useLatest(onClose);
+  const dialogRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
     const id = Symbol("modal");
     openModals.push(id);
+    // Focus moves into the dialog (unless a field in it already took it) and
+    // goes back to whatever opened it on close, so a keyboard user is neither
+    // left behind the backdrop nor dropped at the top of the page afterwards.
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.contains(document.activeElement)) dialog.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && openModals[openModals.length - 1] === id) onCloseRef.current();
+      if (openModals[openModals.length - 1] !== id) return;
+      if (e.key === "Escape") onCloseRef.current();
+      else if (e.key === "Tab" && dialog) trapTab(e, dialog);
     };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
@@ -515,6 +548,7 @@ export function Modal({
       document.removeEventListener("keydown", onKey);
       openModals.splice(openModals.indexOf(id), 1);
       if (openModals.length === 0) document.body.style.overflow = "";
+      if (opener?.isConnected) opener.focus();
     };
     // onCloseRef is the same ref on every render.
   }, [open, onCloseRef]);
@@ -528,10 +562,12 @@ export function Modal({
       }}
     >
       <div
+        ref={dialogRef}
         className={`hgadm-modal ${size ? `hgadm-modal--${size}` : ""}`}
         role="dialog"
         aria-modal="true"
         aria-label={title}
+        tabIndex={-1}
       >
         {!hideHeader && (
           <div className="hgadm-modal__head">
