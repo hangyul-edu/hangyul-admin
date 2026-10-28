@@ -234,7 +234,7 @@ export function UploadTest({ canWrite }: { canWrite: boolean }) {
   );
 }
 
-function UploadResult({ result, bytes }: { result: TranscribeResult; bytes: number }) {
+export function UploadResult({ result, bytes }: { result: TranscribeResult; bytes: number }) {
   const va = result.voice_activity;
   const speech =
     va === null
@@ -266,7 +266,8 @@ function UploadResult({ result, bytes }: { result: TranscribeResult; bytes: numb
             </>,
           ],
           ["신뢰도", formatConfidence(result.confidence)],
-          result.language !== null && ["언어", result.language],
+          // The API sends "" (not null) when no language was detected.
+          !!result.language && ["언어", result.language],
           ["인식 시간", formatMs(result.latency_ms)],
           ["녹음 길이", `${formatSeconds(result.audio_duration_ms)} · ${(bytes / 1024).toFixed(0)} KB`],
           ["음성 구간", va && va.segments.length > 1 ? `${speech} · ${va.segments.length}개 구간` : speech],

@@ -138,12 +138,14 @@ export interface VoiceActivity {
 export interface TranscribeResult {
   text: string;
   provider: string;
-  model: string | null;
-  confidence: number | null;
-  language: string | null;
+  /** "" when the recogniser does not report one. */
+  model: string;
+  confidence: number;
+  /** "" when no language was detected (never null). */
+  language: string;
   latency_ms: number;
-  audio_duration_ms: number | null;
-  source_container: string | null;
+  audio_duration_ms: number;
+  source_container: string;
   voice_activity: VoiceActivity | null;
   no_speech: boolean;
 }
