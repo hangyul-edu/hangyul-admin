@@ -8,7 +8,7 @@
  * the next, and an existing note must not be wiped by re-reviewing.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -116,6 +116,9 @@ describe("AI content review", () => {
     await userEvent.click(screen.getByText("두 번째 문장"));
     await waitFor(() => expect(screen.getByLabelText(/^검수 메모/)).toHaveValue("이미 저장된 메모"));
     await userEvent.click(screen.getByRole("button", { name: "승인" }));
+    await userEvent.click(
+      within(screen.getByRole("dialog", { name: "생성 콘텐츠 승인" })).getByRole("button", { name: "승인" }),
+    );
     await waitFor(() =>
       expect(reviewGenerated).toHaveBeenCalledWith("gen_b", {
         review_status: "approved",
@@ -132,5 +135,44 @@ describe("AI content review", () => {
     expect(screen.getByRole("button", { name: "반려" })).toBeInTheDocument();
     expect(screen.getByLabelText(/^검수 메모/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "삭제" })).not.toBeInTheDocument();
+  });
+
+  it("asks before rejecting, naming the item, and cancel sends nothing", async () => {
+    renderPage();
+    await userEvent.click(await screen.findByText("첫 번째 문장"));
+    await userEvent.click(await screen.findByRole("button", { name: "반려" }));
+    const dialog = screen.getByRole("dialog", { name: "생성 콘텐츠 반려" });
+    expect(dialog).toHaveTextContent("문장 · 레벨 3 “첫 번째 문장”");
+    expect(dialog).toHaveTextContent("회원에게 다시 나가지 않아요");
+    expect(reviewGenerated).not.toHaveBeenCalled();
+    await userEvent.click(within(dialog).getByRole("button", { name: "취소" }));
+    expect(screen.queryByRole("dialog", { name: "생성 콘텐츠 반려" })).not.toBeInTheDocument();
+    expect(reviewGenerated).not.toHaveBeenCalled();
+  });
+
+  it("rejects once on confirm, with the reason typed in the dialog", async () => {
+    let finish!: (v: GeneratedDetail) => void;
+    reviewGenerated.mockImplementation(() => new Promise((r) => (finish = r)));
+    renderPage();
+    await userEvent.click(await screen.findByText("첫 번째 문장"));
+    await userEvent.click(await screen.findByRole("button", { name: "반려" }));
+    const dialog = screen.getByRole("dialog", { name: "생성 콘텐츠 반려" });
+    await userEvent.type(within(dialog).getByLabelText("반려 사유"), "어색한 표현");
+    const confirm = within(dialog).getByRole("button", { name: "반려" });
+    await userEvent.click(confirm);
+    await userEvent.click(confirm);
+    expect(reviewGenerated).toHaveBeenCalledTimes(1);
+    expect(reviewGenerated).toHaveBeenCalledWith("gen_a", { review_status: "rejected", note: "어색한 표현" });
+    finish(detail("gen_a", "어색한 표현"));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "생성 콘텐츠 반려" })).not.toBeInTheDocument());
+    expect(reviewGenerated).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks before approving and sends nothing until confirmed", async () => {
+    renderPage();
+    await userEvent.click(await screen.findByText("첫 번째 문장"));
+    await userEvent.click(await screen.findByRole("button", { name: "승인" }));
+    expect(screen.getByRole("dialog", { name: "생성 콘텐츠 승인" })).toBeInTheDocument();
+    expect(reviewGenerated).not.toHaveBeenCalled();
   });
 });

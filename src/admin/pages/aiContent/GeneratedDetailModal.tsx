@@ -1,22 +1,59 @@
 import { useState } from "react";
 import type { GeneratedDetail } from "../../api";
 import { errorMessage } from "../../../lib/http";
-import { Badge, Button, Dl, ErrorState, Field, LoadingState, Modal, Textarea } from "../../components/kit";
+import {
+  Badge,
+  Button,
+  ConfirmDialog,
+  Dl,
+  ErrorState,
+  Field,
+  LoadingState,
+  Modal,
+  Textarea,
+} from "../../components/kit";
 import { statusLabel, statusTone } from "../../lib/statusLabels";
 import { formatDateTime } from "../../lib/format";
 import { topikTypeLabel } from "../../lib/topik";
 import { useTopicNames } from "../../lib/topicNames";
 import { KIND_LABEL, useGeneratedDetail, useReviewGenerated } from "./useGenerated";
 
+type Decision = "approved" | "rejected";
+
+/** What a decision does, said before it is recorded. */
+const DECISION_CONFIRM: Record<Decision, { title: string; consequence: string; noteLabel: string }> = {
+  approved: {
+    title: "생성 콘텐츠 승인",
+    consequence: "승인할까요? 검수 대기 목록에서 빠져요. 결정은 나중에 바꿀 수 있어요.",
+    noteLabel: "승인 메모",
+  },
+  rejected: {
+    title: "생성 콘텐츠 반려",
+    consequence:
+      "반려할까요? 재사용 목록에서 빠져 회원에게 다시 나가지 않아요(이미 나간 것은 그대로예요). 결정은 나중에 바꿀 수 있어요.",
+    noteLabel: "반려 사유",
+  },
+};
+
+/** The item as the confirmation names it: its kind, level and text (shortened, from the list). */
+function itemName(item: GeneratedDetail, preview: string | undefined): string {
+  const kind = `${KIND_LABEL[item.content_kind] ?? "콘텐츠"} · 레벨 ${item.level}`;
+  const text = preview?.trim();
+  return text ? `${kind} “${text.length > 40 ? `${text.slice(0, 40)}…` : text}”` : kind;
+}
+
 /** One generated item: its source data and generation conditions, and its review. */
 export function GeneratedDetailModal({
   contentId,
+  preview,
   canReview,
   canDelete,
   onClose,
   onDelete,
 }: {
   contentId: string | null;
+  /** The item's text as the list shows it, to name it in the confirmation. */
+  preview?: string;
   /** `content:review`: approve / reject, with a note. */
   canReview: boolean;
   /** `content:write`: delete the item. */
@@ -40,11 +77,17 @@ export function GeneratedDetailModal({
     setNoteFor({ id: shownId, saved: savedNote });
     setNote(savedNote);
   }
-  const review = useReviewGenerated(() => setNote(""));
+  // Approving or rejecting waits for a confirmation that names the item.
+  const [deciding, setDeciding] = useState<Decision | null>(null);
+  const review = useReviewGenerated(() => {
+    setNote("");
+    setDeciding(null);
+  });
 
   const item = detail.data;
-  const decide = (status: "approved" | "rejected") =>
-    item && review.mutate({ contentId: item.content_id, status, note });
+  const decide = (status: Decision) => {
+    if (item && !review.isPending) review.mutate({ contentId: item.content_id, status, note });
+  };
 
   return (
     <Modal
@@ -62,12 +105,12 @@ export function GeneratedDetailModal({
             )}
             <span className="hgadm-flex-1" />
             {canReview && item.review_status !== "rejected" && (
-              <Button variant="danger" loading={review.isPending} onClick={() => decide("rejected")}>
+              <Button variant="danger" loading={review.isPending} onClick={() => setDeciding("rejected")}>
                 반려
               </Button>
             )}
             {canReview && item.review_status !== "approved" && (
-              <Button variant="primary" loading={review.isPending} onClick={() => decide("approved")}>
+              <Button variant="primary" loading={review.isPending} onClick={() => setDeciding("approved")}>
                 승인
               </Button>
             )}
@@ -110,6 +153,33 @@ export function GeneratedDetailModal({
               <Textarea rows={2} value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />
             </Field>
           )}
+          <ConfirmDialog
+            open={deciding !== null}
+            title={deciding ? DECISION_CONFIRM[deciding].title : ""}
+            danger={deciding === "rejected"}
+            confirmLabel={deciding === "rejected" ? "반려" : "승인"}
+            loading={review.isPending}
+            onCancel={() => setDeciding(null)}
+            onConfirm={() => deciding && decide(deciding)}
+            message={
+              deciding && (
+                <div>
+                  <p>
+                    <strong>{itemName(item, preview)}</strong>: {DECISION_CONFIRM[deciding].consequence}
+                  </p>
+                  <Field label={DECISION_CONFIRM[deciding].noteLabel} hint="선택 · 검수 메모로 저장돼요.">
+                    <Textarea
+                      rows={2}
+                      value={note}
+                      maxLength={500}
+                      onChange={(e) => setNote(e.target.value)}
+                      aria-label={DECISION_CONFIRM[deciding].noteLabel}
+                    />
+                  </Field>
+                </div>
+              )
+            }
+          />
         </div>
       ) : null}
     </Modal>

@@ -144,6 +144,7 @@ export function AiContentPage() {
 
       <GeneratedDetailModal
         contentId={detailId}
+        preview={query.data?.items.find((i) => i.content_id === detailId)?.preview}
         canReview={can("content:review")}
         canDelete={canWrite}
         onClose={() => setDetailId(null)}
