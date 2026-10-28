@@ -8,9 +8,9 @@
  * are about what the page shows and sends.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../hooks/ToastProvider";
 import type { BadgePreset, Plan, PlanList, PlanPrice } from "../api";
@@ -96,12 +96,12 @@ function list(plans: Plan[]): PlanList {
 
 function renderPage() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  // The data router, as in the app: the editor's unsaved-changes guard needs it.
+  const router = createMemoryRouter([{ path: "/plans", element: <PlansPage /> }], { initialEntries: ["/plans"] });
   return render(
     <QueryClientProvider client={qc}>
       <ToastProvider>
-        <MemoryRouter initialEntries={["/plans"]}>
-          <PlansPage />
-        </MemoryRouter>
+        <RouterProvider router={router} />
       </ToastProvider>
     </QueryClientProvider>,
   );
@@ -335,5 +335,29 @@ describe("요금제 관리", () => {
     expect(within(row).getByText("2명")).toBeInTheDocument();
     expect(within(row).getByText("9명")).toBeInTheDocument();
     expect(within(row).queryByRole("button")).toBeNull();
+  });
+
+  it("asks before throwing away edited prices, and closes a clean editor at once", async () => {
+    const user = await edit("Monthly");
+    const dialog = () => screen.queryByRole("dialog", { name: "월간 (1개월) 요금제 수정" });
+    const prompt = () => screen.queryByText("저장하지 않은 변경이 있습니다");
+
+    await user.clear(screen.getByLabelText("KRW 정가"));
+    await user.type(screen.getByLabelText("KRW 정가"), "13900");
+    await user.keyboard("{Escape}");
+    expect(prompt()).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "계속 편집" }));
+    expect(screen.getByLabelText("KRW 정가")).toHaveValue("13900");
+
+    fireEvent.mouseDown(document.querySelector(".hgadm-modal-overlay")!);
+    expect(prompt()).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "나가기" }));
+    expect(dialog()).toBeNull();
+    expect(updatePlan).not.toHaveBeenCalled();
+
+    await user.click(within(card("Monthly")).getByRole("button", { name: "수정" }));
+    await user.click(screen.getByRole("button", { name: "취소" }));
+    expect(prompt()).toBeNull();
+    expect(dialog()).toBeNull();
   });
 });

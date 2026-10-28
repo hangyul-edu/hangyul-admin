@@ -7,6 +7,7 @@ import { useToast, useToastError } from "../../hooks/toast";
 import { useAdminAuth } from "../auth";
 import { Badge, Button, DataTable, ErrorState, Field, Input, LoadingState, Modal, Switch } from "../components/kit";
 import type { Column } from "../components/kit";
+import { useDirtyBaseline, useGuardedClose } from "../hooks/useUnsavedChangesGuard";
 import { formatMoney, isZeroDecimal, moneyInputValue, parseMoneyInput } from "../lib/format";
 import { monthlyEquivalent } from "../lib/planPrice";
 
@@ -422,6 +423,9 @@ function PlanEditor({
   if (d.badge_published && (overflow.ko || overflow.en))
     problems.push("배지 문구가 배지보다 길어요. 더 짧게 써 주세요.");
   const changedCurrencies = currencies.filter((c) => currencyChanged(plan, c, d.prices[c]));
+  // Prices typed in by hand are not thrown away by a stray Escape or backdrop click.
+  const { dirty } = useDirtyBaseline(d);
+  const guard = useGuardedClose(dirty, onClose);
 
   const save = useMutation({
     mutationFn: () => {
@@ -456,136 +460,139 @@ function PlanEditor({
   };
 
   return (
-    <Modal
-      open
-      title={`${INTERVAL_LABEL[plan.interval]} 요금제 수정`}
-      size="lg"
-      onClose={onClose}
-      footer={
-        <>
-          <Button variant="ghost" onClick={onClose}>
-            취소
-          </Button>
-          <Button
-            variant="primary"
-            loading={save.isPending}
-            disabled={problems.length > 0}
-            onClick={() => save.mutate()}
-          >
-            저장
-          </Button>
-        </>
-      }
-    >
-      <div className="hgadm-form-grid">
-        <Field label="이름" required hint="내 구독 화면과 결제 내역에 보이는 이름">
-          <Input value={d.name} maxLength={80} onChange={(e) => setD({ ...d, name: e.target.value })} />
-        </Field>
-        <div />
+    <>
+      <Modal
+        open
+        title={`${INTERVAL_LABEL[plan.interval]} 요금제 수정`}
+        size="lg"
+        onClose={guard.requestClose}
+        footer={
+          <>
+            <Button variant="ghost" onClick={guard.requestClose}>
+              취소
+            </Button>
+            <Button
+              variant="primary"
+              loading={save.isPending}
+              disabled={problems.length > 0}
+              onClick={() => save.mutate()}
+            >
+              저장
+            </Button>
+          </>
+        }
+      >
+        <div className="hgadm-form-grid">
+          <Field label="이름" required hint="내 구독 화면과 결제 내역에 보이는 이름">
+            <Input value={d.name} maxLength={80} onChange={(e) => setD({ ...d, name: e.target.value })} />
+          </Field>
+          <div />
 
-        <p className="span-2 hgadm-field__hint" role="note">
-          회원은 휴대폰 번호의 국가번호에 따라 정해진 통화로 가격을 보고 결제해요 (+82는 원화, 그 밖의 번호는 미국
-          달러).
-        </p>
-
-        {currencies.map((currency) => (
-          <div className="span-2" key={currency}>
-            <CurrencyEditor
-              plan={plan}
-              currency={currency}
-              draft={d.prices[currency]}
-              onChange={(next) => setD({ ...d, prices: { ...d.prices, [currency]: next } })}
-            />
-          </div>
-        ))}
-
-        {changedCurrencies.length > 0 && plan.active_subscribers > 0 && (
           <p className="span-2 hgadm-field__hint" role="note">
-            바뀐 {changedCurrencies.join("·")} 가격은 새로 구독하는 회원부터 적용돼요. 지금 구독 중인{" "}
-            {plan.active_subscribers.toLocaleString()}명은 가입할 때의 가격과 통화로 계속 갱신됩니다.
+            회원은 휴대폰 번호의 국가번호에 따라 정해진 통화로 가격을 보고 결제해요 (+82는 원화, 그 밖의 번호는 미국
+            달러).
           </p>
-        )}
 
-        <div className="span-2">
-          <fieldset className="hgadm-field hgadm-fieldset">
-            <legend className="hgadm-field__label">요금제 배지</legend>
-            {/* A label, so the visible track toggles the (hidden) checkbox. */}
-            <label className="hgadm-row hgadm-mb-12">
-              <Switch
-                checked={d.badge_published}
-                onChange={(next) => setD({ ...d, badge_published: next })}
-                label="배지 게시"
+          {currencies.map((currency) => (
+            <div className="span-2" key={currency}>
+              <CurrencyEditor
+                plan={plan}
+                currency={currency}
+                draft={d.prices[currency]}
+                onChange={(next) => setD({ ...d, prices: { ...d.prices, [currency]: next } })}
               />
-              <span className="hgadm-text-sm">
-                {d.badge_published ? "결제 화면의 요금제 카드에 배지를 보여줍니다." : "숨김 — 고른 문구는 저장돼요."}
-              </span>
-            </label>
-            <div className="hgadm-badge-choices" role="radiogroup" aria-label="배지 문구">
-              {presets.map((preset) => {
-                const on = d.badge_choice.kind === "preset" && d.badge_choice.key === preset.key;
-                return (
-                  <label key={preset.key} className={`hgadm-badge-choice${on ? " hgadm-badge-choice--on" : ""}`}>
-                    <input
-                      type="radio"
-                      name="badge-choice"
-                      checked={on}
-                      aria-label={`${preset.text.ko} / ${preset.text.en}`}
-                      onChange={() => choose({ kind: "preset", key: preset.key })}
-                    />
-                    <RibbonPreview text={preset.text.ko} onOverflow={on ? reportOverflow("ko") : undefined} />
-                    <RibbonPreview text={preset.text.en} onOverflow={on ? reportOverflow("en") : undefined} />
-                  </label>
-                );
-              })}
-              <label
-                className={`hgadm-badge-choice${d.badge_choice.kind === "custom" ? " hgadm-badge-choice--on" : ""}`}
-              >
-                <input
-                  type="radio"
-                  name="badge-choice"
-                  checked={d.badge_choice.kind === "custom"}
-                  aria-label="직접 입력"
-                  onChange={() => choose({ kind: "custom" })}
-                />
-                <span className="hgadm-badge-choice__custom">직접 입력</span>
-              </label>
             </div>
-            {d.badge_choice.kind === "custom" && (
-              <div className="hgadm-form-grid hgadm-mt-12">
-                {(["ko", "en"] as const).map((lang) => (
-                  <Field
-                    key={lang}
-                    label={lang === "ko" ? "한국어" : "영어"}
-                    hint={`${d.custom_badge[lang].length}/${BADGE_MAX_LENGTH}자`}
-                    error={overflow[lang] ? "배지 끝이 잘려요. 더 짧게 써 주세요." : undefined}
-                  >
-                    <Input
-                      value={d.custom_badge[lang]}
-                      maxLength={BADGE_MAX_LENGTH}
-                      placeholder={lang === "ko" ? "예: 첫 달 특가" : "e.g. First month deal"}
-                      onChange={(e) => setD({ ...d, custom_badge: { ...d.custom_badge, [lang]: e.target.value } })}
-                    />
-                    {d.custom_badge[lang].trim() && (
-                      <div className="hgadm-offer__ribbon-preview">
-                        <RibbonPreview text={d.custom_badge[lang].trim()} onOverflow={reportOverflow(lang)} />
-                      </div>
-                    )}
-                  </Field>
-                ))}
-              </div>
-            )}
-          </fieldset>
+          ))}
 
-          {problems.length > 0 && (
-            <ul className="hgadm-field__error hgadm-bullets" role="alert">
-              {problems.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ul>
+          {changedCurrencies.length > 0 && plan.active_subscribers > 0 && (
+            <p className="span-2 hgadm-field__hint" role="note">
+              바뀐 {changedCurrencies.join("·")} 가격은 새로 구독하는 회원부터 적용돼요. 지금 구독 중인{" "}
+              {plan.active_subscribers.toLocaleString()}명은 가입할 때의 가격과 통화로 계속 갱신됩니다.
+            </p>
           )}
+
+          <div className="span-2">
+            <fieldset className="hgadm-field hgadm-fieldset">
+              <legend className="hgadm-field__label">요금제 배지</legend>
+              {/* A label, so the visible track toggles the (hidden) checkbox. */}
+              <label className="hgadm-row hgadm-mb-12">
+                <Switch
+                  checked={d.badge_published}
+                  onChange={(next) => setD({ ...d, badge_published: next })}
+                  label="배지 게시"
+                />
+                <span className="hgadm-text-sm">
+                  {d.badge_published ? "결제 화면의 요금제 카드에 배지를 보여줍니다." : "숨김 — 고른 문구는 저장돼요."}
+                </span>
+              </label>
+              <div className="hgadm-badge-choices" role="radiogroup" aria-label="배지 문구">
+                {presets.map((preset) => {
+                  const on = d.badge_choice.kind === "preset" && d.badge_choice.key === preset.key;
+                  return (
+                    <label key={preset.key} className={`hgadm-badge-choice${on ? " hgadm-badge-choice--on" : ""}`}>
+                      <input
+                        type="radio"
+                        name="badge-choice"
+                        checked={on}
+                        aria-label={`${preset.text.ko} / ${preset.text.en}`}
+                        onChange={() => choose({ kind: "preset", key: preset.key })}
+                      />
+                      <RibbonPreview text={preset.text.ko} onOverflow={on ? reportOverflow("ko") : undefined} />
+                      <RibbonPreview text={preset.text.en} onOverflow={on ? reportOverflow("en") : undefined} />
+                    </label>
+                  );
+                })}
+                <label
+                  className={`hgadm-badge-choice${d.badge_choice.kind === "custom" ? " hgadm-badge-choice--on" : ""}`}
+                >
+                  <input
+                    type="radio"
+                    name="badge-choice"
+                    checked={d.badge_choice.kind === "custom"}
+                    aria-label="직접 입력"
+                    onChange={() => choose({ kind: "custom" })}
+                  />
+                  <span className="hgadm-badge-choice__custom">직접 입력</span>
+                </label>
+              </div>
+              {d.badge_choice.kind === "custom" && (
+                <div className="hgadm-form-grid hgadm-mt-12">
+                  {(["ko", "en"] as const).map((lang) => (
+                    <Field
+                      key={lang}
+                      label={lang === "ko" ? "한국어" : "영어"}
+                      hint={`${d.custom_badge[lang].length}/${BADGE_MAX_LENGTH}자`}
+                      error={overflow[lang] ? "배지 끝이 잘려요. 더 짧게 써 주세요." : undefined}
+                    >
+                      <Input
+                        value={d.custom_badge[lang]}
+                        maxLength={BADGE_MAX_LENGTH}
+                        placeholder={lang === "ko" ? "예: 첫 달 특가" : "e.g. First month deal"}
+                        onChange={(e) => setD({ ...d, custom_badge: { ...d.custom_badge, [lang]: e.target.value } })}
+                      />
+                      {d.custom_badge[lang].trim() && (
+                        <div className="hgadm-offer__ribbon-preview">
+                          <RibbonPreview text={d.custom_badge[lang].trim()} onOverflow={reportOverflow(lang)} />
+                        </div>
+                      )}
+                    </Field>
+                  ))}
+                </div>
+              )}
+            </fieldset>
+
+            {problems.length > 0 && (
+              <ul className="hgadm-field__error hgadm-bullets" role="alert">
+                {problems.map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
-      </div>
-    </Modal>
+      </Modal>
+      {guard.dialog}
+    </>
   );
 }
 
