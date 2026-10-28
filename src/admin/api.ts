@@ -825,8 +825,8 @@ export interface AdminCourse {
 interface AdminCourseWrite {
   title?: string;
   description?: string;
-  /** On an update the server ignores null (it keeps the cover), unlike a
-   *  series' or lesson's thumbnail; the editor offers no way to clear it. */
+  /** On an update, null removes the cover (as for a series' or lesson's
+   *  thumbnail); the editor sends null only for a course that has none. */
   cover_image_url?: string | null;
   /** Replaces every translation when sent. */
   translations?: CatalogTranslation[];

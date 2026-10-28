@@ -65,8 +65,9 @@ dev server (hangyul-learn-app, port 5173) does not serve it.
 ```bash
 npm test              # vitest + Testing Library (jsdom); the API layer is mocked
 npm run typecheck
+npm run lint          # ESLint
 npm run format:check  # Prettier (.prettierrc.json: defaults + 120 columns); `npm run format` rewrites
-npm run check         # all three
+npm run check         # all four, in that order (typecheck, lint, format, tests)
 ```
 
 ## 5. Build and deploy
