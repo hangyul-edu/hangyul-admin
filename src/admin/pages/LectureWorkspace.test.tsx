@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { Link, MemoryRouter, Route, RouterProvider, Routes, createMemoryRouter, useLocation } from "react-router-dom";
 import { adminApi, type AdminLectureDetail } from "../api";
 import { ApiError } from "../../lib/http";
 import { LectureWorkspacePage } from "./LectureWorkspace";
@@ -74,21 +74,26 @@ function Where() {
 function renderAt(url: string, lecture: AdminLectureDetail = LECTURE) {
   vi.mocked(adminApi.getLecture).mockResolvedValue(lecture);
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  // The data router, as in the app: the upload's leave guard needs it.
+  const router = createMemoryRouter(
+    [
+      {
+        path: "/lectures/:lectureId",
+        element: (
+          <>
+            <LectureWorkspacePage />
+            <Where />
+            <Link to="/lectures">강의 목록</Link>
+          </>
+        ),
+      },
+      { path: "/lectures", element: <h1>강의 목록 화면</h1> },
+    ],
+    { initialEntries: [url] },
+  );
   const view = render(
     <QueryClientProvider client={qc}>
-      <MemoryRouter initialEntries={[url]}>
-        <Routes>
-          <Route
-            path="/lectures/:lectureId"
-            element={
-              <>
-                <LectureWorkspacePage />
-                <Where />
-              </>
-            }
-          />
-        </Routes>
-      </MemoryRouter>
+      <RouterProvider router={router} />
     </QueryClientProvider>,
   );
   return { ...view, qc };
@@ -169,6 +174,33 @@ describe("LectureWorkspacePage upload across tabs", () => {
     await userEvent.click(screen.getByRole("button", { name: "end-upload", hidden: true }));
     expect(panel.unmounts).toBe(1);
     expect(screen.queryByText("video-panel")).toBeNull();
+  });
+});
+
+describe("LectureWorkspacePage leaving during an upload", () => {
+  it("asks before leaving the lecture while a video uploads, but not for a tab switch", async () => {
+    renderAt("/lectures/lec_1?tab=video");
+    await userEvent.click(await screen.findByRole("button", { name: "start-upload" }));
+    await userEvent.click(screen.getByRole("tab", { name: /체크포인트/ }));
+    expect(screen.queryByText("영상을 올리는 중입니다")).toBeNull();
+
+    await userEvent.click(screen.getByRole("link", { name: "강의 목록" }));
+    expect(screen.getByText("영상을 올리는 중입니다")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "계속 올리기" }));
+    expect(panel.unmounts).toBe(0);
+    expect(screen.queryByText("강의 목록 화면")).toBeNull();
+
+    await userEvent.click(screen.getByRole("link", { name: "강의 목록" }));
+    await userEvent.click(screen.getByRole("button", { name: "중단하고 나가기" }));
+    expect(await screen.findByText("강의 목록 화면")).toBeInTheDocument();
+    expect(panel.unmounts).toBe(1);
+  });
+
+  it("lets the page go at once when nothing is uploading", async () => {
+    renderAt("/lectures/lec_1?tab=video");
+    await screen.findByRole("button", { name: "start-upload" });
+    await userEvent.click(screen.getByRole("link", { name: "강의 목록" }));
+    expect(await screen.findByText("강의 목록 화면")).toBeInTheDocument();
   });
 });
 

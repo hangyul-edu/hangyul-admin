@@ -1,6 +1,6 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
+import { Link, useBlocker, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { adminApi } from "../api";
@@ -15,6 +15,7 @@ import { LectureVideoPanel } from "./lectures/LectureVideoPanel";
 import { CheckpointEditor } from "./lectures/CheckpointEditor";
 import { StandInBadge } from "../components/LanguageFields";
 import { koreanTitle } from "../lib/catalogLanguages";
+import { UnsavedChangesDialog } from "../components/UnsavedChangesDialog";
 
 type StepState = "done" | "active" | "waiting";
 const TABS = ["info", "video", "checkpoints"] as const;
@@ -29,6 +30,38 @@ function NextStep({ onClick, children }: { onClick: () => void; children: ReactN
         {children} →
       </Button>
     </div>
+  );
+}
+
+/**
+ * Mounted while a video upload runs: leaving the lecture (another page, the
+ * browser's back, closing the tab) would unmount the panel, stop the upload
+ * and delete the half-made video, so it is asked first. Switching this
+ * page's tabs only changes the query string and is never held.
+ *
+ * The router consults the newest blocker only, so the page keys this on what
+ * else may register one (the tab's checkpoint editor, the info modal) to keep
+ * it the newest while the upload runs.
+ */
+function UploadLeaveGuard() {
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => currentLocation.pathname !== nextLocation.pathname);
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, []);
+  return (
+    <UnsavedChangesDialog
+      open={blocker.state === "blocked"}
+      wording={{
+        title: "영상을 올리는 중입니다",
+        message: "이 화면을 떠나면 업로드가 중단되고, 올리던 영상은 삭제됩니다.",
+        stayLabel: "계속 올리기",
+        leaveLabel: "중단하고 나가기",
+      }}
+      onStay={() => blocker.reset?.()}
+      onLeave={() => blocker.proceed?.()}
+    />
   );
 }
 
@@ -298,6 +331,7 @@ export function LectureWorkspacePage() {
           }}
         />
       )}
+      {uploading && <UploadLeaveGuard key={`${tab}-${editing}`} />}
     </div>
   );
 }
