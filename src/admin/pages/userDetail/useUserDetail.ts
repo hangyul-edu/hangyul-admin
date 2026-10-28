@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { adminApi } from "../../api";
-import type { AdminTier } from "../../api";
+import type { AdminTier, AdminUserUpdate } from "../../api";
 import { useToast, useToastError } from "../../../hooks/toast";
 import { ADMIN_TIER_LABEL } from "../../lib/adminTiers";
 
-export type UserUpdate = { role?: string; status?: string; nickname?: string; reason?: string };
+export type UserUpdate = AdminUserUpdate;
 
 const userKey = (userId: string) => ["admin", "user", userId];
 

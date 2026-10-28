@@ -1297,6 +1297,15 @@ export interface ConnectionTestResult {
   used_unsaved_values: boolean;
 }
 
+/** PATCH /admin/users/{id} (`AdminUserUpdateRequest`): only these values are accepted. */
+export interface AdminUserUpdate {
+  role?: "member" | "tester";
+  status?: "active" | "suspended";
+  /** 2–40 characters. */
+  nickname?: string;
+  reason?: string;
+}
+
 export const adminApi = {
   // Dashboard
   metricsOverview: () => http.get<MetricsOverview>("/admin/metrics/overview"),
@@ -1313,15 +1322,7 @@ export const adminApi = {
   // Users
   listUsers: (params: UserListParams) => http.get<Page<AdminUserSummary>>("/admin/users", params as Query),
   userDetail: (userId: string) => http.get<AdminUserDetail>(`/admin/users/${userId}`),
-  updateUser: (
-    userId: string,
-    body: {
-      role?: string;
-      status?: string;
-      nickname?: string;
-      reason?: string;
-    },
-  ) => http.patch<AdminUserSummary>(`/admin/users/${userId}`, body),
+  updateUser: (userId: string, body: AdminUserUpdate) => http.patch<AdminUserSummary>(`/admin/users/${userId}`, body),
   createTester: () =>
     http.post<{
       user_id: string;
@@ -1464,7 +1465,8 @@ export const adminApi = {
       `/admin/lectures/${lectureId}/video/playback`,
     ),
   refreshLectureVideo: (videoId: string) => http.post<AdminLectureVideo>(`/admin/lectures/videos/${videoId}/refresh`),
-  deleteLectureVideo: (videoId: string) => http.del<void>(`/admin/lectures/videos/${videoId}`),
+  /** Answers with the soft-deleted video (200), not an empty 204. */
+  deleteLectureVideo: (videoId: string) => http.del<AdminLectureVideo>(`/admin/lectures/videos/${videoId}`),
 
   // Sentences
   listSentences: (params: Query) => http.get<Page<AdminSentence>>("/admin/sentences", params),
