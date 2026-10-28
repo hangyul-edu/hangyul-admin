@@ -29,9 +29,13 @@ export function ImageDropzone({
   const toast = useToast();
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  // Set synchronously: a second drop before the first upload re-renders must
+  // not start a race whose slower answer would overwrite the newer image.
+  const busy = useRef(false);
 
   async function upload(file: File | undefined) {
-    if (!file) return;
+    if (!file || busy.current) return;
+    busy.current = true;
     setUploading(true);
     try {
       const result = await adminApi.uploadMedia(file);
@@ -40,15 +44,26 @@ export function ImageDropzone({
     } catch (e) {
       toast.error(errorMessage(e));
     } finally {
+      busy.current = false;
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";
     }
   }
 
   return (
+    // The file input itself is hidden, so the zone is the keyboard's way in.
     <div
       className={`hgadm-dropzone ${className}`.trim()}
+      role="button"
+      tabIndex={0}
+      aria-busy={uploading}
       onClick={() => fileRef.current?.click()}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          fileRef.current?.click();
+        }
+      }}
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault();
@@ -61,6 +76,8 @@ export function ImageDropzone({
         type="file"
         accept="image/jpeg,image/png,image/webp"
         aria-label={inputLabel}
+        // Its click must not bubble back to the zone and open the picker again.
+        onClick={(e) => e.stopPropagation()}
         onChange={(e) => void upload(e.target.files?.[0])}
       />
     </div>
