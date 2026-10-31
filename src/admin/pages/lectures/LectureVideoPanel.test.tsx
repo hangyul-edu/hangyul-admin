@@ -254,3 +254,16 @@ describe("LectureVideoPanel size and type check", () => {
     expect(await screen.findByText("영상은 2048MB보다 작아야 해요.")).toBeInTheDocument();
   });
 });
+
+describe("LectureVideoPanel drop zone", () => {
+  it("opens the file picker from the keyboard with Enter and Space", async () => {
+    listLectureVideos.mockReset().mockResolvedValue({ lecture_id: "lec_1", items: [] });
+    renderPanel();
+    const zone = await screen.findByRole("button", { name: /영상 파일을 끌어다 놓거나/ });
+    const click = vi.spyOn(HTMLInputElement.prototype, "click").mockImplementation(() => {});
+    fireEvent.keyDown(zone, { key: "Enter" });
+    fireEvent.keyDown(zone, { key: " " });
+    expect(click).toHaveBeenCalledTimes(2);
+    click.mockRestore();
+  });
+});

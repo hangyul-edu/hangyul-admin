@@ -124,7 +124,7 @@ export function RealtimeTest({ canRun }: { canRun: boolean }) {
                 <Button
                   size="sm"
                   variant="ghost"
-                  onClick={() => void t.refreshDevices(false)}
+                  onClick={() => void t.refreshDevices()}
                   aria-label="마이크 목록 새로 고침"
                 >
                   <RefreshCw size={14} aria-hidden />

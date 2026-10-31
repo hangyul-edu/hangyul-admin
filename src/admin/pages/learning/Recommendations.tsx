@@ -23,15 +23,8 @@ import type { Column } from "../../components/kit";
 import { KpiCard, KpiRow, PageHero, Panel, PeriodPicker } from "../../components/insights";
 import { BarList, MetricLabel, RatioView } from "../../components/learning";
 import { TRACK_LABEL, windowParams } from "../../lib/learning";
+import { EXCLUSION_LABEL, PHASE_LABEL } from "./sessionLabels";
 import { errorMessage } from "../../../lib/http";
-
-const EXCLUSION_LABEL: Record<string, string> = {
-  level_bound: "레벨 범위 밖",
-  prerequisite_unmet: "선수 기술 미충족",
-  recent_exposure: "최근에 이미 나옴",
-  no_skill_link: "학습 기술 연결 없음",
-  duplicate_item: "중복",
-};
 
 const KIND_LABEL: Record<string, string> = {
   assembly: "세션 구성",
@@ -247,6 +240,8 @@ function LearnerPicker({
         <div className="hgadm-card hgadm-sim__results">
           {results.isLoading ? (
             <LoadingState />
+          ) : results.isError ? (
+            <ErrorState message={errorMessage(results.error)} onRetry={() => void results.refetch()} />
           ) : (results.data?.items ?? []).length === 0 ? (
             <div className="hgadm-cell-sub hgadm-sim__hint">찾는 회원이 없어요.</div>
           ) : (
@@ -388,7 +383,7 @@ function Simulation() {
                 header: "나올 문항",
                 render: (s) => <span className="hgadm-truncate">{s.preview || "(내용 없음)"}</span>,
               },
-              { key: "phase", header: "단계", render: (s) => s.phase },
+              { key: "phase", header: "단계", render: (s) => PHASE_LABEL[s.phase] ?? s.phase },
               {
                 key: "skill",
                 header: "학습 기술",

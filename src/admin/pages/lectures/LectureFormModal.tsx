@@ -2,23 +2,22 @@ import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { adminApi } from "../../api";
-import type { AdminLecture } from "../../api";
+import type { AdminLecture, CatalogTranslation } from "../../api";
 import { useToast, useToastError } from "../../../hooks/toast";
 import { Button, Field, Input, Modal, Select } from "../../components/kit";
 import { useDirtyBaseline, useGuardedClose } from "../../hooks/useUnsavedChangesGuard";
 import { LanguageFields } from "../../components/LanguageFields";
 import { koreanTitle, languageDraft, translationsOf } from "../../lib/catalogLanguages";
-import type { CatalogTranslation } from "../../api";
+import type { LanguageDraft } from "../../lib/catalogLanguages";
+import { TopikTypeSelect } from "../../components/TopikTypeSelect";
+import { ImageDropzone } from "../../components/ImageDropzone";
+import { TRACKS, TRACK_LABEL } from "../../lib/tracks";
 
 /** "English title (한국어 제목)" for a picker option — plain text only. */
 function withKorean(item: { title: string; translations?: CatalogTranslation[] }): string {
   const ko = koreanTitle(item);
   return ko && ko !== item.title ? `${item.title} (${ko})` : item.title;
 }
-import type { LanguageDraft } from "../../lib/catalogLanguages";
-import { TopikTypeSelect } from "../../components/TopikTypeSelect";
-import { ImageDropzone } from "../../components/ImageDropzone";
-import { TRACKS, TRACK_LABEL } from "../../lib/tracks";
 
 interface LectureDraft {
   course_id: string;

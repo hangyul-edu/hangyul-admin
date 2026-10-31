@@ -210,6 +210,21 @@ beforeEach(() => {
 });
 
 describe("파이프라인 상태", () => {
+  it("says how the pronunciation score is made without Azure", async () => {
+    renderPage();
+    expect(await screen.findByText("인식 결과 비교")).toBeInTheDocument();
+    expect(screen.getByText(/발음 점수는 인식 결과와 기대 문장의 유사도로 계산합니다/)).toBeInTheDocument();
+    expect(screen.getByText("Azure 미설정")).toBeInTheDocument();
+  });
+
+  it("does not credit Azure for a score it does not make", async () => {
+    // Keys saved but the provider left on the transcript path: Azure is not used.
+    api.status.mockResolvedValue(status({ pronunciation: { provider: "mock", azure_configured: true } }));
+    renderPage();
+    expect(await screen.findByText("Azure 꺼짐")).toBeInTheDocument();
+    expect(screen.queryByText(/Azure 결과를 사용합니다/)).not.toBeInTheDocument();
+  });
+
   it("shows the active recogniser, LiveKit, the agent and the last hour", async () => {
     renderPage();
     expect((await screen.findAllByText("로컬 Whisper")).length).toBeGreaterThan(0);
@@ -405,6 +420,76 @@ describe("실시간 마이크 테스트", () => {
     expect(result.current.phase).toBe("listening");
   });
 
+  /** Opens the page and reaches 듣는 중. */
+  async function listening() {
+    const user = userEvent.setup();
+    api.openSession.mockResolvedValue(session());
+    renderPage();
+    await screen.findAllByText("로컬 Whisper");
+    await user.click(screen.getByRole("button", { name: "시작" }));
+    await screen.findByText("듣는 중");
+    return user;
+  }
+
+  it("does not wait for an answer to a take the agent already ended", async () => {
+    const user = await listening();
+    // Nobody pressed 중지 for 30 s: the agent stopped the take itself, and
+    // ignores a later stop for it (docs/stt.md: a replayed stop changes nothing).
+    agentMessage({ type: "stopped", in_flight: 0, reason: "timeout" });
+    expect(screen.getByText("테이크가 너무 길어 에이전트가 중지했습니다.")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "중지" }));
+    expect(await screen.findByText("대기")).toBeInTheDocument();
+    expect(lk.disconnect).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops at once when the agent never knew the take", async () => {
+    const user = await listening();
+    await user.click(screen.getByRole("button", { name: "중지" }));
+    await waitFor(() => expect(lk.setMicrophoneEnabled).toHaveBeenCalledWith(false));
+    agentMessage({ type: "error", code: "unknown_take" });
+    expect(await screen.findByText("대기")).toBeInTheDocument();
+    expect(screen.getByText(/unknown_take/)).toBeInTheDocument();
+  });
+
+  it("ends the session when the room cannot be joined, and 시작 opens a new one", async () => {
+    const user = userEvent.setup();
+    api.openSession.mockResolvedValueOnce(session()).mockResolvedValueOnce({ ...session(), session_id: "spch_def" });
+    lk.connect.mockRejectedValueOnce(new Error("could not establish signal connection"));
+    renderPage();
+    await screen.findAllByText("로컬 Whisper");
+    await user.click(screen.getByRole("button", { name: "시작" }));
+    expect(await screen.findByText(/LiveKit 연결 또는 마이크 시작에 실패했습니다/)).toBeInTheDocument();
+    expect(api.endSession).toHaveBeenCalledWith("spch_abc");
+
+    await user.click(screen.getByRole("button", { name: "시작" }));
+    await screen.findByText("듣는 중");
+    expect(api.openSession).toHaveBeenCalledTimes(2);
+    expect(api.endSession).toHaveBeenCalledTimes(1);
+  });
+
+  it("ends the session when the room drops, and 시작 opens a new one", async () => {
+    const user = await listening();
+    act(() => lk.handlers.disconnected(2));
+    expect(screen.getByText("오류")).toBeInTheDocument();
+    expect(screen.getByText(/LiveKit 연결이 끊어졌습니다 \(코드 2\)/)).toBeInTheDocument();
+    expect(api.endSession).toHaveBeenCalledWith("spch_abc");
+
+    await user.click(screen.getByRole("button", { name: "시작" }));
+    await screen.findByText("듣는 중");
+    expect(api.openSession).toHaveBeenCalledTimes(2);
+  });
+
+  it("goes back to the default microphone when 기본 마이크 is chosen again", async () => {
+    const user = await listening();
+    await user.click(screen.getByLabelText("마이크"));
+    await user.click(await screen.findByRole("option", { name: "내장 마이크" }));
+    expect(lk.switchActiveDevice).toHaveBeenLastCalledWith("audioinput", "mic-1", true);
+    await user.click(screen.getByLabelText("마이크"));
+    await user.click(await screen.findByRole("option", { name: "기본 마이크" }));
+    expect(lk.switchActiveDevice).toHaveBeenLastCalledWith("audioinput", "default", false);
+  });
+
   it("logs an undelivered or failed transcript as an error", async () => {
     const user = userEvent.setup();
     api.openSession.mockResolvedValue(session());
@@ -551,6 +636,45 @@ describe("녹음 업로드 테스트", () => {
       expect(await screen.findByText("녹음을 읽을 수 없거나 너무 커요. 다시 녹음해 주세요.")).toBeInTheDocument();
       expect(api.transcribe).toHaveBeenCalledTimes(1);
       expect((api.transcribe.mock.calls[0][0] as Blob).size).toBe(MAX_SPEECH_BYTES);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("keeps a recorder failure on screen and sends nothing", async () => {
+    let recorder!: { onerror: () => void; ondataavailable: (e: { data: Blob }) => void; onstop: (() => void) | null };
+    const mic = withRecorder();
+    const Recorder = globalThis.MediaRecorder as unknown as new () => object;
+    vi.stubGlobal(
+      "MediaRecorder",
+      class extends Recorder {
+        constructor() {
+          super();
+          recorder = this as unknown as typeof recorder;
+        }
+      },
+    );
+    try {
+      const user = userEvent.setup();
+      renderPage();
+      await screen.findAllByText("로컬 Whisper");
+      await user.click(screen.getByRole("button", { name: "녹음 시작" }));
+      await act(async () => mic.grant());
+      await screen.findByRole("button", { name: /녹음 중지/ });
+
+      // What the spec has a failing recorder do: error, the data so far, stop.
+      act(() => {
+        recorder.onerror();
+        recorder.ondataavailable({ data: new Blob(["partial"], { type: "audio/webm" }) });
+        recorder.onstop?.();
+      });
+      expect(screen.getByText("녹음 중 오류가 발생했습니다.")).toBeInTheDocument();
+      expect(api.transcribe).not.toHaveBeenCalled();
+      expect(mic.track.stop).toHaveBeenCalled();
+
+      // And the next take can start, even from a browser that never fires `stop`.
+      await user.click(screen.getByRole("button", { name: "녹음 시작" }));
+      expect(mic.getUserMedia).toHaveBeenCalledTimes(2);
     } finally {
       vi.unstubAllGlobals();
     }

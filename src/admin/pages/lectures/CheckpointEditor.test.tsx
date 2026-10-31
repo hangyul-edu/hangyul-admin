@@ -485,3 +485,33 @@ describe("CheckpointEditor", () => {
     expect(screen.queryByRole("button", { name: /회화 문장 추가/ })).toBeNull();
   });
 });
+
+describe("CheckpointEditor drafts", () => {
+  it("does not make a new, empty choice the answer once the correct one is gone", async () => {
+    withItems([QUESTION]);
+    renderEditor(TOPIK);
+    await video();
+    await userEvent.click(screen.getByRole("button", { name: /TOPIK 문제 추가/ }));
+    await userEvent.type(screen.getByLabelText("문제"), "알맞은 인사말을 고르십시오.");
+    await userEvent.type(screen.getByLabelText("보기 2"), "감사합니다");
+    await userEvent.type(screen.getByLabelText("보기 3"), "미안합니다");
+    await userEvent.click(screen.getByRole("button", { name: "보기 1 삭제" }));
+    await userEvent.click(screen.getByRole("button", { name: "+ 보기 추가" }));
+    expect(screen.getByRole("radio", { name: "정답: 보기 4" })).not.toBeChecked();
+    await userEvent.type(screen.getByLabelText("보기 4"), "괜찮습니다");
+    expect(screen.getByText("정답 보기를 고르세요.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "저장" })).toBeDisabled();
+  });
+
+  it("steps the preview, not the unsaveable draft, for a read-only viewer", async () => {
+    withItems([OWNED]);
+    renderEditor(CONVERSATION, false);
+    await video();
+    await userEvent.click(screen.getByText("반갑습니다"));
+    expect(screen.getByRole("group", { name: "재생 시점" })).toBeInTheDocument();
+    fireEvent.keyDown(document.body, { key: "ArrowRight" });
+    await userEvent.click(screen.getByRole("button", { name: "닫기" }));
+    expect(screen.queryByText(/저장하지 않은/)).toBeNull();
+    expect(screen.queryByRole("group", { name: "재생 시점" })).toBeNull();
+  });
+});

@@ -90,7 +90,8 @@ export function statusTone(status: string | null | undefined): BadgeTone {
     case "expired":
       return "danger";
     default:
-      // cancelled, void, archived, deleted, redeemed, consumed and anything new.
+      // cancelled, refunded, void, archived, deleted, redeemed, consumed,
+      // trial_ending, canceling and anything new.
       return "neutral";
   }
 }

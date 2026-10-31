@@ -1,6 +1,16 @@
 // Admin design-system primitives. Every visual atom the portal uses is
 // defined here against the classes in src/admin/styles/admin.css.
-import { Children, isValidElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  Children,
+  isValidElement,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import type {
@@ -155,8 +165,6 @@ interface SelectProps {
   className?: string;
   style?: CSSProperties;
   id?: string;
-  name?: string;
-  required?: boolean;
   "aria-label"?: string;
   "aria-invalid"?: boolean;
 }
@@ -190,6 +198,7 @@ export function Select({
   const [active, setActive] = useState(0);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLUListElement>(null);
+  const optionIdPrefix = useId();
   const [pos, setPos] = useState<{
     left: number;
     width: number;
@@ -263,6 +272,11 @@ export function Select({
     };
   }, [open, place, close]);
 
+  // A long list scrolls: the option the arrow keys reached stays in view.
+  useEffect(() => {
+    if (open) menuRef.current?.children[active]?.scrollIntoView?.({ block: "nearest" });
+  }, [open, active]);
+
   const step = useCallback(
     (dir: 1 | -1) => {
       setActive((prev) => {
@@ -308,11 +322,15 @@ export function Select({
         choose(active);
         break;
       case "Escape":
+        // Only the menu: an open Modal also listens on the document.
         e.preventDefault();
+        e.stopPropagation();
         close();
         break;
       case "Tab":
-        close(false);
+        // Back on the trigger first, so Tab moves on from the field instead of
+        // from the top of the page when the focused menu goes away.
+        close();
         break;
     }
   }
@@ -355,7 +373,7 @@ export function Select({
             className="hgadm-dropdown-menu"
             role="listbox"
             tabIndex={-1}
-            aria-activedescendant={undefined}
+            aria-activedescendant={`${optionIdPrefix}-${active}`}
             style={{
               left: pos.left,
               width: pos.width,
@@ -369,6 +387,7 @@ export function Select({
               return (
                 <li
                   key={`${opt.value}-${i}`}
+                  id={`${optionIdPrefix}-${i}`}
                   role="option"
                   aria-selected={isSelected}
                   aria-disabled={opt.disabled || undefined}
@@ -735,6 +754,15 @@ export function DataTable<T>({
                 key={rowKey(row)}
                 className={onRowClick ? "clickable" : undefined}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
+                tabIndex={onRowClick ? 0 : undefined}
+                onKeyDown={
+                  onRowClick
+                    ? (e) => {
+                        // The row's own focus only: Enter on a control inside it is that control's.
+                        if (e.key === "Enter" && e.target === e.currentTarget) onRowClick(row);
+                      }
+                    : undefined
+                }
               >
                 {columns.map((col) => (
                   <td key={col.key} className={col.numeric ? "num" : undefined}>

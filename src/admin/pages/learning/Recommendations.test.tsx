@@ -165,3 +165,20 @@ describe("RecommendationsPage", () => {
     expect(document.body.textContent).not.toMatch(/usr_42|quz_0444235d70c8|grammar\.euni_kka|topic\.travel|cv_9/);
   });
 });
+
+describe("RecommendationsPage learner picker", () => {
+  beforeEach(() => {
+    scopes = ["analytics:read", "learners:read"];
+    vi.mocked(learningApi.recommendations).mockReset().mockResolvedValue(diagnostics);
+    vi.mocked(learningApi.traces).mockReset().mockResolvedValue({ items: [] });
+    vi.mocked(learningApi.topics).mockReset().mockResolvedValue({ items: [] });
+    vi.mocked(learningApi.learners).mockReset().mockRejectedValue(new Error("검색에 실패했습니다."));
+  });
+
+  it("reports a failed search rather than saying nobody matched", async () => {
+    renderPage();
+    await userEvent.type(await screen.findByPlaceholderText("닉네임으로 검색"), "지수{Enter}");
+    expect(await screen.findByRole("button", { name: "다시 시도" })).toBeInTheDocument();
+    expect(screen.queryByText("찾는 회원이 없어요.")).not.toBeInTheDocument();
+  });
+});

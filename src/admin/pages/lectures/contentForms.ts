@@ -1,8 +1,8 @@
 // The checkpoint content forms' data: drafts from saved content, request bodies
 // and the problem that blocks a save. The fields are in CheckpointContent.tsx.
-import type { AdminQuiz, AdminSentence } from "../../api";
+import type { AdminSentence } from "../../api";
 import type { QuizDraft } from "../quizzes/draft";
-import { criteriaGraded, draftFromQuiz, draftToBody } from "../quizzes/draft";
+import { criteriaGraded, draftFromQuiz, draftToBody, emptyDraft } from "../quizzes/draft";
 
 export interface SentenceForm {
   korean: string;
@@ -62,40 +62,8 @@ export function sentenceProblem(f: SentenceForm): string | null {
   return null;
 }
 
-export function emptyQuiz(): QuizDraft {
-  return {
-    answer_format: "single_choice",
-    material_kind: "text",
-    topik_section: "",
-    topik_question_type: "",
-    prompt: "",
-    prompt_translation: "",
-    content_html: "",
-    level: "1",
-    choices: ["1", "2", "3", "4"].map((key) => ({ key, text: "" })),
-    correct_choice: "1",
-    blanks: [{ label: "", answer: "" }],
-    hint: "",
-    explanation: "",
-    audio_duration_ms: "0",
-    image_url: "",
-    answer_max_length: "",
-    answer_min_length: "",
-    scoring_criteria: "",
-    max_score: "",
-  };
-}
-
-export function quizFormFrom(q: AdminQuiz): QuizDraft {
-  const d = draftFromQuiz(q);
-  // An imported question that had no choices/blanks gets the empty rows to fill.
-  return {
-    ...d,
-    choices: d.choices.length ? d.choices : emptyQuiz().choices,
-    blanks: d.blanks.length ? d.blanks : emptyQuiz().blanks,
-  };
-}
-
+export const emptyQuiz = emptyDraft;
+export const quizFormFrom = draftFromQuiz;
 export const quizBody = draftToBody;
 
 /** Why the question cannot be saved yet, or null. */

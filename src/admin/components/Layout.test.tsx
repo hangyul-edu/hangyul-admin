@@ -288,6 +288,18 @@ describe("admin sidebar", () => {
 });
 
 describe("admin sidebar groups", () => {
+  it("points every group toggle at its list, labels with spaces included", () => {
+    renderLayout();
+    const toggles = within(sidebar()).getAllByRole("button", { expanded: true });
+    const groupToggles = toggles.filter((b) => b.classList.contains("hgadm-nav__group"));
+    expect(groupToggles.map((b) => b.textContent)).toContain("학습 인사이트");
+    for (const toggleButton of groupToggles) {
+      const target = toggleButton.getAttribute("aria-controls") ?? "";
+      expect(target).not.toMatch(/\s/);
+      expect(document.getElementById(target)).toBeInTheDocument();
+    }
+  });
+
   beforeEach(() => localStorage.clear());
   const group = (label: string) => within(sidebar()).getByRole("button", { name: label });
 

@@ -296,3 +296,15 @@ describe("LectureWorkspacePage back link", () => {
     expect(back).toHaveAttribute("href", "/lectures?course_id=crs_1&series_id=ser_1");
   });
 });
+
+describe("LectureWorkspacePage info", () => {
+  it("names a TOPIK lecture's question type rather than printing its code", async () => {
+    renderAt("/lectures/lec_1?tab=info", {
+      ...LECTURE,
+      track_id: "track_topik",
+      topik_question_type: "reading_01",
+    });
+    await screen.findByText("TOPIK 문제 유형");
+    expect(document.body.textContent).not.toContain("reading_01");
+  });
+});

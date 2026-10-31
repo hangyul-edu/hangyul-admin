@@ -447,3 +447,51 @@ describe("실력 판정 evidence", () => {
     await waitFor(() => expect(api.invalidate).toHaveBeenCalledWith("obs_1", "녹음 오류로 잘못 채점됨"));
   });
 });
+
+describe("실력 판정 reprocessing", () => {
+  const REASON = "채점 오류를 고친 뒤 다시 판정합니다";
+
+  async function openCorrection() {
+    wrap(<ProficiencyDetailPage />, "/learning/proficiency/u1", "/learning/proficiency/:userId");
+    await userEvent.click(await screen.findByRole("tab", { name: "정정·재처리" }));
+    await userEvent.type(screen.getByPlaceholderText("사유(10자 이상)"), REASON);
+    await userEvent.click(screen.getByRole("button", { name: "저장된 증거로 다시 판정" }));
+  }
+
+  it("asks before re-running the decision, and cancelling sends nothing", async () => {
+    api.learner.mockResolvedValue(detail({ can_correct: true }));
+    await openCorrection();
+    expect(api.reprocess).not.toHaveBeenCalled();
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "취소" }));
+    expect(api.reprocess).not.toHaveBeenCalled();
+  });
+
+  it("re-runs once confirmed and names the outcome in words", async () => {
+    api.learner.mockResolvedValue(detail({ can_correct: true }));
+    api.reprocess.mockResolvedValue({ decisions: ["promotion"] });
+    await openCorrection();
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "다시 판정" }));
+    expect(api.reprocess).toHaveBeenCalledWith("u1", { track: "conversation", reason: REASON });
+    expect(await screen.findByText("재처리했습니다: 승급 확정")).toBeInTheDocument();
+  });
+
+  it("restarts the correction form from the levels a re-decision left", async () => {
+    const states = (confirmed: number) => ({
+      conversation: {
+        status: "confirmed",
+        confirmed_level: confirmed,
+        provisional_level: null,
+        confirmed_at: null,
+        policy_version: null,
+      },
+    });
+    api.learner.mockResolvedValue(detail({ can_correct: true, states: states(3) }));
+    api.reprocess.mockImplementation(async () => {
+      api.learner.mockResolvedValue(detail({ can_correct: true, states: states(4) }));
+      return { decisions: ["promotion"] };
+    });
+    await openCorrection();
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "다시 판정" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "확인 레벨" })).toHaveTextContent("레벨 4"));
+  });
+});

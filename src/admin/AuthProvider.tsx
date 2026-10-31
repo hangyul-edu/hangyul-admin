@@ -142,7 +142,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
           // /login route instead clears such a session and shows the form.)
           setStatus("denied");
         } else if (isTransient(e)) {
-          // Offline, API down, or the check timed out: nothing is known to be
+          // Offline, API down, rate limited, or the check timed out: nothing is known to be
           // wrong with the stored session, so it is kept for the next load
           // (and for other open tabs) — the login form still appears now.
           sessionRef.current = null;
@@ -182,9 +182,9 @@ function isSameSession(a: AdminStoredSession, b: AdminStoredSession): boolean {
   return sid !== null && sid === sessionIdOf(b.refreshToken);
 }
 
-/** A failure that says nothing about the session itself: no answer, a 5xx, or the time-box. */
+/** A failure that says nothing about the session itself: no answer, a 5xx, rate limiting, or the time-box. */
 function isTransient(e: unknown): boolean {
-  if (e instanceof ApiError) return e.status >= 500;
+  if (e instanceof ApiError) return e.status >= 500 || e.status === 429;
   return e instanceof NetworkError || e instanceof SessionCheckTimeout;
 }
 

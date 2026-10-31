@@ -139,7 +139,14 @@ export function CheckpointEditor({ lecture, canWrite }: { lecture: AdminLecture;
     player.pause();
     setDraft({ ...draft, at: player.seek(to) });
   };
-  useEditorKeys({ now: player.now, draft, togglePlay: player.togglePlay, seek: player.seek, moveDraft });
+  // A read-only viewer's arrows step the preview: its draft cannot be saved.
+  useEditorKeys({
+    now: player.now,
+    draft: canWrite ? draft : null,
+    togglePlay: player.togglePlay,
+    seek: player.seek,
+    moveDraft,
+  });
 
   const { clash, contentProblem, canSave } = checkDraft(draft, items, duration, kind);
 

@@ -3,6 +3,7 @@ import { adminApi } from "../../api";
 import type { AdminLecture } from "../../api";
 import { useToast, useToastError } from "../../../hooks/toast";
 import { useReorder } from "../../hooks/useReorder";
+import { listSeriesLessons } from "../../lib/seriesLessons";
 
 export type LectureFilters = {
   q: string;
@@ -13,12 +14,14 @@ export type LectureFilters = {
   page: number;
 };
 
-/** What the lecture list shows changes the lecture and course lists. */
+/** Adding, moving or deleting a lecture changes the lists that count or order lectures. */
 function useRefreshLectures() {
   const qc = useQueryClient();
   return () => {
     void qc.invalidateQueries({ queryKey: ["admin", "lectures"] });
     void qc.invalidateQueries({ queryKey: ["admin", "courses"] });
+    void qc.invalidateQueries({ queryKey: ["admin", "series"] });
+    void qc.invalidateQueries({ queryKey: ["admin", "series-lessons"] });
   };
 }
 
@@ -43,15 +46,17 @@ export function useLectureList(f: LectureFilters) {
   const query = useQuery({
     queryKey: listKey,
     queryFn: () =>
-      adminApi.listLectures({
-        q: f.q || undefined,
-        track_id: f.track || undefined,
-        course_id: f.courseId || undefined,
-        series_id: f.seriesId || undefined,
-        access: f.access || undefined,
-        page: ordering ? 1 : f.page,
-        page_size: ordering ? 100 : 25,
-      }),
+      ordering
+        ? listSeriesLessons({ series_id: f.seriesId, course_id: f.courseId || undefined })
+        : adminApi.listLectures({
+            q: f.q || undefined,
+            track_id: f.track || undefined,
+            course_id: f.courseId || undefined,
+            series_id: f.seriesId || undefined,
+            access: f.access || undefined,
+            page: f.page,
+            page_size: 25,
+          }),
   });
   const reorder = useReorder<AdminLecture>({
     queryKey: listKey,

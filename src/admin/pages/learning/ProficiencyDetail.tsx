@@ -102,6 +102,14 @@ function mockResultText(result: Record<string, unknown>): string {
   return parts.join(" · ") || "—";
 }
 
+/** `IntegrativeResult`: how the level's integrative assessment ended. */
+const INTEGRATIVE_RESULT: Record<string, string> = {
+  passed: "통과",
+  failed: "미통과",
+  incomplete: "미완료",
+  invalid: "무효",
+};
+
 const MISSING: Record<string, string> = {
   independent_successes: "독립 성공 부족",
   situations: "상황 다양성 부족",
@@ -178,8 +186,15 @@ export function ProficiencyDetailPage() {
         />
       )}
       {tab === "history" && <HistoryPanel d={d} track={track} />}
+      {/* Keyed on the levels too: the form starts from them, so a re-decision
+          must not leave it offering to put the old ones back. */}
       {tab === "correct" && d.can_correct && (
-        <CorrectionPanel key={track} userId={userId} track={track} current={d.states[track]} />
+        <CorrectionPanel
+          key={`${track}:${d.states[track]?.confirmed_level}:${d.states[track]?.provisional_level}`}
+          userId={userId}
+          track={track}
+          current={d.states[track]}
+        />
       )}
     </div>
   );
@@ -296,7 +311,7 @@ function ConversationOverview({ d }: { d: ProficiencyDetail }) {
             ))}
             <li>
               <Badge tone={nl.integrative?.result === "passed" ? "success" : "neutral"}>
-                {nl.integrative ? nl.integrative.result : "미응시"}
+                {nl.integrative ? (INTEGRATIVE_RESULT[nl.integrative.result] ?? nl.integrative.result) : "미응시"}
               </Badge>{" "}
               종합 평가 (역할극 2개 + 보완 과제)
               {nl.integrative?.reasons.length ? (
@@ -750,6 +765,7 @@ function EvidencePanel({
           <Input
             className="hgadm-w-lg"
             value={reason}
+            maxLength={1000}
             onChange={(e) => setReason(e.target.value)}
             placeholder="무효 처리 사유(10자 이상)"
             aria-label="무효 처리 사유"
@@ -890,6 +906,7 @@ function CorrectionPanel({
   const [provisional, setProvisional] = useState(() => initial(current?.provisional_level));
   const [reason, setReason] = useState("");
   const [asking, setAsking] = useState(false);
+  const [askingReprocess, setAskingReprocess] = useState(false);
   const max = track === "topik" ? 6 : 10;
   const done = () => {
     setReason("");
@@ -913,7 +930,9 @@ function CorrectionPanel({
   const reprocess = useMutation({
     mutationFn: () => proficiencyAdminApi.reprocess(userId, { track, reason }),
     onSuccess: (r) => {
-      toast.success(`재처리했습니다: ${r.decisions.join(", ") || "변동 없음"}`);
+      const decisions = r.decisions.map((kind) => DECISION_KIND[kind] ?? kind);
+      toast.success(`재처리했습니다: ${decisions.join(", ") || "변동 없음"}`);
+      setAskingReprocess(false);
       done();
     },
     onError: toastError,
@@ -949,14 +968,16 @@ function CorrectionPanel({
       <Input
         className="hgadm-w-full"
         value={reason}
+        maxLength={1000}
         onChange={(e) => setReason(e.target.value)}
         placeholder="사유(10자 이상)"
+        aria-label="정정·재처리 사유"
       />
       <div className="hgadm-toolbar">
         <Button variant="primary" disabled={!ok || correct.isPending} onClick={() => setAsking(true)}>
           정정 기록
         </Button>
-        <Button disabled={!ok || reprocess.isPending} onClick={() => reprocess.mutate()}>
+        <Button disabled={!ok || reprocess.isPending} onClick={() => setAskingReprocess(true)}>
           저장된 증거로 다시 판정
         </Button>
       </div>
@@ -977,6 +998,16 @@ function CorrectionPanel({
         loading={correct.isPending}
         onConfirm={() => correct.mutate()}
         onCancel={() => setAsking(false)}
+      />
+      <ConfirmDialog
+        open={askingReprocess}
+        title="저장된 증거로 다시 판정"
+        message="저장된 평가 증거로 이 회원의 판정을 다시 실행합니다. 레벨이 바뀔 수 있어요. 사유와 함께 감사 기록에 남습니다."
+        danger
+        confirmLabel="다시 판정"
+        loading={reprocess.isPending}
+        onConfirm={() => reprocess.mutate()}
+        onCancel={() => setAskingReprocess(false)}
       />
     </div>
   );

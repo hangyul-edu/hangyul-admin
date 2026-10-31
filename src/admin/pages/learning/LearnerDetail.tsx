@@ -35,6 +35,7 @@ import {
 import type { Column } from "../../components/kit";
 import { ChangeView, MetricLabel, RatioView } from "../../components/learning";
 import { DIMENSION_LABEL, STRENGTH_LABEL, TRACK_LABEL, pct, statusText } from "../../lib/learning";
+import { EXCLUSION_LABEL, PHASE_LABEL, REVIEW_KIND_LABEL } from "./sessionLabels";
 
 type Tab = "overview" | "growth" | "evidence" | "timeline" | "sessions";
 
@@ -783,7 +784,7 @@ function TraceView({ t }: { t: SessionTrace }) {
           <div className="hgadm-cell-sub">
             제외 사유:{" "}
             {Object.entries(tr.excluded_by_reason)
-              .map(([k, n]) => `${k} ${n}`)
+              .map(([k, n]) => `${codeLabel(EXCLUSION_LABEL, k)} ${n}`)
               .join(", ") || "없음"}{" "}
             · 학습자 모델 {tr.learner_model_version} · 사용한 학습자 상태: {describeSnapshot(tr.learner_snapshot, t)}
           </div>
@@ -797,7 +798,10 @@ function TraceView({ t }: { t: SessionTrace }) {
               {
                 key: "phase",
                 header: "단계",
-                render: (s) => `${s.phase}${s.review_kind !== "none" ? ` (${s.review_kind})` : ""}`,
+                render: (s) =>
+                  `${codeLabel(PHASE_LABEL, s.phase)}${
+                    s.review_kind !== "none" ? ` (${codeLabel(REVIEW_KIND_LABEL, s.review_kind)})` : ""
+                  }`,
               },
               {
                 key: "skill",

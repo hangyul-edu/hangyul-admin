@@ -90,12 +90,16 @@ function FeaturesSection() {
   const [editing, setEditing] = useState<AiFeature | null>(null);
   const [reason, setReason] = useState("");
   const q = useQuery({ queryKey: ["admin", "learning", "ai-features"], queryFn: learningApi.aiFeatures });
+  // The reason is for this one switch; the next feature starts empty.
+  const closeEditor = () => {
+    setEditing(null);
+    setReason("");
+  };
   const update = useMutation({
     mutationFn: (f: AiFeature) => learningApi.updateAiFeature(f.feature, { enabled: !f.enabled, reason }),
     onSuccess: (r) => {
       toast.success(r.enabled ? "기능을 켰어요." : "기능을 껐어요.");
-      setEditing(null);
-      setReason("");
+      closeEditor();
       void qc.invalidateQueries({ queryKey: ["admin", "learning", "ai-features"] });
     },
     onError: toastError,
@@ -183,10 +187,10 @@ function FeaturesSection() {
         <Modal
           open
           title={`${FEATURE_LABEL[editing.feature] ?? editing.feature} ${editing.enabled ? "끄기" : "켜기"}`}
-          onClose={() => setEditing(null)}
+          onClose={closeEditor}
           footer={
             <>
-              <Button variant="ghost" onClick={() => setEditing(null)}>
+              <Button variant="ghost" onClick={closeEditor}>
                 취소
               </Button>
               <Button
@@ -206,7 +210,7 @@ function FeaturesSection() {
               : "켜면 바로 회원에게 적용되고, 한도 안에서 비용이 발생해요."}
           </p>
           <Field label="사유" required hint="관리자 활동 내역에 남아요. 3자 이상 입력하세요.">
-            <Input value={reason} onChange={(e) => setReason(e.target.value)} aria-label="사유" />
+            <Input value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} aria-label="사유" />
           </Field>
         </Modal>
       )}
@@ -537,7 +541,7 @@ function TurnReviewModal({ turn, onClose }: { turn: TutorTurnRow; onClose: () =>
         <Switch checked={leaked} onChange={setLeaked} label="정답 노출" />
       </Field>
       <Field label="메모">
-        <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} />
+        <Textarea value={note} maxLength={2000} onChange={(e) => setNote(e.target.value)} rows={3} />
       </Field>
     </Modal>
   );

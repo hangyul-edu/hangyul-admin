@@ -7,6 +7,7 @@ import { ToastProvider } from "../../hooks/ToastProvider";
 import { SentencesPage } from "./Sentences";
 import { adminApi } from "../api";
 
+import { emptySentenceDraft, sentenceBody } from "./sentences/draft";
 vi.mock("../api", async () => {
   const actual = await vi.importActual<typeof import("../api")>("../api");
   return {
@@ -233,5 +234,20 @@ describe("SentencesPage unsaved sentence draft", () => {
     await userEvent.click(screen.getByRole("button", { name: "취소" }));
     expect(screen.queryByRole("dialog", { name: "문장 추가" })).toBeNull();
     expect(screen.queryByText("저장하지 않은 변경이 있습니다")).toBeNull();
+  });
+});
+
+describe("sentence draft body", () => {
+  it("saves what the editor validated: trimmed text, no blank topic", () => {
+    const body = sentenceBody({
+      korean: " 안녕하세요 ",
+      translation: " Hello ",
+      romanization: "  ",
+      topic: " cafe ",
+      level: "1",
+      grammar_points: "",
+    });
+    expect(body).toMatchObject({ korean: "안녕하세요", translation: "Hello", romanization: null, topic: "cafe" });
+    expect(sentenceBody({ ...emptySentenceDraft(), topic: "   " }).topic).toBeNull();
   });
 });

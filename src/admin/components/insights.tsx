@@ -8,6 +8,7 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
 import { ArrowDownRight, ArrowUpRight, CalendarDays, CircleHelp, Clock3, Inbox, Minus } from "lucide-react";
 import { useAdminAuth } from "../auth";
+import { ADMIN_TIME_ZONE } from "../lib/format";
 import { useUrlFilters } from "../lib/urlFilters";
 import type { Trend } from "../lib/trend";
 import { Input } from "./kit";
@@ -226,7 +227,7 @@ const PRESETS = [7, 28, 90] as const;
 const DEFAULT_DAYS = 28;
 
 function seoulToday(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
+  return new Intl.DateTimeFormat("en-CA", { timeZone: ADMIN_TIME_ZONE }).format(new Date());
 }
 
 function shiftDays(iso: string, days: number): string {

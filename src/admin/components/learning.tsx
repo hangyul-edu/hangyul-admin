@@ -13,7 +13,7 @@ import type { Change, MetricDefinition, Ratio } from "../learningApi";
 import { useAdminAuth } from "../auth";
 import { formatDateTime } from "../lib/format";
 import { pct, statusText } from "../lib/learning";
-import { metricGuide } from "../lib/metricGuide";
+import { metricGuide, metricId } from "../lib/metricGuide";
 import { HelpTip, Notice, TrendChip } from "./insights";
 import { trendOf } from "../lib/trend";
 
@@ -96,16 +96,12 @@ function useMetricDefinitions() {
   });
 }
 
-function idOf(metricRef: string): string {
-  return metricRef.split("@")[0];
-}
-
 /** A metric's plain name, with what it means and its exact definition behind "?". */
 export function MetricLabel({ metric, children }: { metric: string; children?: ReactNode }) {
   const defs = useMetricDefinitions();
-  const def: MetricDefinition | undefined = defs.data?.metrics.find((m) => m.metric_id === idOf(metric));
+  const def: MetricDefinition | undefined = defs.data?.metrics.find((m) => m.metric_id === metricId(metric));
   const guide = metricGuide(metric);
-  const label = children ?? guide?.name ?? def?.label_ko ?? idOf(metric);
+  const label = children ?? guide?.name ?? def?.label_ko ?? metricId(metric);
   return (
     <span className="hgins-metric">
       <span className="hgins-metric__name">{label}</span>

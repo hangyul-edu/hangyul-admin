@@ -60,6 +60,9 @@ export function ConnectionBox({
   onTest: () => void;
 }) {
   const shown = shownResult(result, last);
+  // Per-provider lines repeat the message; plain facts (Whisper, LiveKit) do
+  // not say what happened, least of all why a test failed.
+  const verdicts = !!shown?.details.some((d) => "provider" in d);
   // A stored result from values that were never saved says nothing about the
   // saved configuration, so it is shown neutrally rather than red or green.
   const aboutUnsaved = !result && !!shown?.unsaved;
@@ -88,7 +91,8 @@ export function ConnectionBox({
               )}
               {title}
             </div>
-            {shown.details.length > 0 ? (
+            {!verdicts && <div className="hgadm-cfg__conn-msg">{shown.message}</div>}
+            {shown.details.length > 0 && (
               <ul className="hgadm-cfg__conn-details">
                 {shown.details.map((d, i) =>
                   "provider" in d ? (
@@ -103,8 +107,6 @@ export function ConnectionBox({
                   ),
                 )}
               </ul>
-            ) : (
-              <div className="hgadm-cfg__conn-msg">{shown.message}</div>
             )}
             <div className="hgadm-cfg__conn-meta">
               {formatDateTime(shown.at)}

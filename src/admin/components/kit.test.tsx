@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { useState } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Badge, ConfirmDialog, DataTable, Modal, Pagination, SearchBox } from "./kit";
+import { Badge, ConfirmDialog, DataTable, Modal, Pagination, SearchBox, Select } from "./kit";
 import { statusLabel, statusTone } from "../lib/statusLabels";
 import { formatMoney } from "../lib/format";
 import type { Column } from "./kit";
@@ -37,6 +37,34 @@ describe("DataTable", () => {
     expect(onRowClick).toHaveBeenCalledWith(expect.objectContaining({ id: "2" }));
   });
 
+  it("opens a clickable row from the keyboard, leaving Enter on its controls alone", async () => {
+    const onRowClick = vi.fn();
+    const withButton: Column<Row>[] = [
+      ...columns,
+      { key: "action", header: "작업", render: () => <button type="button">삭제</button> },
+    ];
+    render(
+      <DataTable
+        columns={withButton}
+        rows={[{ id: "1", name: "가나다", amount: 10 }]}
+        rowKey={(r) => r.id}
+        onRowClick={onRowClick}
+      />,
+    );
+    await userEvent.tab();
+    expect(screen.getByRole("row", { name: /가나다/ })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    expect(onRowClick).toHaveBeenCalledTimes(1);
+
+    fireEvent.keyDown(screen.getByRole("button", { name: "삭제" }), { key: "Enter" });
+    expect(onRowClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves a table without onRowClick out of the tab order", () => {
+    render(<DataTable columns={columns} rows={[{ id: "1", name: "가나다", amount: 10 }]} rowKey={(r) => r.id} />);
+    expect(screen.getByRole("row", { name: /가나다/ })).not.toHaveAttribute("tabindex");
+  });
+
   it("shows the empty state when there are no rows", () => {
     render(<DataTable columns={columns} rows={[]} rowKey={(r: Row) => r.id} empty="비어 있음" />);
     expect(screen.getByText("비어 있음")).toBeInTheDocument();
@@ -56,6 +84,90 @@ describe("DataTable", () => {
     );
     await userEvent.click(screen.getByText(/이름/));
     expect(onSortChange).toHaveBeenCalledWith("name", "asc");
+  });
+});
+
+describe("Select", () => {
+  const options = [
+    <option key="a" value="a">
+      가
+    </option>,
+    <option key="b" value="b">
+      나
+    </option>,
+    <option key="c" value="c">
+      다
+    </option>,
+  ];
+
+  async function openSelect() {
+    await userEvent.click(screen.getByRole("button", { name: "분류" }));
+    return screen.getByRole("listbox");
+  }
+
+  it("closes only the menu on Escape, not the Modal around it", async () => {
+    const onClose = vi.fn();
+    render(
+      <Modal open title="편집" onClose={onClose}>
+        <Select value="a" aria-label="분류">
+          {options}
+        </Select>
+      </Modal>,
+    );
+    await openSelect();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Escape}");
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns focus to the field on Tab, so Tab goes on from there", async () => {
+    render(
+      <>
+        <Select value="a" aria-label="분류">
+          {options}
+        </Select>
+        <button type="button">다음 칸</button>
+      </>,
+    );
+    await openSelect();
+    await userEvent.tab();
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "다음 칸" })).toHaveFocus();
+  });
+
+  it("names the active option for assistive tech as the arrow keys move", async () => {
+    render(
+      <Select value="a" aria-label="분류">
+        {options}
+      </Select>,
+    );
+    const menu = await openSelect();
+    const activeOption = () => document.getElementById(menu.getAttribute("aria-activedescendant") ?? "");
+    expect(activeOption()).toHaveTextContent("가");
+    await userEvent.keyboard("{ArrowDown}");
+    expect(activeOption()).toHaveTextContent("나");
+  });
+
+  it("keeps the option the keyboard reached scrolled into view", async () => {
+    const scrolled = vi.fn();
+    const original = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) {
+      scrolled(this.textContent);
+    };
+    try {
+      render(
+        <Select value="a" aria-label="분류">
+          {options}
+        </Select>,
+      );
+      await openSelect();
+      await userEvent.keyboard("{End}");
+      expect(scrolled).toHaveBeenLastCalledWith("다");
+    } finally {
+      HTMLElement.prototype.scrollIntoView = original;
+    }
   });
 });
 

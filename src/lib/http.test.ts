@@ -168,6 +168,17 @@ describe("apiFetch upload refusals", () => {
     expect(errorMessage(error)).toBe("파일이 너무 커서 서버가 받지 않았어요. 더 작은 파일을 올려 주세요.");
   });
 
+  it("words a refused refresh's rate limit as that, not as a bad request", async () => {
+    session("a1", "r1");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: unknown) => (isRefresh(url) ? res(429) : unauthorized())),
+    );
+    const error = await http.get("/admin/me").catch((e: unknown) => e);
+    expect((error as ApiError).status).toBe(429);
+    expect(errorMessage(error)).toBe("요청이 너무 많아요. 잠시 후 다시 시도해 주세요.");
+  });
+
   it("words the server's own too-large refusal with its limit", async () => {
     session("a1", "r1");
     vi.stubGlobal(

@@ -10,6 +10,7 @@ import { Badge, Button, Dl, ErrorState, LoadingState, Thumb } from "../component
 import { statusLabel, statusTone } from "../lib/statusLabels";
 import { formatClock } from "../lib/videoFile";
 import { LectureFormModal } from "./lectures/LectureFormModal";
+import { topikTypeLabel } from "../lib/topik";
 import { TRACK_LABEL } from "../lib/tracks";
 import { LectureVideoPanel } from "./lectures/LectureVideoPanel";
 import { CheckpointEditor } from "./lectures/CheckpointEditor";
@@ -125,6 +126,8 @@ export function LectureWorkspacePage() {
     void qc.invalidateQueries({ queryKey: ["admin", "lectures"] });
     // The series panel's lesson list (LessonOrder) shows this lecture's title.
     void qc.invalidateQueries({ queryKey: ["admin", "series-lessons"] });
+    // A move to another series changes both series' cards.
+    void qc.invalidateQueries({ queryKey: ["admin", "series"] });
     void qc.invalidateQueries({ queryKey: ["admin", "lecture-checkpoints", lectureId] });
   }, [qc, lectureId]);
 
@@ -267,7 +270,10 @@ export function LectureWorkspacePage() {
                     : "영상이 준비되면 자동으로 채워져요",
                 ],
                 ...(l.track_id === "track_topik"
-                  ? ([["TOPIK 문제 유형", l.topik_question_type ?? "—"]] as [string, string][])
+                  ? ([["TOPIK 문제 유형", l.topik_question_type ? topikTypeLabel(l.topik_question_type) : "—"]] as [
+                      string,
+                      string,
+                    ][])
                   : []),
                 ["썸네일", l.thumbnail_url ? <Thumb src={l.thumbnail_url} /> : "—"],
               ]}

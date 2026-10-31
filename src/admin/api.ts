@@ -399,7 +399,7 @@ export type AdminTier =
   | "educator"
   | "content_publisher";
 
-// ---- Audit -----------------------------------------------------------------
+// ---- Leagues ---------------------------------------------------------------
 
 /** One competing group on the Active Leagues page. */
 export interface AdminLeagueSummary {
@@ -541,6 +541,8 @@ export interface AdminLeagueDetail {
   promote_cutoff_rank: number;
   demote_cutoff_rank: number;
 }
+
+// ---- Audit -----------------------------------------------------------------
 
 export interface AuditLogEntry {
   id: number;
@@ -1362,7 +1364,7 @@ export const adminApi = {
   invoiceRetryEligibility: (invoiceId: string) =>
     http.get<AdminRetryEligibility>(`/admin/commerce/invoices/${encodeURIComponent(invoiceId)}/retry-eligibility`),
   retryInvoice: (invoiceId: string) =>
-    http.post<AdminRetryResult>(`/admin/commerce/invoices/${encodeURIComponent(invoiceId)}/retry`, {}),
+    http.post<AdminRetryResult>(`/admin/commerce/invoices/${encodeURIComponent(invoiceId)}/retry`),
 
   // Plans
   /** The monthly and yearly plans, then older plans still renewing. */
@@ -1497,7 +1499,7 @@ export const adminApi = {
   checkQuizzesBatch: (items: Record<string, unknown>[]) =>
     http.post<BulkCheckResult>("/admin/quizzes/batch/check", { items }),
   replaceQuiz: (quizId: string, body: Record<string, unknown>) => http.put<AdminQuiz>(`/admin/quizzes/${quizId}`, body),
-  /** A listening question's MP3 (what members hear); `durationMs` as the browser measured it. */
+  /** A listening question's MP3 (what members hear). */
   // The server checks the file is a decodable MP3 and sets the audio length
   // from the decoded audio; a rejected file comes back as a 422 message.
   uploadQuizAudio: (quizId: string, file: File) => {

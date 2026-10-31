@@ -34,10 +34,10 @@ export function draftFromSentence(s: AdminSentence): SentenceDraft {
 /** The request body; grammar points are typed comma-separated. */
 export function sentenceBody(d: SentenceDraft) {
   return {
-    korean: d.korean,
-    translation: d.translation,
-    romanization: d.romanization || null,
-    topic: d.topic || null,
+    korean: d.korean.trim(),
+    translation: d.translation.trim(),
+    romanization: d.romanization.trim() || null,
+    topic: d.topic.trim() || null,
     level: Number(d.level),
     grammar_points: d.grammar_points
       .split(",")

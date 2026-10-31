@@ -61,9 +61,12 @@ export function UserDetailPage() {
             </Badge>
             <Badge tone={isAdminAccount ? "brand" : "neutral"}>{ROLE_LABELS[user.role] ?? user.role}</Badge>
             {/* The tier decides what an admin can actually do, so it belongs
-                next to the role rather than only on the admin-accounts page. */}
+                next to the role rather than only on the admin-accounts page.
+                An admin with no tier row has no scopes at all. */}
             {isAdminAccount && (
-              <Badge tone="brand">{ADMIN_TIER_LABEL[user.admin_role ?? ""] ?? user.admin_role ?? "최고 관리자"}</Badge>
+              <Badge tone="brand">
+                {ADMIN_TIER_LABEL[user.admin_role ?? ""] ?? user.admin_role ?? "권한 등급 없음"}
+              </Badge>
             )}
           </h1>
           {/* Nickname and email identify the account to a person; the user_id

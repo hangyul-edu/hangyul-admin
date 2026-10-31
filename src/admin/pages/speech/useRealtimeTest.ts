@@ -118,8 +118,10 @@ export function useRealtimeTest() {
   const dataTopicRef = useRef<string | null>(null);
   /** The take of this 시작 → 중지 (its room's only one). */
   const takeRef = useRef<string | null>(null);
-  /** A 중지 in progress: resolved once the agent confirmed the stop and nothing is being transcribed. */
-  const stopWait = useRef<{ stopped: boolean; resolve: () => void } | null>(null);
+  /** A 중지 in progress: resolved once the agent is done with its take and nothing is being transcribed. */
+  const stopWait = useRef<{ takeId: string | null; resolve: () => void } | null>(null);
+  /** The last take the agent ended; a `stop` for it would get no answer. */
+  const endedTake = useRef<string | null>(null);
   const expectedRef = useLatest(expected);
   const silenceTimes = useRef<number[]>([]);
   const utteranceStarted = useRef<Map<string, number>>(new Map());
@@ -140,25 +142,23 @@ export function useRealtimeTest() {
     setErrors((prev) => [{ at: new Date().toISOString(), message }, ...prev].slice(0, 50));
   }, []);
 
-  const refreshDevices = useCallback(
-    async (requestPermissions = false) => {
-      try {
-        const { Room } = await loadLiveKit();
-        const list = await Room.getLocalDevices("audioinput", requestPermissions);
-        if (mounted.current) setDevices(list ?? []);
-      } catch (e) {
-        logError(`마이크 목록을 가져오지 못했습니다: ${errorMessage(e)}`);
-      }
-    },
-    [logError],
-  );
+  const refreshDevices = useCallback(async () => {
+    try {
+      const { Room } = await loadLiveKit();
+      // Never asks for permission: 시작 does, and only then does the list carry labels.
+      const list = await Room.getLocalDevices("audioinput", false);
+      if (mounted.current) setDevices(list ?? []);
+    } catch (e) {
+      logError(`마이크 목록을 가져오지 못했습니다: ${errorMessage(e)}`);
+    }
+  }, [logError]);
 
   useEffect(() => {
     mounted.current = true;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- async: it sets state only after awaiting LiveKit's device list, never synchronously in the effect.
-    void refreshDevices(false);
+    void refreshDevices();
     const media = typeof navigator !== "undefined" ? navigator.mediaDevices : undefined;
-    const onChange = () => void refreshDevices(false);
+    const onChange = () => void refreshDevices();
     media?.addEventListener?.("devicechange", onChange);
     return () => {
       mounted.current = false;
@@ -232,7 +232,7 @@ export function useRealtimeTest() {
 
   const settleStop = useCallback(() => {
     const wait = stopWait.current;
-    if (wait && wait.stopped && pendingTranscriptions.current === 0) {
+    if (wait && wait.takeId === endedTake.current && pendingTranscriptions.current === 0) {
       stopWait.current = null;
       wait.resolve();
     }
@@ -253,15 +253,15 @@ export function useRealtimeTest() {
         case "error":
         case "cancelled":
           logError(`에이전트가 테이크를 받지 못했습니다 (${msg.type === "error" ? msg.code : "cancelled"}).`);
+          endedTake.current = takeId;
+          settleStop();
           break;
         case "stopped":
           if (msg.reason === "timeout") logError("테이크가 너무 길어 에이전트가 중지했습니다.");
-          // Everything heard before 중지 has been announced; an utterance it
-          // cut short is already being transcribed (`transcribing` came first).
-          if (stopWait.current) {
-            stopWait.current.stopped = true;
-            settleStop();
-          }
+          // Everything heard before the stop has been announced; an utterance
+          // it cut short is already being transcribed (`transcribing` came first).
+          endedTake.current = takeId;
+          settleStop();
           break;
         case "vad_level":
           setVad({ level: Math.max(0, Math.min(1, msg.probability)), speaking: msg.speaking });
@@ -327,6 +327,20 @@ export function useRealtimeTest() {
     [addRow, logError, settleStop, setLivePhase],
   );
 
+  /** The room dropped or never came up: end its session, so 시작 opens a new one. */
+  const abandonRoom = useCallback((room: Room) => {
+    if (roomRef.current !== room) return;
+    const sessionId = sessionIdRef.current;
+    roomRef.current = null;
+    sessionIdRef.current = null;
+    dataTopicRef.current = null;
+    takeRef.current = null;
+    setVad({ level: 0, speaking: false });
+    setPhase("error");
+    void room.disconnect().catch(() => undefined);
+    if (sessionId) void speechApi.endSession(sessionId).catch(() => undefined);
+  }, []);
+
   const start = useCallback(async () => {
     if (roomRef.current) return;
     attempt.current += 1;
@@ -373,7 +387,7 @@ export function useRealtimeTest() {
     room.on(RoomEvent.Disconnected, (reason) => {
       if (roomRef.current !== room || !mounted.current) return;
       logError(`LiveKit 연결이 끊어졌습니다${reason !== undefined ? ` (코드 ${reason})` : ""}.`);
-      setPhase("error");
+      abandonRoom(room);
     });
     room.on(RoomEvent.MediaDevicesError, (e) => logError(`마이크 오류: ${e.message}`));
     room.on(RoomEvent.Reconnecting, () => logError("LiveKit에 다시 연결하는 중입니다."));
@@ -389,17 +403,15 @@ export function useRealtimeTest() {
       if (deviceId) await room.switchActiveDevice("audioinput", deviceId);
     } catch (e) {
       if (!mounted.current) return;
-      logError(`LiveKit 연결에 실패했습니다: ${e instanceof Error ? e.message : String(e)}`);
-      setPhase("error");
-      roomRef.current = null;
-      void room.disconnect().catch(() => undefined);
+      logError(`LiveKit 연결 또는 마이크 시작에 실패했습니다: ${e instanceof Error ? e.message : String(e)}`);
+      abandonRoom(room);
       return;
     }
-    if (!mounted.current) return;
+    if (!mounted.current || roomRef.current !== room) return;
     setPhase("listening");
     // Permission is granted now, so the list carries labels.
-    void refreshDevices(false);
-  }, [deviceId, logError, onMessage, refreshDevices]);
+    void refreshDevices();
+  }, [abandonRoom, deviceId, logError, onMessage, refreshDevices]);
 
   const stop = useCallback(async () => {
     const room = roomRef.current;
@@ -421,8 +433,10 @@ export function useRealtimeTest() {
       // utterance's transcript is in — bounded, so a silent agent never
       // leaves the page hanging.
       const settled = new Promise<void>((resolve) => {
-        stopWait.current = { stopped: false, resolve };
+        stopWait.current = { takeId, resolve };
       });
+      // The agent may have ended the take already (its 30 s limit): it will not answer this stop.
+      settleStop();
       try {
         if (takeId)
           await room.localParticipant.publishData(takeMessage("stop", takeId), {
@@ -451,15 +465,16 @@ export function useRealtimeTest() {
     if (!mounted.current || attempt.current !== mine) return;
     setVad({ level: 0, speaking: false });
     setPhase("idle");
-  }, [logError]);
+  }, [logError, settleStop]);
 
   const changeDevice = useCallback(
     async (id: string) => {
       setDeviceId(id);
       const room = roomRef.current;
-      if (room && id) {
+      if (room) {
         try {
-          await room.switchActiveDevice("audioinput", id);
+          // 기본 마이크 has no id: "default" as a preference, since not every browser lists one.
+          await room.switchActiveDevice("audioinput", id || "default", id !== "");
         } catch (e) {
           logError(`마이크를 바꾸지 못했습니다: ${e instanceof Error ? e.message : String(e)}`);
         }

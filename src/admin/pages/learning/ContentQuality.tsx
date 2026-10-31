@@ -65,10 +65,20 @@ const REVIEW_STATUS_LABEL: Record<string, string> = {
 const BLOCKER_LABEL: Record<string, string> = {
   validation_failed: "자동 검증 실패",
   media_not_ready: "필수 미디어 없음",
+  catalogue_row_deleted: "원본 콘텐츠가 삭제됨",
   educational_approval_missing: "교육 검수 승인 없음",
   self_approval_only: "작성자 본인 승인만 있음",
   blind_solve_missing: "블라인드 풀이 없음",
   blind_solve_disagreement_unresolved: "블라인드 풀이 불일치 미해결",
+};
+
+/** `IssueStatus`: how far a reported problem has been handled. */
+const ISSUE_STATUS_LABEL: Record<string, string> = {
+  open: "접수",
+  triaged: "분류됨",
+  confirmed: "확인됨",
+  dismissed: "기각",
+  resolved: "해결됨",
 };
 
 const CHECKLIST: [string, string][] = [
@@ -288,7 +298,7 @@ function DiagnosticsTab() {
         Object.keys(r.issues).length === 0
           ? "—"
           : Object.entries(r.issues)
-              .map(([s, n]) => `${s} ${n}`)
+              .map(([s, n]) => `${codeLabel(ISSUE_STATUS_LABEL, s)} ${n}`)
               .join(", "),
     },
   ];
@@ -552,7 +562,7 @@ function BlindSolveModal({ versionId, onClose }: { versionId: string; onClose: (
           <div className="hgadm-cell-sub hgadm-mb-8">정답과 해설은 표시되지 않습니다. 스스로 푼 답을 입력하세요.</div>
           {renderPayload(view.data.public_payload)}
           <Field label="내 답" hint={view.data.answer_format_hint}>
-            <Input value={answer} onChange={(e) => setAnswer(e.target.value)} aria-label="내 답" />
+            <Input value={answer} maxLength={200} onChange={(e) => setAnswer(e.target.value)} aria-label="내 답" />
           </Field>
         </>
       )}

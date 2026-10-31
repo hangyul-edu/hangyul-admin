@@ -186,24 +186,24 @@ function AgentTile({ agent }: { agent: SpeechStatus["agent"] }) {
   );
 }
 
-const PRONUNCIATION_TEXT: Record<string, string> = { azure: "Azure 발음 평가", mock: "모의 평가" };
-
+/** Azure scores only when it is both selected and configured; otherwise the score comes from the transcript. */
 function PronunciationTile({ pronunciation }: { pronunciation: SpeechStatus["pronunciation"] }) {
   const configured = pronunciation.azure_configured;
+  const azure = pronunciation.provider === "azure" && configured;
   return (
     <Tile
       title="발음 평가"
-      tone={configured ? "success" : "neutral"}
+      tone={azure ? "success" : "neutral"}
       badge={
-        <Badge tone={configured ? "success" : "neutral"} dot>
-          {configured ? "Azure 설정됨" : "Azure 미설정"}
+        <Badge tone={azure ? "success" : "neutral"} dot>
+          {azure ? "Azure 사용 중" : configured ? "Azure 꺼짐" : "Azure 미설정"}
         </Badge>
       }
-      main={PRONUNCIATION_TEXT[pronunciation.provider] ?? pronunciation.provider}
+      main={azure ? "Azure 발음 평가" : "인식 결과 비교"}
       note={
-        configured
+        azure
           ? "읽기 채점의 발음 점수에 Azure 결과를 사용합니다."
-          : "Azure 키가 없어 발음 점수는 계산되지 않습니다."
+          : "Azure를 쓰지 않아 발음 점수는 인식 결과와 기대 문장의 유사도로 계산합니다."
       }
     />
   );

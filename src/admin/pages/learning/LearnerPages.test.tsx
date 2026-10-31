@@ -419,4 +419,54 @@ describe("LearnerDetailPage", () => {
     expect(within(dialog).getByText("세션 시작")).toBeInTheDocument();
     expect(dialog.textContent).not.toContain("ss_1");
   });
+
+  it("names why items were left out and what each one is for, in words", async () => {
+    api.learner.mockResolvedValue(detail);
+    api.sessionTrace.mockResolvedValue({
+      session_id: "ss_1",
+      started_at: "2026-09-01T00:00:00Z",
+      skill_names: {},
+      topic_names: {},
+      track: "conversation",
+      status: "completed",
+      learner_band: 2,
+      blueprint_version: "bp-v1",
+      ranking_policy_version: "rank-v1",
+      shortfall_reason: null,
+      revisions: [],
+      traces: [
+        {
+          trace_id: "tr_1",
+          kind: "assembly",
+          candidates_considered: 10,
+          candidates_eligible: 8,
+          excluded_by_reason: { recent_exposure: 2 },
+          learner_model_version: "lm-v1",
+          learner_snapshot: {},
+          selected: [
+            {
+              version_id: "cv_1",
+              preview: "문장",
+              phase: "review",
+              review_kind: "retention_check",
+              primary_skill_id: null,
+              primary_skill_name: null,
+              score: 1,
+              components: {},
+            },
+          ],
+        },
+      ],
+      activities: [],
+      attempts: [],
+      answers_included: true,
+    } as never);
+    wrap(<LearnerDetailPage />, "/learning/learners/usr_1");
+    await userEvent.click(await screen.findByRole("tab", { name: "세션·추천 근거" }));
+    await userEvent.click(await screen.findByText("완료"));
+    const dialog = await screen.findByRole("dialog");
+    expect(await within(dialog).findByText(/최근에 이미 나옴 2/)).toBeInTheDocument();
+    expect(within(dialog).getByText("복습 (유지 확인)")).toBeInTheDocument();
+    expect(dialog.textContent).not.toContain("retention_check");
+  });
 });

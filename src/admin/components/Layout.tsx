@@ -290,14 +290,15 @@ export function AdminLayout() {
           </button>
         </div>
         <nav className="hgadm-nav" id="hgadm-nav" aria-label="관리자 메뉴" ref={navRef}>
-          {NAV.map((group) => {
+          {NAV.map((group, groupIndex) => {
             const visible = group.items.filter(
               (item) => item.scopes.some((scope) => can(scope)) || (item.also ?? []).some((page) => can(page.scope)),
             );
             if (visible.length === 0) return null;
             const holdsActive = visible.some((item) => item.to === activeTo);
             const open = !expanded || holdsActive || !folded.includes(group.label);
-            const listId = `hgadm-nav-${group.label}`;
+            // By position: a group's label has spaces, and aria-controls reads a space as a list of ids.
+            const listId = `hgadm-nav-group-${groupIndex}`;
             return (
               <div key={group.label}>
                 <button

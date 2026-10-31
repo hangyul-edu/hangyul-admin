@@ -151,6 +151,11 @@ export function UploadTest({ canWrite }: { canWrite: boolean }) {
       if (ev.data && ev.data.size > 0) chunksRef.current.push(ev.data);
     };
     recorder.onerror = () => {
+      // A failed recorder still ends with `stop`, holding whatever it caught.
+      // The take is lost: that must neither be sent nor replace this message.
+      recorder.onstop = null;
+      recorderRef.current = null;
+      chunksRef.current = [];
       clearTimers();
       releaseStream();
       if (mounted.current) setState({ kind: "error", message: "녹음 중 오류가 발생했습니다." });

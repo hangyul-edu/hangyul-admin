@@ -330,3 +330,22 @@ describe("쿠폰 지급 내역", () => {
     expect(screen.queryByText("사용 대기")).not.toBeInTheDocument();
   });
 });
+
+describe("an admin account's tier", () => {
+  it("does not call an admin with no tier row a super admin", async () => {
+    userDetail.mockResolvedValue(member({ role: "admin", admin_role: null }) as never);
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <ToastProvider>
+          <MemoryRouter initialEntries={["/users/usr_t"]}>
+            <Routes>
+              <Route path="/users/:userId" element={<UserDetailPage />} />
+            </Routes>
+          </MemoryRouter>
+        </ToastProvider>
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("권한 등급 없음")).toBeInTheDocument();
+    expect(screen.queryByText("최고 관리자")).toBeNull();
+  });
+});

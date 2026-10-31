@@ -1,7 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { PAYMENT_FAILURE_LABEL, TUTOR_FAILURE_LABEL, codeLabel } from "./codeLabels";
+import {
+  CONTENT_ACTION_LABEL,
+  PAYMENT_FAILURE_LABEL,
+  TUTOR_FAILURE_LABEL,
+  TUTOR_LEAK_LABEL,
+  codeLabel,
+} from "./codeLabels";
 
 describe("codeLabel", () => {
+  it("names every leak reason and content action the server writes", () => {
+    // `check_leak` in tutor.domain.policy; the `action=` of content_catalog's publication service.
+    for (const reason of ["states_option_fits", "translates_every_option"]) {
+      expect(codeLabel(TUTOR_LEAK_LABEL, reason)).not.toBe(reason);
+    }
+    expect(codeLabel(CONTENT_ACTION_LABEL, "withdraw")).not.toBe("withdraw");
+  });
+
   it("names a known code in Korean", () => {
     expect(codeLabel(PAYMENT_FAILURE_LABEL, "insufficient_funds")).toBe("잔액 부족");
     expect(codeLabel(TUTOR_FAILURE_LABEL, "model_timeout")).toBe("AI 응답 시간 초과");

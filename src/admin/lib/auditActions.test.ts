@@ -10,7 +10,7 @@
  * degrades to its route rather than to a guess.
  */
 import { describe, expect, it } from "vitest";
-import { cliOperator, describeAuditAction, KNOWN_AUDIT_ACTIONS } from "./auditActions";
+import { cliOperator, describeAuditAction, KNOWN_AUDIT_ACTIONS, objectTypeLabel } from "./auditActions";
 import type { AuditLogEntry } from "../api";
 
 /** A promotion made on the server with scripts/promote_super_admin.py. */
@@ -98,6 +98,12 @@ describe("the label", () => {
       expect(label).not.toMatch(/요청 처리|데이터 변경|처리 완료/);
       expect(label.length).toBeGreaterThan(3);
     }
+  });
+});
+
+describe("the 대상 filter", () => {
+  it("names the speech test's rows, whose type comes from their path", () => {
+    expect(objectTypeLabel("speech")).toBe("음성 인식 테스트");
   });
 });
 

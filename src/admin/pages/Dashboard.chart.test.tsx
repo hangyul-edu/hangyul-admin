@@ -30,6 +30,14 @@ function renderChart(values: number[], money: string | null = null) {
   return render(<TimeseriesChart points={series(values)} money={money} />).container;
 }
 
+/** One chart's labels, for the sweeps: hundreds of charts left mounted would slow every render after them. */
+function labelsOnce(values: number[], money: string | null = null): string[] {
+  const { container, unmount } = render(<TimeseriesChart points={series(values)} money={money} />);
+  const labels = axisLabels(container);
+  unmount();
+  return labels;
+}
+
 describe("count charts", () => {
   it("does not repeat a label when every value is zero", () => {
     // Reported as `0 0 0 0`. The axis has to mean something even with no data.
@@ -66,14 +74,14 @@ describe("count charts", () => {
     // The invariant, swept rather than sampled: the old axis failed this for
     // every peak below about 8.
     for (let peak = 0; peak <= 300; peak++) {
-      const labels = axisLabels(renderChart([0, peak]));
+      const labels = labelsOnce([0, peak]);
       expect(new Set(labels).size, `peak ${peak} → ${labels.join(",")}`).toBe(labels.length);
     }
   });
 
   it("never offers a fraction of something countable", () => {
     for (let peak = 0; peak <= 300; peak++) {
-      for (const label of axisLabels(renderChart([peak]))) {
+      for (const label of labelsOnce([peak])) {
         expect(label, `peak ${peak}`).not.toContain(".");
       }
     }
@@ -108,7 +116,7 @@ describe("revenue charts", () => {
 
   it("never prints the same money label twice, at any scale", () => {
     for (const cents of [0, 1, 5, 25, 99, 100, 250, 1299, 15_588, 100_000, 4_321_000]) {
-      const labels = axisLabels(renderChart([0, cents], "USD"));
+      const labels = labelsOnce([0, cents], "USD");
       expect(new Set(labels).size, `${cents}¢ → ${labels.join(",")}`).toBe(labels.length);
     }
   });

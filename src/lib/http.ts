@@ -229,6 +229,7 @@ function friendlyFallback(status: number): string {
   // A proxy in front of the API can refuse a large body before the API sees
   // it, with no problem document: still say it was the size.
   if (status === 413) return "httpError.tooLarge";
+  if (status === 429) return "httpError.rateLimited";
   return "httpError.badRequest";
 }
 

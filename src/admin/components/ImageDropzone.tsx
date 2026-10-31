@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import { adminApi } from "../api";
-import { errorMessage } from "../../lib/http";
-import { useToast } from "../../hooks/toast";
+import { useToast, useToastError } from "../../hooks/toast";
 import { IMAGE_UPLOAD, acceptOf, uploadProblem } from "../lib/uploadLimits";
 
 /**
@@ -30,6 +29,7 @@ export function ImageDropzone({
   successMessage?: string;
 }) {
   const toast = useToast();
+  const toastError = useToastError();
   const [uploading, setUploading] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -52,7 +52,7 @@ export function ImageDropzone({
       onUploaded(result.url);
       if (successMessage) toast.success(successMessage);
     } catch (e) {
-      toast.error(errorMessage(e));
+      toastError(e);
     } finally {
       busy.current = false;
       setUploading(false);

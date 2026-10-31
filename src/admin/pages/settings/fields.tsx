@@ -219,7 +219,7 @@ export const FieldRow = memo(function FieldRow({
         </ul>
       )}
       {error ? (
-        <div className="hgadm-cfg__error" role="alert">
+        <div className="hgadm-cfg__error" id={hintId} role="alert">
           {error}
         </div>
       ) : (
@@ -347,7 +347,9 @@ function ValueControl({ field, inputId, hintId, edit, disabled, onEdit }: Contro
     onEdit(String(next) === String(saved ?? "") ? null : { kind: "value", value: next });
 
   if (edit?.kind === "reset") {
-    return <PendingChange inputId={inputId} text="저장하면 .env·기본값으로 되돌립니다" onEdit={onEdit} />;
+    return (
+      <PendingChange inputId={inputId} text="저장하면 .env·기본값으로 되돌립니다" disabled={disabled} onEdit={onEdit} />
+    );
   }
 
   let control: ReactNode;

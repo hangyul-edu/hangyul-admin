@@ -329,7 +329,7 @@ describe("CoursesPage order", () => {
     await within(dialog).findByText("1-2 자기소개");
     await userEvent.click(within(dialog).getByRole("button", { name: "1-2 자기소개 위로 이동" }));
     await waitFor(() => expect(adminApi.reorderSeriesLectures).toHaveBeenCalledWith("ser_kit", ["l2", "l1"]));
-    expect(adminApi.listLectures).toHaveBeenCalledWith({ series_id: "ser_kit", page_size: 100 });
+    expect(adminApi.listLectures).toHaveBeenCalledWith({ series_id: "ser_kit", page: 1, page_size: 100 });
   });
 });
 

@@ -7,7 +7,7 @@
  *   refresh token — which the server rejects, and which then signed every
  *   tab out.
  * * A cold-start check that fails because the API is unreachable (network,
- *   5xx, time-box) must not wipe the stored session.
+ *   5xx, rate limit, time-box) must not wipe the stored session.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
@@ -130,6 +130,7 @@ describe("cold start", () => {
   it.each([
     ["network failure", new NetworkError()],
     ["server error", new ApiError(503, "unavailable", "down")],
+    ["rate limit on the refresh", new ApiError(429, "http_429", "httpError.server")],
   ])("keeps the stored session on a %s", async (_label, error) => {
     storage.loadAdminSession.mockReturnValue(session("sid-1", 1));
     httpGet.mockRejectedValue(error);

@@ -107,10 +107,11 @@ const METRIC_GUIDE: Record<string, MetricGuide> = {
   },
 };
 
-function idOf(metricRef: string): string {
+/** A server metric reference (`id@version`) without its version. */
+export function metricId(metricRef: string): string {
   return metricRef.split("@")[0];
 }
 
 export function metricGuide(metricRef: string): MetricGuide | undefined {
-  return METRIC_GUIDE[idOf(metricRef)];
+  return METRIC_GUIDE[metricId(metricRef)];
 }

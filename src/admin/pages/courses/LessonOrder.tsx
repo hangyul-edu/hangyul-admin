@@ -7,6 +7,7 @@ import { StandInBadge } from "../../components/LanguageFields";
 import { koreanTitle } from "../../lib/catalogLanguages";
 import { MoveButtons, OrderNumber } from "../../components/ordering";
 import { useReorder } from "../../hooks/useReorder";
+import { listSeriesLessons } from "../../lib/seriesLessons";
 
 /** Every lesson of one series, which the series page (COU-002) lists top to bottom. */
 function seriesLessonsKey(seriesId: string) {
@@ -21,7 +22,7 @@ export function LessonOrder({ series, canWrite }: { series: AdminSeries; canWrit
   const key = seriesLessonsKey(series.series_id);
   const list = useQuery({
     queryKey: key,
-    queryFn: () => adminApi.listLectures({ series_id: series.series_id, page_size: 100 }),
+    queryFn: () => listSeriesLessons({ series_id: series.series_id }),
   });
   const reorder = useReorder<AdminLecture>({
     queryKey: key,

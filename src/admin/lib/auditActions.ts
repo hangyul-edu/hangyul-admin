@@ -372,6 +372,7 @@ export const AUDIT_OBJECT_TYPES: readonly [value: string, label: string][] = [
   ["analytics_export", "학습 통계 내보내기"],
   ["learning-analytics", "학습 인사이트"],
   ["learner_proficiency", "학습자 실력 판정"],
+  ["speech", "음성 인식 테스트"],
   ["proficiency_rating", "평가 기준 채점"],
   ["proficiency_task", "말하기 과제 채점"],
 ];

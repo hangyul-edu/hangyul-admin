@@ -344,3 +344,64 @@ describe("ContentQualityPage", () => {
     await waitFor(() => expect(api.versions).toHaveBeenCalledTimes(2));
   });
 });
+
+describe("ContentQualityPage labels", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    scopes = ["content:read"];
+    api.metricDefinitions.mockResolvedValue({ reporting_timezone: "Asia/Seoul", metrics: [] });
+    api.versions.mockResolvedValue({ items: [SUMMARY], total: 1, page: 1, page_size: 25 });
+  });
+
+  it("says why a version whose catalogue row was deleted cannot be published", async () => {
+    api.version.mockResolvedValue({
+      ...DETAIL,
+      publication_check: { policy: "pub-v1", allowed: false, blockers: ["catalogue_row_deleted"] },
+    });
+    renderAt("/learning/content?tab=queue");
+    await userEvent.click(await screen.findByText(SUMMARY.preview));
+    expect(await screen.findByText("원본 콘텐츠가 삭제됨")).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain("catalogue_row_deleted");
+  });
+
+  it("names reported problems by status in words", async () => {
+    api.content.mockResolvedValue({
+      items: [
+        {
+          version_id: "cv_1",
+          item_key: "quiz:q1",
+          preview: "문항",
+          version_no: 1,
+          track: "topik",
+          band: 2,
+          task_type: "reading_01",
+          review_status: "approved",
+          lifecycle: "published",
+          exposures: 2,
+          first_attempts: 0,
+          independent_accuracy: {
+            metric: "independent_accuracy@1",
+            status: "no_eligible_data",
+            value: null,
+            numerator: 0,
+            denominator: 0,
+          },
+          independent_accuracy_by_learner_band: {},
+          assisted_first_attempts: 0,
+          editorial_difficulty: 0.2,
+          observed_difficulty: null,
+          choice_distribution: {},
+          correct_choice: "1",
+          issues: { open: 2, resolved: 1 },
+        },
+      ],
+      total: 1,
+      page: 1,
+      page_size: 25,
+      review_backlog: {},
+      open_issues: 2,
+    });
+    renderAt("/learning/content?tab=diagnostics");
+    expect(await screen.findByText("접수 2, 해결됨 1")).toBeInTheDocument();
+  });
+});

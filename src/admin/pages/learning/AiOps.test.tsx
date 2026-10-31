@@ -160,3 +160,16 @@ describe("AiOpsPage", () => {
     );
   });
 });
+
+describe("AiOpsPage feature switch", () => {
+  it("does not carry a reason over from a cancelled switch", async () => {
+    scopes = ["ai:read", "ai:write"];
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "끄기" }));
+    await userEvent.type(screen.getByLabelText("사유"), "written for another feature");
+    await userEvent.click(screen.getByRole("button", { name: "취소" }));
+    await userEvent.click(await screen.findByRole("button", { name: "끄기" }));
+    expect(screen.getByLabelText("사유")).toHaveValue("");
+    expect(screen.getByRole("button", { name: "적용" })).toBeDisabled();
+  });
+});

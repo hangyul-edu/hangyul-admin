@@ -18,7 +18,7 @@ import type { QuizDraft } from "../quizzes/draft";
 import { criteriaGraded } from "../quizzes/draft";
 import type { SentenceForm } from "./contentForms";
 import { TopikTypeSelect } from "../../components/TopikTypeSelect";
-import { typeForSection } from "../../lib/topik";
+import { TOPIK_SECTIONS, typeForSection } from "../../lib/topik";
 
 // ---- Sentence ----------------------------------------------------------------
 
@@ -107,7 +107,8 @@ const FORMATS: [string, string][] = [
  * rather than quietly making another choice the answer.
  */
 function renumber(d: QuizDraft, choices: { key: string; text: string }[]): QuizDraft {
-  const correctIndex = choices.findIndex((c) => c.key === d.correct_choice);
+  // A new choice has no key yet, so "" must not match a draft with no answer.
+  const correctIndex = d.correct_choice ? choices.findIndex((c) => c.key === d.correct_choice) : -1;
   const next = choices.map((c, i) => ({ key: String(i + 1), text: c.text }));
   return { ...d, choices: next, correct_choice: correctIndex < 0 ? "" : next[correctIndex].key };
 }
@@ -342,9 +343,11 @@ export function QuizFields({
               }
             >
               <option value="">해당 없음</option>
-              <option value="listening">듣기</option>
-              <option value="reading">읽기</option>
-              <option value="writing">쓰기</option>
+              {TOPIK_SECTIONS.map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
             </Select>
           </Labeled>
         </div>

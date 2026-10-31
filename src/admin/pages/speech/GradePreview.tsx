@@ -53,7 +53,7 @@ export function GradePreview() {
             <Field label="기대 답안 (expected)" required>
               <Input value={expected} onChange={(e) => setExpected(e.target.value)} aria-label="기대 답안 문장" />
             </Field>
-            <Field label="허용 답안 (accepted)" hint="한 줄에 하나씩. 비워 두어도 됩니다.">
+            <Field label="허용 답안 (accepted)" hint="한 줄에 하나씩. '정확히' 방식에서만 쓰이며, 비워 두어도 됩니다.">
               <Textarea
                 rows={2}
                 value={accepted}

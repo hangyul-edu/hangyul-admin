@@ -12,6 +12,7 @@
  */
 import { LEAGUE_TIERS, TIER_META } from "../../lib/league";
 import type { LeagueTier } from "../../lib/league";
+import { LEAGUE_ZONE } from "./leagueClock";
 
 export { LEAGUE_TIERS, TIER_META };
 export type { LeagueTier };
@@ -52,7 +53,7 @@ function leagueDate(value: string): string {
   // Monday 00:00 start on Sunday), so formatting anywhere else would name the
   // wrong date.
   const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/New_York",
+    timeZone: LEAGUE_ZONE,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
