@@ -118,6 +118,7 @@ export const apiErrorsAdminKo = {
     sentence_archived: "보관된 문장이에요.",
     sentence_owned_elsewhere: "다른 강의의 체크포인트에 쓰이는 문장이에요.",
     sentence_batch_invalid: "{items}번째 문장을 확인해 주세요.",
+    korean_empty: "한국어 문장을 입력해 주세요. 공백만으로는 저장할 수 없어요.",
     blank_count: "빈칸은 문장마다 하나만 둘 수 있어요. 남길 빈칸 하나만 두거나 빈칸을 지워 주세요.",
     blank_answer_missing: "빈칸마다 정답을 입력해 주세요.",
     blank_outside_sentence: "빈칸 위치가 한국어 문장 밖에 있어요.",
