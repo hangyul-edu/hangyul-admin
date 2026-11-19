@@ -183,3 +183,41 @@ describe("the 발행 묶음 filter's batches", () => {
     ]);
   });
 });
+
+describe("coupon code search", () => {
+  function renderSearch() {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    return render(
+      <QueryClientProvider client={qc}>
+        <ToastProvider>
+          <MemoryRouter initialEntries={["/coupons?tab=coupons"]}>
+            <CouponsPage />
+          </MemoryRouter>
+        </ToastProvider>
+      </QueryClientProvider>,
+    );
+  }
+
+  it("searches a pasted code without its surrounding whitespace, keeping its case", async () => {
+    vi.mocked(adminApi.listCouponBatches).mockResolvedValue({ items: [], total: 0, limit: 200, offset: 0 });
+    const search = vi
+      .spyOn(adminApi, "searchCoupons")
+      .mockResolvedValue({ items: [], total: 0, limit: 25, offset: 0 } as never);
+    const user = userEvent.setup();
+    renderSearch();
+    const box = await screen.findByPlaceholderText(/코드 앞자리 검색/);
+    // 14 characters of code plus a trailing newline and space from the paste.
+    await user.click(box);
+    await user.paste("AbCd-1234-EfGh\n ");
+
+    // Not shown as over the 14-character limit…
+    expect(box).not.toHaveAttribute("aria-invalid", "true");
+    expect(screen.queryByText(/14자 이하로 줄여 주세요/)).toBeNull();
+    // …and searched, trimmed but case intact.
+    await user.keyboard("{Enter}");
+    await waitFor(() =>
+      expect(search).toHaveBeenLastCalledWith(expect.objectContaining({ code_starts_with: "AbCd-1234-EfGh" })),
+    );
+    search.mockRestore();
+  });
+});

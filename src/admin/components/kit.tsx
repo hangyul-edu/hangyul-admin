@@ -133,7 +133,11 @@ export function Field({
       </span>
       {children}
       {error ? (
-        <span className="hgadm-field__error">{error}</span>
+        // An alert, so a screen reader announces the error (a failed sign-in,
+        // a rejected value) — it appears without focus moving to it.
+        <span className="hgadm-field__error" role="alert">
+          {error}
+        </span>
       ) : hint ? (
         <span className="hgadm-field__hint">{hint}</span>
       ) : null}
@@ -992,6 +996,7 @@ export function SearchBox({
   onSearch,
   placeholder = "검색…",
   limit,
+  trimmed = false,
 }: {
   value: string;
   onSearch: (q: string) => void;
@@ -1001,6 +1006,11 @@ export function SearchBox({
    * the box with an error and never sent (it would be a 422).
    */
   limit?: number;
+  /**
+   * Search for the text with surrounding whitespace removed, and count it that
+   * way against `limit` — for codes pasted with a stray space or newline.
+   */
+  trimmed?: boolean;
 }) {
   const [draft, setDraft] = useState(value);
   const noteId = useId();
@@ -1009,8 +1019,10 @@ export function SearchBox({
   const [seenValue, setSeenValue] = useState(value);
   if (seenValue !== value) {
     setSeenValue(value);
-    setDraft(value);
+    // Our own trimmed search coming back keeps what the admin typed.
+    if (!(trimmed && draft.trim() === value)) setDraft(value);
   }
+  const sent = (text: string) => (trimmed ? text.trim() : text);
   // A search still pending when the box unmounts must not fire: the list
   // pages route it into the URL, so it would navigate an admin who had just
   // opened a row's detail page straight back to the list.
@@ -1028,23 +1040,23 @@ export function SearchBox({
       <input
         value={draft}
         placeholder={placeholder}
-        {...limitAria(noteId, limit, true, { value: draft })}
+        {...limitAria(noteId, limit, true, { value: draft }, trimmed)}
         onChange={(e) => {
           const next = e.target.value;
           setDraft(next);
           if (timer.current) clearTimeout(timer.current);
-          if (limit !== undefined && overLimit(next, limit)) return;
-          timer.current = setTimeout(() => onSearch(next), 350);
+          if (limit !== undefined && overLimit(next, limit, { trimmed })) return;
+          timer.current = setTimeout(() => onSearch(sent(next)), 350);
         }}
         onKeyDown={(e) => {
           if (e.key === "Enter") {
             if (timer.current) clearTimeout(timer.current);
-            if (limit !== undefined && overLimit(draft, limit)) return;
-            onSearch(draft);
+            if (limit !== undefined && overLimit(draft, limit, { trimmed })) return;
+            onSearch(sent(draft));
           }
         }}
       />
-      {limit !== undefined && <LimitNote id={noteId} value={draft} limit={limit} quiet />}
+      {limit !== undefined && <LimitNote id={noteId} value={draft} limit={limit} quiet trimmed={trimmed} />}
     </span>
   );
 }

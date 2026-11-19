@@ -8,7 +8,7 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
 import { ArrowDownRight, ArrowUpRight, CalendarDays, CircleHelp, Clock3, Inbox, Minus } from "lucide-react";
 import { useAdminAuth } from "../auth";
-import { ADMIN_TIME_ZONE } from "../lib/format";
+import { adminToday } from "../lib/format";
 import { useUrlFilters } from "../lib/urlFilters";
 import type { Trend } from "../lib/trend";
 import { Input } from "./kit";
@@ -226,10 +226,6 @@ export function HelpTip({ label, children }: { label: string; children: ReactNod
 const PRESETS = [7, 28, 90] as const;
 const DEFAULT_DAYS = 28;
 
-function seoulToday(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: ADMIN_TIME_ZONE }).format(new Date());
-}
-
 function shiftDays(iso: string, days: number): string {
   const d = new Date(`${iso}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);
@@ -245,7 +241,7 @@ function dotted(iso: string): string {
 }
 
 /** The window ending today with `days` days, and the same length just before it. */
-function presetWindow(days: number, today = seoulToday()) {
+function presetWindow(days: number, today = adminToday()) {
   const current_end = today;
   const current_start = shiftDays(today, -(days - 1));
   return {
@@ -266,7 +262,7 @@ export function PeriodPicker({ withComparison = true }: { withComparison?: boole
   const f = useUrlFilters();
   const start = f.value("current_start");
   const end = f.value("current_end");
-  const today = seoulToday();
+  const today = adminToday();
   const active: number | "custom" =
     !start && !end
       ? DEFAULT_DAYS

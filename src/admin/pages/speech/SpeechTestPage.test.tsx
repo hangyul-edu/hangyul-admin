@@ -98,6 +98,7 @@ function status(over: Partial<SpeechStatus> = {}): SpeechStatus {
           version: "1.0.0",
           hostname: "host",
           rooms_active: 0,
+          protocol: 2,
         },
       ],
       shared_secret_configured: true,
@@ -253,6 +254,19 @@ describe("파이프라인 상태", () => {
     renderPage();
     const warning = await screen.findByText("모의 인식기: 실제 음성을 인식하지 않습니다");
     expect(warning.closest(".hgins-notice")).toHaveClass("hgins-notice--danger");
+  });
+});
+
+describe("STT 에이전트 상태", () => {
+  it("does not call the agent online when only an older-protocol worker is connected", async () => {
+    const base = status();
+    api.status.mockResolvedValue(
+      status({ agent: { ...base.agent, workers: base.agent.workers.map((w) => ({ ...w, protocol: 1 })) } }),
+    );
+    renderPage();
+    expect(await screen.findByText("STT 에이전트가 오프라인입니다")).toBeInTheDocument();
+    expect(screen.getByText(/이전 프로토콜 v1 · 앱에 제공 안 됨/)).toBeInTheDocument();
+    expect(screen.getByText(/연결된 워커가 모두 이전 버전이라/)).toBeInTheDocument();
   });
 });
 
@@ -734,5 +748,23 @@ describe("채점 미리보기", () => {
     // The result shows the mode it was graded in as a label, not the raw code.
     expect(screen.getByText("읽기 (reading)", { selector: "span" })).toBeInTheDocument();
     expect(screen.queryByText("missed_words")).not.toBeInTheDocument();
+  });
+  it("clears a result once its inputs change, so it never sits beside other inputs", async () => {
+    const user = userEvent.setup();
+    api.grade.mockResolvedValue(gradeResult({ correct: true, verdict: "correct" }));
+    renderPage();
+    await screen.findAllByText("로컬 Whisper");
+    await user.type(screen.getByLabelText("인식된 문장"), "안녕하세요");
+    await user.type(screen.getByLabelText("기대 답안 문장"), "안녕하세요");
+    await user.click(screen.getByRole("button", { name: "채점" }));
+    expect(await screen.findByText("정답 처리")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("radio", { name: "정확히 (exact)" }));
+    expect(screen.queryByText("정답 처리")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "채점" }));
+    expect(await screen.findByText("정답 처리")).toBeInTheDocument();
+    await user.type(screen.getByLabelText("기대 답안 문장"), "!");
+    expect(screen.queryByText("정답 처리")).not.toBeInTheDocument();
   });
 });

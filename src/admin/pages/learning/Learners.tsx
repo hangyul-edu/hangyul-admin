@@ -26,9 +26,14 @@ export function LearnersPage() {
   const f = useUrlFilters();
   const navigate = useNavigate();
   const location = useLocation();
-  const track = f.value("track");
-  const band = f.value("band");
-  const activeSince = f.value("active_since_days");
+  // Only values `GET /admin/learning-analytics/learners` accepts: a hand-edited
+  // link reads as "all" instead of a 422 that leaves the list on an error.
+  const track = f.oneOf("track", ["conversation", "topik"]);
+  const band = f.oneOf(
+    "band",
+    Array.from({ length: track === "topik" ? 6 : 10 }, (_, i) => i + 1),
+  );
+  const activeSince = f.oneOf("active_since_days", ["7", "30"]);
   const overdue = f.value("review_overdue");
   const q = f.value("q");
   const page = f.number("page", 1);

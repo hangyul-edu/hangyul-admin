@@ -33,6 +33,9 @@ import {
 } from "../lib/accountStatus";
 import { PersonCell } from "../components/PersonCell";
 
+/** The sort keys `GET /admin/users` accepts. */
+const SORTABLE = new Set(["created_at", "name", "email", "nickname"]);
+
 export function UsersPage() {
   const filters = useUrlFilters();
   const navigate = useNavigate();
@@ -49,7 +52,11 @@ export function UsersPage() {
   const role = filters.value("role");
   const status = filters.value("status");
   const subscription = filters.value("subscription_status");
-  const sort = filters.value("sort", "created_at");
+  // Only the columns the server sorts on (user_queries.SORTABLE_COLUMNS): any
+  // other `sort` in the URL is a 422 that leaves the list on an error, so it
+  // reads as the default instead.
+  const sortParam = filters.value("sort", "created_at");
+  const sort = SORTABLE.has(sortParam) ? sortParam : "created_at";
   // Only the two values the server accepts; anything else in the URL reads as the default.
   const order = filters.value("order") === "asc" ? "asc" : "desc";
   const page = filters.number("page", 1);

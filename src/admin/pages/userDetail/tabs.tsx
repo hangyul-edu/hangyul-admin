@@ -143,7 +143,21 @@ export function OnboardingTab({ user }: { user: User }) {
 
 const INVOICE_COLUMNS: Column<User["recent_invoices"][number]>[] = [
   { key: "plan", header: "요금제", render: (inv) => inv.plan_name },
-  { key: "amount", header: "금액", numeric: true, render: (inv) => formatMoney(inv.total_cents, inv.currency) },
+  {
+    key: "amount",
+    header: "금액",
+    numeric: true,
+    // A partial refund leaves the invoice "paid": without the refunded amount
+    // support would read the full total as kept.
+    render: (inv) => (
+      <>
+        <div className="hgadm-cell-main">{formatMoney(inv.total_cents, inv.currency)}</div>
+        {inv.refunded_cents > 0 && (
+          <div className="hgadm-cell-sub">환불 {formatMoney(inv.refunded_cents, inv.currency)}</div>
+        )}
+      </>
+    ),
+  },
   {
     key: "status",
     header: "상태",

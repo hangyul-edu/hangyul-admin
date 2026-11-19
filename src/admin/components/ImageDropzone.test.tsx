@@ -1,5 +1,6 @@
 /** The shared image upload zone: reachable from the keyboard, one upload at a time. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useState } from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ToastProvider } from "../../hooks/ToastProvider";
@@ -98,5 +99,32 @@ describe("ImageDropzone", () => {
     renderZone();
     fireEvent.change(screen.getByLabelText("표지 이미지"), { target: { files: [png("a.png")] } });
     expect(await screen.findByText("사진은 5MB까지 올릴 수 있어요.")).toBeInTheDocument();
+  });
+
+  it("keeps what was typed while the upload ran (the editors spread their draft)", async () => {
+    let finish: (v: { url: string }) => void = () => {};
+    uploadMedia.mockImplementationOnce(() => new Promise((r) => (finish = r)));
+    // The course / series / lecture editors' pattern: the new draft is built
+    // from the draft this render closed over.
+    function Editor() {
+      const [draft, setDraft] = useState({ title: "", cover: "" });
+      return (
+        <ToastProvider>
+          <input
+            aria-label="제목"
+            value={draft.title}
+            onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+          />
+          <output aria-label="표지">{draft.cover}</output>
+          <ImageDropzone onUploaded={(url) => setDraft({ ...draft, cover: url })} inputLabel="표지 이미지" />
+        </ToastProvider>
+      );
+    }
+    render(<Editor />);
+    fireEvent.change(screen.getByLabelText("표지 이미지"), { target: { files: [png("a.png")] } });
+    fireEvent.change(screen.getByLabelText("제목"), { target: { value: "Daily Korean" } });
+    finish({ url: "https://cdn/a.png" });
+    await waitFor(() => expect(screen.getByLabelText("표지")).toHaveTextContent("https://cdn/a.png"));
+    expect(screen.getByLabelText("제목")).toHaveValue("Daily Korean");
   });
 });

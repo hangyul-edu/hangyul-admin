@@ -308,6 +308,8 @@ export interface AdminUserDetail {
     invoice_id: string;
     plan_name: string;
     total_cents: number;
+    /** Refunded so far (partial refunds and webhook-reported ones too); 0 when none. */
+    refunded_cents: number;
     currency: string;
     status: string;
     paid_at: string | null;

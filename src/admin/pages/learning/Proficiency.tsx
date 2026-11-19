@@ -39,6 +39,11 @@ export function GrowthCell({ growth }: { growth: ProficiencyRow["growth"] }) {
   );
 }
 
+const TRACKS = ["conversation", "topik"] as const;
+const FLAGS = ["provisional", "insufficient", "stalled", "errors"] as const;
+const PERIODS = ["7", "30", "90"] as const;
+const levelsOf = (track: ProficiencyTrack) => Array.from({ length: track === "topik" ? 6 : 10 }, (_, i) => i + 1);
+
 /** 레벨 판정 — learners' confirmed levels, promotion progress and growth. */
 export function ProficiencyLearnersPage() {
   const f = useUrlFilters();
@@ -47,11 +52,13 @@ export function ProficiencyLearnersPage() {
   const { can } = useAdminAuth();
   const toastError = useToastError();
   const toast = useToast();
-  const track = (f.value("track") || "conversation") as ProficiencyTrack;
-  const status = f.value("status");
-  const level = f.value("level");
-  const flag = f.value("flag");
-  const period = f.value("period") || "30";
+  // Only values `GET /admin/proficiency/learners` accepts: a hand-edited link
+  // reads as the default instead of a 422 that leaves the list on an error.
+  const track = f.oneOf("track", TRACKS, "conversation") as ProficiencyTrack;
+  const status = f.oneOf("status", Object.keys(STATUS_LABEL));
+  const level = f.oneOf("level", levelsOf(track));
+  const flag = f.oneOf("flag", FLAGS);
+  const period = f.oneOf("period", PERIODS, "30");
   const q = f.value("q");
   const page = f.number("page", 1);
   const params = {
@@ -233,7 +240,7 @@ export function ProficiencyLearnersPage() {
           </Select>
           <Select aria-label="확인 레벨" value={level} onChange={(e) => f.patch({ level: e.target.value, page: null })}>
             <option value="">전체 레벨</option>
-            {Array.from({ length: track === "topik" ? 6 : 10 }, (_, i) => i + 1).map((n) => (
+            {levelsOf(track).map((n) => (
               <option key={n} value={String(n)}>
                 {levelText(track, n)}
               </option>

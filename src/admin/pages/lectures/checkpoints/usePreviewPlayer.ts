@@ -162,6 +162,9 @@ export function useEditorKeys({
   const latestRef = useLatest({ now, draft, togglePlay, seek, moveDraft });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // A dialog over the editor (delete confirm, unsaved-changes guard) owns
+      // the keyboard: ←/→ must not move the checkpoint or seek behind it.
+      if (document.querySelector('[aria-modal="true"]')) return;
       const el = e.target as HTMLElement | null;
       if (
         el &&

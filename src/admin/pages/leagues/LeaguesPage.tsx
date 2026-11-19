@@ -76,10 +76,12 @@ const COLUMNS: Column<AdminLeagueSummary>[] = [
 export function LeaguesPage() {
   const filters = useUrlFilters();
   const navigate = useNavigate();
-  const q = filters.value("q");
   const tier = filters.value("tier");
-  const query = useActiveLeagues({ q, tier, page: filters.number("page", 1) });
-  const filtered = Boolean(q || tier);
+  // No `q`: the league-name search is gone (MemberLookup asks about a person
+  // instead), so a `?q=` left in an old link must not filter the list with no
+  // control on screen to clear it.
+  const query = useActiveLeagues({ tier, page: filters.number("page", 1) });
+  const filtered = Boolean(tier);
 
   return (
     <div>
@@ -124,11 +126,7 @@ export function LeaguesPage() {
                 <EmptyState
                   icon={<Trophy size={28} strokeWidth={1.75} />}
                   title={filtered ? "조건에 맞는 리그가 없습니다" : "진행 중인 리그가 없습니다"}
-                  desc={
-                    filtered
-                      ? "검색어나 등급 필터를 지워보세요."
-                      : "시즌이 시작되고 참가자가 배정되면 여기에 표시됩니다."
-                  }
+                  desc={filtered ? "등급 필터를 지워보세요." : "시즌이 시작되고 참가자가 배정되면 여기에 표시됩니다."}
                 />
               }
             />

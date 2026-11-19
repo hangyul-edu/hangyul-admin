@@ -145,6 +145,7 @@ function WorkerLine({ worker }: { worker: AgentWorker }) {
       </Badge>
       <span className="hgadm-muted">방 {worker.rooms_active}개</span>
       {worker.version && <span className="hgadm-muted">v{worker.version}</span>}
+      {!servesApps(worker) && <Badge tone="warning">이전 프로토콜 v{worker.protocol ?? 1} · 앱에 제공 안 됨</Badge>}
       <span className="hgadm-muted">
         마지막 응답 <Timestamp at={worker.last_seen_at} />
       </span>
@@ -152,15 +153,31 @@ function WorkerLine({ worker }: { worker: AgentWorker }) {
   );
 }
 
+/**
+ * The app ↔ agent protocol the server hands sessions to (hangyul-api
+ * speech/application/sessions.py SPEECH_PROTOCOL). The status endpoint lists
+ * every heartbeating worker, but an older one ignores the takes and is never
+ * offered to the apps, so it does not make the agent "online".
+ */
+const SPEECH_PROTOCOL = 2;
+
+const servesApps = (w: AgentWorker) => (w.protocol ?? 1) >= SPEECH_PROTOCOL;
+
+/** Whether an agent the apps can actually use is connected. */
+function agentUsable(agent: SpeechStatus["agent"]): boolean {
+  return agent.online && agent.workers.some(servesApps);
+}
+
 function AgentTile({ agent }: { agent: SpeechStatus["agent"] }) {
-  const tone: Tone = !agent.online ? "danger" : agent.shared_secret_configured ? "success" : "warning";
+  const online = agentUsable(agent);
+  const tone: Tone = !online ? "danger" : agent.shared_secret_configured ? "success" : "warning";
   return (
     <Tile
       title="STT 에이전트"
       tone={tone}
       badge={
-        <Badge tone={agent.online ? "success" : "danger"} dot>
-          {agent.online ? "온라인" : "오프라인"}
+        <Badge tone={online ? "success" : "danger"} dot>
+          {online ? "온라인" : "오프라인"}
         </Badge>
       }
       main={agent.workers.length > 0 ? `워커 ${agent.workers.length}개` : "연결된 워커 없음"}
@@ -172,6 +189,8 @@ function AgentTile({ agent }: { agent: SpeechStatus["agent"] }) {
           </span>
         ) : !agent.online ? (
           "에이전트 프로세스가 API에 하트비트를 보내는지 확인하세요."
+        ) : !online ? (
+          "연결된 워커가 모두 이전 버전이라 앱에 제공되지 않습니다. 에이전트를 업데이트하세요."
         ) : undefined
       }
     >
@@ -245,7 +264,7 @@ export function PipelineStatus() {
             ? "LiveKit 서버가 응답하지 않습니다. 실시간 마이크 테스트 대신 녹음 업로드 테스트를 사용하세요."
             : "LiveKit이 설정되지 않았습니다. 연동·환경 설정에서 LiveKit을 설정하거나 녹음 업로드 테스트를 사용하세요."}
         </Notice>
-      ) : !d.agent.online ? (
+      ) : !agentUsable(d.agent) ? (
         <Notice tone="warn" icon={AlertTriangle} title="STT 에이전트가 오프라인입니다">
           방에 들어와 인식을 수행할 에이전트가 없습니다. 에이전트 프로세스가 실행 중인지 확인하세요.
         </Notice>

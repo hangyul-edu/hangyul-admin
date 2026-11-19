@@ -566,3 +566,29 @@ describe("실력 판정 reprocessing", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "확인 레벨" })).toHaveTextContent("레벨 4"));
   });
 });
+
+describe("실력 판정 URL filters", () => {
+  it("reads filter values the API would reject as the defaults, not a 422", async () => {
+    api.learners.mockResolvedValue({ items: [row()], total: 1, page: 1, page_size: 25 });
+    wrap(
+      <ProficiencyLearnersPage />,
+      "/learning/proficiency?track=speaking&status=great&level=abc&flag=nope&period=45",
+      "/learning/proficiency",
+    );
+    await waitFor(() => expect(api.learners).toHaveBeenCalled());
+    const params = api.learners.mock.calls[api.learners.mock.calls.length - 1][0] as Record<string, unknown>;
+    expect(params).toMatchObject({ track: "conversation", period: 30 });
+    expect(params.status).toBeUndefined();
+    expect(params.level).toBeUndefined();
+    expect(params.flag).toBeUndefined();
+  });
+
+  it("reads an unknown track on the detail page as 회화", async () => {
+    api.learner.mockResolvedValue(detail({ can_correct: true }));
+    api.evidence.mockResolvedValue({ items: [], next_before: null });
+    wrap(<ProficiencyDetailPage />, "/learning/proficiency/u1?track=speaking", "/learning/proficiency/:userId");
+    await userEvent.click(await screen.findByRole("tab", { name: "평가 증거" }));
+    await waitFor(() => expect(api.evidence).toHaveBeenCalled());
+    expect(api.evidence).toHaveBeenLastCalledWith("u1", expect.objectContaining({ track: "conversation" }));
+  });
+});

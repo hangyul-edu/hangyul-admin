@@ -50,7 +50,9 @@ function QueueTotal({ shown, total, unit }: { shown: number; total: number; unit
     <div className="hgadm-cell-sub hgadm-mb-8">
       {total.toLocaleString()}
       {unit}
-      {total > shown ? ` 중 ${shown.toLocaleString()}건 표시` : ""}
+      {/* Its own clause: `unit` can end a sentence ("…있습니다"), so "중 N건"
+          appended to it read "1,240건이 DLQ에 있습니다 중 100건 표시". */}
+      {total > shown ? ` · 그중 ${shown.toLocaleString()}건만 표시` : ""}
     </div>
   );
 }

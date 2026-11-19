@@ -413,6 +413,9 @@ function CouponSearchTab() {
           value={code}
           placeholder="코드 앞자리 검색 (예: ABCD-12)"
           limit={14}
+          // A pasted code often carries a trailing space or newline; codes are
+          // case-sensitive, so only the whitespace goes.
+          trimmed
           onSearch={(next) => {
             setCode(next);
             setPage(1);

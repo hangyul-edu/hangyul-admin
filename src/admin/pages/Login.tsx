@@ -78,6 +78,7 @@ export function LoginPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
+            aria-invalid={error ? true : undefined}
           />
         </Field>
         <Button type="submit" variant="primary" size="lg" block loading={submitting}>

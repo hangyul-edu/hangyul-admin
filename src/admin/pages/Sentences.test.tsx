@@ -45,7 +45,7 @@ function Loc() {
   return <div data-testid="loc">{useLocation().search}</div>;
 }
 
-function renderPage() {
+function renderPage(url = "/sentences") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}>
@@ -64,7 +64,7 @@ function renderPage() {
                 ),
               },
             ],
-            { initialEntries: ["/sentences"] },
+            { initialEntries: [url] },
           )}
         />
       </ToastProvider>
@@ -566,5 +566,36 @@ describe("sentenceTooLong", () => {
     expect(sentenceTooLong({ ...base, display_text: "가".repeat(501) })).toBe(false);
     expect(sentenceTooLong({ ...base, display_text: "가".repeat(501), blanksEdited: true })).toBe(true);
     expect(sentenceTooLong({ ...base, display_text: "\u{1F600}".repeat(500), blanksEdited: true })).toBe(false);
+  });
+});
+
+describe("SentencesPage URL filters", () => {
+  beforeEach(() => {
+    listSentences.mockReset();
+    sentenceTopics.mockReset();
+    listSentences.mockResolvedValue({ items: [], total: 0, page: 1, page_size: 25 } as never);
+    sentenceTopics.mockResolvedValue({ topics: [] } as never);
+  });
+
+  const lastParams = () =>
+    listSentences.mock.calls[listSentences.mock.calls.length - 1][0] as unknown as Record<string, unknown>;
+
+  it("drops filter values the API would reject instead of erroring the list", async () => {
+    renderPage("/sentences?level=abc&is_ai_generated=maybe");
+    await waitFor(() => expect(listSentences).toHaveBeenCalled());
+    expect(lastParams().level).toBeUndefined();
+    expect(lastParams().is_ai_generated).toBeUndefined();
+  });
+
+  it("drops an out-of-range level", async () => {
+    renderPage("/sentences?level=11");
+    await waitFor(() => expect(listSentences).toHaveBeenCalled());
+    expect(lastParams().level).toBeUndefined();
+  });
+
+  it("keeps a valid level", async () => {
+    renderPage("/sentences?level=4");
+    await waitFor(() => expect(listSentences).toHaveBeenCalled());
+    expect(String(lastParams().level)).toBe("4");
   });
 });

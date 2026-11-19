@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../hooks/ToastProvider";
 import { NotificationsPage } from "./Notifications";
 import { expectTextLimit } from "../../test/expectTextLimit";
+import { adminApi } from "../api";
 
 const { sendMarketingNotice } = vi.hoisted(() => ({ sendMarketingNotice: vi.fn() }));
 vi.mock("../api", async () => {
@@ -133,6 +134,30 @@ describe("inbox broadcast", () => {
     await user.type(screen.getByLabelText(/제목/), "겨울 할인");
     await send();
     expect(sendMarketingNotice.mock.calls[2][0].dedup_key).not.toBe(first);
+  });
+});
+
+describe("marketing push", () => {
+  it("does not report a send that reached no device as done: the draft stays, and a retry warns of duplicates", async () => {
+    // The endpoint answers 200 with sent_count 0 when its fan-out failed (it
+    // only logs the error), as well as when nobody is eligible.
+    const sendMarketingPush = vi.mocked(adminApi.sendMarketingPush);
+    sendMarketingPush.mockResolvedValueOnce({ sent_count: 0 }).mockResolvedValueOnce({ sent_count: 12 });
+    const user = userEvent.setup();
+    renderPage();
+    await user.type(screen.getByLabelText(/제목/), "가을 할인");
+    await user.click(screen.getByRole("button", { name: "발송하기" }));
+    await user.click(screen.getByRole("button", { name: "발송" }));
+
+    expect(await screen.findByText(/푸시를 받은 기기가 없어요/)).toBeInTheDocument();
+    expect(screen.queryByText("발송이 완료되었어요.")).toBeNull();
+    expect(screen.getByLabelText(/제목/)).toHaveValue("가을 할인");
+
+    await user.click(screen.getByRole("button", { name: "발송하기" }));
+    expect(await screen.findByText(/다시 보내면 중복으로 받게 됩니다/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "발송" }));
+    expect(await screen.findByText("푸시를 12개 기기에 발송했어요.")).toBeInTheDocument();
+    expect(screen.getByLabelText(/제목/)).toHaveValue("");
   });
 });
 

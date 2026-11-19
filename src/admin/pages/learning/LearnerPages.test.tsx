@@ -470,3 +470,58 @@ describe("LearnerDetailPage", () => {
     expect(dialog.textContent).not.toContain("retention_check");
   });
 });
+
+describe("learning pages read only usable values from the URL", () => {
+  const pending = () => new Promise<never>(() => {});
+
+  it("leaves a malformed period out of the overview request", async () => {
+    api.overview.mockReset();
+    api.overview.mockImplementation(pending);
+    wrap(
+      <LearningOverviewPage />,
+      "/learning?current_start=2026-02-30&current_end=yesterday&comparison_start=2026-01-01",
+    );
+    await waitFor(() => expect(api.overview).toHaveBeenCalled());
+    const params = api.overview.mock.calls[0][0] as Record<string, unknown>;
+    expect(params.current_start).toBeUndefined();
+    expect(params.current_end).toBeUndefined();
+    expect(params.comparison_start).toBe("2026-01-01");
+  });
+
+  it("drops a learner-list filter the API would reject", async () => {
+    api.learners.mockReset();
+    api.learners.mockImplementation(pending);
+    wrap(<LearnersPage />, "/learning/learners?track=speaking&band=3&active_since_days=abc");
+    await waitFor(() => expect(api.learners).toHaveBeenCalled());
+    const params = api.learners.mock.calls[0][0] as Record<string, unknown>;
+    expect(params.track).toBeUndefined();
+    expect(params.band).toBeUndefined();
+    expect(params.active_since_days).toBeUndefined();
+  });
+
+  it("reads an unknown track and a malformed date on a learner's growth as the defaults", async () => {
+    api.learner.mockResolvedValue({
+      user_id: "usr_1",
+      email_masked: "ki•••@example.com",
+      nickname: "지수",
+      status: "active",
+      created_at: "2026-08-01T00:00:00Z",
+      data_coverage_start: null,
+      learner_model_version: "lm-rule-v1",
+      tracks: [],
+      recent_sessions: [],
+    } as LearnerDetail);
+    api.growth.mockReset();
+    api.growth.mockImplementation(pending);
+    wrap(
+      <LearnerDetailPage />,
+      "/learning/learners/usr_1?track=speaking&baseline_start=2026-13-01&current_end=2026-09-25",
+    );
+    await userEvent.click(await screen.findByRole("tab", { name: "성장 비교" }));
+    await waitFor(() => expect(api.growth).toHaveBeenCalled());
+    const params = api.growth.mock.calls[0][1] as Record<string, unknown>;
+    expect(params.track).toBe("conversation");
+    expect(params.baseline_start).toBeUndefined();
+    expect(params.current_end).toBe("2026-09-25");
+  });
+});

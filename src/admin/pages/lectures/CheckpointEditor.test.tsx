@@ -180,6 +180,28 @@ beforeEach(() => {
 });
 
 describe("CheckpointEditor", () => {
+  it("leaves the keys alone while a dialog is open over the editor", async () => {
+    renderEditor(CONVERSATION);
+    const el = await video();
+    playTo(el, 40);
+    const play = vi.mocked(HTMLMediaElement.prototype.play);
+    play.mockClear();
+    // A confirm or unsaved-changes dialog: the kit's Modal is aria-modal.
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    dialog.setAttribute("aria-modal", "true");
+    document.body.appendChild(dialog);
+    try {
+      expect(fireEvent.keyDown(document.body, { key: " " })).toBe(true);
+      expect(fireEvent.keyDown(document.body, { key: "ArrowRight" })).toBe(true);
+      expect(play).not.toHaveBeenCalled();
+    } finally {
+      dialog.remove();
+    }
+    expect(fireEvent.keyDown(document.body, { key: " " })).toBe(false);
+    expect(play).toHaveBeenCalledTimes(1);
+  });
+
   it("leaves Space to a focused <summary>: it opens the section, not the video", async () => {
     // Regression: the editor's Space shortcut only skipped inputs and buttons,
     // so Space on "더 보기" played the video and kept the section shut.

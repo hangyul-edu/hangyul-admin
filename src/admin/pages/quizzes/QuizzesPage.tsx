@@ -36,11 +36,19 @@ export function QuizzesPage() {
   const [viewing, setViewing] = useState<AdminQuiz | null>(null);
   const [deleting, setDeleting] = useState<AdminQuiz | null>(null);
 
-  const q = filters.value("q");
-  const format = filters.value("answer_format");
-  const section = filters.value("topik_section");
-  const level = filters.value("level");
-  const aiOnly = filters.value("is_ai_generated");
+  // Only values `GET /admin/quizzes` accepts: a hand-edited link such as
+  // `?level=abc` reads as "all" instead of a 422 that strands the list on an error.
+  const q = filters.value("q").slice(0, 200);
+  const format = filters.oneOf(
+    "answer_format",
+    FORMATS.map(([value]) => value),
+  );
+  const section = filters.oneOf(
+    "topik_section",
+    TOPIK_SECTIONS.map(([value]) => value),
+  );
+  const level = filters.oneOf("level", TOPIK_GRADES);
+  const aiOnly = filters.oneOf("is_ai_generated", ["true", "false"]);
   const page = filters.number("page", 1);
   const query = useQuizList({ q, format, section, level, aiOnly, page });
   const { save, remove, refresh } = useQuizMutations({

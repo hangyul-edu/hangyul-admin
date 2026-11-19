@@ -164,6 +164,26 @@ describe("RecommendationsPage", () => {
     expect(screen.getByText("-(으)니까")).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/usr_42|quz_0444235d70c8|grammar\.euni_kka|topic\.travel|cv_9/);
   });
+
+  it("keeps naming the track the simulation ran for after the picker changes", async () => {
+    scopes = ["analytics:read", "learners:read"];
+    renderPage();
+    await userEvent.type(await screen.findByPlaceholderText("닉네임으로 검색"), "지수{Enter}");
+    await userEvent.click(await screen.findByRole("button", { name: /지수 · ji•••@example\.com/ }));
+    await userEvent.click(screen.getByRole("button", { name: "미리 구성해 보기" }));
+    await waitFor(() =>
+      expect(learningApi.simulate).toHaveBeenCalledWith(expect.objectContaining({ track: "conversation" })),
+    );
+    expect(await screen.findByText("회화 2")).toBeInTheDocument();
+
+    const field = screen.getByText("과정").closest("label") as HTMLElement;
+    await userEvent.click(field.querySelector(".hgadm-select-trigger") as HTMLElement);
+    await userEvent.click(await screen.findByRole("option", { name: "TOPIK" }));
+
+    // The shown result is still the conversation run, not relabelled TOPIK.
+    expect(screen.getByText("회화 2")).toBeInTheDocument();
+    expect(screen.queryByText("TOPIK 2")).not.toBeInTheDocument();
+  });
 });
 
 describe("RecommendationsPage learner picker", () => {

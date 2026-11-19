@@ -5,11 +5,10 @@ import { adminApi } from "../../api";
 
 const PAGE_SIZE = 25;
 
-export function useActiveLeagues({ q, tier, page }: { q: string; tier: string; page: number }) {
+export function useActiveLeagues({ tier, page }: { tier: string; page: number }) {
   return useQuery({
-    queryKey: ["admin", "leagues", { q, tier, page }],
-    queryFn: () =>
-      adminApi.listActiveLeagues({ q: q || undefined, tier: tier || undefined, page, page_size: PAGE_SIZE }),
+    queryKey: ["admin", "leagues", { tier, page }],
+    queryFn: () => adminApi.listActiveLeagues({ tier: tier || undefined, page, page_size: PAGE_SIZE }),
   });
 }
 

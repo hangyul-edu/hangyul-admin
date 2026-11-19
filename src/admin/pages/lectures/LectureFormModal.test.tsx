@@ -211,4 +211,20 @@ describe("LectureFormModal", () => {
     await waitFor(() => expect(adminApi.updateLecture).toHaveBeenCalledTimes(1));
     expect(vi.mocked(adminApi.updateLecture).mock.calls[0][1].series_id).toBe("ser_read2");
   });
+
+  it("drops a TOPIK question type picked before switching to a conversation course", async () => {
+    renderForm(null);
+    await userEvent.type(screen.getByLabelText(/강의 제목 · 영어/), "Greetings");
+    await choose(screen.getByLabelText(/소속 코스/), "TOPIK · TOPIK 읽기");
+    await userEvent.click(screen.getByLabelText(/TOPIK 문제 유형/));
+    await userEvent.click((await screen.findAllByRole("option")).find((o) => o.textContent !== "선택 안 함")!);
+    // The field goes away with the TOPIK course; the choice must go too.
+    await choose(screen.getByLabelText(/소속 코스/), "회화 · Speak Korean Instantly");
+    expect(screen.queryByLabelText(/TOPIK 문제 유형/)).toBeNull();
+    await choose(screen.getByLabelText(/소속 시리즈/), "ICEBREAKER KIT");
+    await userEvent.click(screen.getByRole("button", { name: "만들고 영상 올리기" }));
+
+    await waitFor(() => expect(adminApi.createLecture).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(adminApi.createLecture).mock.calls[0][0]).toHaveProperty("topik_question_type", null);
+  });
 });

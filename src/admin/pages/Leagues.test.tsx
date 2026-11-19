@@ -77,13 +77,18 @@ function member(overrides: Partial<AdminLeagueMember> = {}): AdminLeagueMember {
   };
 }
 
-function renderList(items: AdminLeagueSummary[], total = items.length, seasons: AdminLeagueSeasonContext[] = [SEASON]) {
+function renderList(
+  items: AdminLeagueSummary[],
+  total = items.length,
+  seasons: AdminLeagueSeasonContext[] = [SEASON],
+  url = "/leagues",
+) {
   listActiveLeagues.mockResolvedValue({ items, total, page: 1, page_size: 25, seasons });
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}>
       <ToastProvider>
-        <MemoryRouter initialEntries={["/leagues"]}>
+        <MemoryRouter initialEntries={[url]}>
           <Routes>
             <Route path="/leagues" element={<LeaguesPage />} />
             <Route path="/leagues/:seasonId/:groupId" element={<div>DETAIL</div>} />
@@ -190,6 +195,12 @@ describe("the active leagues list", () => {
     return screen.findByText("Yellow 리그 1그룹").then(() => {
       expect(screen.queryByPlaceholderText(/리그 검색/)).not.toBeInTheDocument();
     });
+  });
+
+  it("ignores a name search left in an old link, which nothing on screen could clear", async () => {
+    renderList([league()], 1, [SEASON], "/leagues?q=Golden");
+    await screen.findByText("Yellow 리그 1그룹");
+    expect(listActiveLeagues.mock.calls[listActiveLeagues.mock.calls.length - 1][0]).not.toHaveProperty("q");
   });
 
   it("says so plainly when nothing is running", async () => {

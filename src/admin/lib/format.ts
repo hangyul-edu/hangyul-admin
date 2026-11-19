@@ -28,6 +28,11 @@ export const ADMIN_TIME_ZONE = "Asia/Seoul";
  */
 export const ADMIN_LOCALE = "ko-KR";
 
+/** Today's calendar date in KST, `YYYY-MM-DD` — not UTC's, which is still yesterday until 09:00. */
+export function adminToday(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: ADMIN_TIME_ZONE }).format(now);
+}
+
 export function formatDateTime(value: string | null | undefined): string {
   if (!value) return "—";
   const d = new Date(value);

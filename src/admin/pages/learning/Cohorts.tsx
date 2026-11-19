@@ -12,6 +12,7 @@ import { EmptyHint, PageHero, Panel } from "../../components/insights";
 import { MetricLabel, RatioView } from "../../components/learning";
 import { downloadExport } from "../../lib/learning";
 import { errorMessage } from "../../../lib/http";
+import { adminToday } from "../../lib/format";
 
 /** Heat cell: background opacity follows the value; numbers always stay visible. */
 function heatStyle(ratio: Ratio): CSSProperties | undefined {
@@ -51,8 +52,8 @@ export function CohortsPage() {
   const exporter = useMutation({
     mutationFn: async () => {
       const created = await learningApi.createExport({ report: "cohorts", filters });
-      // Named by date, not by the export's internal id.
-      await downloadExport(created.export_id, `cohorts-${new Date().toISOString().slice(0, 10)}.csv`);
+      // Named by the KST date, not by the export's internal id.
+      await downloadExport(created.export_id, `cohorts-${adminToday()}.csv`);
       return created;
     },
     onSuccess: (created) => toast.success(`CSV를 내보냈어요 (${created.row_count.toLocaleString()}행).`),

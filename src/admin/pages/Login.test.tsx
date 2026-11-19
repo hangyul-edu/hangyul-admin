@@ -84,3 +84,26 @@ describe("admin login route — every session state ends somewhere usable", () =
     expect(screen.getByText("DASHBOARD")).toBeInTheDocument();
   });
 });
+
+describe("admin login errors", () => {
+  it("announces a failed sign-in to screen readers", async () => {
+    const { default: userEvent } = await import("@testing-library/user-event");
+    const user = userEvent.setup();
+    auth.current.login = vi.fn().mockRejectedValue(new Error("이메일 또는 비밀번호가 올바르지 않습니다."));
+    renderLogin();
+    await user.type(screen.getByLabelText(/이메일/), "a@b.co");
+    await user.type(screen.getByLabelText(/비밀번호/), "wrong");
+    await user.click(screen.getByRole("button", { name: "로그인" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("이메일 또는 비밀번호가 올바르지 않습니다.");
+    expect(screen.getByLabelText(/비밀번호/, { selector: "input" })).toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("announces a missing field on submit", async () => {
+    const { default: userEvent } = await import("@testing-library/user-event");
+    const user = userEvent.setup();
+    renderLogin();
+    await user.click(screen.getByRole("button", { name: "로그인" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("이메일과 비밀번호를 입력해 주세요.");
+  });
+});

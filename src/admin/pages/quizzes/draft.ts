@@ -132,9 +132,13 @@ export function draftToBody(d: QuizDraft): Record<string, unknown> {
     explanation: d.explanation || null,
     audio_duration_ms: Number(d.audio_duration_ms) || 0,
     image_url: d.material_kind === "image" ? d.image_url.trim() || null : null,
-    answer_max_length: d.answer_max_length === "" ? null : Number(d.answer_max_length),
-    answer_min_length: d.answer_min_length === "" ? null : Number(d.answer_min_length),
-    scoring_criteria: criteria.length ? criteria : null,
-    max_score: d.max_score === "" ? null : Number(d.max_score),
+    // A multiple-choice question carries no writing fields: the server rejects
+    // any, and the form hides them for 객관식 — so values left over from a
+    // format switch (or a copied free-response question) would be a 422 the
+    // admin could neither see nor clear.
+    answer_max_length: isChoice || d.answer_max_length === "" ? null : Number(d.answer_max_length),
+    answer_min_length: isChoice || d.answer_min_length === "" ? null : Number(d.answer_min_length),
+    scoring_criteria: !isChoice && criteria.length ? criteria : null,
+    max_score: isChoice || d.max_score === "" ? null : Number(d.max_score),
   };
 }

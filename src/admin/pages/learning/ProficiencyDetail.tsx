@@ -133,7 +133,9 @@ const MISSING: Record<string, string> = {
 export function ProficiencyDetailPage() {
   const { userId = "" } = useParams();
   const f = useUrlFilters();
-  const track = (f.value("track") || "conversation") as ProficiencyTrack;
+  // Only the two tracks: anything else in the URL reads as 회화 rather than
+  // 422s on every tab and a correction form with no stored levels behind it.
+  const track = f.oneOf("track", ["conversation", "topik"], "conversation") as ProficiencyTrack;
   const back = useBackTarget({ to: "/learning/proficiency", label: "레벨 판정" });
   const [tab, setTab] = useState<Tab>("overview");
   const detail = useQuery({

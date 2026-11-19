@@ -33,6 +33,13 @@ export function GradePreview() {
     });
   };
 
+  // A result belongs to the inputs it was graded on: any edit clears it, so a
+  // verdict is never shown beside a sentence or mode it was not given.
+  const changed = <T,>(set: (value: T) => void, value: T) => {
+    if (grade.data || grade.isError) grade.reset();
+    set(value);
+  };
+
   const result = grade.data;
   const verdict = result ? verdictText(result.verdict) : null;
 
@@ -48,16 +55,24 @@ export function GradePreview() {
         <Card title="입력">
           <div className="hgadm-stack">
             <Field label="인식된 문장 (transcript)" required>
-              <Input value={transcript} onChange={(e) => setTranscript(e.target.value)} aria-label="인식된 문장" />
+              <Input
+                value={transcript}
+                onChange={(e) => changed(setTranscript, e.target.value)}
+                aria-label="인식된 문장"
+              />
             </Field>
             <Field label="기대 답안 (expected)" required>
-              <Input value={expected} onChange={(e) => setExpected(e.target.value)} aria-label="기대 답안 문장" />
+              <Input
+                value={expected}
+                onChange={(e) => changed(setExpected, e.target.value)}
+                aria-label="기대 답안 문장"
+              />
             </Field>
             <Field label="허용 답안 (accepted)" hint="한 줄에 하나씩. '정확히' 방식에서만 쓰이며, 비워 두어도 됩니다.">
               <Textarea
                 rows={2}
                 value={accepted}
-                onChange={(e) => setAccepted(e.target.value)}
+                onChange={(e) => changed(setAccepted, e.target.value)}
                 aria-label="허용 답안"
               />
             </Field>
@@ -71,7 +86,7 @@ export function GradePreview() {
                     role="radio"
                     aria-checked={mode === m.value}
                     className={`hgadm-speech__seg-item ${mode === m.value ? "is-active" : ""}`}
-                    onClick={() => setMode(m.value)}
+                    onClick={() => changed(setMode, m.value)}
                   >
                     {m.label}
                   </button>

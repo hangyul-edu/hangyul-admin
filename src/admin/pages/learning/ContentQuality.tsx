@@ -249,9 +249,11 @@ function CoverageTab() {
 
 function DiagnosticsTab() {
   const f = useUrlFilters();
-  const track = f.value("track");
-  const minExposures = f.number("min_exposures", 1);
-  const sort = f.value("sort", "exposures");
+  // Only values `GET .../content` accepts: anything else in the URL reads as the
+  // default instead of a 422 that leaves the tab on an error.
+  const track = f.oneOf("track", ["conversation", "topik"]);
+  const minExposures = Math.min(Math.max(1, Math.floor(f.number("min_exposures", 1))), 10_000);
+  const sort = f.oneOf("sort", ["exposures", "band"], "exposures");
   const page = f.number("page", 1);
   const q = useQuery({
     queryKey: ["admin", "learning", "content", { track, minExposures, sort, page }],
@@ -369,7 +371,7 @@ function QueueTab() {
   const { can } = useAdminAuth();
   const lifecycle = f.value("lifecycle", "in_review");
   const reviewStatus = f.value("review_status");
-  const track = f.value("track");
+  const track = f.oneOf("track", ["conversation", "topik"]);
   const page = f.number("page", 1);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [blindId, setBlindId] = useState<string | null>(null);

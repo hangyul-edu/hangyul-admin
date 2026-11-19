@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { adminApi } from "../api";
 import { useToast, useToastError } from "../../hooks/toast";
 import { IMAGE_UPLOAD, acceptOf, uploadProblem } from "../lib/uploadLimits";
+import { useLatest } from "../hooks/useLatest";
 
 /**
  * Click or drop an image to upload it through /admin/media (JPEG/PNG/WebP).
@@ -36,6 +37,11 @@ export function ImageDropzone({
   // Set synchronously: a second drop before the first upload re-renders must
   // not start a race whose slower answer would overwrite the newer image.
   const busy = useRef(false);
+  // The callback of the render the upload finishes in, not the one it started
+  // in: the editors build the new draft from their draft in the closure
+  // (`{ ...draft, cover_image_url: url }`), so the starting render's copy
+  // would throw away everything typed while the upload ran.
+  const latestOnUploaded = useLatest(onUploaded);
 
   async function upload(file: File | undefined) {
     if (!file || busy.current) return;
@@ -49,7 +55,7 @@ export function ImageDropzone({
     setUploading(true);
     try {
       const result = await adminApi.uploadMedia(file);
-      onUploaded(result.url);
+      latestOnUploaded.current(result.url);
       if (successMessage) toast.success(successMessage);
     } catch (e) {
       toastError(e);

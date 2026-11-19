@@ -34,7 +34,7 @@ import {
 } from "../../components/kit";
 import type { Column } from "../../components/kit";
 import { ChangeView, MetricLabel, RatioView } from "../../components/learning";
-import { DIMENSION_LABEL, STRENGTH_LABEL, TRACK_LABEL, pct, statusText } from "../../lib/learning";
+import { DIMENSION_LABEL, STRENGTH_LABEL, TRACK_LABEL, isoDate, pct, statusText } from "../../lib/learning";
 import { EXCLUSION_LABEL, PHASE_LABEL, REVIEW_KIND_LABEL } from "./sessionLabels";
 
 type Tab = "overview" | "growth" | "evidence" | "timeline" | "sessions";
@@ -99,7 +99,8 @@ export function LearnerDetailPage() {
   };
   const [traceId, setTraceId] = useState<string | null>(null);
   const f = useUrlFilters();
-  const track = f.value("track", "conversation");
+  // Only the two tracks: anything else in the URL reads as 회화 rather than a 422.
+  const track = f.oneOf("track", ["conversation", "topik"], "conversation");
 
   const detail = useQuery({
     queryKey: ["admin", "learning", "learner", userId],
@@ -327,10 +328,10 @@ function GrowthPanel({
   const f = useUrlFilters();
   const params = {
     track,
-    baseline_start: f.value("baseline_start") || undefined,
-    baseline_end: f.value("baseline_end") || undefined,
-    current_start: f.value("current_start") || undefined,
-    current_end: f.value("current_end") || undefined,
+    baseline_start: isoDate(f.value("baseline_start")),
+    baseline_end: isoDate(f.value("baseline_end")),
+    current_start: isoDate(f.value("current_start")),
+    current_end: isoDate(f.value("current_end")),
   };
   const q = useQuery({
     queryKey: ["admin", "learning", "growth", userId, params],

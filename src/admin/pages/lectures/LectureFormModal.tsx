@@ -117,7 +117,10 @@ export function LectureFormModal({
         access: d.access,
         // null (not omitted) so emptying a field on edit clears it.
         thumbnail_url: d.thumbnail_url || null,
-        topik_question_type: d.topik_question_type || null,
+        // Only a TOPIK lecture has a question type. One picked under a TOPIK
+        // course stays in the draft after switching to a conversation course,
+        // where its field is hidden, and must not be saved with it.
+        topik_question_type: track === "track_topik" ? d.topik_question_type || null : null,
       };
       return lecture ? adminApi.updateLecture(lecture.lecture_id, base) : adminApi.createLecture(base);
     },

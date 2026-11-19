@@ -11,6 +11,10 @@ import { anyOverLimit } from "../lib/textLimit";
 
 type Kind = "push" | "notice" | "announcement";
 
+/** A marketing push that reached no device: none eligible, or a fan-out the server logged as failed. */
+const PUSH_REACHED_NONE =
+  "푸시를 받은 기기가 없어요. 대상 기기가 없거나 발송 중 오류가 났을 수 있어요. 개발팀에 서버 로그 확인을 요청하세요.";
+
 /** The API's limits, in code points (MarketingPushRequest / BroadcastRequest). */
 const LIMIT = { title: 200, body: 1000, deepLink: 500, imageUrl: 500, dedupKey: 120 } as const;
 
@@ -18,7 +22,7 @@ const KINDS: { key: Kind; title: string; desc: string; confirm: string }[] = [
   {
     key: "push",
     title: "마케팅 푸시",
-    desc: "마케팅 수신에 동의하고 푸시가 켜진 모든 기기에 푸시 알림을 보냅니다.",
+    desc: "마케팅 수신에 동의하고 푸시가 켜진 모든 기기에 푸시 알림을 보냅니다(방해 금지 시간대인 사용자는 건너뛰고 나중에 보내지 않습니다). 알림함에는 남지 않습니다.",
     confirm: "마케팅 수신 동의자 전체에게 푸시가 발송됩니다. 진행할까요?",
   },
   {
@@ -96,10 +100,23 @@ export function NotificationsPage() {
     },
     onSuccess: (result, kind) => {
       const count = "sent_count" in result ? result.sent_count : (result as { created: number }).created;
+      if (kind === "push" && count === 0) {
+        // The push endpoint answers 200 with 0 when its fan-out failed (it
+        // only logs the error, and part of the audience may have it). Not a
+        // completed send: the draft stays for a retry, and the confirm says
+        // a retry may reach some devices twice, as after an error.
+        setConfirming(false);
+        setPushFailed(true);
+        setLastResult(null);
+        toast.error(PUSH_REACHED_NONE);
+        return;
+      }
       setLastResult(
         kind === "push"
           ? `푸시를 ${count.toLocaleString()}개 기기에 발송했어요.`
-          : `${count.toLocaleString()}명의 알림함에 기록했어요.`,
+          : count === 0
+            ? "새로 기록된 알림함이 없어요. 같은 캠페인 키로 이미 받은 사용자이거나 대상 사용자가 없어요."
+            : `${count.toLocaleString()}명의 알림함에 기록했어요.`,
       );
       setConfirming(false);
       setTitle("");

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../../hooks/ToastProvider";
@@ -15,6 +15,12 @@ vi.mock("../../learningApi", () => ({
     metricDefinitions: vi.fn().mockResolvedValue({ reporting_timezone: "Asia/Seoul", metrics: [] }),
   },
 }));
+
+const downloadExport = vi.fn();
+vi.mock("../../lib/learning", async () => {
+  const actual = await vi.importActual<typeof import("../../lib/learning")>("../../lib/learning");
+  return { ...actual, downloadExport: (id: string, name: string) => downloadExport(id, name) };
+});
 
 let scopes: string[] = ["analytics:read"];
 vi.mock("../../auth", () => ({
@@ -111,5 +117,21 @@ describe("CohortsPage", () => {
     cohorts.mockResolvedValue(suppressedData);
     renderPage();
     expect(await screen.findByRole("button", { name: "CSV 내보내기" })).toBeInTheDocument();
+  });
+
+  it("names the CSV by the KST date, which is a day ahead of UTC before 09:00", async () => {
+    scopes = ["analytics:read", "exports:create"];
+    cohorts.mockResolvedValue(suppressedData);
+    vi.mocked(learningApi.createExport).mockResolvedValue({ export_id: "exp_1", row_count: 3 } as never);
+    // 2026-11-19 20:00 UTC = 2026-11-20 05:00 KST.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-19T20:00:00Z"));
+    try {
+      renderPage();
+      fireEvent.click(await screen.findByRole("button", { name: "CSV 내보내기" }));
+      await waitFor(() => expect(downloadExport).toHaveBeenCalledWith("exp_1", "cohorts-2026-11-20.csv"));
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

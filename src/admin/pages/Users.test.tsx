@@ -39,12 +39,12 @@ vi.mock("../auth", () => ({
 
 const listUsers = vi.mocked(adminApi.listUsers);
 
-function renderPage() {
+function renderPage(entry = "/users") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}>
       <ToastProvider>
-        <MemoryRouter initialEntries={["/users"]}>
+        <MemoryRouter initialEntries={[entry]}>
           <UsersPage />
         </MemoryRouter>
       </ToastProvider>
@@ -178,6 +178,20 @@ describe("UsersPage", () => {
     await screen.findByText(/사용자/);
     // The column header sorts on what it displays, not on the old email label.
     expect(listUsers).toHaveBeenCalledWith(expect.objectContaining({ sort: "created_at" }));
+  });
+
+  it("keeps a sort the API takes from the URL, and reads any other as the default (not a 422)", async () => {
+    listUsers.mockResolvedValue({ items: [], total: 0, page: 1, page_size: 25 });
+    const { unmount } = renderPage("/users?sort=email&order=asc");
+    await waitFor(() =>
+      expect(listUsers).toHaveBeenCalledWith(expect.objectContaining({ sort: "email", order: "asc" })),
+    );
+    unmount();
+    listUsers.mockClear();
+    renderPage("/users?sort=last_login");
+    expect(await screen.findByText("조건에 맞는 사용자가 없습니다.")).toBeInTheDocument();
+    expect(listUsers).toHaveBeenCalledWith(expect.objectContaining({ sort: "created_at" }));
+    expect(listUsers).not.toHaveBeenCalledWith(expect.objectContaining({ sort: "last_login" }));
   });
 
   it("shows the empty state when no users match", async () => {

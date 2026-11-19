@@ -150,6 +150,16 @@ describe("operations queues", () => {
     expect(screen.getByText(/1건이 DLQ에 있습니다/)).toBeInTheDocument();
   });
 
+  it("says how much of a longer queue is listed in a sentence of its own", async () => {
+    // The API lists at most 100; the total counts them all.
+    const first = (await adminApi.deadWebhooks()).items[0];
+    vi.mocked(adminApi.deadWebhooks).mockResolvedValue({ total: 1240, items: [first] });
+    renderPage("/operations?tab=webhooks");
+
+    expect(await screen.findByText("1,240건이 DLQ에 있습니다 · 그중 1건만 표시")).toBeInTheDocument();
+    expect(screen.queryByText(/있습니다 중/)).toBeNull();
+  });
+
   it("flags the outbox events the relay gave up on, and retries one after confirming", async () => {
     const user = userEvent.setup();
     renderPage("/operations?tab=outbox");

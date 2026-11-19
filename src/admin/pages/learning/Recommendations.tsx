@@ -140,7 +140,8 @@ function Diagnostics() {
 
 function Traces() {
   const f = useUrlFilters();
-  const kind = f.value("trace_kind");
+  // Only kinds `GET .../traces` accepts; anything else in the URL reads as 전체.
+  const kind = f.oneOf("trace_kind", Object.keys(KIND_LABEL));
   const query = useQuery({
     queryKey: ["admin", "learning", "traces", kind],
     queryFn: () => learningApi.traces({ kind: kind || undefined, limit: 50 }),
@@ -268,19 +269,23 @@ function Simulation() {
   const [count, setCount] = useState("8");
   const [topics, setTopics] = useState<string[]>([]);
   const [band, setBand] = useState("");
-  const [result, setResult] = useState<SimulationResult | null>(null);
+  // The result keeps the track it was run for: the 과정 picker may have moved
+  // on since, and the result must not be relabelled with it.
+  const [result, setResult] = useState<(SimulationResult & { track: string }) | null>(null);
   const topicList = useQuery({ queryKey: ["admin", "learning", "topics"], queryFn: () => learningApi.topics() });
   const toggleTopic = (topicId: string) =>
     setTopics((was) => (was.includes(topicId) ? was.filter((t) => t !== topicId) : [...was, topicId]));
   const run = useMutation({
-    mutationFn: () =>
-      learningApi.simulate({
+    mutationFn: async (forTrack: string) => ({
+      ...(await learningApi.simulate({
         user_id: learner!.user_id,
-        track,
+        track: forTrack,
         activity_count: Number(count) || 8,
         topic_preferences: topics,
         band_override: band ? Number(band) : undefined,
-      }),
+      })),
+      track: forTrack,
+    }),
     onSuccess: setResult,
     onError: toastError,
   });
@@ -323,7 +328,7 @@ function Simulation() {
             onChange={(e) => setBand(e.target.value)}
           />
         </Field>
-        <Button variant="primary" disabled={!learner} loading={run.isPending} onClick={() => run.mutate()}>
+        <Button variant="primary" disabled={!learner} loading={run.isPending} onClick={() => run.mutate(track)}>
           <Sparkles size={15} strokeWidth={2} aria-hidden />
           미리 구성해 보기
         </Button>
@@ -360,7 +365,7 @@ function Simulation() {
             <div className="hgins-fact">
               <div className="hgins-fact__label">회원 레벨</div>
               <div className="hgins-fact__value">
-                {TRACK_LABEL[track] ?? track} {result.learner_band}
+                {TRACK_LABEL[result.track] ?? result.track} {result.learner_band}
               </div>
             </div>
             <div className="hgins-fact">

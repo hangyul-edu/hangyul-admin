@@ -14,7 +14,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../hooks/ToastProvider";
 import { UserDetailPage } from "./UserDetail";
-import { MiscTab } from "./userDetail/tabs";
+import { BillingTab, MiscTab } from "./userDetail/tabs";
 import { adminApi } from "../api";
 
 vi.mock("../api", async () => {
@@ -347,5 +347,33 @@ describe("an admin account's tier", () => {
     );
     expect(await screen.findByText("권한 등급 없음")).toBeInTheDocument();
     expect(screen.queryByText("최고 관리자")).toBeNull();
+  });
+});
+
+describe("최근 청구서", () => {
+  it("shows a partial refund under the total, and nothing extra when none was refunded", () => {
+    // A partial refund leaves the invoice "결제 완료": the total alone read as
+    // money kept.
+    const invoice = {
+      invoice_id: "inv_1",
+      plan_name: "연간",
+      total_cents: 99990,
+      refunded_cents: 30000,
+      currency: "KRW",
+      status: "paid",
+      paid_at: "2026-09-01T00:00:00Z",
+      created_at: "2026-09-01T00:00:00Z",
+    };
+    render(
+      <BillingTab
+        user={member({
+          recent_invoices: [invoice, { ...invoice, invoice_id: "inv_2", total_cents: 9900, refunded_cents: 0 }],
+        })}
+      />,
+    );
+    expect(screen.getByText("₩99,990")).toBeInTheDocument();
+    expect(screen.getByText("환불 ₩30,000")).toBeInTheDocument();
+    expect(screen.getByText("₩9,900")).toBeInTheDocument();
+    expect(screen.getAllByText(/^환불 /)).toHaveLength(1);
   });
 });

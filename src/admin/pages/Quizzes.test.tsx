@@ -40,7 +40,7 @@ function Loc() {
   return <div data-testid="loc">{useLocation().search}</div>;
 }
 
-function renderPage() {
+function renderPage(url = "/quizzes") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}>
@@ -59,7 +59,7 @@ function renderPage() {
                 ),
               },
             ],
-            { initialEntries: ["/quizzes"] },
+            { initialEntries: [url] },
           )}
         />
       </ToastProvider>
@@ -361,5 +361,74 @@ describe("search limit: q is at most 200 code points (API Query max_length)", ()
     await new Promise((r) => setTimeout(r, 450));
     expect(listQuizzes.mock.calls.some(([p]) => String((p as { q?: string })?.q ?? "").length > 200)).toBe(false);
     await expectTextLimit(box, 200);
+  });
+});
+
+describe("QuizzesPage URL filters", () => {
+  beforeEach(() => {
+    listQuizzes.mockReset();
+    listQuizzes.mockResolvedValue({ items: [], total: 0, limit: 25, offset: 0 } as never);
+  });
+
+  it("drops filter values the API would reject instead of erroring the list", async () => {
+    renderPage("/quizzes?level=abc&answer_format=essay&topik_section=speaking&is_ai_generated=maybe");
+    await waitFor(() => expect(listQuizzes).toHaveBeenCalled());
+    const params = lastCall();
+    expect(params.level).toBeUndefined();
+    expect(params.answer_format).toBeUndefined();
+    expect(params.topik_section).toBeUndefined();
+    expect(params.is_ai_generated).toBeUndefined();
+    expect(within(toolbar()).getByText("급수: 전체")).toBeInTheDocument();
+  });
+
+  it("keeps filter values the API accepts", async () => {
+    renderPage("/quizzes?level=3&answer_format=short_answer&topik_section=reading&is_ai_generated=false");
+    await waitFor(() => expect(listQuizzes).toHaveBeenCalled());
+    expect(lastCall()).toMatchObject({
+      level: "3",
+      answer_format: "short_answer",
+      topik_section: "reading",
+      is_ai_generated: false,
+    });
+  });
+});
+
+describe("draftToBody after a format switch", () => {
+  it("sends no writing fields for a multiple-choice question, even if the draft still holds them", async () => {
+    const { emptyDraft } = await import("./quizzes/draft");
+    const draft: QuizDraft = {
+      ...emptyDraft(),
+      answer_format: "single_choice",
+      prompt: "질문",
+      choices: [
+        { key: "1", text: "가" },
+        { key: "2", text: "나" },
+      ],
+      correct_choice: "1",
+      // Left over from the question's free-response form, now hidden.
+      answer_max_length: "300",
+      answer_min_length: "10",
+      scoring_criteria: "내용\n구성",
+      max_score: "10",
+    };
+    expect(draftToBody(draft)).toMatchObject({
+      answer_max_length: null,
+      answer_min_length: null,
+      scoring_criteria: null,
+      max_score: null,
+    });
+  });
+
+  it("keeps the writing fields for a free-response question", async () => {
+    const { emptyDraft } = await import("./quizzes/draft");
+    const body = draftToBody({
+      ...emptyDraft(),
+      answer_format: "free_response",
+      prompt: "쓰세요",
+      answer_max_length: "300",
+      scoring_criteria: "내용",
+      max_score: "10",
+    });
+    expect(body).toMatchObject({ answer_max_length: 300, scoring_criteria: ["내용"], max_score: 10 });
   });
 });

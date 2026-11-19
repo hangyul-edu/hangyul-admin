@@ -14,6 +14,12 @@ import { useSearchParams } from "react-router-dom";
 export type UrlFilters = {
   /** A filter's current value, or `fallback` when it is absent or empty. */
   value: (name: string, fallback?: string) => string;
+  /**
+   * A filter restricted to the values the API accepts: anything else in the
+   * URL (a hand-edited or stale link) reads as `fallback`, rather than being
+   * sent on and answered with a 422 that leaves the list on an error.
+   */
+  oneOf: (name: string, allowed: readonly (string | number)[], fallback?: string) => string;
   /** A numeric filter such as `page`, or `fallback` when unusable. */
   number: (name: string, fallback: number) => number;
   /** Apply changes; `null` or `""` removes a filter rather than blanking it. */
@@ -24,6 +30,10 @@ export function useUrlFilters(): UrlFilters {
   const [params, setParams] = useSearchParams();
   return {
     value: (name, fallback = "") => params.get(name) ?? fallback,
+    oneOf: (name, allowed, fallback = "") => {
+      const raw = params.get(name);
+      return raw !== null && allowed.some((option) => String(option) === raw) ? raw : fallback;
+    },
     number: (name, fallback) => {
       const parsed = Number(params.get(name));
       return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;

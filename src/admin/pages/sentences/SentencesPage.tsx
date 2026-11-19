@@ -33,10 +33,12 @@ export function SentencesPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<AdminSentence | null>(null);
 
-  const q = filters.value("q");
-  const level = filters.value("level");
-  const topic = filters.value("topic");
-  const aiOnly = filters.value("is_ai_generated");
+  // Only values `GET /admin/sentences` accepts: a hand-edited link such as
+  // `?level=abc` reads as "all" instead of a 422 that strands the list on an error.
+  const q = filters.value("q").slice(0, 200);
+  const level = filters.oneOf("level", CONVERSATION_LEVELS);
+  const topic = filters.value("topic").slice(0, 80);
+  const aiOnly = filters.oneOf("is_ai_generated", ["true", "false"]);
   // A curriculum topic reads as its Korean name; the code stays in the tooltip.
   const { topics, topicName } = useTopicNames();
   const query = useSentenceList({ q, level, topic, aiOnly, page: filters.number("page", 1) });
