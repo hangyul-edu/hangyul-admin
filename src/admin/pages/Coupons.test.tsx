@@ -7,6 +7,7 @@ import { ToastProvider } from "../../hooks/ToastProvider";
 import { CouponsPage } from "./Coupons";
 import { allCouponBatches } from "../lib/couponBatches";
 import { adminApi, type CouponBatch } from "../api";
+import { expectTextLimit } from "../../test/expectTextLimit";
 
 vi.mock("../auth", () => ({
   useAdminAuth: () => ({ can: () => true }),
@@ -120,6 +121,47 @@ describe("coupon batches", () => {
     );
     // The sample codes, in the server's XXXX-XXXX-XXXX form.
     expect(await screen.findByText(/ABCD-1234-EFGH/)).toBeInTheDocument();
+  });
+});
+
+describe("batch name limit: GenerateBatchRequest.name, 120", () => {
+  it("keeps a long name whole and blocks 생성 until it fits", async () => {
+    vi.mocked(adminApi.listCouponBatches).mockReset();
+    vi.mocked(adminApi.listCouponBatches).mockResolvedValue({ items: [], total: 0, limit: 25, offset: 0 });
+    vi.mocked(adminApi.generateCouponBatch)
+      .mockReset()
+      .mockResolvedValue({
+        batch: batch("new", "active"),
+        generated: 1,
+        sample_codes: [],
+      });
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText("발행한 쿠폰 묶음이 없습니다.");
+    await user.click(screen.getByRole("button", { name: "+ 쿠폰 발행" }));
+    const dialog = screen.getByRole("dialog", { name: "쿠폰 발행" });
+    await expectTextLimit(within(dialog).getByLabelText("캠페인 이름"), 120, {
+      save: () => within(dialog).getByRole("button", { name: "생성" }),
+    });
+    await user.click(within(dialog).getByRole("button", { name: "생성" }));
+    await waitFor(() =>
+      expect(adminApi.generateCouponBatch).toHaveBeenCalledWith(expect.objectContaining({ name: "가".repeat(120) })),
+    );
+  });
+
+  it("holds a batch-name search over 120 in the box and never sends it", async () => {
+    vi.mocked(adminApi.listCouponBatches).mockReset();
+    vi.mocked(adminApi.listCouponBatches).mockResolvedValue({ items: [], total: 0, limit: 25, offset: 0 });
+    renderPage();
+    await screen.findByText("발행한 쿠폰 묶음이 없습니다.");
+    await expectTextLimit(screen.getByPlaceholderText("묶음 이름 검색"), 120);
+    await waitFor(() =>
+      expect(adminApi.listCouponBatches).toHaveBeenLastCalledWith(
+        expect.objectContaining({ name_contains: "가".repeat(120) }),
+      ),
+    );
+    const sent = vi.mocked(adminApi.listCouponBatches).mock.calls.map(([p]) => p?.name_contains ?? "");
+    expect(sent.every((q) => [...String(q)].length <= 120)).toBe(true);
   });
 });
 

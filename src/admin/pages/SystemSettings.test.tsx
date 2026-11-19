@@ -320,6 +320,25 @@ describe("SystemSettingsPage", () => {
     expect(api.saveIntegration).not.toHaveBeenCalled();
   });
 
+  it("drops a test result once the values it tested change", async () => {
+    api.testIntegration.mockResolvedValue({
+      ok: true,
+      message: "SendGrid에 연결했습니다.",
+      latency_ms: 120,
+      details: [],
+      used_unsaved_values: true,
+    });
+    renderPage();
+    const d = await detail();
+    const key = within(d).getByLabelText(/^API 키/);
+    await userEvent.type(key, "SG.good");
+    await userEvent.click(within(d).getByRole("button", { name: /입력한 값으로 테스트/ }));
+    expect(await within(d).findByText("연결 성공")).toBeInTheDocument();
+    // Retyped after the test: the green result no longer describes the form.
+    await userEvent.type(key, "-typo");
+    expect(within(d).queryByText("연결 성공")).not.toBeInTheDocument();
+  });
+
   it("prints a tester's plain facts as label and value, not as a provider verdict", async () => {
     // The local Whisper and LiveKit testers report `{label, value}` rows; only
     // the AI tester reports `{provider, ok, message}`. The box once printed the

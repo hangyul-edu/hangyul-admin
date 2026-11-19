@@ -128,6 +128,9 @@ export function useIntegrationForm(integration: IntegrationSettings, onDirtyChan
   // their callbacks across keystrokes.
   const setEdit = useCallback((key: string, edit: Edit | null) => {
     setOutcome(null);
+    // A test of the values before this edit says nothing about the ones now:
+    // "연결 성공" must not stay up over a key retyped since.
+    setTestResult(null);
     setErrors((e) => {
       const rest = { ...e };
       delete rest[key];
@@ -179,6 +182,8 @@ export function useIntegrationForm(integration: IntegrationSettings, onDirtyChan
     setEdits({});
     setErrors({});
     setOutcome(null);
+    // The result was about the edits just thrown away.
+    setTestResult(null);
   };
 
   const modelsState: ModelsState = useMemo(

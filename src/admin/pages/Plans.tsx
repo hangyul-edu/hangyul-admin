@@ -10,6 +10,10 @@ import type { Column } from "../components/kit";
 import { useDirtyBaseline, useGuardedClose } from "../hooks/useUnsavedChangesGuard";
 import { formatMoney, isZeroDecimal, moneyInputValue, parseMoneyInput } from "../lib/format";
 import { monthlyEquivalent } from "../lib/planPrice";
+import { overLimit } from "../lib/textLimit";
+
+/** The API's limit on a plan name (AdminPlanUpdate.name); badges use BADGE_MAX_LENGTH. */
+const NAME_MAX_LENGTH = 80;
 
 /**
  * 요금제 관리 — the monthly and the yearly plan the app's purchase screen sells.
@@ -282,6 +286,12 @@ function priceProblems(p: PriceDraft, currency: string): string[] {
 function draftProblems(d: Draft, badge: PlanBadge): string[] {
   const problems: string[] = [];
   if (!d.name.trim()) problems.push("이름을 입력하세요.");
+  if (overLimit(d.name, NAME_MAX_LENGTH)) problems.push(`이름은 ${NAME_MAX_LENGTH}자 이하로 줄여 주세요.`);
+  if (
+    d.badge_choice.kind === "custom" &&
+    (overLimit(d.custom_badge.ko, BADGE_MAX_LENGTH) || overLimit(d.custom_badge.en, BADGE_MAX_LENGTH))
+  )
+    problems.push(`배지 문구는 ${BADGE_MAX_LENGTH}자 이하로 줄여 주세요.`);
   const entries = Object.entries(d.prices);
   if (!entries.some(([, p]) => p.sold)) problems.push("한 개 이상의 통화로 판매해야 해요.");
   for (const [currency, p] of entries) problems.push(...priceProblems(p, currency));
@@ -484,7 +494,7 @@ function PlanEditor({
       >
         <div className="hgadm-form-grid">
           <Field label="이름" required hint="내 구독 화면과 결제 내역에 보이는 이름">
-            <Input value={d.name} maxLength={80} onChange={(e) => setD({ ...d, name: e.target.value })} />
+            <Input value={d.name} limit={NAME_MAX_LENGTH} onChange={(e) => setD({ ...d, name: e.target.value })} />
           </Field>
           <div />
 
@@ -561,12 +571,11 @@ function PlanEditor({
                     <Field
                       key={lang}
                       label={lang === "ko" ? "한국어" : "영어"}
-                      hint={`${d.custom_badge[lang].length}/${BADGE_MAX_LENGTH}자`}
                       error={overflow[lang] ? "배지 끝이 잘려요. 더 짧게 써 주세요." : undefined}
                     >
                       <Input
                         value={d.custom_badge[lang]}
-                        maxLength={BADGE_MAX_LENGTH}
+                        limit={BADGE_MAX_LENGTH}
                         placeholder={lang === "ko" ? "예: 첫 달 특가" : "e.g. First month deal"}
                         onChange={(e) => setD({ ...d, custom_badge: { ...d.custom_badge, [lang]: e.target.value } })}
                       />

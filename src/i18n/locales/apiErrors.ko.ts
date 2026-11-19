@@ -75,8 +75,11 @@ export const apiErrorsKo = {
     "subscription.currency_mismatch": "이 결제수단으로는 이 요금제를 결제할 수 없어요.",
     "subscription.currency_not_offered": "이 요금제는 현재 결제 통화로 구매할 수 없어요.",
     "subscription.plan_not_available": "더 이상 판매하지 않는 요금제예요.",
+    "subscription.same_plan": "이미 이용 중인 요금제예요.",
     "subscription.unknown_plan": "요금제를 찾을 수 없어요.",
     "subscription.price_changed": "가격이 변경되었어요. 새 가격을 확인한 뒤 다시 진행해 주세요.",
+    "subscription.payment_declined":
+      "결제가 승인되지 않아 구독이 시작되지 않았어요. 결제수단을 확인하거나 다른 결제수단으로 다시 시도해 주세요.",
     "subscription.invalid_state_transition": "지금 구독 상태에서는 할 수 없는 작업이에요.",
     "subscription.not_cancelable": "지금은 구독을 해지할 수 없어요.",
     "subscription.reactivation_not_allowed": "지금은 구독을 다시 시작할 수 없어요.",
@@ -126,7 +129,6 @@ export const apiErrorsKo = {
 
     // Learning sessions
     "session.not_found": "학습을 찾을 수 없어요.",
-    "session.none_active": "진행 중인 학습이 없어요.",
     "session.not_active": "이미 끝난 학습이에요.",
     "session.revision_not_found": "학습을 찾을 수 없어요. 다시 시작해 주세요.",
     "session.activities_open": "아직 끝나지 않은 문제가 있어요. 문제를 풀거나 건너뛴 뒤 마쳐 주세요.",
@@ -143,10 +145,6 @@ export const apiErrorsKo = {
     "session.ungradable": "이 답은 채점할 수 없어요. 다시 시도해 주세요.",
     "session.voice_empty": "목소리가 들리지 않았어요. 조금 더 크게 다시 말해 주세요.",
     "session.voice_unsupported": "이 문제는 말로 답할 수 없어요.",
-    "customization.not_found": "변경 내용을 찾을 수 없어요.",
-    "customization.already_applied": "이미 적용된 변경이에요.",
-    "customization.not_latest": "그 뒤에 바뀐 내용이 있어요. 나중에 바꾼 것부터 되돌려 주세요.",
-    "customization.not_undoable": "되돌릴 수 없는 변경이에요.",
     "tutor.bad_question": "질문은 1~{max}자로 입력해 주세요.",
     "tutor.turn_limit": "이 문제에는 튜터에게 {limit}번까지 물어볼 수 있어요.",
     "tutor.turn_not_found": "대화를 찾을 수 없어요.",
@@ -256,6 +254,7 @@ export const apiErrorsKo = {
     daily_goal_premium: "일일 목표를 늘리려면 무료 체험이나 구독이 필요해요.",
     lesson_incomplete: "강의를 마친 뒤에 연습 문제를 만들 수 있어요.",
     topik_no_writing: "TOPIK I(1~2급)에는 쓰기 영역이 없어요. 듣기나 읽기를 선택해 주세요.",
+    listening_audio_unavailable: "지금은 음성이 있는 듣기 문제가 없어요. 읽기 문제를 풀어 보세요.",
 
     // AI
     ai_daily_limit: "오늘 AI 질문은 {limit}개까지 가능해요. 프리미엄에서는 제한 없이 질문할 수 있어요.",

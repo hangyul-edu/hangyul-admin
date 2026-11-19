@@ -2,7 +2,10 @@ import { CONVERSATION_LEVELS } from "../../../lib/levels";
 import { Button, Field, Input, Modal, Select, Textarea } from "../../components/kit";
 import { useDirtyBaseline, useGuardedClose } from "../../hooks/useUnsavedChangesGuard";
 import { useTopicNames } from "../../lib/topicNames";
-import type { SentenceDraft } from "./draft";
+import { overLimit, textLength } from "../../lib/textLimit";
+import { BlankRepair } from "./BlankRepair";
+import { tooManyBlanks, tooManyBlanksMessage } from "./blanks";
+import { SENTENCE_LIMIT, blanksStale, removeBlanks, repairBlanks, sentenceTooLong, type SentenceDraft } from "./draft";
 
 interface SentenceEditorProps {
   draft: SentenceDraft | null;
@@ -31,6 +34,22 @@ function OpenSentenceEditor({
   const guard = useGuardedClose(dirty, () => setDraft(null));
   const patch = (changes: Partial<SentenceDraft>) => setDraft({ ...draft, ...changes });
   const topic = draft.topic.trim();
+  const blanks = draft.blanks ?? [];
+  const stale = blanksStale(draft);
+  const repair = editing && blanks.length > 0 && (
+    <BlankRepair
+      key={JSON.stringify(blanks)}
+      korean={draft.korean}
+      blanks={blanks}
+      message={
+        stale
+          ? `${tooManyBlanks(blanks) ? tooManyBlanksMessage(blanks.length) : "이 문장의 빈칸이 문장과 맞지 않아요."} 그대로 두어도 다른 내용은 저장돼요.`
+          : null
+      }
+      onApply={(placed) => setDraft(repairBlanks(draft, placed))}
+      onRemove={() => setDraft(removeBlanks(draft))}
+    />
+  );
   return (
     <>
       <Modal
@@ -46,7 +65,7 @@ function OpenSentenceEditor({
             <Button
               variant="primary"
               loading={saving}
-              disabled={!draft.korean.trim() || !draft.translation.trim()}
+              disabled={!draft.korean.trim() || !draft.translation.trim() || sentenceTooLong(draft)}
               onClick={() => onSave(draft)}
             >
               저장
@@ -60,22 +79,56 @@ function OpenSentenceEditor({
             required
             hint={
               draft.blanked
-                ? "빈칸이 있는 문장은 원문을 바꾸면 빈칸 위치가 어긋나므로 여기서 수정할 수 없습니다."
+                ? "빈칸이 있는 문장은 원문을 바꾸면 빈칸 위치가 어긋나므로 여기서 수정할 수 없습니다. 빈칸을 지우면 고칠 수 있어요."
                 : undefined
             }
           >
             <Textarea
               rows={2}
               value={draft.korean}
+              limit={SENTENCE_LIMIT.korean}
+              limitTrimmed
               readOnly={draft.blanked}
               onChange={(e) => patch({ korean: e.target.value })}
             />
           </Field>
+          {draft.strayDisplay && (
+            <p className="hgadm-field__hint" role="note" aria-label="빈칸 없는 보이는 문장">
+              빈칸 없이 저장된 보이는 문장(display_text) “{draft.display_text}”이 있어요. 빈칸이 없는 문장은 학습 앱에서
+              이 값 대신 한국어 문장을 그대로 보여 줘요. 저장하면 이 값은 지워져요.
+            </p>
+          )}
+          {stale
+            ? repair
+            : repair && (
+                <details className="hgadm-cpc__more">
+                  <summary>빈칸 고치기·지우기</summary>
+                  {repair}
+                </details>
+              )}
+          {draft.blanksEdited && <p className="hgadm-field__hint">바꾼 빈칸은 저장해야 반영돼요.</p>}
+          {draft.blanksEdited && overLimit(draft.display_text, SENTENCE_LIMIT.display_text) && (
+            <p className="hgadm-field__error" role="alert">
+              빈칸을 표시한 문장이 {SENTENCE_LIMIT.display_text}자를 넘어요 (지금 {textLength(draft.display_text)}자).
+              문장을 줄이거나 빈칸을 바꿔 주세요.
+            </p>
+          )}
           <Field label="번역 (영어)" required>
-            <Textarea rows={2} value={draft.translation} onChange={(e) => patch({ translation: e.target.value })} />
+            <Textarea
+              rows={2}
+              value={draft.translation}
+              limit={SENTENCE_LIMIT.translation}
+              limitTrimmed
+              onChange={(e) => patch({ translation: e.target.value })}
+            />
           </Field>
           <Field label="로마자 표기">
-            <Input value={draft.romanization} onChange={(e) => patch({ romanization: e.target.value })} />
+            <Input
+              value={draft.romanization}
+              limit={SENTENCE_LIMIT.romanization}
+              limitTrimmed
+              onChange={(e) => patch({ romanization: e.target.value })}
+            />
           </Field>
           <div className="hgadm-form-grid">
             <Field
@@ -90,7 +143,8 @@ function OpenSentenceEditor({
             >
               <Input
                 value={draft.topic}
-                maxLength={80}
+                limit={SENTENCE_LIMIT.topic}
+                limitTrimmed
                 onChange={(e) => patch({ topic: e.target.value })}
                 placeholder="cafe, travel …"
               />

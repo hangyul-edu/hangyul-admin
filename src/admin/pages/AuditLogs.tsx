@@ -20,12 +20,15 @@ import {
 import type { Column } from "../components/kit";
 import { AUDIT_OBJECT_TYPES, cliOperator, describeAuditAction, objectTypeLabel } from "../lib/auditActions";
 import { personName, personNameWithEmail } from "../lib/adminIdentity";
+import { PAYMENT_PROVIDER_LABEL, codeLabel } from "../lib/codeLabels";
 
 /** Who performed a row, as the 수행자 filter names them. `cli` = run on the
  *  server's command line (no portal account acted); `webhook` = billing
- *  recording what the payment provider reported (e.g. a refund it settled). */
+ *  recording what the payment provider reported (e.g. a refund it settled);
+ *  `user` = the member themselves (a "pay now" retry of their own invoice). */
 const ACTOR_TYPE_LABEL: Record<string, string> = {
   admin: "관리자",
+  user: "회원",
   system: "시스템",
   cli: "서버 CLI",
   webhook: "결제사 웹훅",
@@ -35,10 +38,22 @@ function actorTypeLabel(type: string): string {
   return ACTOR_TYPE_LABEL[type] ?? type;
 }
 
-/** The actor's name: the admin account, or for a CLI row whoever ran it on the server. */
+/** What `actor_id` names on a `system` row: the billing job that wrote it. */
+const SYSTEM_ACTOR_LABEL: Record<string, string> = {
+  billing: "결제 처리",
+  dunning: "결제 실패 안내",
+};
+
+/**
+ * The actor's name: the account (admin or member), for a CLI row whoever ran
+ * it on the server, and for a system or webhook row the job or the payment
+ * provider — no account acted there, so "(이름 없는 계정)" would be wrong.
+ */
 function actorName(e: AuditLogEntry, withEmail: boolean): string {
   const operator = cliOperator(e);
   if (operator) return operator;
+  if (e.actor_type === "webhook") return codeLabel(PAYMENT_PROVIDER_LABEL, e.actor_id);
+  if (e.actor_type === "system") return e.actor_id ? (SYSTEM_ACTOR_LABEL[e.actor_id] ?? e.actor_id) : "—";
   const person = { name: e.actor_name, email: e.actor_email, user_id: e.actor_id };
   return withEmail ? personNameWithEmail(person) : personName(person);
 }
@@ -74,7 +89,8 @@ export function AuditLogsPage() {
     },
     {
       key: "actor",
-      header: "관리자",
+      // Not always an admin: a member, the system or the provider's webhook too.
+      header: "수행자",
       render: (e) => (
         <div>
           <div className="hgadm-cell-main">{actorName(e, false)}</div>
@@ -131,15 +147,16 @@ export function AuditLogsPage() {
           <SearchBox
             value={action}
             placeholder="작업 검색 (예: PATCH /admin/users)"
-            maxLength={64}
+            limit={64}
             onSearch={(next) => filters.patch({ action: next, page: null })}
           />
           <Select value={actorType} onChange={(e) => filters.patch({ actor_type: e.target.value, page: null })}>
             <option value="">수행자: 전체</option>
-            <option value="admin">관리자</option>
-            <option value="system">시스템</option>
-            <option value="cli">서버 CLI</option>
-            <option value="webhook">결제사 웹훅</option>
+            {Object.entries(ACTOR_TYPE_LABEL).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
           </Select>
           <Select value={objectType} onChange={(e) => filters.patch({ object_type: e.target.value, page: null })}>
             <option value="">대상: 전체</option>

@@ -7,13 +7,16 @@ import { errorMessage } from "../../../lib/http";
 import { useToast, useToastError } from "../../../hooks/toast";
 import { Button, ConfirmDialog, ErrorState, Field, LoadingState, Modal, Select } from "../../components/kit";
 import { LanguageFields, StandInBadge } from "../../components/LanguageFields";
-import { koreanTitle, languageDraft, translationsOf } from "../../lib/catalogLanguages";
+import { koreanTitle, languageDraft, languageTooLong, translationsOf } from "../../lib/catalogLanguages";
 import type { LanguageDraft } from "../../lib/catalogLanguages";
 import { MoveButtons, OrderNumber } from "../../components/ordering";
 import { useReorder } from "../../hooks/useReorder";
 import { LessonOrder } from "./LessonOrder";
 import { ImageDropzone } from "../../components/ImageDropzone";
 import { useDirtyBaseline, useGuardedClose } from "../../hooks/useUnsavedChangesGuard";
+
+/** The API's limit on the series title (AdminSeriesCreate/AdminSeriesUpdate.title; the service holds the Korean title to it too), in code points. */
+const TITLE_MAX_LENGTH = 120;
 
 interface SeriesDraft {
   text: LanguageDraft;
@@ -282,7 +285,7 @@ function SeriesEditor({
             <Button
               variant="primary"
               loading={saving}
-              disabled={!draft.text.en.title.trim()}
+              disabled={!draft.text.en.title.trim() || languageTooLong(draft.text, TITLE_MAX_LENGTH)}
               onClick={() => onSave(draft)}
             >
               저장
@@ -293,7 +296,7 @@ function SeriesEditor({
         <div>
           <LanguageFields
             noun="시리즈"
-            titleMaxLength={120}
+            titleLimit={TITLE_MAX_LENGTH}
             value={draft.text}
             onChange={(text) => setDraft({ ...draft, text })}
           />

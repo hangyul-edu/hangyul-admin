@@ -5,12 +5,13 @@
  * directory keeps showing a revoked admin as 관리자 until the cache ages out.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../hooks/ToastProvider";
 import type { AdminAccount } from "../api";
+import { expectTextLimit } from "../../test/expectTextLimit";
 
 const listAdmins = vi.fn();
 const revokeAdmin = vi.fn();
@@ -122,6 +123,17 @@ describe("granting admin access", () => {
     );
   });
 
+  it("keeps a long note whole and blocks 다음 until it fits GrantAdminRequest.note, 200", async () => {
+    renderPage();
+    await fillGrant("boss@talkhangyul.co.kr");
+    await expectTextLimit(screen.getByPlaceholderText("예: CS팀 온보딩"), 200, {
+      save: () => screen.getByRole("button", { name: "다음" }),
+    });
+    await userEvent.click(screen.getByRole("button", { name: "다음" }));
+    await userEvent.click(await screen.findByRole("button", { name: "권한 부여" }));
+    await waitFor(() => expect(grantAdmin).toHaveBeenCalledWith(expect.objectContaining({ note: "가".repeat(200) })));
+  });
+
   it("starts the next grant back at 뷰어, not at the tier just granted", async () => {
     renderPage();
     await fillGrant("boss@talkhangyul.co.kr", /^최고 관리자/);
@@ -144,5 +156,13 @@ describe("granting admin access", () => {
     expect(screen.getByLabelText(/대상 이메일/)).toHaveValue("");
     expect(tierValue()).toHaveTextContent(/^뷰어 —/);
     expect(grantAdmin).not.toHaveBeenCalled();
+  });
+
+  it("offers 변경 only once a different tier is picked", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await screen.findByRole("button", { name: "권한 등급 변경" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByRole("button", { name: "변경" })).toBeDisabled();
   });
 });

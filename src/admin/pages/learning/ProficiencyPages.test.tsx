@@ -10,6 +10,7 @@ import type { ProficiencyDetail, ProficiencyRow } from "../../proficiencyApi";
 import { ProficiencyLearnersPage } from "./Proficiency";
 import { ProficiencyDetailPage } from "./ProficiencyDetail";
 import { ProficiencyPolicyPage } from "./ProficiencyPolicy";
+import { expectTextLimit } from "../../../test/expectTextLimit";
 
 vi.mock("../../proficiencyApi", async () => {
   const actual = await vi.importActual<typeof import("../../proficiencyApi")>("../../proficiencyApi");
@@ -273,6 +274,21 @@ describe("실력 판정 detail", () => {
     expect(screen.queryByRole("tab", { name: "정정·재처리" })).not.toBeInTheDocument();
   });
 
+  it("names the integrative assessment's result in Korean", async () => {
+    const d = detail();
+    api.learner.mockResolvedValue(
+      detail({
+        conversation: {
+          ...d.conversation,
+          next_level: { ...d.conversation.next_level, integrative: { result: "failed", reasons: [] } } as never,
+        },
+      }),
+    );
+    wrap(<ProficiencyDetailPage />, "/learning/proficiency/u1", "/learning/proficiency/:userId");
+    expect(await screen.findByText("미통과")).toBeInTheDocument();
+    expect(screen.queryByText("failed")).not.toBeInTheDocument();
+  });
+
   it("keeps the provisional level and the study level apart on both tracks", async () => {
     const d = detail();
     api.learner.mockResolvedValue(
@@ -318,6 +334,20 @@ describe("실력 판정 detail", () => {
       "u1",
       expect.objectContaining({ track: "conversation", reason: "외부 시험 결과로 확인한 정정입니다" }),
     );
+  });
+
+  it("counts the 10-character minimum in code points, as the API does", async () => {
+    // Regression: `.length` counted UTF-16 units, so five emoji (10 units)
+    // enabled the actions and the API (min_length=10, code points) refused them.
+    api.learner.mockResolvedValue(detail({ can_correct: true }));
+    wrap(<ProficiencyDetailPage />, "/learning/proficiency/u1", "/learning/proficiency/:userId");
+    await userEvent.click(await screen.findByRole("tab", { name: "정정·재처리" }));
+    const field = screen.getByPlaceholderText("사유(10자 이상)");
+    await userEvent.type(field, "😀😀😀😀😀");
+    expect(screen.getByRole("button", { name: "정정 기록" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "저장된 증거로 다시 판정" })).toBeDisabled();
+    await userEvent.type(field, "😀😀😀😀😀");
+    expect(screen.getByRole("button", { name: "정정 기록" })).toBeEnabled();
   });
 
   it("starts the correction at the learner's levels, so changing one keeps the other", async () => {
@@ -445,6 +475,47 @@ describe("실력 판정 evidence", () => {
     expect(within(dialog).getByText(/음식 주문하기 관찰을 판정에서 빼고/)).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole("button", { name: "무효 처리" }));
     await waitFor(() => expect(api.invalidate).toHaveBeenCalledWith("obs_1", "녹음 오류로 잘못 채점됨"));
+  });
+});
+
+describe("실력 판정 reason limits: 1000, as Reason/Correction/ReprocessRequest", () => {
+  it("correction reason: kept whole over the limit, both actions blocked", async () => {
+    api.learner.mockResolvedValue(detail({ can_correct: true }));
+    api.correct.mockResolvedValue({ decision_id: "pdc_1" });
+    wrap(<ProficiencyDetailPage />, "/learning/proficiency/u1", "/learning/proficiency/:userId");
+    await userEvent.click(await screen.findByRole("tab", { name: "정정·재처리" }));
+    await expectTextLimit(screen.getByLabelText("정정·재처리 사유"), 1000, {
+      save: () => screen.getByRole("button", { name: "정정 기록" }),
+    });
+    expect(screen.getByRole("button", { name: "저장된 증거로 다시 판정" })).toBeEnabled();
+  });
+
+  it("invalidation reason: kept whole over the limit, invalidation blocked", async () => {
+    api.learner.mockResolvedValue(detail({ can_correct: true }));
+    api.evidence.mockResolvedValue({
+      items: [
+        {
+          observation_id: "obs_1",
+          session_id: "s1",
+          occurred_at: "2026-10-01T09:00:00Z",
+          local_date: "2026-10-01",
+          level: 3,
+          capability_id: "cap_order",
+          capability_label: B("음식 주문하기"),
+          outcome: "success",
+          counted: true,
+          valid: true,
+          scorer_trusted: true,
+          invalidated_at: null,
+        },
+      ],
+      next_before: null,
+    });
+    wrap(<ProficiencyDetailPage />, "/learning/proficiency/u1", "/learning/proficiency/:userId");
+    await userEvent.click(await screen.findByRole("tab", { name: "평가 증거" }));
+    await expectTextLimit(await screen.findByLabelText("무효 처리 사유"), 1000, {
+      save: () => screen.getByRole("button", { name: "무효 처리" }),
+    });
   });
 });
 

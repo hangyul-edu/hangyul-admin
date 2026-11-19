@@ -1,5 +1,16 @@
 import type { AdminSentence } from "../../api";
 import type { FieldDoc } from "../../components/bulkImport/files";
+import { anyOverLimit } from "../../lib/textLimit";
+import { blanksFitText, maskedText, type Blank } from "./blanks";
+
+/** The API's limits, in code points (AdminSentenceCreate / AdminSentenceUpdate). */
+export const SENTENCE_LIMIT = {
+  korean: 500,
+  display_text: 500,
+  translation: 1000,
+  romanization: 1000,
+  topic: 80,
+} as const;
 
 /** The editor's working copy of a sentence. */
 export interface SentenceDraft {
@@ -10,9 +21,23 @@ export interface SentenceDraft {
   level: string;
   grammar_points: string;
   /** Editing a sentence with blanks: its blanks are character offsets into
-   *  the Korean text, which the server does not re-anchor when the text
-   *  changes, so the text is shown but not editable here. */
+   *  the Korean text, and the server refuses new text unless replacement
+   *  blanks come with it, so the text is shown but not editable here until
+   *  they are removed. */
   blanked?: boolean;
+  /** The sentence's blanks and masked form, as read or as repaired here. */
+  blanks?: Blank[];
+  display_text?: string | null;
+  /** Repaired or removed in this form: a save sends them. Otherwise it leaves them
+   *  out, so a sentence with bad stored blanks keeps its other fields editable. */
+  blanksEdited?: boolean;
+  /**
+   * Stored with a `display_text` but no blanks (the API takes one without
+   * `___` on create and import). The member app shows such a sentence's
+   * `korean` and never that text, so it can only be stale or redundant: the
+   * editor says so and a save clears it. It does not lock the text.
+   */
+  strayDisplay?: boolean;
 }
 
 export function emptySentenceDraft(): SentenceDraft {
@@ -27,8 +52,42 @@ export function draftFromSentence(s: AdminSentence): SentenceDraft {
     topic: s.topic ?? "",
     level: String(s.level),
     grammar_points: s.grammar_points.join(", "),
-    blanked: Boolean(s.blanks_json?.length || s.display_text),
+    blanked: Boolean(s.blanks_json?.length),
+    blanks: s.blanks_json ?? [],
+    display_text: s.display_text ?? null,
+    strayDisplay: !s.blanks_json?.length && Boolean(s.display_text),
   };
+}
+
+/** Do the stored blanks fit the stored text? (Not asked once they are edited here.) */
+export const blanksStale = (d: SentenceDraft) => !d.blanksEdited && !blanksFitText(d.korean, d.blanks ?? []);
+
+/** The draft with these blanks in place, on the trimmed text they were placed on. */
+export function repairBlanks(d: SentenceDraft, blanks: Blank[]): SentenceDraft {
+  const korean = d.korean.trim();
+  return { ...d, korean, blanks, display_text: maskedText(korean, blanks), blanksEdited: true };
+}
+
+/** The draft without blanks; its text can be edited again. */
+export function removeBlanks(d: SentenceDraft): SentenceDraft {
+  return { ...d, korean: d.korean.trim(), blanks: [], display_text: null, blanksEdited: true, blanked: false };
+}
+
+/**
+ * Whether a field the save would send is over the API's limit, counted as
+ * `sentenceBody` sends it: trimmed. The masked text is sent only with edited
+ * blanks, and the Korean text not at all while a blanked sentence's text is
+ * locked.
+ */
+export function sentenceTooLong(d: SentenceDraft): boolean {
+  const trimmed = { trimmed: true };
+  return anyOverLimit([
+    [d.blanked && !d.blanksEdited ? null : d.korean, SENTENCE_LIMIT.korean, trimmed],
+    [d.translation, SENTENCE_LIMIT.translation, trimmed],
+    [d.romanization, SENTENCE_LIMIT.romanization, trimmed],
+    [d.topic, SENTENCE_LIMIT.topic, trimmed],
+    [d.blanksEdited ? d.display_text : null, SENTENCE_LIMIT.display_text],
+  ]);
 }
 
 /** The request body; grammar points are typed comma-separated. */
@@ -44,6 +103,17 @@ export function sentenceBody(d: SentenceDraft) {
       .map((s) => s.trim())
       .filter(Boolean),
   };
+}
+
+/** The update for a saved sentence: its text and blanks move together or stay out. */
+export function sentencePatch(d: SentenceDraft) {
+  const body = sentenceBody(d);
+  if (d.blanksEdited) return { ...body, blanks_json: d.blanks, display_text: d.display_text ?? null };
+  // A display_text without blanks is cleared (see `strayDisplay`).
+  if (d.strayDisplay) return { ...body, display_text: null };
+  // The Korean text of a blanked sentence is not editable here; leave it out
+  // rather than re-sending it.
+  return d.blanked ? { ...body, korean: undefined } : body;
 }
 
 /** The example file the bulk-import dialog offers for download. */
@@ -86,7 +156,8 @@ export const SENTENCE_FIELDS: FieldDoc[] = [
   {
     name: "blanks_json",
     need: "선택",
-    meaning: "빈칸 위치: start(몇 번째 글자부터), length(몇 글자), answer(정답)",
+    meaning:
+      "빈칸 위치: start(몇 번째 글자부터), length(몇 글자), answer(그 위치의 글자와 같은 정답). 빈칸은 문장마다 하나만 둘 수 있어요(없으면 따라 말하기 문장)",
     example: '[{"start":3,"length":2,"answer":"날씨"}]',
   },
   { name: "translation_language", need: "선택", meaning: "번역 언어, 없으면 en", example: "en" },

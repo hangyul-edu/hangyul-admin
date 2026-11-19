@@ -9,6 +9,10 @@ import {
   languageStates,
   type NoticeDraft,
 } from "./draft";
+import { anyOverLimit } from "../../lib/textLimit";
+
+/** The API's limit on a notice title (NoticeTranslationInput.title); the body has none. */
+const TITLE_MAX_LENGTH = 200;
 
 /** What counts as an edit: the text as it would be saved (trimmed), pinning and publishing. */
 function editedFields(d: NoticeDraft) {
@@ -54,7 +58,13 @@ export function NoticeEditor({
   // At least one language fully written, and none half-filled: a half-filled
   // language blocks the save (its short field says why) rather than being
   // dropped — dropping it would delete the live translation it stands for.
-  const valid = draftTranslations(draft).length > 0 && !Object.values(languageStates(draft)).includes("partial");
+  const valid =
+    draftTranslations(draft).length > 0 &&
+    !Object.values(languageStates(draft)).includes("partial") &&
+    !anyOverLimit([
+      [draft.ko_title, TITLE_MAX_LENGTH],
+      [draft.en_title, TITLE_MAX_LENGTH],
+    ]);
   // Languages this save deletes from the live notice: authored when the
   // editor opened, both fields emptied now. Named in a confirm, since a
   // deleted translation cannot be brought back.
@@ -85,7 +95,11 @@ export function NoticeEditor({
           <div className="hgadm-grid-2">
             <div>
               <Field label="제목 (한국어)" required error={error("ko", draft.ko_title)}>
-                <Input value={draft.ko_title} maxLength={200} onChange={(e) => patch({ ko_title: e.target.value })} />
+                <Input
+                  value={draft.ko_title}
+                  limit={TITLE_MAX_LENGTH}
+                  onChange={(e) => patch({ ko_title: e.target.value })}
+                />
               </Field>
               <Field label="본문 (한국어)" required error={error("ko", draft.ko_body)}>
                 <Textarea rows={7} value={draft.ko_body} onChange={(e) => patch({ ko_body: e.target.value })} />
@@ -93,7 +107,11 @@ export function NoticeEditor({
             </div>
             <div>
               <Field label="제목 (영어)" error={error("en", draft.en_title)}>
-                <Input value={draft.en_title} maxLength={200} onChange={(e) => patch({ en_title: e.target.value })} />
+                <Input
+                  value={draft.en_title}
+                  limit={TITLE_MAX_LENGTH}
+                  onChange={(e) => patch({ en_title: e.target.value })}
+                />
               </Field>
               <Field label="본문 (영어)" error={error("en", draft.en_body)}>
                 <Textarea rows={7} value={draft.en_body} onChange={(e) => patch({ en_body: e.target.value })} />

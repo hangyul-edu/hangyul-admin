@@ -19,6 +19,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../hooks/ToastProvider";
 import { UserDetailPage } from "./UserDetail";
+import { expectTextLimit } from "../../test/expectTextLimit";
 import { adminApi } from "../api";
 
 vi.mock("../api", async () => {
@@ -208,6 +209,20 @@ describe("performing the promotion", () => {
     expect(await screen.findByText(/관리자 권한을 부여했어요/)).toBeInTheDocument();
   });
 
+  it("keeps a long note whole and blocks 다음 until it fits GrantAdminRequest.note, 200", async () => {
+    const user = userEvent.setup();
+    userDetail.mockResolvedValue(member());
+    grantAdmin.mockResolvedValue({} as never);
+    renderPage();
+    await user.click(await screen.findByRole("button", { name: "관리자로 승격" }));
+    await expectTextLimit(screen.getByPlaceholderText("예: 2026-09 고객지원 온보딩"), 200, {
+      save: () => screen.getByRole("button", { name: "다음" }),
+    });
+    await user.click(screen.getByRole("button", { name: "다음" }));
+    await user.click(await screen.findByRole("button", { name: "권한 부여" }));
+    await waitFor(() => expect(grantAdmin).toHaveBeenCalledWith(expect.objectContaining({ note: "가".repeat(200) })));
+  });
+
   it("defaults to the least-privileged tier", async () => {
     const user = userEvent.setup();
     userDetail.mockResolvedValue(member());
@@ -217,6 +232,19 @@ describe("performing the promotion", () => {
 
     // The trigger shows the preselected tier: read-only until widened.
     expect(screen.getByText("뷰어")).toBeInTheDocument();
+  });
+
+  it("starts again at the least-privileged tier after a cancelled pick", async () => {
+    const user = userEvent.setup();
+    userDetail.mockResolvedValue(member());
+    renderPage();
+
+    await user.click(await screen.findByRole("button", { name: "관리자로 승격" }));
+    await chooseTier(user, "최고 관리자");
+    await user.click(screen.getByRole("button", { name: "취소" }));
+    await user.click(screen.getByRole("button", { name: "관리자로 승격" }));
+    expect(screen.getByText("뷰어")).toBeInTheDocument();
+    expect(screen.queryByText("최고 관리자")).not.toBeInTheDocument();
   });
 
   it("surfaces a server refusal instead of claiming success", async () => {
@@ -309,7 +337,7 @@ describe("the 관리자 계정 관리 shortcut", () => {
 
 describe("nickname change", () => {
   it("sends the nickname without surrounding whitespace", async () => {
-    // The server stores it as sent and checks uniqueness by exact match.
+    // The canonical form: what the server measures, compares and stores.
     scopes = ["users:read", "users:write"];
     userDetail.mockResolvedValue(member());
     const updateUser = vi.mocked(adminApi.updateUser);
@@ -322,5 +350,94 @@ describe("nickname change", () => {
     await userEvent.type(input, "  하늘  ");
     await userEvent.click(screen.getByRole("button", { name: "저장" }));
     await waitFor(() => expect(updateUser).toHaveBeenCalledWith("usr_target", { nickname: "하늘" }));
+  });
+
+  const EMOJI = "\u{1F600}"; // one code point, two UTF-16 units
+
+  async function openDialog(nickname = "target") {
+    scopes = ["users:read", "users:write"];
+    userDetail.mockResolvedValue(member({ nickname }));
+    vi.mocked(adminApi.updateUser).mockResolvedValue({} as never);
+    renderPage();
+    await loaded();
+    await userEvent.click(screen.getByRole("button", { name: "닉네임 변경" }));
+    return {
+      input: screen.getByLabelText(/새 닉네임/) as HTMLInputElement,
+      save: screen.getByRole("button", { name: "저장" }),
+    };
+  }
+
+  async function replaceWith(input: HTMLInputElement, value: string) {
+    await userEvent.clear(input);
+    await userEvent.click(input);
+    await userEvent.paste(value);
+  }
+
+  it("states the member limit and carries no UTF-16 maxLength", async () => {
+    const { input } = await openDialog();
+    expect(input).not.toHaveAttribute("maxLength");
+    expect(screen.getByText("2~20자, 중복 불가")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["ascii", "n"],
+    ["korean", "가"],
+    ["astral", EMOJI],
+  ])("saves 20 characters and refuses 21, paste kept whole: %s", async (_, unit) => {
+    const { input, save } = await openDialog();
+
+    await replaceWith(input, unit.repeat(21));
+    expect(input).toHaveValue(unit.repeat(21));
+    expect(save).toBeDisabled();
+    expect(screen.getByText("20자 이하로 입력해 주세요.")).toBeInTheDocument();
+
+    await replaceWith(input, unit.repeat(20));
+    expect(input).toHaveValue(unit.repeat(20));
+    expect(screen.queryByText("20자 이하로 입력해 주세요.")).not.toBeInTheDocument();
+    await userEvent.click(save);
+    await waitFor(() =>
+      expect(vi.mocked(adminApi.updateUser)).toHaveBeenCalledWith("usr_target", { nickname: unit.repeat(20) }),
+    );
+  });
+
+  it("sends the composed form", async () => {
+    const { input, save } = await openDialog();
+    await replaceWith(input, "가".repeat(20).normalize("NFD"));
+    await userEvent.click(save);
+    await waitFor(() =>
+      expect(vi.mocked(adminApi.updateUser)).toHaveBeenCalledWith("usr_target", { nickname: "가".repeat(20) }),
+    );
+  });
+
+  it("loads a nickname over the limit whole and can save it unchanged", async () => {
+    const long = "오래된닉네임".repeat(5) + "abcdefghij"; // 40
+    const { input, save } = await openDialog(long);
+    expect(input).toHaveValue(long);
+    expect(save).toBeEnabled();
+    expect(screen.queryByText("20자 이하로 입력해 주세요.")).not.toBeInTheDocument();
+    await userEvent.click(save);
+    await waitFor(() => expect(vi.mocked(adminApi.updateUser)).toHaveBeenCalledWith("usr_target", { nickname: long }));
+  });
+
+  it("holds an edit of a nickname over the limit to the limit", async () => {
+    const { input, save } = await openDialog("n".repeat(40));
+    await userEvent.type(input, "{Backspace}");
+    expect(input).toHaveValue("n".repeat(39));
+    expect(save).toBeDisabled();
+    expect(screen.getByText("20자 이하로 입력해 주세요.")).toBeInTheDocument();
+  });
+
+  it("does not offer to save an account with no nickname as one", async () => {
+    const { save } = await openDialog("");
+    expect(save).toBeDisabled();
+  });
+
+  it("shows a nickname over the limit whole on the page", async () => {
+    const long = "오래된닉네임".repeat(5) + "abcdefghij";
+    scopes = ["users:read"];
+    userDetail.mockResolvedValue(member({ nickname: long }));
+    renderPage();
+    await loaded();
+    expect(document.body.textContent).toContain(long);
   });
 });

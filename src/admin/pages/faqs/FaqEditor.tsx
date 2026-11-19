@@ -13,6 +13,10 @@ import {
   type FaqDraft,
   type FaqText,
 } from "./draft";
+import { overLimit } from "../../lib/textLimit";
+
+/** The API's limit on a question (FaqTranslationInput.question); the answer has none. */
+const QUESTION_MAX_LENGTH = 300;
 
 /** What counts as an edit: each language's text as it would be saved (trimmed), the category, publishing. */
 function editedFields(d: FaqDraft) {
@@ -84,7 +88,12 @@ export function FaqEditor({
               // FAQ with no translations — and none half-filled: that blocks the
               // save (its short field says why) rather than being dropped, which
               // would delete the live translation it stands for.
-              disabled={completedLocales(draft).length === 0 || partialLocales(draft).length > 0}
+              // A question over the API's limit blocks it too, shown on the field.
+              disabled={
+                completedLocales(draft).length === 0 ||
+                partialLocales(draft).length > 0 ||
+                AUTHORING_LANGUAGES.some(({ code }) => overLimit(draft.text[code]?.question, QUESTION_MAX_LENGTH))
+              }
               onClick={save}
             >
               저장
@@ -118,7 +127,7 @@ export function FaqEditor({
               >
                 <Input
                   value={draft.text[code]?.question ?? ""}
-                  maxLength={300}
+                  limit={QUESTION_MAX_LENGTH}
                   onChange={(e) => setText(code, { question: e.target.value })}
                 />
               </Field>

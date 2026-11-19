@@ -38,8 +38,20 @@ import {
   TOPIK_SECTION_LABEL,
   codeLabel,
 } from "../../lib/codeLabels";
+import { overLimit, textLength } from "../../lib/textLimit";
 
 type Tab = "overview" | "growth" | "evidence" | "history" | "correct";
+
+/** The API's limit on every correction reason (ReasonRequest / CorrectionRequest / ReprocessRequest). */
+const REASON_MAX_LENGTH = 1000;
+/**
+ * The shortest reason the API takes (`min_length=10`), in code points as it counts
+ * them: `.length` counts UTF-16 units, so five emoji passed here and were
+ * refused there. Counted on the trimmed text, which is stricter than the API.
+ */
+const REASON_MIN_LENGTH = 10;
+const reasonUsable = (reason: string) =>
+  textLength(reason.trim()) >= REASON_MIN_LENGTH && !overLimit(reason, REASON_MAX_LENGTH);
 
 const CAP_STATUS: Record<CapabilityView["status"], { text: string; tone: BadgeTone }> = {
   confirmed: { text: "확인됨", tone: "success" },
@@ -748,11 +760,7 @@ function EvidencePanel({
         r.invalidated_at ? (
           <span className="hgadm-cell-sub">무효({r.invalidation_reason})</span>
         ) : r.observation_id ? (
-          <Button
-            size="sm"
-            disabled={reason.trim().length < 10 || invalidate.isPending}
-            onClick={() => setConfirming(r)}
-          >
+          <Button size="sm" disabled={!reasonUsable(reason) || invalidate.isPending} onClick={() => setConfirming(r)}>
             무효 처리
           </Button>
         ) : null,
@@ -765,7 +773,7 @@ function EvidencePanel({
           <Input
             className="hgadm-w-lg"
             value={reason}
-            maxLength={1000}
+            limit={REASON_MAX_LENGTH}
             onChange={(e) => setReason(e.target.value)}
             placeholder="무효 처리 사유(10자 이상)"
             aria-label="무효 처리 사유"
@@ -937,7 +945,7 @@ function CorrectionPanel({
     },
     onError: toastError,
   });
-  const ok = reason.trim().length >= 10;
+  const ok = reasonUsable(reason);
   const level = (v: string) => (v ? levelText(track, Number(v)) : "없음");
   const change = (label: string, before: number | null | undefined, after: string) =>
     `${label} ${level(initial(before))} → ${level(after)}`;
@@ -968,7 +976,7 @@ function CorrectionPanel({
       <Input
         className="hgadm-w-full"
         value={reason}
-        maxLength={1000}
+        limit={REASON_MAX_LENGTH}
         onChange={(e) => setReason(e.target.value)}
         placeholder="사유(10자 이상)"
         aria-label="정정·재처리 사유"

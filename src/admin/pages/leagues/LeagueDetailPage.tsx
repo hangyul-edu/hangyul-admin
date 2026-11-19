@@ -90,7 +90,7 @@ export function LeagueDetailPage() {
           <SearchBox
             value={q}
             placeholder="이름·닉네임·이메일 검색"
-            maxLength={254}
+            limit={254}
             onSearch={(next) => filters.patch({ q: next })}
           />
           {q && (

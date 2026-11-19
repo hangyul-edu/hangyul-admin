@@ -160,6 +160,7 @@ export function SentencesPage() {
           <SearchBox
             value={q}
             placeholder="한국어·번역 검색"
+            limit={200}
             onSearch={(next) => filters.patch({ q: next, page: null })}
           />
           <Select value={topic} onChange={(e) => filters.patch({ topic: e.target.value, page: null })}>

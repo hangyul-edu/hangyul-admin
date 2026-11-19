@@ -7,8 +7,12 @@ import { randomUuid } from "../../lib/uuid";
 import { useToast } from "../../hooks/toast";
 import { Button, ConfirmDialog, Field, Input, Textarea } from "../components/kit";
 import { useUnsavedChangesGuard } from "../hooks/useUnsavedChangesGuard";
+import { anyOverLimit } from "../lib/textLimit";
 
 type Kind = "push" | "notice" | "announcement";
+
+/** The API's limits, in code points (MarketingPushRequest / BroadcastRequest). */
+const LIMIT = { title: 200, body: 1000, deepLink: 500, imageUrl: 500, dedupKey: 120 } as const;
 
 const KINDS: { key: Kind; title: string; desc: string; confirm: string }[] = [
   {
@@ -51,6 +55,15 @@ export function NotificationsPage() {
   const [lastResult, setLastResult] = useState<string | null>(null);
 
   const meta = KINDS.find((k) => k.key === kind)!;
+  // Only the fields this kind sends count: the image is push-only and the
+  // campaign key is in-app only.
+  const tooLong = anyOverLimit([
+    [title, LIMIT.title],
+    [body, LIMIT.body],
+    [deepLink, LIMIT.deepLink],
+    [kind === "push" ? imageUrl : "", LIMIT.imageUrl],
+    [kind !== "push" ? dedupKey : "", LIMIT.dedupKey],
+  ]);
   // A draft that was typed but not sent is lost on the way out: ask first.
   // A send that succeeds clears every field, which releases the guard.
   const guard = useUnsavedChangesGuard([title, body, deepLink, imageUrl, dedupKey].some((v) => v.trim() !== ""));
@@ -136,18 +149,18 @@ export function NotificationsPage() {
           </div>
           <div className="hgadm-card__body">
             <p className="hgadm-muted hgadm-text-sm hgadm-mt-0">{meta.desc}</p>
-            <Field label="제목" required hint="최대 200자">
-              <Input value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} />
+            <Field label="제목" required>
+              <Input value={title} limit={LIMIT.title} onChange={(e) => setTitle(e.target.value)} />
             </Field>
-            <Field label="본문" hint="최대 1000자">
-              <Textarea rows={4} value={body} maxLength={1000} onChange={(e) => setBody(e.target.value)} />
+            <Field label="본문">
+              <Textarea rows={4} value={body} limit={LIMIT.body} onChange={(e) => setBody(e.target.value)} />
             </Field>
             <Field label="이동 링크" hint="알림을 눌렀을 때 이동할 앱 내 경로 (예: /subscription)">
-              <Input value={deepLink} maxLength={500} onChange={(e) => setDeepLink(e.target.value)} />
+              <Input value={deepLink} limit={LIMIT.deepLink} onChange={(e) => setDeepLink(e.target.value)} />
             </Field>
             {kind === "push" && (
               <Field label="이미지 URL" hint="푸시 미리보기 이미지 (선택)">
-                <Input value={imageUrl} maxLength={500} onChange={(e) => setImageUrl(e.target.value)} />
+                <Input value={imageUrl} limit={LIMIT.imageUrl} onChange={(e) => setImageUrl(e.target.value)} />
               </Field>
             )}
             {kind !== "push" && (
@@ -155,10 +168,10 @@ export function NotificationsPage() {
                 label="캠페인 키 (dedup_key)"
                 hint="비워 두면 자동 키를 씁니다. 같은 키로 재발송하면(실패 후 재시도 포함) 이미 받은 사용자는 중복 수신하지 않습니다."
               >
-                <Input value={dedupKey} maxLength={120} onChange={(e) => setDedupKey(e.target.value)} />
+                <Input value={dedupKey} limit={LIMIT.dedupKey} onChange={(e) => setDedupKey(e.target.value)} />
               </Field>
             )}
-            <Button variant="primary" size="lg" disabled={!title.trim()} onClick={() => setConfirming(true)}>
+            <Button variant="primary" size="lg" disabled={!title.trim() || tooLong} onClick={() => setConfirming(true)}>
               발송하기
             </Button>
             {lastResult && (

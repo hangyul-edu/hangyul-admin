@@ -488,6 +488,37 @@ const CLI_ACTION_COPY: Record<string, ActionCopy> = {
 };
 
 /**
+ * Rows the billing code writes itself, as a dotted event name rather than a
+ * route: what the payment provider's webhook reported (`webhook`), what the
+ * billing sweeps did (`system`), and both sides of a charge retry — by an
+ * operator (`admin`) or by the member's own "pay now" (`user`). They sit in
+ * the same history as the route rows, so they get the same plain wording.
+ * Written in hangyul-api `src/modules/billing/application/services.py` and
+ * `dunning.py`.
+ */
+const SYSTEM_ACTION_COPY: Record<string, ActionCopy> = {
+  "payment.refund": { ko: "환불 기록 (결제사 취소 확인)", en: "Recorded a refund the provider confirmed" },
+  "payment.refunded_at_provider": {
+    ko: "결제사에서 처리된 환불 기록",
+    en: "Recorded a refund made at the provider",
+  },
+  "billing.invoice_retry": { ko: "청구서 결제 재시도", en: "Retried an invoice's charge" },
+  "billing.invoice_retry_blocked": {
+    ko: "청구서 결제 재시도 거부",
+    en: "Refused a retry of an invoice's charge",
+  },
+  "billing.attempt_unresolved": {
+    ko: "결제 결과 미확인 (운영자 확인 필요)",
+    en: "Left a charge unresolved for an operator",
+  },
+  "billing.payment_for_settled_invoice": {
+    ko: "정산이 끝난 청구서에 들어온 결제",
+    en: "Recorded a payment for an already settled invoice",
+  },
+  "dunning.sent": { ko: "결제 실패 안내 발송", en: "Sent a failed-payment notice" },
+};
+
+/**
  * Routes that have moved: rows written before the move keep the old route
  * string, so they are labelled here. Kept out of ACTION_COPY, which lists only
  * live routes (hangyul-api's completeness test reads it).
@@ -653,6 +684,7 @@ export function describeAuditAction(entry: AuditLogEntry): DescribedAction {
     ACTION_COPY[entry.action] ??
     SENSITIVE_READ_BY_STORED_ACTION[entry.action] ??
     CLI_ACTION_COPY[entry.action] ??
+    SYSTEM_ACTION_COPY[entry.action] ??
     RETIRED_ROUTE_COPY[entry.action] ??
     null;
   return {

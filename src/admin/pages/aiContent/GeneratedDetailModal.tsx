@@ -17,6 +17,10 @@ import { formatDateTime } from "../../lib/format";
 import { topikTypeLabel } from "../../lib/topik";
 import { useTopicNames } from "../../lib/topicNames";
 import { KIND_LABEL, useGeneratedDetail, useReviewGenerated } from "./useGenerated";
+import { overLimit } from "../../lib/textLimit";
+
+/** The API's limit on the review note (generated-content ReviewRequest.note). */
+const NOTE_MAX_LENGTH = 500;
 
 type Decision = "approved" | "rejected";
 
@@ -72,6 +76,7 @@ export function GeneratedDetailModal({
   const shownId = detail.data?.content_id;
   const savedNote = detail.data?.review_note ?? "";
   const [note, setNote] = useState(savedNote);
+  const noteOver = overLimit(note, NOTE_MAX_LENGTH);
   const [noteFor, setNoteFor] = useState({ id: shownId, saved: savedNote });
   if (noteFor.id !== shownId || noteFor.saved !== savedNote) {
     setNoteFor({ id: shownId, saved: savedNote });
@@ -105,12 +110,22 @@ export function GeneratedDetailModal({
             )}
             <span className="hgadm-flex-1" />
             {canReview && item.review_status !== "rejected" && (
-              <Button variant="danger" loading={review.isPending} onClick={() => setDeciding("rejected")}>
+              <Button
+                variant="danger"
+                loading={review.isPending}
+                disabled={noteOver}
+                onClick={() => setDeciding("rejected")}
+              >
                 반려
               </Button>
             )}
             {canReview && item.review_status !== "approved" && (
-              <Button variant="primary" loading={review.isPending} onClick={() => setDeciding("approved")}>
+              <Button
+                variant="primary"
+                loading={review.isPending}
+                disabled={noteOver}
+                onClick={() => setDeciding("approved")}
+              >
                 승인
               </Button>
             )}
@@ -150,7 +165,7 @@ export function GeneratedDetailModal({
           <pre className="hgadm-json">{JSON.stringify(item.payload, null, 2)}</pre>
           {canReview && (
             <Field label="검수 메모" hint="승인/반려와 함께 저장됩니다.">
-              <Textarea rows={2} value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />
+              <Textarea rows={2} value={note} limit={NOTE_MAX_LENGTH} onChange={(e) => setNote(e.target.value)} />
             </Field>
           )}
           <ConfirmDialog
@@ -159,6 +174,7 @@ export function GeneratedDetailModal({
             danger={deciding === "rejected"}
             confirmLabel={deciding === "rejected" ? "반려" : "승인"}
             loading={review.isPending}
+            confirmDisabled={noteOver}
             onCancel={() => setDeciding(null)}
             onConfirm={() => deciding && decide(deciding)}
             message={
@@ -171,7 +187,7 @@ export function GeneratedDetailModal({
                     <Textarea
                       rows={2}
                       value={note}
-                      maxLength={500}
+                      limit={NOTE_MAX_LENGTH}
                       onChange={(e) => setNote(e.target.value)}
                       aria-label={DECISION_CONFIRM[deciding].noteLabel}
                     />

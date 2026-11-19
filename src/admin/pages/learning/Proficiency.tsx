@@ -210,7 +210,7 @@ export function ProficiencyLearnersPage() {
         <div className="hgadm-toolbar">
           <SearchBox
             value={q}
-            maxLength={64}
+            limit={64}
             placeholder="사용자 ID 또는 닉네임"
             onSearch={(next) => f.patch({ q: next, page: null })}
           />

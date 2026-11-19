@@ -28,6 +28,10 @@ import { useAdminAuth } from "../../auth";
 import { useToast, useToastError } from "../../../hooks/toast";
 import { formatDateTime } from "../../lib/format";
 import { topikTypeLabel } from "../../lib/topik";
+import { overLimit } from "../../lib/textLimit";
+
+/** The API's limits, in code points (ReasonRequest, ReviewRequest, RetireRequest, BlindSolveRequest). */
+const LIMIT = { answer: 200, note: 2000, publishReason: 300, retireReason: 200 } as const;
 import {
   AUTHORING_METHOD_LABEL,
   CONTENT_ACTION_LABEL,
@@ -547,7 +551,12 @@ function BlindSolveModal({ versionId, onClose }: { versionId: string; onClose: (
           <Button variant="ghost" onClick={onClose}>
             취소
           </Button>
-          <Button variant="primary" disabled={!answer.trim()} loading={solve.isPending} onClick={() => solve.mutate()}>
+          <Button
+            variant="primary"
+            disabled={!answer.trim() || overLimit(answer, LIMIT.answer)}
+            loading={solve.isPending}
+            onClick={() => solve.mutate()}
+          >
             제출
           </Button>
         </>
@@ -562,7 +571,7 @@ function BlindSolveModal({ versionId, onClose }: { versionId: string; onClose: (
           <div className="hgadm-cell-sub hgadm-mb-8">정답과 해설은 표시되지 않습니다. 스스로 푼 답을 입력하세요.</div>
           {renderPayload(view.data.public_payload)}
           <Field label="내 답" hint={view.data.answer_format_hint}>
-            <Input value={answer} maxLength={200} onChange={(e) => setAnswer(e.target.value)} aria-label="내 답" />
+            <Input value={answer} limit={LIMIT.answer} onChange={(e) => setAnswer(e.target.value)} aria-label="내 답" />
           </Field>
         </>
       )}
@@ -604,6 +613,7 @@ function VersionModal({ versionId, onClose }: { versionId: string; onClose: () =
   const { can } = useAdminAuth();
   const [checklist, setChecklist] = useState<Record<string, boolean>>({});
   const [note, setNote] = useState("");
+  const noteOver = overLimit(note, LIMIT.note);
   const [retireOpen, setRetireOpen] = useState(false);
   const [retireReason, setRetireReason] = useState("");
   const [severity, setSeverity] = useState<"normal" | "critical">("normal");
@@ -807,16 +817,26 @@ function VersionModal({ versionId, onClose }: { versionId: string; onClose: () =
                 ))}
               </div>
               <Field label="메모">
-                <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} />
+                <Textarea value={note} limit={LIMIT.note} onChange={(e) => setNote(e.target.value)} rows={3} />
               </Field>
               <div className="hgadm-toolbar">
-                <Button variant="primary" loading={review.isPending} onClick={() => setDecision("approved")}>
+                <Button
+                  variant="primary"
+                  loading={review.isPending}
+                  disabled={noteOver}
+                  onClick={() => setDecision("approved")}
+                >
                   승인
                 </Button>
-                <Button loading={review.isPending} onClick={() => setDecision("changes_requested")}>
+                <Button loading={review.isPending} disabled={noteOver} onClick={() => setDecision("changes_requested")}>
                   수정 요청
                 </Button>
-                <Button variant="danger-soft" loading={review.isPending} onClick={() => setDecision("rejected")}>
+                <Button
+                  variant="danger-soft"
+                  loading={review.isPending}
+                  disabled={noteOver}
+                  onClick={() => setDecision("rejected")}
+                >
                   반려
                 </Button>
               </div>
@@ -828,6 +848,7 @@ function VersionModal({ versionId, onClose }: { versionId: string; onClose: () =
             title="버전 게시"
             confirmLabel="게시"
             loading={publish.isPending}
+            confirmDisabled={overLimit(publishReason, LIMIT.publishReason, { trimmed: true })}
             onCancel={() => {
               setPublishOpen(false);
               setPublishReason("");
@@ -844,7 +865,8 @@ function VersionModal({ versionId, onClose }: { versionId: string; onClose: () =
                 <Field label="게시 사유" hint="선택 · 변경 이력에 남아요.">
                   <Input
                     value={publishReason}
-                    maxLength={300}
+                    limit={LIMIT.publishReason}
+                    limitTrimmed
                     onChange={(e) => setPublishReason(e.target.value)}
                     aria-label="게시 사유"
                   />
@@ -859,6 +881,7 @@ function VersionModal({ versionId, onClose }: { versionId: string; onClose: () =
             danger={decision === "rejected"}
             confirmLabel={decision ? REVIEW_DECISION_LABEL[decision] : "확인"}
             loading={review.isPending}
+            confirmDisabled={noteOver}
             onCancel={() => setDecision(null)}
             onConfirm={() => {
               if (decision && !review.isPending) review.mutate(decision);
@@ -873,7 +896,7 @@ function VersionModal({ versionId, onClose }: { versionId: string; onClose: () =
                     <Textarea
                       value={note}
                       rows={3}
-                      maxLength={2000}
+                      limit={LIMIT.note}
                       onChange={(e) => setNote(e.target.value)}
                       aria-label={DECISION_CONFIRM[decision].noteLabel}
                     />
@@ -889,9 +912,11 @@ function VersionModal({ versionId, onClose }: { versionId: string; onClose: () =
             danger
             confirmLabel="회수"
             loading={retire.isPending}
+            confirmDisabled={overLimit(retireReason, LIMIT.retireReason)}
             onCancel={() => setRetireOpen(false)}
             onConfirm={() => {
-              if (retireReason.trim().length < 3) {
+              // Code points, as the API counts: `.length` would pass two emoji.
+              if (Array.from(retireReason.trim()).length < 3) {
                 toast.error("회수 사유를 3자 이상 입력하세요.");
                 return;
               }
@@ -902,7 +927,7 @@ function VersionModal({ versionId, onClose }: { versionId: string; onClose: () =
                 <Field label="사유" required>
                   <Input
                     value={retireReason}
-                    maxLength={200}
+                    limit={LIMIT.retireReason}
                     onChange={(e) => setRetireReason(e.target.value)}
                     aria-label="회수 사유"
                   />

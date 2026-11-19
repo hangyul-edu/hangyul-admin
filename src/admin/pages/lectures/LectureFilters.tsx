@@ -24,7 +24,12 @@ export function LectureFilters({
   return (
     <>
       <div className="hgadm-toolbar">
-        <SearchBox value={q} placeholder="강의 제목 검색" onSearch={(next) => filters.patch({ q: next, page: null })} />
+        <SearchBox
+          value={q}
+          placeholder="강의 제목 검색"
+          limit={200}
+          onSearch={(next) => filters.patch({ q: next, page: null })}
+        />
         <Select
           value={courseId}
           onChange={(e) => filters.patch({ course_id: e.target.value, series_id: null, page: null })}

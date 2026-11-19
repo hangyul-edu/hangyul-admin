@@ -141,8 +141,11 @@ export function usePreviewPlayer(duration: number, preview: UseQueryResult<{ url
 /**
  * Keyboard: Space plays/pauses; ←/→ step 1s (Shift: 0.1s) — the draft's time
  * while one is open, the preview's otherwise. Ignored while typing or on a
- * focused control.
+ * focused control, including a <summary> (Space opens its <details>) and the
+ * kit's own widgets that take keys (custom select, dropzone: `role`s).
  */
+const OWN_KEYS =
+  "summary, a[href], [role=button], [role=combobox], [role=listbox], [role=option], [role=radio], [role=tab]";
 export function useEditorKeys({
   now,
   draft,
@@ -160,7 +163,13 @@ export function useEditorKeys({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
-      if (el && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(el.tagName))) return;
+      if (
+        el &&
+        (el.isContentEditable ||
+          ["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(el.tagName) ||
+          (typeof el.closest === "function" && el.closest(OWN_KEYS)))
+      )
+        return;
       const step = e.shiftKey ? 0.1 : 1;
       const { now: at, draft: d } = latestRef.current;
       if (e.key === " ") {

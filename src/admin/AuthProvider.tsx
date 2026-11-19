@@ -87,7 +87,15 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         setMe(profile);
         setStatus("signed-in");
       } catch (e) {
-        // Not an admin (403) or any other failure → drop the session again.
+        // Not an admin (403) or any other failure → drop the session again,
+        // on the server too: the sign-in above opened a server session, and
+        // dropping only the local copy would leave it live with nobody
+        // holding it. Best effort, as on logout.
+        try {
+          await http.post("/auth/logout", { refresh_token: tokens.refresh_token });
+        } catch {
+          /* best effort */
+        }
         hardSignOut();
         if (e instanceof ApiError && e.status === 403) {
           // A plain Error: errorMessage shows its text, whereas an ApiError

@@ -2,8 +2,10 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { AdminTier, AdminUserDetail } from "../../api";
 import { Button, ConfirmDialog, Field, Input, Modal, Select } from "../../components/kit";
-import { ADMIN_TIER_LABEL, ADMIN_TIERS, DEFAULT_GRANT_TIER } from "../../lib/adminTiers";
+import { ADMIN_TIER_LABEL, ADMIN_TIERS, DEFAULT_GRANT_TIER, GRANT_NOTE_MAX_LENGTH } from "../../lib/adminTiers";
+import { overLimit } from "../../lib/textLimit";
 import { personNameWithEmail } from "../../lib/adminIdentity";
+import { NICKNAME_MAX_LENGTH, NICKNAME_MIN_LENGTH, canonicalNickname, nicknameProblem } from "../../lib/nickname";
 import { usePromoteToAdmin, useUpdateUser, type UserUpdate } from "./useUserDetail";
 
 type Pending = { title: string; message: string; danger?: boolean; body: UserUpdate };
@@ -144,6 +146,7 @@ function NicknameDialog({
   onClose: () => void;
 }) {
   const [nickname, setNickname] = useState(initial);
+  const problem = nicknameProblem(nickname, initial);
   return (
     <Modal
       open
@@ -157,18 +160,28 @@ function NicknameDialog({
           <Button
             variant="primary"
             loading={saving}
-            // Trimmed: the server stores the value as sent and checks
-            // uniqueness by exact match, so " kim" would sit beside "kim".
-            onClick={() => onSave(nickname.trim())}
-            disabled={nickname.trim().length < 2}
+            onClick={() => onSave(canonicalNickname(nickname))}
+            disabled={problem !== null}
           >
             저장
           </Button>
         </>
       }
     >
-      <Field label="새 닉네임" required hint="2~40자, 중복 불가">
-        <Input value={nickname} maxLength={40} onChange={(e) => setNickname(e.target.value)} />
+      {/* No maxLength: see lib/nickname. */}
+      <Field
+        label="새 닉네임"
+        required
+        hint={`${NICKNAME_MIN_LENGTH}~${NICKNAME_MAX_LENGTH}자, 중복 불가`}
+        error={
+          problem === "too_long"
+            ? `${NICKNAME_MAX_LENGTH}자 이하로 입력해 주세요.`
+            : problem === "characters"
+              ? "줄바꿈이나 보이지 않는 문자는 쓸 수 없어요."
+              : null
+        }
+      >
+        <Input value={nickname} onChange={(e) => setNickname(e.target.value)} />
       </Field>
     </Modal>
   );
@@ -197,7 +210,16 @@ function PromoteToAdmin({ user }: { user: AdminUserDetail }) {
 
   return (
     <>
-      <Button variant="primary" onClick={() => setOpen(true)}>
+      {/* Every promotion starts blank at the read-only tier, as on the admin
+          accounts page: a tier picked and then cancelled is not preselected. */}
+      <Button
+        variant="primary"
+        onClick={() => {
+          setTier(DEFAULT_GRANT_TIER);
+          setNote("");
+          setOpen(true);
+        }}
+      >
         관리자로 승격
       </Button>
       <Modal
@@ -209,7 +231,11 @@ function PromoteToAdmin({ user }: { user: AdminUserDetail }) {
             <Button variant="ghost" onClick={() => setOpen(false)}>
               취소
             </Button>
-            <Button variant="primary" onClick={() => setConfirming(true)}>
+            <Button
+              variant="primary"
+              disabled={overLimit(note, GRANT_NOTE_MAX_LENGTH)}
+              onClick={() => setConfirming(true)}
+            >
               다음
             </Button>
           </>
@@ -232,7 +258,7 @@ function PromoteToAdmin({ user }: { user: AdminUserDetail }) {
           <Input
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            maxLength={200}
+            limit={GRANT_NOTE_MAX_LENGTH}
             placeholder="예: 2026-09 고객지원 온보딩"
           />
         </Field>

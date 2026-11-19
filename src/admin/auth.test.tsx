@@ -10,12 +10,15 @@
  *   5xx, rate limit, time-box) must not wipe the stored session.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useState } from "react";
 import { act, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ApiError, NetworkError } from "../lib/http";
 
-const { httpGet, setAuthHandlers, storage } = vi.hoisted(() => ({
+const { httpGet, httpPost, setAuthHandlers, storage } = vi.hoisted(() => ({
   httpGet: vi.fn(),
+  httpPost: vi.fn(),
   setAuthHandlers: vi.fn(),
   storage: {
     loadAdminSession: vi.fn(),
@@ -26,7 +29,7 @@ const { httpGet, setAuthHandlers, storage } = vi.hoisted(() => ({
 
 vi.mock("../lib/http", async () => {
   const actual = await vi.importActual<typeof import("../lib/http")>("../lib/http");
-  return { ...actual, http: { ...actual.http, get: httpGet }, setAuthHandlers };
+  return { ...actual, http: { ...actual.http, get: httpGet, post: httpPost }, setAuthHandlers };
 });
 vi.mock("./lib/storage", () => storage);
 
@@ -44,7 +47,17 @@ function session(sid: string, n: number) {
 }
 
 function Probe() {
-  return <div data-testid="status">{useAdminAuth().status}</div>;
+  const { status, login } = useAdminAuth();
+  const [failure, setFailure] = useState("");
+  return (
+    <>
+      <div data-testid="status">{status}</div>
+      <button onClick={() => login("member@example.com", "pw").catch((e: Error) => setFailure(e.message))}>
+        sign in
+      </button>
+      <div data-testid="failure">{failure}</div>
+    </>
+  );
 }
 
 function renderProvider() {
@@ -145,5 +158,21 @@ describe("cold start", () => {
     renderProvider();
     await waitFor(() => expect(screen.getByTestId("status")).toHaveTextContent("signed-out"));
     expect(storage.clearAdminSession).toHaveBeenCalled();
+  });
+});
+
+describe("signing in with an account that is not an admin", () => {
+  it("ends the server session the sign-in opened, not only the local copy", async () => {
+    storage.loadAdminSession.mockReturnValue(null);
+    const pair = { access_token: "acc-new", refresh_token: jwt("sid-new", 1), expires_in: 1800 };
+    httpPost.mockImplementation(async (path: string) => (path === "/auth/login/email" ? pair : undefined));
+    httpGet.mockRejectedValue(new ApiError(403, "forbidden", "Admin role required", { reason: "admin_required" }));
+    renderProvider();
+    await waitFor(() => expect(screen.getByTestId("status")).toHaveTextContent("signed-out"));
+
+    await userEvent.click(screen.getByRole("button", { name: "sign in" }));
+    await waitFor(() => expect(screen.getByTestId("failure")).toHaveTextContent("관리자 권한이 없는 계정이에요."));
+    expect(httpPost).toHaveBeenCalledWith("/auth/logout", { refresh_token: pair.refresh_token });
+    expect(screen.getByTestId("status")).toHaveTextContent("signed-out");
   });
 });

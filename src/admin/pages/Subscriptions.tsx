@@ -122,7 +122,7 @@ export function SubscriptionsPage() {
           <SearchBox
             value={q}
             placeholder="이메일·구독 ID·사용자 ID 검색"
-            maxLength={254}
+            limit={254}
             onSearch={(next) => {
               setQ(next);
               setPage(1);

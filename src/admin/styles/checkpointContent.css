@@ -47,6 +47,13 @@
 .hgadm-cpc__more[open] > summary {
   margin-bottom: 4px;
 }
+.hgadm-cpc__note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--brand-700);
+  overflow-wrap: anywhere;
+}
 .hgadm-cpc__more > :not(summary) + :not(summary) {
   margin-top: 10px;
 }

@@ -41,3 +41,6 @@ export const ROLE_LABELS: Record<string, string> = {
   tester: "테스터",
   admin: "관리자",
 };
+
+/** The API's limit on a grant's note (GrantAdminRequest.note), in code points. */
+export const GRANT_NOTE_MAX_LENGTH = 200;

@@ -12,6 +12,7 @@ import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { ToastProvider } from "../../../hooks/ToastProvider";
 import { adminApi, type AdminCheckpoint, type AdminLecture } from "../../api";
 import { CheckpointEditor } from "./CheckpointEditor";
+import { expectTextLimit } from "../../../test/expectTextLimit";
 
 vi.mock("../../api", async () => {
   const actual = await vi.importActual<typeof import("../../api")>("../../api");
@@ -179,6 +180,24 @@ beforeEach(() => {
 });
 
 describe("CheckpointEditor", () => {
+  it("leaves Space to a focused <summary>: it opens the section, not the video", async () => {
+    // Regression: the editor's Space shortcut only skipped inputs and buttons,
+    // so Space on "더 보기" played the video and kept the section shut.
+    renderEditor(CONVERSATION);
+    const el = await video();
+    playTo(el, 40);
+    await userEvent.click(screen.getByRole("button", { name: /이 지점에 회화 문장 추가/ }));
+    const play = vi.mocked(HTMLMediaElement.prototype.play);
+    play.mockClear();
+    const summary = screen.getByText("더 보기");
+    summary.focus();
+    expect(fireEvent.keyDown(summary, { key: " " })).toBe(true); // default not prevented
+    expect(play).not.toHaveBeenCalled();
+    // Elsewhere Space still plays.
+    expect(fireEvent.keyDown(document.body, { key: " " })).toBe(false);
+    expect(play).toHaveBeenCalledTimes(1);
+  });
+
   it("adds a conversation sentence on a conversation lecture, to the hundredth of a second", async () => {
     renderEditor(CONVERSATION);
     const el = await video();
@@ -513,5 +532,28 @@ describe("CheckpointEditor drafts", () => {
     await userEvent.click(screen.getByRole("button", { name: "닫기" }));
     expect(screen.queryByText(/저장하지 않은/)).toBeNull();
     expect(screen.queryByRole("group", { name: "재생 시점" })).toBeNull();
+  });
+});
+
+describe("checkpoint sentence limits: AdminSentenceCreate, as the sentence editor", () => {
+  it.each([
+    ["따라 말할 한국어 문장", 500, "korean"],
+    ["뜻 (영어)", 1000, "translation"],
+    ["로마자 표기", 1000, "romanization"],
+  ] as const)("%s, %i: kept whole over it, save blocked; at it, saved whole", async (label, limit, key) => {
+    renderEditor(CONVERSATION);
+    const el = await video();
+    playTo(el, 10);
+    await userEvent.click(screen.getByRole("button", { name: /이 지점에 회화 문장 추가/ }));
+    if (key !== "korean") await userEvent.type(screen.getByLabelText("따라 말할 한국어 문장"), "감사합니다");
+    if (key !== "translation") await userEvent.type(screen.getByLabelText("뜻 (영어)"), "Thank you.");
+    await expectTextLimit(screen.getByLabelText(label), limit, {
+      save: () => screen.getByRole("button", { name: "저장" }),
+      // A new sentence goes out trimmed (sentenceBody), so whitespace does not count.
+      trimmed: true,
+    });
+    await userEvent.click(screen.getByRole("button", { name: "저장" }));
+    await waitFor(() => expect(adminApi.createCheckpoint).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(adminApi.createCheckpoint).mock.calls[0][1].sentence).toHaveProperty(key, "가".repeat(limit));
   });
 });

@@ -1,5 +1,6 @@
 import type { AdminFaq, FaqTranslation } from "../../api";
 import { SUPPORTED_LANGUAGES } from "../../../lib/language";
+import { textLength } from "../../lib/textLimit";
 
 export const CATEGORIES = [
   ["getting_started", "시작하기"],
@@ -61,7 +62,7 @@ export function emptyFaqDraft(): FaqDraft {
   return { category: "getting_started", published: true, text: emptyText() };
 }
 
-/** The API's minimum for a question and for an answer. */
+/** The API's minimum for a question and for an answer, in code points (lib/textLimit). */
 const MIN_LENGTH = 2;
 
 /**
@@ -78,7 +79,7 @@ export type LanguageState = "complete" | "cleared" | "partial";
 export function languageState(text: FaqText | undefined): LanguageState {
   const question = text?.question.trim() ?? "";
   const answer = text?.answer.trim() ?? "";
-  if (question.length >= MIN_LENGTH && answer.length >= MIN_LENGTH) return "complete";
+  if (textLength(question) >= MIN_LENGTH && textLength(answer) >= MIN_LENGTH) return "complete";
   return !question && !answer ? "cleared" : "partial";
 }
 
@@ -88,7 +89,7 @@ function isComplete(text: FaqText | undefined): boolean {
 
 /** What a too-short field of a half-filled language says, or null. */
 export function fieldError(text: FaqText | undefined, value: string): string | null {
-  if (languageState(text) !== "partial" || value.trim().length >= MIN_LENGTH) return null;
+  if (languageState(text) !== "partial" || textLength(value.trim()) >= MIN_LENGTH) return null;
   return "2자 이상 입력해 주세요. 이 언어를 지우려면 질문과 답변을 모두 비워 주세요.";
 }
 

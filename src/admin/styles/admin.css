@@ -1133,6 +1133,35 @@ body {
 .hgadm-textarea[aria-invalid="true"] {
   border-color: var(--danger);
 }
+.hgadm-search input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+/* A text limit's live count, and its error once over (lib/textLimit). The
+   field keeps everything pasted, so the count is how the admin sees how much
+   to trim. */
+.hgadm-limit {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+.hgadm-limit.is-over {
+  justify-content: space-between;
+}
+.hgadm-limit__count {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.hgadm-limit.is-over .hgadm-limit__count {
+  color: var(--danger);
+  font-weight: 600;
+}
+.hgadm-search .hgadm-limit {
+  margin-top: 4px;
+}
 .hgadm-input:disabled,
 .hgadm-select:disabled,
 .hgadm-textarea:disabled {
@@ -4985,6 +5014,11 @@ a.hgadm-recent--link:hover {
   font-size: 11.5px;
   font-weight: 500;
 }
+.hgadm-lang__over {
+  color: var(--danger);
+  font-size: 11.5px;
+  font-weight: 600;
+}
 .hgadm-lang__panel {
   padding: 14px 16px 4px;
 }
@@ -5262,6 +5296,16 @@ a.hgadm-recent--link:hover {
   border: 1px solid var(--border);
   border-radius: 14px;
   background: var(--surface-2);
+}
+/* A long unbroken title (kept whole past the limit, with an error) wraps
+   instead of widening the preview column and crushing the form beside it:
+   break-word here, and the grid cell may shrink below its content. */
+.hgadm-push-preview__title,
+.hgadm-push-preview__body {
+  overflow-wrap: break-word;
+}
+.hgadm-grid-2 > * {
+  min-width: 0;
 }
 .hgadm-push-preview__title {
   font-weight: 700;

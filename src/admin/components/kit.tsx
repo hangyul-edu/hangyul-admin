@@ -34,6 +34,7 @@ import {
   X,
 } from "lucide-react";
 import { formatDateTimeParts } from "../lib/format";
+import { overLimit, overLimitMessage, sentText, textLength } from "../lib/textLimit";
 import { useLatest } from "../hooks/useLatest";
 
 /* ---------- Button ---------- */
@@ -140,8 +141,92 @@ export function Field({
   );
 }
 
-export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...props} className={`hgadm-input ${props.className ?? ""}`} />;
+/**
+ * A limit on a text field, in code points as the API counts them (see
+ * lib/textLimit). Never a `maxLength`: the field keeps all of a paste and this
+ * shows the count, and an error once it is over, so the admin can trim it. The
+ * form must also block saving while the field is over (`overLimit`).
+ */
+type LimitProp = {
+  /** The API's `max_length` for this field, in code points. */
+  limit?: number;
+  /** Show the count only once the field is over (search boxes, toolbars). */
+  quietLimit?: boolean;
+  /** The form sends this field trimmed, so count it trimmed (see lib/textLimit). */
+  limitTrimmed?: boolean;
+};
+
+/**
+ * The count under a limited field, and the error once it is over.
+ *
+ * It sits inside `Field`'s <label>, so it is `aria-hidden` to keep it out of
+ * the field's name; the field reaches it through `aria-describedby` instead,
+ * which reads hidden text, together with `aria-invalid` once it is over.
+ */
+function LimitNote({
+  id,
+  value,
+  limit,
+  quiet,
+  trimmed,
+}: {
+  id: string;
+  value: unknown;
+  limit: number;
+  quiet?: boolean;
+  trimmed?: boolean;
+}) {
+  const length = textLength(sentText(typeof value === "string" ? value : "", { trimmed }));
+  const over = length > limit;
+  if (quiet && !over) return null;
+  return (
+    <span id={id} className={`hgadm-limit ${over ? "is-over" : ""}`} aria-hidden="true">
+      {over && <span className="hgadm-field__error">{overLimitMessage(length, limit)}</span>}
+      <span className="hgadm-limit__count">
+        {length.toLocaleString("ko-KR")} / {limit.toLocaleString("ko-KR")}
+      </span>
+    </span>
+  );
+}
+
+/** `aria-*` that ties a limited field to its note. */
+function limitAria(
+  noteId: string,
+  limit: number | undefined,
+  quiet: boolean | undefined,
+  props: { value?: unknown; "aria-invalid"?: unknown; "aria-describedby"?: string },
+  trimmed?: boolean,
+) {
+  if (limit === undefined) return {};
+  const over = overLimit(typeof props.value === "string" ? props.value : "", limit, { trimmed });
+  if (!over && quiet) return {};
+  return {
+    "aria-invalid": over ? true : (props["aria-invalid"] as boolean | undefined),
+    "aria-describedby": [props["aria-describedby"], noteId].filter(Boolean).join(" "),
+  };
+}
+
+export function Input({
+  limit,
+  quietLimit,
+  limitTrimmed,
+  ...props
+}: InputHTMLAttributes<HTMLInputElement> & LimitProp) {
+  const noteId = useId();
+  const input = (
+    <input
+      {...props}
+      {...limitAria(noteId, limit, quietLimit, props, limitTrimmed)}
+      className={`hgadm-input ${props.className ?? ""}`}
+    />
+  );
+  if (limit === undefined) return input;
+  return (
+    <>
+      {input}
+      <LimitNote id={noteId} value={props.value} limit={limit} quiet={quietLimit} trimmed={limitTrimmed} />
+    </>
+  );
 }
 
 /**
@@ -410,8 +495,27 @@ export function Select({
   );
 }
 
-export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea {...props} className={`hgadm-textarea ${props.className ?? ""}`} />;
+export function Textarea({
+  limit,
+  quietLimit,
+  limitTrimmed,
+  ...props
+}: TextareaHTMLAttributes<HTMLTextAreaElement> & LimitProp) {
+  const noteId = useId();
+  const textarea = (
+    <textarea
+      {...props}
+      {...limitAria(noteId, limit, quietLimit, props, limitTrimmed)}
+      className={`hgadm-textarea ${props.className ?? ""}`}
+    />
+  );
+  if (limit === undefined) return textarea;
+  return (
+    <>
+      {textarea}
+      <LimitNote id={noteId} value={props.value} limit={limit} quiet={quietLimit} trimmed={limitTrimmed} />
+    </>
+  );
 }
 
 export function Switch({
@@ -792,8 +896,17 @@ export function Pagination({
   onPageChange: (page: number) => void;
 }) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
+  // A page past the last (an old link, a bookmark, rows that went away since)
+  // moves to the last page rather than showing "30건 중 101–30" over an empty
+  // table that says nothing matched.
+  const pastTheEnd = total > 0 && page > pages;
+  const latestOnPageChange = useLatest(onPageChange);
+  useEffect(() => {
+    if (pastTheEnd) latestOnPageChange.current(pages);
+  }, [pastTheEnd, pages, latestOnPageChange]);
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
+  if (pastTheEnd) return <div className="hgadm-pagination">{`${total.toLocaleString()}건`}</div>;
   return (
     <div className="hgadm-pagination">
       <span>
@@ -878,15 +991,19 @@ export function SearchBox({
   value,
   onSearch,
   placeholder = "검색…",
-  maxLength,
+  limit,
 }: {
   value: string;
   onSearch: (q: string) => void;
   placeholder?: string;
-  /** The server's cap on the query, so a longer one is never sent (422). */
-  maxLength?: number;
+  /**
+   * The server's cap on the query, in code points. A longer query is kept in
+   * the box with an error and never sent (it would be a 422).
+   */
+  limit?: number;
 }) {
   const [draft, setDraft] = useState(value);
+  const noteId = useId();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // A new value from outside (the URL, a reset) replaces what is typed.
   const [seenValue, setSeenValue] = useState(value);
@@ -911,20 +1028,23 @@ export function SearchBox({
       <input
         value={draft}
         placeholder={placeholder}
-        maxLength={maxLength}
+        {...limitAria(noteId, limit, true, { value: draft })}
         onChange={(e) => {
           const next = e.target.value;
           setDraft(next);
           if (timer.current) clearTimeout(timer.current);
+          if (limit !== undefined && overLimit(next, limit)) return;
           timer.current = setTimeout(() => onSearch(next), 350);
         }}
         onKeyDown={(e) => {
           if (e.key === "Enter") {
             if (timer.current) clearTimeout(timer.current);
+            if (limit !== undefined && overLimit(draft, limit)) return;
             onSearch(draft);
           }
         }}
       />
+      {limit !== undefined && <LimitNote id={noteId} value={draft} limit={limit} quiet />}
     </span>
   );
 }

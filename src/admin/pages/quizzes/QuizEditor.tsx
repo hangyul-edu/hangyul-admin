@@ -7,6 +7,10 @@ import { TopikTypeSelect } from "../../components/TopikTypeSelect";
 import { TOPIK_SECTIONS, typeForSection } from "../../lib/topik";
 import { criteriaGraded, FORMATS, type QuizDraft } from "./draft";
 import { ListeningAudioField } from "./ListeningAudioField";
+import { overLimit } from "../../lib/textLimit";
+
+/** The API's limit on the image URL (AdminCreateQuizRequest / update image_url). */
+const IMAGE_URL_MAX_LENGTH = 500;
 
 type SetDraft = Dispatch<SetStateAction<QuizDraft | null>>;
 
@@ -50,7 +54,16 @@ function OpenQuizEditor({
             <Button variant="ghost" onClick={guard.requestClose}>
               취소
             </Button>
-            <Button variant="primary" loading={saving} disabled={!draft.prompt.trim()} onClick={() => onSave(draft)}>
+            <Button
+              variant="primary"
+              loading={saving}
+              // The image URL is sent only with an image material.
+              disabled={
+                !draft.prompt.trim() ||
+                (draft.material_kind === "image" && overLimit(draft.image_url, IMAGE_URL_MAX_LENGTH, { trimmed: true }))
+              }
+              onClick={() => onSave(draft)}
+            >
               저장
             </Button>
           </>
@@ -159,7 +172,12 @@ function EditorFields({
         )}
         {draft.material_kind === "image" && (
           <Field label="이미지 URL" required>
-            <Input value={draft.image_url} maxLength={500} onChange={(e) => patch({ image_url: e.target.value })} />
+            <Input
+              value={draft.image_url}
+              limit={IMAGE_URL_MAX_LENGTH}
+              limitTrimmed
+              onChange={(e) => patch({ image_url: e.target.value })}
+            />
           </Field>
         )}
       </div>

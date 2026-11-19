@@ -25,6 +25,10 @@ import { statusLabel, statusTone } from "../lib/statusLabels";
 import { formatDateTime, fromAdminInputValue } from "../lib/format";
 import { allCouponBatches } from "../lib/couponBatches";
 import type { Column } from "../components/kit";
+import { overLimit } from "../lib/textLimit";
+
+/** The API's limit on a batch name (GenerateBatchRequest.name), in code points. */
+const BATCH_NAME_MAX_LENGTH = 120;
 
 /**
  * A batch's own words. The shared `statusLabel` reads `active` as the
@@ -104,6 +108,7 @@ function BatchesTab() {
   const durationN = Number(durationDays);
   const canGenerate =
     trimmedName.length > 0 &&
+    !overLimit(name, BATCH_NAME_MAX_LENGTH) &&
     Number.isInteger(quantityN) &&
     quantityN >= 1 &&
     quantityN <= 10000 &&
@@ -190,7 +195,7 @@ function BatchesTab() {
         <SearchBox
           value={nameQuery}
           placeholder="묶음 이름 검색"
-          maxLength={120}
+          limit={120}
           onSearch={(next) => {
             setNameQuery(next);
             setPage(1);
@@ -240,7 +245,12 @@ function BatchesTab() {
         }
       >
         <Field label="캠페인 이름" required hint="예: 대학 제휴 2026-2학기">
-          <Input value={name} aria-label="캠페인 이름" onChange={(e) => setName(e.target.value)} maxLength={120} />
+          <Input
+            value={name}
+            aria-label="캠페인 이름"
+            onChange={(e) => setName(e.target.value)}
+            limit={BATCH_NAME_MAX_LENGTH}
+          />
         </Field>
         <div className="hgadm-form-grid">
           <Field label="이용 기간 (일)" required hint="코드 하나가 주는 프리미엄 기간, 1~3,650일">
@@ -402,7 +412,7 @@ function CouponSearchTab() {
         <SearchBox
           value={code}
           placeholder="코드 앞자리 검색 (예: ABCD-12)"
-          maxLength={14}
+          limit={14}
           onSearch={(next) => {
             setCode(next);
             setPage(1);

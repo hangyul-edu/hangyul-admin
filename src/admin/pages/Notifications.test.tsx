@@ -5,6 +5,7 @@ import { Link, RouterProvider, createMemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../hooks/ToastProvider";
 import { NotificationsPage } from "./Notifications";
+import { expectTextLimit } from "../../test/expectTextLimit";
 
 const { sendMarketingNotice } = vi.hoisted(() => ({ sendMarketingNotice: vi.fn() }));
 vi.mock("../api", async () => {
@@ -132,5 +133,36 @@ describe("inbox broadcast", () => {
     await user.type(screen.getByLabelText(/제목/), "겨울 할인");
     await send();
     expect(sendMarketingNotice.mock.calls[2][0].dedup_key).not.toBe(first);
+  });
+});
+
+describe("field limits match the API (MarketingPushRequest / BroadcastRequest)", () => {
+  const sendButton = () => screen.getByRole("button", { name: "발송하기" });
+  const field = (name: RegExp) => screen.getByRole("textbox", { name });
+
+  it("title, 200: a paste over it is kept and blocks sending; at it, sends whole", async () => {
+    const user = userEvent.setup();
+    sendMarketingNotice.mockResolvedValue({ created: 1 });
+    renderPage();
+    await user.click(screen.getByRole("button", { name: "마케팅 알림 (인앱)" }));
+    await expectTextLimit(field(/^제목/), 200, { save: sendButton });
+    await user.click(sendButton());
+    await user.click(screen.getByRole("button", { name: "발송" }));
+    await waitFor(() =>
+      expect(sendMarketingNotice).toHaveBeenLastCalledWith(expect.objectContaining({ title: "가".repeat(200) })),
+    );
+  });
+
+  it.each([
+    [/^본문/, 1000, "push"],
+    [/^이동 링크/, 500, "push"],
+    [/^이미지 URL/, 500, "push"],
+    [/^캠페인 키/, 120, "notice"],
+  ] as const)("%s, %i", async (name, limit, kind) => {
+    const user = userEvent.setup();
+    renderPage();
+    if (kind === "notice") await user.click(screen.getByRole("button", { name: "마케팅 알림 (인앱)" }));
+    await user.type(field(/^제목/), "가을 할인");
+    await expectTextLimit(field(name), limit, { save: sendButton });
   });
 });

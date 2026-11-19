@@ -5,6 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../hooks/ToastProvider";
 import { UsersPage } from "./Users";
+import { expectTextLimit } from "../../test/expectTextLimit";
 import { adminApi } from "../api";
 
 vi.mock("../api", async () => {
@@ -257,9 +258,24 @@ describe("UsersPage", () => {
     expect(options).toEqual(["상태: 전체", "활성", "정지", "탈퇴"]);
   });
 
-  it("caps the search at the API's 254 characters, so a long paste never 422s the list", () => {
+  it("holds a search over the API's 254 characters in the box, flagged, and never sends it (422)", async () => {
     listUsers.mockResolvedValue({ items: [], total: 0, page: 1, page_size: 25 });
     renderPage();
-    expect(screen.getByPlaceholderText("이메일·닉네임·이름·ID·전화번호 검색")).toHaveAttribute("maxLength", "254");
+    await expectTextLimit(screen.getByPlaceholderText("이메일·닉네임·이름·ID·전화번호 검색"), 254);
+    await waitFor(() => expect(listUsers).toHaveBeenLastCalledWith(expect.objectContaining({ q: "가".repeat(254) })));
+    expect(listUsers.mock.calls.every(([p]) => [...(p.q ?? "")].length <= 254)).toBe(true);
+  });
+
+  it("does not search for a pasted query over 254, even on Enter", async () => {
+    listUsers.mockResolvedValue({ items: [], total: 0, page: 1, page_size: 25 });
+    const user = userEvent.setup();
+    renderPage();
+    const box = screen.getByPlaceholderText("이메일·닉네임·이름·ID·전화번호 검색");
+    await user.click(box);
+    await user.paste("가".repeat(255));
+    await user.keyboard("{Enter}");
+    await new Promise((r) => setTimeout(r, 450));
+    expect(listUsers.mock.calls.some(([p]) => p.q === "가".repeat(255))).toBe(false);
+    expect(box).toHaveValue("가".repeat(255));
   });
 });

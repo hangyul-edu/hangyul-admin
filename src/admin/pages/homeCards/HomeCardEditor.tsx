@@ -4,6 +4,10 @@ import { CardImageSizeHint, ImageCropField } from "../../components/ImageCropFie
 import { ImageDropzone } from "../../components/ImageDropzone";
 import { useDirtyBaseline, useGuardedClose } from "../../hooks/useUnsavedChangesGuard";
 import type { BannerDraft } from "./useHomeCards";
+import { anyOverLimit } from "../../lib/textLimit";
+
+/** The API's limits, in code points (AdminBannerCreate / AdminBannerUpdate). */
+const LIMIT = { alt_text: 200, action_url: 300 } as const;
 
 /**
  * Creating or editing a banner: the picture and its crop, text, link, window.
@@ -36,6 +40,10 @@ export function BannerEditor({
   const guard = useGuardedClose(dirty, onClose);
   const close = guard.requestClose;
   const patch = (changes: Partial<BannerDraft>) => setDraft((d) => ({ ...d, ...changes }));
+  const tooLong = anyOverLimit([
+    [draft.alt_text, LIMIT.alt_text],
+    [draft.action_url, LIMIT.action_url],
+  ]);
   return (
     <>
       <Modal
@@ -48,7 +56,12 @@ export function BannerEditor({
             <Button variant="ghost" onClick={close}>
               취소
             </Button>
-            <Button variant="primary" loading={saving} disabled={!draft.image_url} onClick={() => onSave(draft)}>
+            <Button
+              variant="primary"
+              loading={saving}
+              disabled={!draft.image_url || tooLong}
+              onClick={() => onSave(draft)}
+            >
               저장
             </Button>
           </>
@@ -83,10 +96,18 @@ export function BannerEditor({
             </div>
           </Field>
           <Field label="대체 텍스트" hint="스크린 리더가 읽는 설명">
-            <Input value={draft.alt_text} maxLength={200} onChange={(e) => patch({ alt_text: e.target.value })} />
+            <Input
+              value={draft.alt_text}
+              limit={LIMIT.alt_text}
+              onChange={(e) => patch({ alt_text: e.target.value })}
+            />
           </Field>
           <Field label="이동 링크" hint="앱 내 경로 (예: /subscription). 비우면 클릭 불가.">
-            <Input value={draft.action_url} maxLength={300} onChange={(e) => patch({ action_url: e.target.value })} />
+            <Input
+              value={draft.action_url}
+              limit={LIMIT.action_url}
+              onChange={(e) => patch({ action_url: e.target.value })}
+            />
           </Field>
           <div className="hgadm-form-grid">
             <Field label="노출 시작" hint="KST 기준. 비우면 즉시">

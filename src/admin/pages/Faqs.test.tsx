@@ -13,6 +13,7 @@ import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../hooks/ToastProvider";
 import type { AdminFaq } from "../api";
+import { expectTextLimit } from "../../test/expectTextLimit";
 import { SUPPORTED_LANGUAGES } from "../../lib/language";
 
 const listFaqs = vi.fn();
@@ -259,5 +260,22 @@ describe("authoring both languages", () => {
     await userEvent.click(submit);
     expect(updateFaq).not.toHaveBeenCalled();
     expect(deleteFaqTranslation).not.toHaveBeenCalled();
+  });
+});
+
+describe("question limit: FaqTranslationInput.question, 300", () => {
+  it("keeps a long question whole and blocks saving until it fits", async () => {
+    renderPage();
+    await screen.findByText("가입은 어떻게 하나요?");
+    await userEvent.click(screen.getByRole("button", { name: "+ FAQ 추가" }));
+    await userEvent.type(screen.getByLabelText(/답변 \(한국어\)/), "답변입니다");
+    await expectTextLimit(screen.getByLabelText(/질문 \(한국어\)/), 300, {
+      save: () => screen.getByRole("button", { name: "저장" }),
+    });
+    await userEvent.click(screen.getByRole("button", { name: "저장" }));
+    await waitFor(() => expect(createFaq).toHaveBeenCalled());
+    expect(createFaq.mock.calls[0][0].translations).toEqual([
+      { locale: "ko", question: "가".repeat(300), answer: "답변입니다" },
+    ]);
   });
 });

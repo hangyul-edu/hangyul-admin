@@ -1142,6 +1142,9 @@ interface DailyReminderSettings {
   /** When an admin last changed it; null while it is still the default. */
   updated_at: string | null;
   updated_by_admin_id: string | null;
+  /** That admin's name and email (each may be missing); null while the default is in force. */
+  updated_by_admin_name: string | null;
+  updated_by_admin_email: string | null;
 }
 
 // ---------------------------------------------------------------------------

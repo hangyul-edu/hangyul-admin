@@ -36,6 +36,9 @@ vi.mock("./lectures/LectureVideoPanel", async () => {
   };
 });
 vi.mock("./lectures/CheckpointEditor", () => ({ CheckpointEditor: () => <div>checkpoint-editor</div> }));
+vi.mock("./lectures/LectureFormModal", () => ({
+  LectureFormModal: ({ onSaved }: { onSaved: () => void }) => <button onClick={onSaved}>save-form</button>,
+}));
 vi.mock("../api", async () => {
   const actual = await vi.importActual<typeof import("../api")>("../api");
   return {
@@ -306,5 +309,15 @@ describe("LectureWorkspacePage info", () => {
     });
     await screen.findByText("TOPIK 문제 유형");
     expect(document.body.textContent).not.toContain("reading_01");
+  });
+
+  it("refreshes the series cards after a save, which may have moved the lecture", async () => {
+    const { qc } = renderAt("/lectures/lec_1?tab=info");
+    const invalidate = vi.spyOn(qc, "invalidateQueries");
+
+    await userEvent.click(await screen.findByRole("button", { name: "수정" }));
+    await userEvent.click(screen.getByRole("button", { name: "save-form" }));
+
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["admin", "series"] });
   });
 });

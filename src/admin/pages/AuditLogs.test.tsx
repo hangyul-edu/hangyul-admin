@@ -13,6 +13,7 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../hooks/ToastProvider";
 import { AuditLogsPage } from "./AuditLogs";
+import { expectTextLimit } from "../../test/expectTextLimit";
 import { adminApi } from "../api";
 import type { AuditLogEntry } from "../api";
 
@@ -167,6 +168,63 @@ describe("a row from the server CLI", () => {
   });
 });
 
+describe("rows the billing code writes", () => {
+  // A member's own "pay now" retry: billing audits it with actor_type "user".
+  const memberRetry = entry({
+    actor_type: "user",
+    actor_id: "usr_member",
+    actor_name: "이도윤",
+    actor_email: "doyun@example.com",
+    action: "billing.invoice_retry",
+    object_type: "invoice",
+    ip_address: null,
+  });
+
+  it("names the action and says a member did it", async () => {
+    renderPage([memberRetry]);
+    expect(await screen.findByText("청구서 결제 재시도")).toBeInTheDocument();
+    expect(screen.getByText("billing.invoice_retry")).toBeInTheDocument();
+    expect(screen.getByText("회원")).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "수행자" })).toBeInTheDocument();
+  });
+
+  it("names the provider or the job behind a webhook or system row, not an account", async () => {
+    renderPage([
+      entry({
+        id: 2,
+        actor_type: "webhook",
+        actor_id: "toss_card",
+        actor_name: null,
+        actor_email: null,
+        action: "payment.refunded_at_provider",
+        object_type: "payment",
+      }),
+      entry({
+        id: 3,
+        actor_type: "system",
+        actor_id: "dunning",
+        actor_name: null,
+        actor_email: null,
+        action: "dunning.sent",
+      }),
+    ]);
+    expect(await screen.findByText("결제사에서 처리된 환불 기록")).toBeInTheDocument();
+    expect(screen.getByText("토스페이먼츠 카드")).toBeInTheDocument();
+    expect(screen.getByText("결제 실패 안내")).toBeInTheDocument();
+    expect(screen.queryByText("(이름 없는 계정)")).not.toBeInTheDocument();
+  });
+
+  it("can be filtered to members' own actions", async () => {
+    renderPage([memberRetry]);
+    await screen.findByText("청구서 결제 재시도");
+    await userEvent.click(screen.getByRole("button", { name: /수행자: 전체/ }));
+    await userEvent.click(screen.getByRole("option", { name: "회원" }));
+    await waitFor(() =>
+      expect(listAuditLogs).toHaveBeenLastCalledWith(expect.objectContaining({ actor_type: "user" })),
+    );
+  });
+});
+
 describe("the 시각 column", () => {
   it("splits the date and the time onto two lines, down to the second", async () => {
     // 04:05:42Z is 13:05:42 in Seoul. Seconds matter here: two admin actions
@@ -224,8 +282,12 @@ describe("a row the payment provider's webhook wrote", () => {
 });
 
 describe("the 작업 search", () => {
-  it("stops at the API's 64-character cap, so a pasted route never 422s the list", async () => {
+  it("holds a pasted route over the API's 64-character cap in the box, flagged, and never sends it (422)", async () => {
     renderPage([entry()]);
-    expect(await screen.findByPlaceholderText("작업 검색 (예: PATCH /admin/users)")).toHaveAttribute("maxLength", "64");
+    await expectTextLimit(await screen.findByPlaceholderText("작업 검색 (예: PATCH /admin/users)"), 64);
+    await waitFor(() =>
+      expect(listAuditLogs).toHaveBeenLastCalledWith(expect.objectContaining({ action: "가".repeat(64) })),
+    );
+    expect(listAuditLogs.mock.calls.every(([p]) => [...String(p.action ?? "")].length <= 64)).toBe(true);
   });
 });

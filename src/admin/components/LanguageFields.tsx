@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CATALOG_LANGUAGES } from "../lib/catalogLanguages";
+import { CATALOG_LANGUAGES, DESCRIPTION_MAX_LENGTH, sentTrimmed, textTooLong } from "../lib/catalogLanguages";
 import type { CatalogLocale, LanguageDraft, LanguageText } from "../lib/catalogLanguages";
 import { Badge, Input, Textarea } from "./kit";
 
@@ -38,13 +38,14 @@ function filled(text: LanguageText): boolean {
 export function LanguageFields({
   value,
   onChange,
-  titleMaxLength,
+  titleLimit,
   noun,
   descriptionRows = 3,
 }: {
   value: LanguageDraft;
   onChange: (next: LanguageDraft) => void;
-  titleMaxLength: number;
+  /** The API's title limit for this entity, in code points. */
+  titleLimit: number;
   /** What is being named — "코스", "시리즈", "강의" — for labels. */
   noun: string;
   descriptionRows?: number;
@@ -73,6 +74,9 @@ export function LanguageFields({
           >
             {l.label}
             {l.required && <span className="hgadm-lang__req"> (필수)</span>}
+            {textTooLong(value[l.locale], titleLimit, l.locale) && (
+              <span className="hgadm-lang__over"> 글자 수 초과</span>
+            )}
             {filled(value[l.locale]) ? (
               <span className="hgadm-lang__done" aria-label="입력됨">
                 ✓
@@ -98,7 +102,8 @@ export function LanguageFields({
           <Input
             id={titleId}
             value={text.title}
-            maxLength={titleMaxLength}
+            limit={titleLimit}
+            limitTrimmed={sentTrimmed(language.locale, "title")}
             aria-invalid={standIn || undefined}
             onChange={(e) => set({ title: e.target.value })}
             placeholder={language.required ? undefined : value.en.title || undefined}
@@ -116,7 +121,8 @@ export function LanguageFields({
           <Textarea
             id={descriptionId}
             rows={descriptionRows}
-            maxLength={2000}
+            limit={DESCRIPTION_MAX_LENGTH}
+            limitTrimmed={sentTrimmed(language.locale, "description")}
             value={text.description}
             onChange={(e) => set({ description: e.target.value })}
             placeholder={language.required ? undefined : value.en.description || undefined}

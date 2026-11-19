@@ -14,6 +14,7 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../hooks/ToastProvider";
 import type { GeneratedDetail, GeneratedSummary } from "../api";
+import { expectTextLimit } from "../../test/expectTextLimit";
 
 const listGenerated = vi.fn();
 const getGenerated = vi.fn();
@@ -174,5 +175,44 @@ describe("AI content review", () => {
     await userEvent.click(await screen.findByRole("button", { name: "승인" }));
     expect(screen.getByRole("dialog", { name: "생성 콘텐츠 승인" })).toBeInTheDocument();
     expect(reviewGenerated).not.toHaveBeenCalled();
+  });
+});
+
+describe("review note limit: generated-content ReviewRequest.note, 500", () => {
+  it("keeps a long note whole and blocks approve and reject until it is trimmed", async () => {
+    renderPage();
+    await userEvent.click(await screen.findByText("첫 번째 문장"));
+    await expectTextLimit(await screen.findByLabelText(/^검수 메모/), 500, {
+      save: () => screen.getByRole("button", { name: "승인" }),
+    });
+    expect(screen.getByRole("button", { name: "반려" })).toBeEnabled();
+  });
+
+  it("blocks the confirmation while the note in it is over", async () => {
+    renderPage();
+    await userEvent.click(await screen.findByText("첫 번째 문장"));
+    await userEvent.click(await screen.findByRole("button", { name: "반려" }));
+    const dialog = screen.getByRole("dialog", { name: "생성 콘텐츠 반려" });
+    await expectTextLimit(within(dialog).getByLabelText("반려 사유"), 500, {
+      save: () => within(dialog).getByRole("button", { name: "반려" }),
+    });
+    await userEvent.click(within(dialog).getByRole("button", { name: "반려" }));
+    await waitFor(() =>
+      expect(reviewGenerated).toHaveBeenCalledWith("gen_a", { review_status: "rejected", note: "가".repeat(500) }),
+    );
+  });
+});
+
+describe("search limit: q is at most 200 code points (API Query max_length)", () => {
+  it("holds a longer query in the box, flagged, and never sends it", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    const box = await screen.findByPlaceholderText("생성 내용·주제 검색");
+    await user.click(box);
+    await user.paste("가".repeat(201));
+    await user.keyboard("{Enter}");
+    await new Promise((r) => setTimeout(r, 450));
+    expect(listGenerated.mock.calls.some(([p]) => String((p as { q?: string })?.q ?? "").length > 200)).toBe(false);
+    await expectTextLimit(box, 200);
   });
 });

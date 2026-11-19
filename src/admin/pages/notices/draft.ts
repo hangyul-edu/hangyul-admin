@@ -1,4 +1,5 @@
 import type { AdminNotice, NoticeTranslation } from "../../api";
+import { textLength } from "../../lib/textLimit";
 
 /** The editor's working copy: Korean and English, pinning and publishing. */
 export interface NoticeDraft {
@@ -39,7 +40,7 @@ export function draftFromNotice(n: AdminNotice): NoticeDraft {
 /** The editor's languages, as its field labels name them. */
 export const NOTICE_LANGUAGE_LABEL: Record<string, string> = { ko: "한국어", en: "영어" };
 
-/** The API's minimum for a title and for a body. */
+/** The API's minimum for a title and for a body, in code points (lib/textLimit). */
 const MIN_LENGTH = 2;
 
 function languages(d: NoticeDraft): { locale: string; title: string; body: string }[] {
@@ -64,14 +65,18 @@ export function languageStates(d: NoticeDraft): Record<string, LanguageState> {
   return Object.fromEntries(
     languages(d).map(({ locale, title, body }) => [
       locale,
-      title.length >= MIN_LENGTH && body.length >= MIN_LENGTH ? "complete" : !title && !body ? "cleared" : "partial",
+      textLength(title) >= MIN_LENGTH && textLength(body) >= MIN_LENGTH
+        ? "complete"
+        : !title && !body
+          ? "cleared"
+          : "partial",
     ]),
   );
 }
 
 /** What a too-short field of a half-filled language says, or null. */
 export function fieldError(d: NoticeDraft, locale: string, value: string): string | null {
-  if (languageStates(d)[locale] !== "partial" || value.trim().length >= MIN_LENGTH) return null;
+  if (languageStates(d)[locale] !== "partial" || textLength(value.trim()) >= MIN_LENGTH) return null;
   return "2자 이상 입력해 주세요. 이 언어를 지우려면 제목과 본문을 모두 비워 주세요.";
 }
 

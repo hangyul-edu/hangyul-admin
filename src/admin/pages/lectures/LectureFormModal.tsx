@@ -7,11 +7,14 @@ import { useToast, useToastError } from "../../../hooks/toast";
 import { Button, Field, Input, Modal, Select } from "../../components/kit";
 import { useDirtyBaseline, useGuardedClose } from "../../hooks/useUnsavedChangesGuard";
 import { LanguageFields } from "../../components/LanguageFields";
-import { koreanTitle, languageDraft, translationsOf } from "../../lib/catalogLanguages";
+import { koreanTitle, languageDraft, languageTooLong, translationsOf } from "../../lib/catalogLanguages";
 import type { LanguageDraft } from "../../lib/catalogLanguages";
 import { TopikTypeSelect } from "../../components/TopikTypeSelect";
 import { ImageDropzone } from "../../components/ImageDropzone";
 import { TRACKS, TRACK_LABEL } from "../../lib/tracks";
+
+/** The API's limit on the lecture title (AdminLectureCreate/AdminLectureUpdate.title), in code points. */
+const TITLE_MAX_LENGTH = 200;
 
 /** "English title (한국어 제목)" for a picker option — plain text only. */
 function withKorean(item: { title: string; translations?: CatalogTranslation[] }): string {
@@ -140,7 +143,9 @@ export function LectureFormModal({
             <Button
               variant="primary"
               loading={save.isPending}
-              disabled={!draft.text.en.title.trim() || !draft.series_id}
+              disabled={
+                !draft.text.en.title.trim() || !draft.series_id || languageTooLong(draft.text, TITLE_MAX_LENGTH)
+              }
               onClick={() => save.mutate(draft)}
             >
               {editing ? "저장" : "만들고 영상 올리기"}
@@ -212,7 +217,7 @@ export function LectureFormModal({
           <div className="span-2">
             <LanguageFields
               noun="강의"
-              titleMaxLength={200}
+              titleLimit={TITLE_MAX_LENGTH}
               value={draft.text}
               onChange={(text) => setDraft({ ...draft, text })}
             />

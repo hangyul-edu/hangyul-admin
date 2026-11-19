@@ -3,7 +3,7 @@ import { adminApi } from "../../api";
 import type { AdminSentence } from "../../api";
 import { useToast, useToastError } from "../../../hooks/toast";
 import { SENTENCE_TOPICS_KEY } from "../../lib/topicNames";
-import { sentenceBody, type SentenceDraft } from "./draft";
+import { sentenceBody, sentencePatch, type SentenceDraft } from "./draft";
 
 const SENTENCES_KEY = ["admin", "sentences"];
 /** What changes when a sentence is added, edited or removed: the list and the topics in use. */
@@ -34,11 +34,7 @@ export function useSentenceMutations({ onSaved, onDeleted }: { onSaved: () => vo
 
   const save = useMutation({
     mutationFn: ({ id, draft }: { id: string | null; draft: SentenceDraft }) => {
-      const body = sentenceBody(draft);
-      if (!id) return adminApi.createSentence(body);
-      // The Korean text of a blanked sentence is not editable here; leave it
-      // out rather than re-sending it.
-      return adminApi.updateSentence(id, draft.blanked ? { ...body, korean: undefined } : body);
+      return id ? adminApi.updateSentence(id, sentencePatch(draft)) : adminApi.createSentence(sentenceBody(draft));
     },
     onSuccess: () => {
       toast.success("문장을 저장했어요.");

@@ -14,6 +14,7 @@ import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../hooks/ToastProvider";
 import type { BadgePreset, Plan, PlanList, PlanPrice } from "../api";
+import { expectTextLimit } from "../../test/expectTextLimit";
 
 const listPlans = vi.fn();
 const updatePlan = vi.fn();
@@ -359,5 +360,28 @@ describe("요금제 관리", () => {
     await user.click(screen.getByRole("button", { name: "취소" }));
     expect(prompt()).toBeNull();
     expect(dialog()).toBeNull();
+  });
+});
+
+describe("plan text limits: AdminPlanUpdate name 80, badge_text 20 per language", () => {
+  it("name: kept whole over the limit, save blocked; at it, saved whole", async () => {
+    const user = await edit("Monthly");
+    await expectTextLimit(screen.getByRole("textbox", { name: /^이름/ }), 80, {
+      save: () => screen.getByRole("button", { name: "저장" }),
+    });
+    await user.click(screen.getByRole("button", { name: "저장" }));
+    expect(updatePlan).toHaveBeenCalledWith("plan_monthly", expect.objectContaining({ name: "가".repeat(80) }));
+  });
+
+  it.each([
+    ["예: 첫 달 특가", "e.g. First month deal", "Year-end deal"],
+    ["e.g. First month deal", "예: 첫 달 특가", "연말 특가"],
+  ])("badge %s: 20 emoji fit, 21 characters block save", async (field, other, otherText) => {
+    const user = await edit("Yearly");
+    await user.click(screen.getByRole("radio", { name: "직접 입력" }));
+    await user.type(screen.getByPlaceholderText(other), otherText);
+    await expectTextLimit(screen.getByPlaceholderText(field), 20, {
+      save: () => screen.getByRole("button", { name: "저장" }),
+    });
   });
 });

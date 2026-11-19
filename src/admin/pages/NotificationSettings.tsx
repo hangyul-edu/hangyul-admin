@@ -9,7 +9,10 @@ import { useToast, useToastError } from "../../hooks/toast";
 import { Button, Dl, ErrorState, Field, Input, LoadingState } from "../components/kit";
 import { useUnsavedChangesGuard } from "../hooks/useUnsavedChangesGuard";
 import { formatDateTime } from "../lib/format";
+import { personNameWithEmail } from "../lib/adminIdentity";
 import { validateReminderTime } from "../lib/reminderTime";
+
+type DailyReminderSettingsData = Awaited<ReturnType<typeof adminApi.getDailyReminder>>;
 
 /** Matches the server's default; the reminder uses it until an admin changes it. */
 const DEFAULT_TIME = "19:00";
@@ -86,7 +89,8 @@ export function NotificationSettingsPage() {
                     value={time}
                     onChange={(e) => setDraft(e.target.value)}
                     disabled={!canEdit || save.isPending}
-                    maxLength={5}
+                    // No maxLength: it would silently cut a paste such as "19:300"
+                    // to a valid-looking "19:30". The HH:MM rule rejects it instead.
                     inputMode="numeric"
                     placeholder={DEFAULT_TIME}
                     aria-label="발송 시각"
@@ -129,14 +133,7 @@ export function NotificationSettingsPage() {
                         "마지막 변경",
                         query.data?.updated_at ? formatDateTime(query.data.updated_at) : "변경 이력 없음 (기본값)",
                       ],
-                      [
-                        "변경한 관리자",
-                        query.data?.updated_by_admin_id ? (
-                          <span className="hgadm-cell-mono">{query.data.updated_by_admin_id}</span>
-                        ) : (
-                          "—"
-                        ),
-                      ],
+                      ["변경한 관리자", <ChangedBy key="by" settings={query.data} />],
                     ]}
                   />
                 </div>
@@ -172,6 +169,20 @@ export function NotificationSettingsPage() {
       {guard.dialog}
     </div>
   );
+}
+
+/**
+ * Who last changed the time: the admin's name (or email), as everywhere in the
+ * portal. An account the API could not name is shown by its id, the only thing
+ * left to look it up by; nobody at all while the default is in force.
+ */
+function ChangedBy({ settings }: { settings: DailyReminderSettingsData | undefined }) {
+  if (!settings?.updated_by_admin_id) return <>—</>;
+  const person = { name: settings.updated_by_admin_name, email: settings.updated_by_admin_email };
+  if (!person.name?.trim() && !person.email?.trim()) {
+    return <span className="hgadm-cell-mono">{settings.updated_by_admin_id}</span>;
+  }
+  return <>{personNameWithEmail(person)}</>;
 }
 
 function NoteRow({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {

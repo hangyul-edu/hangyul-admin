@@ -92,6 +92,7 @@ export function AiContentPage() {
           <SearchBox
             value={q}
             placeholder="생성 내용·주제 검색"
+            limit={200}
             onSearch={(next) => filters.patch({ q: next, page: null })}
           />
           <Select value={reviewStatus} onChange={(e) => filters.patch({ review_status: e.target.value, page: null })}>

@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { adminApi } from "../api";
 import type { AdminInvoiceRow, AdminPaymentRow, AdminRetryResult } from "../api";
-import { ApiError, errorMessage } from "../../lib/http";
+import { errorMessage } from "../../lib/http";
 import { randomUuid } from "../../lib/uuid";
 import { PAYMENT_FAILURE_LABEL, PAYMENT_PROVIDER_LABEL, codeLabel } from "../lib/codeLabels";
 import { useToast } from "../../hooks/toast";
@@ -27,8 +27,19 @@ import {
 } from "../components/kit";
 import { statusLabel, statusTone } from "../lib/statusLabels";
 import { formatMoney, isZeroDecimal, toMajorUnits } from "../lib/format";
-import { parseRefundAmount, refundErrorMessage, retryBlockedMessage, retryErrorMessage } from "../lib/paymentMessages";
+import {
+  parseRefundAmount,
+  refundErrorMessage,
+  refundOutcomeUnknown,
+  retryBlockedMessage,
+  retryErrorMessage,
+} from "../lib/paymentMessages";
 import type { Column } from "../components/kit";
+import { overLimit } from "../lib/textLimit";
+
+/** The API's limits, in code points: AdminRefundRequest.reason and the list `q`. */
+const REFUND_REASON_MAX_LENGTH = 200;
+const SEARCH_MAX_LENGTH = 254;
 
 /** What is left to refund on a payment, in minor units. */
 function refundableCents(p: AdminPaymentRow): number {
@@ -43,11 +54,12 @@ function RefundDialog({ payment, onClose }: { payment: AdminPaymentRow; onClose:
   const [reason, setReason] = useState("");
   const [confirming, setConfirming] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
-  // One id for this refund dialog: a retry after an unknown outcome (502)
+  // One id for this refund dialog: a retry after an unknown outcome
   // re-sends it, so Toss answers the first request instead of refunding twice.
   const [requestId] = useState(() => randomUuid());
   // The server's idempotency key is that id plus the amount, so once the
-  // provider's answer was lost (502) the amount and reason are frozen: a retry
+  // outcome is unknown (the provider's answer lost, a 5xx, no response at
+  // all: refundOutcomeUnknown) the amount and reason are frozen: a retry
   // with another amount would be a second refund, not the first one re-asked.
   // A different amount is a new refund — close the dialog and start again.
   const [locked, setLocked] = useState(false);
@@ -63,7 +75,11 @@ function RefundDialog({ payment, onClose }: { payment: AdminPaymentRow; onClose:
         : amountCents > remaining
           ? `환불 가능 금액(${formatMoney(remaining, payment.currency)})을 넘었습니다.`
           : null;
-  const valid = amountCents !== null && amountCents <= remaining && reason.trim().length > 0;
+  const valid =
+    amountCents !== null &&
+    amountCents <= remaining &&
+    reason.trim().length > 0 &&
+    !overLimit(reason, REFUND_REASON_MAX_LENGTH);
 
   const refund = useMutation({
     mutationFn: () =>
@@ -81,7 +97,7 @@ function RefundDialog({ payment, onClose }: { payment: AdminPaymentRow; onClose:
     onError: (error) => {
       setConfirming(false);
       setFailure(refundErrorMessage(error));
-      if (error instanceof ApiError && error.code === "payment_method.provider_unavailable") setLocked(true);
+      if (refundOutcomeUnknown(error)) setLocked(true);
     },
   });
 
@@ -136,10 +152,10 @@ function RefundDialog({ payment, onClose }: { payment: AdminPaymentRow; onClose:
             aria-label="환불 금액"
           />
         </Field>
-        <Field label="환불 사유" required hint="결제사에 취소 사유로 전달되고 감사 로그에 남습니다. 최대 200자.">
+        <Field label="환불 사유" required hint="결제사에 취소 사유로 전달되고 감사 로그에 남습니다.">
           <Textarea
             value={reason}
-            maxLength={200}
+            limit={REFUND_REASON_MAX_LENGTH}
             rows={3}
             readOnly={locked}
             onChange={(e) => setReason(e.target.value)}
@@ -402,7 +418,7 @@ function PaymentsTab() {
         <SearchBox
           value={q}
           placeholder="이메일·결제 ID·사용자 ID 검색"
-          maxLength={254}
+          limit={SEARCH_MAX_LENGTH}
           onSearch={(next) => {
             setQ(next);
             setPage(1);
@@ -548,7 +564,7 @@ function InvoicesTab() {
         <SearchBox
           value={q}
           placeholder="이메일·청구서 ID·사용자 ID 검색"
-          maxLength={254}
+          limit={SEARCH_MAX_LENGTH}
           onSearch={(next) => {
             setQ(next);
             setPage(1);

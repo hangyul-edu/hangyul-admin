@@ -87,7 +87,7 @@ export function draftFromCheckpoint(checkpoint: AdminCheckpoint, kind: ContentKi
   // Content of the other kind (from before checkpoints followed the lecture)
   // has to be replaced, so the editor starts it empty.
   const fits = kindOf(checkpoint) === kind && !checkpoint.content_archived;
-  const sentence = fits && checkpoint.sentence ? sentenceFormFrom(checkpoint.sentence) : null;
+  const sentence = fits && checkpoint.sentence ? sentenceFormFrom(checkpoint.sentence, checkpoint.content_owned) : null;
   const quiz = fits && checkpoint.quiz ? quizFormFrom(checkpoint.quiz) : null;
   return {
     checkpointId: checkpoint.checkpoint_id,

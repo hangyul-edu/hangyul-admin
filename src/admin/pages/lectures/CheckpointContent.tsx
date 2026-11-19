@@ -16,7 +16,11 @@ import { errorMessage } from "../../../lib/http";
 import { Button, ErrorState, Input, LoadingState, SearchBox, Select, Textarea } from "../../components/kit";
 import type { QuizDraft } from "../quizzes/draft";
 import { criteriaGraded } from "../quizzes/draft";
+import { BlankRepair } from "../sentences/BlankRepair";
+import { tooManyBlanks, tooManyBlanksMessage } from "../sentences/blanks";
+import { SENTENCE_LIMIT } from "../sentences/draft";
 import type { SentenceForm } from "./contentForms";
+import { blankTrouble, koreanSentAsStored, removeBlanks, repairBlanks } from "./contentForms";
 import { TopikTypeSelect } from "../../components/TopikTypeSelect";
 import { TOPIK_SECTIONS, typeForSection } from "../../lib/topik";
 
@@ -32,21 +36,66 @@ export function SentenceFields({
   onChange: (form: SentenceForm) => void;
 }) {
   const set = (patch: Partial<SentenceForm>) => onChange({ ...form, ...patch });
+  const trouble = blankTrouble(form);
+  const blanks = form.keep?.blanks_json ?? [];
+  const wrong = tooManyBlanks(blanks) ? tooManyBlanksMessage(blanks.length) : "이 문장의 빈칸이 문장과 맞지 않아요.";
   return (
     <div className="hgadm-cpc">
       <Labeled label="따라 말할 한국어 문장" required>
         <Textarea
           rows={2}
           value={form.korean}
+          limit={SENTENCE_LIMIT.korean}
+          limitTrimmed={!koreanSentAsStored(form)}
           readOnly={readOnly}
           aria-label="따라 말할 한국어 문장"
           placeholder="예: 만나서 반갑습니다."
           onChange={(e) => set({ korean: e.target.value })}
         />
       </Labeled>
+      {!readOnly && trouble && (
+        <BlankRepair
+          key={JSON.stringify(form.keep?.blanks_json)}
+          korean={form.korean}
+          blanks={blanks}
+          message={
+            trouble === "text_changed"
+              ? "문장을 바꾸면 빈칸이 지워져요. 빈칸을 남기려면 새 문장에서 정답을 확인하고 적용하세요."
+              : form.mustFit
+                ? `${wrong} 고치거나 지워야 이 내용을 저장할 수 있어요.`
+                : `${wrong} 그대로 두어도 다른 내용은 저장돼요.`
+          }
+          onApply={(blanks) => onChange(repairBlanks(form, blanks))}
+          onRemove={() => onChange(removeBlanks(form))}
+        />
+      )}
+      {/* Blanks that still fit can be moved or removed too, as in the 문장 editor. */}
+      {!readOnly && !trouble && blanks.length > 0 && (
+        <details className="hgadm-cpc__more">
+          <summary>빈칸 고치기·지우기</summary>
+          <BlankRepair
+            key={JSON.stringify(form.keep?.blanks_json)}
+            korean={form.korean}
+            blanks={blanks}
+            message={null}
+            onApply={(blanks) => onChange(repairBlanks(form, blanks))}
+            onRemove={() => onChange(removeBlanks(form))}
+          />
+        </details>
+      )}
+      {!readOnly && !trouble && form.blanksChange && (
+        <p className="hgadm-cpc__note" role="status" aria-label="빈칸 변경">
+          {form.blanksChange === "applied"
+            ? `빈칸을 적용했어요. 학습자에게는 "${form.keep?.display_text ?? form.korean}"로 보여요. `
+            : "빈칸을 지웠어요. "}
+          저장해야 반영돼요.
+        </p>
+      )}
       <Labeled label="뜻 (영어)" required>
         <Input
           value={form.translation}
+          limit={SENTENCE_LIMIT.translation}
+          limitTrimmed
           readOnly={readOnly}
           aria-label="뜻 (영어)"
           placeholder="예: Nice to meet you."
@@ -57,6 +106,8 @@ export function SentenceFields({
         <Labeled label="로마자 표기">
           <Input
             value={form.romanization}
+            limit={SENTENCE_LIMIT.romanization}
+            limitTrimmed
             readOnly={readOnly}
             aria-label="로마자 표기"
             placeholder="선택"
@@ -411,7 +462,13 @@ export function CopyFromCatalog({
   const noun = kind === "sentence" ? "문장" : "문제";
   return (
     <div className="hgadm-cp__picker">
-      <SearchBox value={q} placeholder={kind === "sentence" ? "한국어·번역 검색" : "문제 내용 검색"} onSearch={setQ} />
+      {/* Both list endpoints cap `q` at 200 (list_sentences / list_quizzes). */}
+      <SearchBox
+        value={q}
+        placeholder={kind === "sentence" ? "한국어·번역 검색" : "문제 내용 검색"}
+        limit={200}
+        onSearch={setQ}
+      />
       {active.isPending ? (
         <LoadingState />
       ) : active.isError ? (

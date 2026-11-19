@@ -20,6 +20,8 @@ import {
   Timestamp,
 } from "../components/kit";
 import type { Column } from "../components/kit";
+import { GRANT_NOTE_MAX_LENGTH } from "../lib/adminTiers";
+import { overLimit } from "../lib/textLimit";
 import { ADMIN_TIERS as TIERS, ADMIN_TIER_LABEL as TIER_LABEL, DEFAULT_GRANT_TIER } from "../lib/adminTiers";
 import { personName, personNameWithEmail } from "../lib/adminIdentity";
 
@@ -208,7 +210,11 @@ export function AdminsPage() {
             <Button variant="ghost" onClick={() => setGrantOpen(false)}>
               취소
             </Button>
-            <Button variant="primary" disabled={!email.includes("@")} onClick={() => setConfirmingGrant(true)}>
+            <Button
+              variant="primary"
+              disabled={!email.includes("@") || overLimit(note, GRANT_NOTE_MAX_LENGTH)}
+              onClick={() => setConfirmingGrant(true)}
+            >
               다음
             </Button>
           </>
@@ -232,7 +238,12 @@ export function AdminsPage() {
           </Select>
         </Field>
         <Field label="메모">
-          <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="예: CS팀 온보딩" maxLength={200} />
+          <Input
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder="예: CS팀 온보딩"
+            limit={GRANT_NOTE_MAX_LENGTH}
+          />
         </Field>
       </Modal>
 
@@ -245,7 +256,13 @@ export function AdminsPage() {
             <Button variant="ghost" onClick={() => setEditing(null)}>
               취소
             </Button>
-            <Button variant="primary" loading={update.isPending} onClick={() => editing && update.mutate(editing)}>
+            {/* The tier it already holds would be an audited change of nothing. */}
+            <Button
+              variant="primary"
+              loading={update.isPending}
+              disabled={editing?.admin_role === editTier}
+              onClick={() => editing && update.mutate(editing)}
+            >
               변경
             </Button>
           </>

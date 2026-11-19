@@ -9,7 +9,8 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../hooks/ToastProvider";
-import { ApiError } from "../../lib/http";
+import { ApiError, NetworkError } from "../../lib/http";
+import { expectTextLimit } from "../../test/expectTextLimit";
 import type { AdminInvoiceRow, AdminPaymentRow } from "../api";
 
 const listPayments = vi.fn();
@@ -109,6 +110,39 @@ describe("who can refund what", () => {
     renderPage();
     await screen.findByText("member@talkhangyul.co.kr");
     expect(screen.queryByRole("button", { name: "환불" })).toBeNull();
+  });
+});
+
+describe("field limits match the API", () => {
+  it("refund reason: AdminRefundRequest.reason, 200", async () => {
+    listPayments.mockResolvedValue(page([row()]));
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "환불" }));
+    const dialog = screen.getByRole("dialog", { name: "결제 환불" });
+    await expectTextLimit(within(dialog).getByLabelText("환불 사유"), 200, {
+      save: () => within(dialog).getByRole("button", { name: "환불하기" }),
+    });
+  });
+
+  it("payment search: list_payments q, 254", async () => {
+    listPayments.mockResolvedValue(page([]));
+    renderPage();
+    await expectTextLimit(screen.getByPlaceholderText("이메일·결제 ID·사용자 ID 검색"), 254);
+    // Only a query within the limit was ever sent; the last one, exactly 254.
+    await waitFor(() =>
+      expect(listPayments).toHaveBeenLastCalledWith(expect.objectContaining({ q: "가".repeat(254) })),
+    );
+    expect(listPayments.mock.calls.every(([p]) => [...((p as { q?: string }).q ?? "")].length <= 254)).toBe(true);
+  });
+
+  it("invoice search: list_invoices q, 254", async () => {
+    listInvoices.mockResolvedValue({ items: [], total: 0, page: 1, page_size: 25 });
+    renderPage("/payments?tab=invoices");
+    await expectTextLimit(await screen.findByPlaceholderText("이메일·청구서 ID·사용자 ID 검색"), 254);
+    await waitFor(() =>
+      expect(listInvoices).toHaveBeenLastCalledWith(expect.objectContaining({ q: "가".repeat(254) })),
+    );
+    expect(listInvoices.mock.calls.every(([p]) => [...((p as { q?: string }).q ?? "")].length <= 254)).toBe(true);
   });
 });
 
@@ -255,6 +289,31 @@ describe("retrying after the provider's answer was lost", () => {
     expect(second.request_id).toBe(first.request_id);
     expect(second.amount_cents).toBe(5000);
     expect(await screen.findByText("₩5,000을 환불했습니다.")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["no response reached the portal", () => new NetworkError()],
+    ["the API failed after it may have called Toss", () => new ApiError(500, "internal_error", "boom")],
+  ])("freezes the amount too when %s", async (_label, failure) => {
+    listPayments.mockResolvedValue(page([row()]));
+    refundPayment.mockRejectedValueOnce(failure());
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await screen.findByRole("button", { name: "환불" }));
+    const dialog = screen.getByRole("dialog", { name: "결제 환불" });
+    const amount = within(dialog).getByLabelText("환불 금액");
+    await user.clear(amount);
+    await user.type(amount, "5000");
+    await user.type(within(dialog).getByLabelText("환불 사유"), "일부 환불");
+    await user.click(within(dialog).getByRole("button", { name: "환불하기" }));
+    await user.click(within(screen.getByRole("dialog", { name: "환불할까요?" })).getByRole("button", { name: "환불" }));
+
+    // The refund may have been made at Toss: only the same amount may follow.
+    const again = await screen.findByRole("dialog", { name: "결제 환불" });
+    expect(within(again).getByRole("alert")).toHaveTextContent("같은 금액으로 다시 시도");
+    expect(within(again).getByLabelText("환불 금액")).toHaveAttribute("readonly");
+    expect(within(again).getByLabelText("환불 사유")).toHaveAttribute("readonly");
+    expect(within(again).getByRole("button", { name: "같은 금액으로 다시 시도" })).toBeEnabled();
   });
 
   it("starts every new refund with a new request_id", async () => {

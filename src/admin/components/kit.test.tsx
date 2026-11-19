@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { useState } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Badge, ConfirmDialog, DataTable, Modal, Pagination, SearchBox, Select } from "./kit";
+import { Badge, ConfirmDialog, DataTable, Input, Modal, Pagination, SearchBox, Select, Textarea } from "./kit";
+import { expectTextLimit } from "../../test/expectTextLimit";
 import { statusLabel, statusTone } from "../lib/statusLabels";
 import { formatMoney } from "../lib/format";
 import type { Column } from "./kit";
@@ -182,6 +183,21 @@ describe("Pagination", () => {
   });
 });
 
+describe("Pagination past the last page", () => {
+  it("moves to the last page instead of an impossible range", () => {
+    const onPageChange = vi.fn();
+    render(<Pagination page={5} pageSize={25} total={30} onPageChange={onPageChange} />);
+    expect(onPageChange).toHaveBeenCalledWith(2);
+    expect(screen.queryByText(/101–30/)).not.toBeInTheDocument();
+  });
+
+  it("leaves an empty result alone", () => {
+    const onPageChange = vi.fn();
+    render(<Pagination page={3} pageSize={25} total={0} onPageChange={onPageChange} />);
+    expect(onPageChange).not.toHaveBeenCalled();
+  });
+});
+
 describe("ConfirmDialog", () => {
   it("fires confirm and cancel callbacks", async () => {
     const onConfirm = vi.fn();
@@ -254,6 +270,47 @@ describe("SearchBox", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe("text limit", () => {
+  function Limited({ multiline }: { multiline?: boolean }) {
+    const [value, setValue] = useState("");
+    return multiline ? (
+      <Textarea aria-label="memo" value={value} limit={20} onChange={(e) => setValue(e.target.value)} />
+    ) : (
+      <Input aria-label="memo" value={value} limit={20} onChange={(e) => setValue(e.target.value)} />
+    );
+  }
+
+  it.each([false, true])("keeps a paste whole and flags it over the limit (textarea: %s)", async (multiline) => {
+    render(<Limited multiline={multiline} />);
+    await expectTextLimit(screen.getByLabelText("memo"), 20);
+    expect(screen.getByText("20 / 20")).toBeInTheDocument();
+  });
+
+  it("refuses to search for a query over the limit, and keeps it in the box", async () => {
+    const onSearch = vi.fn();
+    render(<SearchBox value="" onSearch={onSearch} limit={20} />);
+    const box = screen.getByRole("textbox");
+    await expectTextLimit(box, 20);
+    // Only the last, valid value reached the server.
+    await vi.waitFor(() => expect(onSearch).toHaveBeenCalled());
+    expect(onSearch.mock.calls.every(([q]) => [...(q as string)].length <= 20)).toBe(true);
+    expect(onSearch).toHaveBeenLastCalledWith("가".repeat(20));
+  });
+
+  it("sends nothing for a query over the limit, typed out or on Enter", async () => {
+    const onSearch = vi.fn();
+    const user = userEvent.setup();
+    render(<SearchBox value="" onSearch={onSearch} limit={20} />);
+    const box = screen.getByRole("textbox");
+    await user.click(box);
+    await user.paste("가".repeat(21));
+    await user.keyboard("{Enter}");
+    await new Promise((r) => setTimeout(r, 450)); // past the debounce
+    expect(onSearch).not.toHaveBeenCalled();
+    expect(box).toHaveValue("가".repeat(21));
   });
 });
 

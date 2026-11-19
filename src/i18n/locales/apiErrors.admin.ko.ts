@@ -94,6 +94,8 @@ export const apiErrorsAdminKo = {
     member_deleted: "회원이 직접 탈퇴한 계정이라 다시 활성화할 수 없어요.",
     self_member_change: "내 계정의 역할이나 상태는 직접 바꿀 수 없어요.",
     nickname_taken: "이미 사용 중인 닉네임이에요.",
+    nickname_length: "닉네임은 {min_length}~{max_length}자로 입력해 주세요.",
+    nickname_characters: "닉네임에 쓸 수 없는 문자가 있어요. 줄바꿈이나 보이지 않는 문자를 빼고 입력해 주세요.",
 
     // Courses, series, lectures and checkpoints
     course_not_found: "과정을 찾을 수 없어요. 이미 삭제되었을 수 있어요.",
@@ -116,9 +118,14 @@ export const apiErrorsAdminKo = {
     sentence_archived: "보관된 문장이에요.",
     sentence_owned_elsewhere: "다른 강의의 체크포인트에 쓰이는 문장이에요.",
     sentence_batch_invalid: "{items}번째 문장을 확인해 주세요.",
+    blank_count: "빈칸은 문장마다 하나만 둘 수 있어요. 남길 빈칸 하나만 두거나 빈칸을 지워 주세요.",
     blank_answer_missing: "빈칸마다 정답을 입력해 주세요.",
     blank_outside_sentence: "빈칸 위치가 한국어 문장 밖에 있어요.",
     blank_invalid: "빈칸 번호나 허용 답안 형식이 올바르지 않아요.",
+    blank_text_mismatch: "빈칸 위치의 글자가 정답과 달라요. 빈칸 위치와 정답을 확인해 주세요.",
+    blank_overlap: "빈칸끼리 위치가 겹쳐요. 겹치지 않게 고쳐 주세요.",
+    blanks_required: "빈칸이 있는 문장의 원문을 바꾸려면 새 빈칸을 함께 보내거나 빈칸을 지워 주세요.",
+    blank_display_mismatch: "보이는 문장이 한국어 문장이나 빈칸과 맞지 않아요.",
     question_not_found: "문제를 찾을 수 없어요.",
     question_archived: "보관된 문제예요.",
     question_owned_elsewhere: "다른 강의의 체크포인트에 쓰이는 문제예요.",
@@ -163,6 +170,7 @@ export const apiErrorsAdminKo = {
     plan_discount_above_price: "{currency} 할인 가격이 정가보다 높아요.",
     plan_badge_missing: "배지 문구가 비어 있는 언어가 있어요: {languages}",
     coupon_quantity_cap: "쿠폰은 한 번에 {max}개까지 만들 수 있어요.",
+    coupon_valid_until_past: "유효기간은 지금 이후로 정해 주세요.",
 
     // Catalog import
     catalog_job_running: "이미 진행 중인 카탈로그 작업이 있어요. 끝난 뒤 다시 시도해 주세요.",

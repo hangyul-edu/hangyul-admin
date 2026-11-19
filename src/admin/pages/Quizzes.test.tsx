@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useState } from "react";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -6,6 +7,9 @@ import { RouterProvider, createMemoryRouter, useLocation } from "react-router-do
 import { ToastProvider } from "../../hooks/ToastProvider";
 import { QuizzesPage } from "./Quizzes";
 import { criteriaGraded, draftFromQuiz, draftToBody } from "./quizzes/draft";
+import type { QuizDraft } from "./quizzes/draft";
+import { QuizEditor } from "./quizzes/QuizEditor";
+import { expectTextLimit } from "../../test/expectTextLimit";
 import { adminApi } from "../api";
 import type { AdminQuiz } from "../api";
 
@@ -261,6 +265,64 @@ describe("quiz editor body (PUT replaces the question wholesale)", () => {
   });
 });
 
+describe("quiz image URL limit: AdminCreateQuizRequest image_url, 500", () => {
+  it("keeps a long URL whole and blocks saving until it fits", async () => {
+    const onSave = vi.fn();
+    const start = draftFromQuiz({
+      quiz_id: "q1",
+      answer_format: "free_response",
+      material_kind: "image",
+      topik_section: "writing",
+      topik_question_type: "writing_53",
+      is_ai_generated: false,
+      image_url: "",
+      prompt: "그래프를 보고 쓰십시오.",
+      prompt_translation: null,
+      content_html: null,
+      level: 4,
+      correct_choice: null,
+      choices: [],
+      blanks: [],
+      hint: null,
+      explanation: null,
+      has_listening_audio: false,
+      audio_duration_ms: 0,
+      answer_max_length: 300,
+      answer_min_length: 200,
+      scoring_criteria: ["내용"],
+      max_score: 30,
+    });
+    function Harness() {
+      const [draft, setDraft] = useState<QuizDraft | null>(start);
+      return (
+        <QuizEditor
+          draft={draft}
+          setDraft={setDraft}
+          editingId="q1"
+          canWrite
+          saving={false}
+          onSave={onSave}
+          onAudioUploaded={() => {}}
+        />
+      );
+    }
+    const router = createMemoryRouter([{ path: "/", element: <Harness /> }]);
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ToastProvider>
+          <RouterProvider router={router} />
+        </ToastProvider>
+      </QueryClientProvider>,
+    );
+    await expectTextLimit(screen.getByRole("textbox", { name: /^이미지 URL/ }), 500, {
+      save: () => screen.getByRole("button", { name: "저장" }),
+      trimmed: true, // draftToBody trims it
+    });
+    await userEvent.click(screen.getByRole("button", { name: "저장" }));
+    expect(onSave.mock.calls[0][0].image_url).toBe("가".repeat(500));
+  });
+});
+
 describe("QuizzesPage unsaved question draft", () => {
   it("asks before an edited draft is dismissed, and keeps it on 계속 편집", async () => {
     listQuizzes.mockResolvedValue({ items: [], total: 0, limit: 25, offset: 0 } as never);
@@ -285,5 +347,19 @@ describe("QuizzesPage unsaved question draft", () => {
     await userEvent.click(screen.getByRole("button", { name: "취소" }));
     expect(screen.queryByRole("dialog", { name: "문제 추가" })).toBeNull();
     expect(screen.queryByText("저장하지 않은 변경이 있습니다")).toBeNull();
+  });
+});
+
+describe("search limit: q is at most 200 code points (API Query max_length)", () => {
+  it("holds a longer query in the box, flagged, and never sends it", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    const box = await screen.findByPlaceholderText("문항·번역 검색");
+    await user.click(box);
+    await user.paste("가".repeat(201));
+    await user.keyboard("{Enter}");
+    await new Promise((r) => setTimeout(r, 450));
+    expect(listQuizzes.mock.calls.some(([p]) => String((p as { q?: string })?.q ?? "").length > 200)).toBe(false);
+    await expectTextLimit(box, 200);
   });
 });

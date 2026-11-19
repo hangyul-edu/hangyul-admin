@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../../hooks/ToastProvider";
+import { expectTextLimit } from "../../../test/expectTextLimit";
 import { ContentQualityPage } from "./ContentQuality";
 import { learningApi } from "../../learningApi";
 import type { ContentVersionDetail } from "../../learningApi";
@@ -20,6 +21,7 @@ vi.mock("../../learningApi", async () => {
       version: vi.fn(),
       publishVersion: vi.fn(),
       reviewVersion: vi.fn(),
+      retireVersion: vi.fn(),
       blindView: vi.fn(),
       blindSolve: vi.fn(),
       metricDefinitions: vi.fn(),
@@ -228,6 +230,82 @@ describe("ContentQualityPage", () => {
     renderAt("/learning/content?tab=queue");
     await userEvent.click(await screen.findByText(SUMMARY.preview));
   }
+
+  describe("field limits match the API", () => {
+    it("publish reason: ReasonRequest.reason, 300", async () => {
+      await openPublishable();
+      await userEvent.click(await screen.findByRole("button", { name: "게시" }));
+      const dialog = screen.getByRole("dialog", { name: "버전 게시" });
+      await expectTextLimit(within(dialog).getByLabelText("게시 사유"), 300, {
+        save: () => within(dialog).getByRole("button", { name: "게시" }),
+        trimmed: true, // publishVersion sends it trimmed
+      });
+    });
+
+    it("review memo on the page: ReviewRequest.note, 2000", async () => {
+      await openPublishable();
+      await screen.findByRole("button", { name: "반려" });
+      await expectTextLimit(screen.getByRole("textbox", { name: "메모" }), 2000, {
+        save: () => screen.getByRole("button", { name: "반려" }),
+      });
+      expect(screen.getByRole("button", { name: "승인" })).toBeEnabled();
+    });
+
+    it("review memo in the confirmation: ReviewRequest.note, 2000", async () => {
+      await openPublishable();
+      await userEvent.click(await screen.findByRole("button", { name: "반려" }));
+      const dialog = screen.getByRole("dialog", { name: "버전 반려" });
+      await expectTextLimit(within(dialog).getByLabelText("반려 사유"), 2000, {
+        save: () => within(dialog).getByRole("button", { name: "반려" }),
+      });
+    });
+
+    async function openRetire() {
+      scopes = ["content:read", "content:publish"];
+      api.version.mockResolvedValue({ ...DETAIL, lifecycle: "published" });
+      renderAt("/learning/content?tab=queue");
+      await userEvent.click(await screen.findByText(SUMMARY.preview));
+      await userEvent.click(await screen.findByRole("button", { name: "회수" }));
+      return screen.getByRole("dialog", { name: "버전 회수" });
+    }
+
+    it("retire reason: RetireRequest.reason, 200", async () => {
+      const dialog = await openRetire();
+      await expectTextLimit(within(dialog).getByLabelText("회수 사유"), 200, {
+        save: () => within(dialog).getByRole("button", { name: "회수" }),
+      });
+    });
+
+    it("counts the retire reason's minimum in code points, as the API does", async () => {
+      api.retireVersion.mockResolvedValue({ ...DETAIL, lifecycle: "retired" });
+      const dialog = await openRetire();
+      await userEvent.click(within(dialog).getByLabelText("회수 사유"));
+      await userEvent.paste("\u{1F600}\u{1F600}"); // four UTF-16 units, two characters
+      await userEvent.click(within(dialog).getByRole("button", { name: "회수" }));
+      expect(api.retireVersion).not.toHaveBeenCalled();
+      await userEvent.click(within(dialog).getByLabelText("회수 사유"));
+      await userEvent.paste("\u{1F600}");
+      await userEvent.click(within(dialog).getByRole("button", { name: "회수" }));
+      await waitFor(() => expect(api.retireVersion).toHaveBeenCalledTimes(1));
+    });
+
+    it("blind answer: BlindSolveRequest.answer, 200", async () => {
+      scopes = ["content:read", "content:review"];
+      api.blindView.mockResolvedValue({
+        version_id: "cv_1",
+        item_kind: "quiz",
+        task_type: "reading_01",
+        band: 2,
+        public_payload: { prompt: "빈칸", choices: ["어제", "내일"], choice_keys: ["1", "2"] },
+        answer_format_hint: "choice key, e.g. 2",
+      });
+      renderAt("/learning/content?tab=queue");
+      await userEvent.click(await screen.findByRole("button", { name: "블라인드 풀이" }));
+      await expectTextLimit(await screen.findByLabelText("내 답"), 200, {
+        save: () => screen.getByRole("button", { name: "제출" }),
+      });
+    });
+  });
 
   it("asks before publishing, naming the version and what follows", async () => {
     await openPublishable();

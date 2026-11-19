@@ -1,4 +1,5 @@
 import type { CatalogTranslation } from "../api";
+import { overLimit } from "./textLimit";
 
 /** The app languages a catalogue item is written in; English is the base. */
 export const CATALOG_LANGUAGES = [
@@ -36,4 +37,32 @@ export function translationsOf(draft: LanguageDraft): CatalogTranslation[] {
 /** The Korean title, for a second line under the English one in lists. */
 export function koreanTitle(item: { translations?: CatalogTranslation[] }): string | null {
   return item.translations?.find((t) => t.locale === "ko" && t.title.trim())?.title ?? null;
+}
+
+/** The API's limit on a description, every entity and language (AdminTranslation and every Admin*Create / Admin*Update). */
+export const DESCRIPTION_MAX_LENGTH = 2000;
+
+/**
+ * Whether a field reaches the API trimmed, so its length is counted trimmed:
+ * every title (the bodies send `en.title.trim()`, and `translationsOf` trims)
+ * and every translation; the English description is sent as typed.
+ */
+export function sentTrimmed(locale: CatalogLocale, field: keyof LanguageText): boolean {
+  return field === "title" || locale !== "en";
+}
+
+/** Whether one language's text is over the API's limits, counted as it is sent. */
+export function textTooLong(text: LanguageText, titleLimit: number, locale: CatalogLocale): boolean {
+  return (
+    overLimit(text.title, titleLimit, { trimmed: sentTrimmed(locale, "title") }) ||
+    overLimit(text.description, DESCRIPTION_MAX_LENGTH, { trimmed: sentTrimmed(locale, "description") })
+  );
+}
+
+/**
+ * Whether any language is over the API's limits: the form's save guard. The
+ * tab of a language that is over says so, since its fields may be hidden.
+ */
+export function languageTooLong(value: LanguageDraft, titleLimit: number): boolean {
+  return CATALOG_LANGUAGES.some((l) => textTooLong(value[l.locale], titleLimit, l.locale));
 }

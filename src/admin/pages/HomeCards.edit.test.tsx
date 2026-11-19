@@ -14,6 +14,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../hooks/ToastProvider";
 import { adminApi, type AdminBanner } from "../api";
 import { BannersPage } from "./HomeCards";
+import { expectTextLimit } from "../../test/expectTextLimit";
 
 vi.mock("../auth", () => ({
   useAdminAuth: () => ({ can: () => true }),
@@ -82,5 +83,26 @@ describe("banner edit", () => {
     await userEvent.click(await screen.findByRole("button", { name: "수정" }));
     expect(screen.getByText("1005 × 536px")).toBeInTheDocument();
     expect(screen.getByText(/비율 15:8/)).toBeInTheDocument();
+  });
+});
+
+describe("banner text limits: AdminBannerUpdate alt_text 200, action_url 300", () => {
+  beforeEach(() => {
+    vi.mocked(adminApi.listBanners).mockResolvedValue({ items: [BANNER] } as never);
+    vi.mocked(adminApi.updateBanner).mockReset().mockResolvedValue(BANNER);
+  });
+
+  it.each([
+    [/^대체 텍스트/, 200, "alt_text"],
+    [/^이동 링크/, 300, "action_url"],
+  ] as const)("%s: kept whole over the limit, save blocked; at it, saved whole", async (name, limit, key) => {
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "수정" }));
+    await expectTextLimit(screen.getByRole("textbox", { name }), limit, {
+      save: () => screen.getByRole("button", { name: "저장" }),
+    });
+    await userEvent.click(screen.getByRole("button", { name: "저장" }));
+    await waitFor(() => expect(adminApi.updateBanner).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(adminApi.updateBanner).mock.calls[0][1]).toHaveProperty(key, "가".repeat(limit));
   });
 });

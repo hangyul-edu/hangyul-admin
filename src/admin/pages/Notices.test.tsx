@@ -13,6 +13,7 @@ import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../hooks/ToastProvider";
 import type { AdminNotice } from "../api";
+import { expectTextLimit } from "../../test/expectTextLimit";
 
 const listNotices = vi.fn();
 const createNotice = vi.fn();
@@ -117,7 +118,7 @@ describe("notice order", () => {
 describe("notice editor", () => {
   it("deletes a language the admin cleared instead of leaving the old text live", async () => {
     await openEditor();
-    await userEvent.clear(screen.getByLabelText("제목 (영어)"));
+    await userEvent.clear(screen.getByRole("textbox", { name: "제목 (영어)" }));
     await userEvent.clear(screen.getByLabelText("본문 (영어)"));
     await userEvent.click(screen.getByRole("button", { name: "저장" }));
 
@@ -139,7 +140,7 @@ describe("notice editor", () => {
     await userEvent.type(screen.getByLabelText(/제목 \(한국어\)/), "  새 공지  ");
     await userEvent.type(screen.getByLabelText(/본문 \(한국어\)/), "내용입니다");
     // Title only: the server would reject it, and the admin meant to write it.
-    await userEvent.type(screen.getByLabelText("제목 (영어)"), "New notice");
+    await userEvent.type(screen.getByRole("textbox", { name: "제목 (영어)" }), "New notice");
 
     expect(screen.getByRole("button", { name: "저장" })).toBeDisabled();
     expect(screen.getByLabelText(/^본문 \(영어\)/)).toBeInTheDocument();
@@ -157,7 +158,7 @@ describe("notice editor", () => {
     // Clearing the English title to retype it, then fixing the Korean and
     // saving, used to drop English from the draft and delete it from the app.
     await openEditor();
-    await userEvent.clear(screen.getByLabelText("제목 (영어)"));
+    await userEvent.clear(screen.getByRole("textbox", { name: "제목 (영어)" }));
     await userEvent.type(screen.getByLabelText(/제목 \(한국어\)/), "!");
 
     expect(screen.getByRole("button", { name: "저장" })).toBeDisabled();
@@ -174,5 +175,17 @@ describe("notice editor", () => {
     await waitFor(() => expect(updateNotice).toHaveBeenCalledTimes(1));
     expect(updateNotice.mock.calls[0][1].translations).toHaveLength(2);
     expect(deleteNoticeTranslation).not.toHaveBeenCalled();
+  });
+});
+
+describe("notice title limit: NoticeTranslationInput.title, 200", () => {
+  it.each(["한국어", "영어"])("keeps a long %s title whole and blocks saving until it fits", async (language) => {
+    await openEditor();
+    const title = screen.getByRole("textbox", { name: new RegExp(`^제목 \\(${language}\\)`) });
+    await expectTextLimit(title, 200, { save: () => screen.getByRole("button", { name: "저장" }) });
+    await userEvent.click(screen.getByRole("button", { name: "저장" }));
+    await waitFor(() => expect(updateNotice).toHaveBeenCalledTimes(1));
+    const sent = (updateNotice.mock.calls[0][1] as { translations: { locale: string; title: string }[] }).translations;
+    expect(sent.find((t) => t.locale === (language === "영어" ? "en" : "ko"))?.title).toBe("가".repeat(200));
   });
 });

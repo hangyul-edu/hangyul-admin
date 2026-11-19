@@ -28,6 +28,11 @@ import { useAdminAuth } from "../../auth";
 import { useToast, useToastError } from "../../../hooks/toast";
 import { formatDateTime, formatMoney } from "../../lib/format";
 import { formatUsd } from "../../lib/usd";
+import { overLimit } from "../../lib/textLimit";
+
+/** The API's limits (FeatureControlUpdate.reason, TurnReview.note). */
+const REASON_MAX_LENGTH = 300;
+const NOTE_MAX_LENGTH = 2000;
 
 const FEATURE_LABEL: Record<string, string> = {
   "customization.interpret": "맞춤 요청 해석",
@@ -195,7 +200,8 @@ function FeaturesSection() {
               </Button>
               <Button
                 variant="primary"
-                disabled={reason.trim().length < 3}
+                // Code points, as the API counts: `.length` would pass two emoji.
+                disabled={Array.from(reason.trim()).length < 3 || overLimit(reason, REASON_MAX_LENGTH)}
                 loading={update.isPending}
                 onClick={() => update.mutate(editing)}
               >
@@ -210,7 +216,12 @@ function FeaturesSection() {
               : "켜면 바로 회원에게 적용되고, 한도 안에서 비용이 발생해요."}
           </p>
           <Field label="사유" required hint="관리자 활동 내역에 남아요. 3자 이상 입력하세요.">
-            <Input value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} aria-label="사유" />
+            <Input
+              value={reason}
+              limit={REASON_MAX_LENGTH}
+              onChange={(e) => setReason(e.target.value)}
+              aria-label="사유"
+            />
           </Field>
         </Modal>
       )}
@@ -522,7 +533,12 @@ function TurnReviewModal({ turn, onClose }: { turn: TutorTurnRow; onClose: () =>
           <Button variant="ghost" onClick={onClose}>
             취소
           </Button>
-          <Button variant="primary" loading={save.isPending} onClick={() => save.mutate()}>
+          <Button
+            variant="primary"
+            loading={save.isPending}
+            disabled={overLimit(note, NOTE_MAX_LENGTH)}
+            onClick={() => save.mutate()}
+          >
             저장
           </Button>
         </>
@@ -541,7 +557,7 @@ function TurnReviewModal({ turn, onClose }: { turn: TutorTurnRow; onClose: () =>
         <Switch checked={leaked} onChange={setLeaked} label="정답 노출" />
       </Field>
       <Field label="메모">
-        <Textarea value={note} maxLength={2000} onChange={(e) => setNote(e.target.value)} rows={3} />
+        <Textarea value={note} limit={NOTE_MAX_LENGTH} onChange={(e) => setNote(e.target.value)} rows={3} />
       </Field>
     </Modal>
   );

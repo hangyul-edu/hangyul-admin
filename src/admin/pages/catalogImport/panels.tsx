@@ -119,25 +119,34 @@ function PlanFacts({ plan }: { plan: PlanSummary | undefined }) {
   );
 }
 
+/** How many problems of each kind are listed; the rest are counted. */
+const PROBLEMS_SHOWN = 10;
+
 function PlanProblems({ plan }: { plan: PlanSummary }) {
   if (plan.conflicts.length === 0 && plan.dependency_failures.length === 0) return null;
-  const group = (title: string, items: string[]) =>
-    items.length > 0 && (
-      <>
-        <strong>{title}</strong>
-        <ul className="hgins-list">
-          {items.slice(0, 10).map((c) => (
-            <li key={c}>{c}</li>
-          ))}
-        </ul>
-      </>
+  // The server lists at most 50 of each kind, but `counts` has them all.
+  const group = (title: string, items: string[], total: number | undefined) => {
+    const rest = Math.max(total ?? 0, items.length) - Math.min(items.length, PROBLEMS_SHOWN);
+    return (
+      items.length > 0 && (
+        <>
+          <strong>{title}</strong>
+          <ul className="hgins-list">
+            {items.slice(0, PROBLEMS_SHOWN).map((c) => (
+              <li key={c}>{c}</li>
+            ))}
+            {rest > 0 && <li>외 {n(rest)}건이 더 있어요.</li>}
+          </ul>
+        </>
+      )
     );
+  };
   return (
     <details className="hgins-more">
       <summary>확인이 필요한 항목 보기</summary>
       <div className="hgins-more__body">
-        {group("충돌 (이미 다른 내용으로 들어가 있음)", plan.conflicts)}
-        {group("빠진 연결 (참조하는 항목이 없음)", plan.dependency_failures)}
+        {group("충돌 (이미 다른 내용으로 들어가 있음)", plan.conflicts, plan.counts.conflict)}
+        {group("빠진 연결 (참조하는 항목이 없음)", plan.dependency_failures, plan.counts.dependency_failure)}
       </div>
     </details>
   );

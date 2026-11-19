@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../../hooks/ToastProvider";
+import { expectTextLimit } from "../../../test/expectTextLimit";
 import { AiOpsPage } from "./AiOps";
 import { learningApi } from "../../learningApi";
 
@@ -158,6 +159,61 @@ describe("AiOpsPage", () => {
         reason: "provider incident",
       }),
     );
+  });
+
+  it("limits the reason to FeatureControlUpdate.reason, 300", async () => {
+    scopes = ["ai:read", "ai:write"];
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "끄기" }));
+    await expectTextLimit(screen.getByLabelText("사유"), 300, {
+      save: () => screen.getByRole("button", { name: "적용" }),
+    });
+  });
+
+  it("counts the reason's minimum in code points, as the API does", async () => {
+    scopes = ["ai:read", "ai:write"];
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "끄기" }));
+    await userEvent.click(screen.getByLabelText("사유"));
+    await userEvent.paste("\u{1F600}\u{1F600}"); // four UTF-16 units, two characters
+    expect(screen.getByRole("button", { name: "적용" })).toBeDisabled();
+    await userEvent.paste("\u{1F600}");
+    expect(screen.getByRole("button", { name: "적용" })).toBeEnabled();
+  });
+
+  it("limits the turn review memo to TurnReview.note, 2000", async () => {
+    scopes = ["ai:read", "content:review"];
+    api.tutorTurns.mockResolvedValue({
+      items: [
+        {
+          turn_id: "turn_1",
+          thread_id: "thread_1",
+          turn_no: 1,
+          mode: "explain",
+          route: "grounded",
+          leak_check: null,
+          failure_code: null,
+          suspected_content_error: false,
+          issue_id: null,
+          model: null,
+          prompt_version: null,
+          policy_version: "v1",
+          latency_ms: null,
+          source_refs: [],
+          created_at: "2026-10-01T00:00:00Z",
+          question: null,
+        },
+      ],
+      total: 1,
+      page: 1,
+      page_size: 25,
+      transcripts_included: false,
+    } as never);
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "검수" }));
+    await expectTextLimit(screen.getByRole("textbox", { name: "메모" }), 2000, {
+      save: () => screen.getByRole("button", { name: "저장" }),
+    });
   });
 });
 

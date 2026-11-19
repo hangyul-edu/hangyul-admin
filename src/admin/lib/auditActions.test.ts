@@ -136,6 +136,24 @@ describe("payment refunds", () => {
   });
 });
 
+describe("rows the billing code writes itself", () => {
+  // Every action string written by hangyul-api src/modules/billing (services.py, dunning.py).
+  it.each([
+    ["payment.refund", "환불 기록 (결제사 취소 확인)"],
+    ["payment.refunded_at_provider", "결제사에서 처리된 환불 기록"],
+    ["billing.invoice_retry", "청구서 결제 재시도"],
+    ["billing.invoice_retry_blocked", "청구서 결제 재시도 거부"],
+    ["billing.attempt_unresolved", "결제 결과 미확인 (운영자 확인 필요)"],
+    ["billing.payment_for_settled_invoice", "정산이 끝난 청구서에 들어온 결제"],
+    ["dunning.sent", "결제 실패 안내 발송"],
+  ])("labels %s", (action, label) => {
+    const d = describeAuditAction(entry({ actor_type: "system", action }));
+    expect(d.label).toBe(label);
+    expect(d.known).toBe(true);
+    expect(d.raw).toBe(action);
+  });
+});
+
 describe("labels sharpened by the recorded snapshot", () => {
   const memberEdit = (before: unknown, after: unknown) =>
     describeAuditAction(

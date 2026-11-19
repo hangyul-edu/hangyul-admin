@@ -4,7 +4,7 @@
  * name and the backup box before anything is sent.
  */
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -116,6 +116,19 @@ describe("CatalogImportPage", () => {
     expect(preview).toHaveTextContent("11,373");
     expect(screen.getByText("업데이트 가능")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "다시 미리보기" })).toBeInTheDocument();
+  });
+
+  it("says how many problems are not listed", async () => {
+    // Regression: only the first 10 were listed, with nothing saying more existed.
+    const conflicts = Array.from({ length: 50 }, (_, i) => `rec_${i}: differs`);
+    const job = planJob();
+    job.result.plan = { ok: false, counts: { conflict: 73, create: 1 }, conflicts, dependency_failures: [] };
+    overviewMock.mockResolvedValue(overview([job]));
+    renderPage();
+    const preview = await screen.findByTestId("catalog-plan");
+    expect(within(preview).getByText("rec_9: differs")).toBeInTheDocument();
+    expect(within(preview).queryByText("rec_10: differs")).toBeNull();
+    expect(within(preview).getByText("외 63건이 더 있어요.")).toBeInTheDocument();
   });
 
   it("follows a running preview step by step", async () => {

@@ -171,6 +171,7 @@ export function QuizzesPage() {
           <SearchBox
             value={q}
             placeholder="문항·번역 검색"
+            limit={200}
             onSearch={(next) => filters.patch({ q: next, page: null })}
           />
           <Select value={format} onChange={(e) => filters.patch({ answer_format: e.target.value, page: null })}>

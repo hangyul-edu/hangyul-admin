@@ -10,6 +10,7 @@ import { MemoryRouter, RouterProvider, createMemoryRouter, useLocation } from "r
 import { ToastProvider } from "../../hooks/ToastProvider";
 import { adminApi, type AdminLecture } from "../api";
 import { LecturesPage } from "./Lectures";
+import { expectTextLimit } from "../../test/expectTextLimit";
 
 vi.mock("../auth", () => ({ useAdminAuth: () => ({ can: () => true }) }));
 vi.mock("../api", async () => {
@@ -174,5 +175,21 @@ describe("LecturesPage add", () => {
     expect(await screen.findByText("workspace /lectures/lec_new")).toBeInTheDocument();
     expect(router.state.location.state).toEqual({ listSearch: "?course_id=crs_1&series_id=ser_kit" });
     expect(screen.queryByText("저장하지 않은 변경이 있습니다")).toBeNull();
+  });
+});
+
+describe("search limit: q is at most 200 code points (API Query max_length)", () => {
+  it("holds a longer query in the box, flagged, and never sends it", async () => {
+    const user = userEvent.setup();
+    renderAt("/lectures");
+    const box = await screen.findByPlaceholderText("강의 제목 검색");
+    await user.click(box);
+    await user.paste("가".repeat(201));
+    await user.keyboard("{Enter}");
+    await new Promise((r) => setTimeout(r, 450));
+    expect(
+      vi.mocked(adminApi.listLectures).mock.calls.some(([p]) => String((p as { q?: string })?.q ?? "").length > 200),
+    ).toBe(false);
+    await expectTextLimit(box, 200);
   });
 });

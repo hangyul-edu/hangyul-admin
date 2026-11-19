@@ -1,5 +1,5 @@
 // What the payments page tells an operator about refunds and retries.
-import { ApiError, errorMessage } from "../../lib/http";
+import { ApiError, NetworkError, errorMessage } from "../../lib/http";
 import { formatDateTime, parseMoneyInput } from "./format";
 
 /**
@@ -9,6 +9,20 @@ import { formatDateTime, parseMoneyInput } from "./format";
 export function parseRefundAmount(input: string, currency: string): number | null {
   const minor = parseMoneyInput(input, currency);
   return minor !== null && minor > 0 ? minor : null;
+}
+
+/**
+ * Whether a refund that failed may still have gone through at the provider.
+ *
+ * The provider said nothing we could read (`provider_unavailable`), the API
+ * failed after it may have called the provider (5xx: a refund made at Toss and
+ * then rolled back here), or the answer never reached the portal (network).
+ * In each case only a retry with the same `request_id` and amount is safe: the
+ * provider answers it with the first request's refund instead of a second one.
+ */
+export function refundOutcomeUnknown(error: unknown): boolean {
+  if (error instanceof NetworkError) return true;
+  return error instanceof ApiError && (error.code === "payment_method.provider_unavailable" || error.status >= 500);
 }
 
 /** Operator-facing sentence for a refund the server did not complete. */
@@ -28,6 +42,9 @@ export function refundErrorMessage(error: unknown): string {
       case "billing.payment_not_found":
         return "결제를 찾을 수 없습니다.";
     }
+  }
+  if (refundOutcomeUnknown(error)) {
+    return "응답을 받지 못해 환불이 처리되었는지 알 수 없습니다. 같은 금액으로 다시 시도하면 중복 환불 없이 처리 결과를 확인합니다.";
   }
   return errorMessage(error);
 }

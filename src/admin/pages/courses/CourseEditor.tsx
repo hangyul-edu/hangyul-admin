@@ -2,8 +2,12 @@ import { Button, Field, Modal, Select } from "../../components/kit";
 import { useDirtyBaseline, useGuardedClose } from "../../hooks/useUnsavedChangesGuard";
 import { ImageDropzone } from "../../components/ImageDropzone";
 import { LanguageFields } from "../../components/LanguageFields";
+import { languageTooLong } from "../../lib/catalogLanguages";
 import { TRACKS } from "../../lib/tracks";
 import type { CourseDraft } from "./useCourses";
+
+/** The API's limit on the course title (AdminCourseCreate/AdminCourseUpdate.title), in code points. */
+const TITLE_MAX_LENGTH = 200;
 
 interface CourseEditorProps {
   draft: CourseDraft | null;
@@ -38,7 +42,7 @@ function OpenCourseEditor({ draft, setDraft, editing, saving, onSave }: CourseEd
             <Button
               variant="primary"
               loading={saving}
-              disabled={!draft.text.en.title.trim()}
+              disabled={!draft.text.en.title.trim() || languageTooLong(draft.text, TITLE_MAX_LENGTH)}
               onClick={() => onSave(draft)}
             >
               저장
@@ -72,7 +76,7 @@ function OpenCourseEditor({ draft, setDraft, editing, saving, onSave }: CourseEd
           </div>
           <LanguageFields
             noun="코스"
-            titleMaxLength={200}
+            titleLimit={TITLE_MAX_LENGTH}
             value={draft.text}
             onChange={(text) => setDraft({ ...draft, text })}
           />

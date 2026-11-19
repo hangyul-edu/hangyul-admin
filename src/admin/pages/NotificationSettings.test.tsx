@@ -47,6 +47,8 @@ const DEFAULTS = {
   daily_reminder_time: "19:00",
   updated_at: null,
   updated_by_admin_id: null,
+  updated_by_admin_name: null,
+  updated_by_admin_email: null,
 };
 
 // The data router (as in the app): the unsaved-changes guard blocks its
@@ -154,6 +156,8 @@ describe("NotificationSettingsPage", () => {
       daily_reminder_time: "21:30",
       updated_at: "2026-09-08T05:00:00Z",
       updated_by_admin_id: "usr_admin",
+      updated_by_admin_name: null,
+      updated_by_admin_email: null,
     });
     renderPage();
 
@@ -164,8 +168,34 @@ describe("NotificationSettingsPage", () => {
 
     await waitFor(() => expect(updateDailyReminder).toHaveBeenCalledWith({ daily_reminder_time: "21:30" }));
     expect(await screen.findByText(/21:30으로 변경했어요/)).toBeInTheDocument();
-    // The audit line now names the admin who changed it.
+    // An admin the API could not name is shown by id.
     expect(screen.getByText("usr_admin")).toBeInTheDocument();
+  });
+
+  it("names the admin who last changed the time", async () => {
+    getDailyReminder.mockResolvedValue({
+      daily_reminder_time: "20:00",
+      updated_at: "2026-09-08T05:00:00Z",
+      updated_by_admin_id: "usr_admin",
+      updated_by_admin_name: "김하늘",
+      updated_by_admin_email: "haneul@talkhangyul.co.kr",
+    });
+    renderPage();
+    expect(await screen.findByText("김하늘 (haneul@talkhangyul.co.kr)")).toBeInTheDocument();
+    expect(screen.queryByText("usr_admin")).not.toBeInTheDocument();
+  });
+
+  it("keeps a pasted time whole rather than cutting it to a valid-looking one", async () => {
+    const user = userEvent.setup();
+    getDailyReminder.mockResolvedValue(DEFAULTS);
+    renderPage();
+
+    await waitFor(() => expect(timeInput().value).toBe("19:00"));
+    await user.clear(timeInput());
+    await user.paste("21:300"); // a maxLength of 5 made this "21:30", saveable
+    expect(timeInput()).toHaveValue("21:300");
+    expect(screen.getByText("HH:MM 형식으로 입력하세요. (예: 19:00)")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "저장" })).toBeDisabled();
   });
 
   it("blocks saving an invalid time without calling the API", async () => {
