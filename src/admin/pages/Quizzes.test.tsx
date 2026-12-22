@@ -299,6 +299,7 @@ describe("quiz image URL limit: AdminCreateQuizRequest image_url, 500", () => {
           draft={draft}
           setDraft={setDraft}
           editingId="q1"
+          savedKind="image"
           canWrite
           saving={false}
           onSave={onSave}

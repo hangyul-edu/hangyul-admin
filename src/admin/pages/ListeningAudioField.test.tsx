@@ -13,12 +13,17 @@ vi.mock("../api", async () => {
   return { ...actual, adminApi: { ...actual.adminApi, uploadQuizAudio: vi.fn() } };
 });
 
-function renderField(quizId: string | null, onUploaded = vi.fn()) {
+function renderField(quizId: string | null, onUploaded = vi.fn(), extra: Record<string, unknown> = {}) {
   const qc = new QueryClient();
   render(
     <QueryClientProvider client={qc}>
       <ToastProvider>
-        <ListeningAudioField quizId={quizId} canWrite onUploaded={onUploaded} />
+        <ListeningAudioField
+          upload={quizId ? (file) => adminApi.uploadQuizAudio(quizId, file) : null}
+          canWrite
+          onUploaded={onUploaded}
+          {...extra}
+        />
       </ToastProvider>
     </QueryClientProvider>,
   );
@@ -98,5 +103,38 @@ describe("ListeningAudioField", () => {
     renderField("quz_1");
     await userEvent.upload(screen.getByLabelText("듣기 음원 (MP3)"), mp3(1000));
     expect(await screen.findByText("듣기 음원은 20MB까지 올릴 수 있어요.")).toBeInTheDocument();
+  });
+
+  it("reports while a file is going up, so the editor can hold its save", async () => {
+    let finish: (quiz: AdminQuiz) => void = () => {};
+    vi.mocked(adminApi.uploadQuizAudio).mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    const onBusyChange = vi.fn();
+    renderField("quz_1", vi.fn(), { onBusyChange });
+    await userEvent.upload(screen.getByLabelText("듣기 음원 (MP3)"), mp3(1000));
+    await waitFor(() => expect(onBusyChange).toHaveBeenLastCalledWith(true));
+    expect(screen.getByText(/다 올라간 뒤 저장할 수 있어요/)).toBeInTheDocument();
+    finish({ audio_duration_ms: 1000 } as AdminQuiz);
+    await waitFor(() => expect(onBusyChange).toHaveBeenLastCalledWith(false));
+  });
+
+  it("says why a question cannot take a file yet", () => {
+    renderField(null, vi.fn(), { notReady: "듣기 자료로 저장한 뒤 MP3를 올릴 수 있어요." });
+    expect(screen.getByText("듣기 자료로 저장한 뒤 MP3를 올릴 수 있어요.")).toBeInTheDocument();
+    expect(screen.getByLabelText(/듣기 음원/)).toBeDisabled();
+  });
+
+  it("warns when the question has no file, with nothing to remove", () => {
+    renderField("quz_1", vi.fn(), { missing: true, remove: vi.fn() });
+    expect(screen.getByRole("alert")).toHaveTextContent("음원 파일이 없어요");
+    expect(screen.queryByRole("button", { name: "음원 지우기" })).toBeNull();
+  });
+
+  it("removes the stored file", async () => {
+    const remove = vi.fn().mockResolvedValue({});
+    const onRemoved = vi.fn();
+    renderField("quz_1", vi.fn(), { remove, onRemoved });
+    await userEvent.click(screen.getByRole("button", { name: "음원 지우기" }));
+    await waitFor(() => expect(onRemoved).toHaveBeenCalled());
+    expect(remove).toHaveBeenCalledTimes(1);
   });
 });

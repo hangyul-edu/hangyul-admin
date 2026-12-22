@@ -1,10 +1,11 @@
 import { memo, useState } from "react";
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { Play } from "lucide-react";
-import type { AdminCheckpoint } from "../../../api";
+import { adminApi, type AdminCheckpoint } from "../../../api";
 import { Badge, Button } from "../../../components/kit";
 import { formatPrecise, parseTime, roundTime } from "../../../lib/videoFile";
 import { CopyFromCatalog, QuizFields, SentenceFields } from "../CheckpointContent";
+import { ListeningAudioField } from "../../quizzes/ListeningAudioField";
 import { emptyQuiz, emptySentence, quizFormFrom, sentenceFormFrom } from "../contentForms";
 import { KIND_COPY, LEAD_IN_SECONDS, MIN_GAP_SECONDS, TYPE_LABEL, kindOf, type ContentKind, type Draft } from "./model";
 
@@ -134,6 +135,7 @@ export const CheckpointList = memo(function CheckpointList({
                 {c.content_owned === false && !c.content_archived && kindOf(c) === kind && (
                   <Badge tone="neutral">공용 콘텐츠 연결</Badge>
                 )}
+                {c.listening_audio === "missing" && <Badge tone="danger">듣기 음원 없음 — MP3 필요</Badge>}
               </span>
             </button>
             <Button
@@ -155,6 +157,8 @@ export const CheckpointList = memo(function CheckpointList({
 export function DraftPanel({
   draft,
   kind,
+  lectureId,
+  checkpoint,
   now,
   duration,
   clash,
@@ -168,9 +172,13 @@ export function DraftPanel({
   onSave,
   onCancel,
   onDelete,
+  onAudioChanged,
 }: {
   draft: Draft;
   kind: ContentKind;
+  lectureId: string;
+  /** The saved checkpoint the draft edits; undefined for a new one. */
+  checkpoint: AdminCheckpoint | undefined;
   now: number;
   duration: number;
   clash: AdminCheckpoint | undefined;
@@ -184,8 +192,12 @@ export function DraftPanel({
   onSave: () => void;
   onCancel: () => void;
   onDelete?: () => void;
+  /** The checkpoint question's MP3 was uploaded or removed (already saved). */
+  onAudioChanged: () => void;
 }) {
   const copy = KIND_COPY[kind];
+  // An MP3 going up: the save waits for it (the server keeps the length it measures).
+  const [audioBusy, setAudioBusy] = useState(false);
   return (
     <div className="hgadm-cpe__draft" aria-label="체크포인트 편집">
       <div className="hgadm-cpe__draft-title">
@@ -245,7 +257,20 @@ export function DraftPanel({
           <QuizFields
             draft={draft.quiz ?? emptyQuiz()}
             readOnly={!canWrite}
-            onChange={(quiz) => onChange({ ...draft, quiz, linkedId: null })}
+            // Editing a linked question makes the lecture a copy of it, MP3 included.
+            onChange={(quiz) =>
+              onChange({ ...draft, quiz, linkedId: null, sourceQuizId: draft.sourceQuizId ?? draft.linkedId })
+            }
+          />
+        )}
+        {kind === "quiz" && draft.quiz?.material_kind === "audio" && (
+          <CheckpointAudio
+            lectureId={lectureId}
+            draft={draft}
+            checkpoint={checkpoint}
+            canWrite={canWrite}
+            onBusyChange={setAudioBusy}
+            onChanged={onAudioChanged}
           />
         )}
         {canWrite && (
@@ -257,7 +282,7 @@ export function DraftPanel({
             <CopyFromCatalog
               kind={kind}
               onSentence={(s) => onChange({ ...draft, sentence: { ...sentenceFormFrom(s) }, linkedId: null })}
-              onQuiz={(q) => onChange({ ...draft, quiz: quizFormFrom(q), linkedId: null })}
+              onQuiz={(q) => onChange({ ...draft, quiz: quizFormFrom(q), linkedId: null, sourceQuizId: q.quiz_id })}
             />
           </details>
         )}
@@ -276,12 +301,65 @@ export function DraftPanel({
           닫기
         </Button>
         {canWrite && (
-          <Button variant="primary" loading={saving} disabled={!canSave} onClick={onSave}>
+          <Button variant="primary" loading={saving} disabled={!canSave || audioBusy} onClick={onSave}>
             저장
           </Button>
         )}
       </div>
     </div>
+  );
+}
+
+/**
+ * The MP3 of the checkpoint's listening question. The checkpoint's own,
+ * saved question takes an upload, a replacement or a removal right away;
+ * a question still to be copied (from the bank, or the linked one being
+ * edited) gets the original's MP3 when the checkpoint is saved; a linked bank
+ * question's MP3 belongs to the bank.
+ */
+function CheckpointAudio({
+  lectureId,
+  draft,
+  checkpoint,
+  canWrite,
+  onBusyChange,
+  onChanged,
+}: {
+  lectureId: string;
+  draft: Draft;
+  checkpoint: AdminCheckpoint | undefined;
+  canWrite: boolean;
+  onBusyChange: (busy: boolean) => void;
+  onChanged: () => void;
+}) {
+  const own =
+    checkpoint?.content_owned === true &&
+    checkpoint.quiz?.material_kind === "audio" &&
+    !draft.linkedId &&
+    !draft.sourceQuizId;
+  const notReady = draft.linkedId
+    ? "공용 문제의 음원이에요. 바꾸려면 내용을 고쳐 이 강의 전용 문제로 저장한 뒤 올려 주세요."
+    : draft.sourceQuizId
+      ? "저장하면 원본 문제의 듣기 음원도 이 강의 전용으로 복사돼요. 다른 MP3로 바꾸려면 저장한 뒤 올려 주세요."
+      : "체크포인트를 저장한 뒤 MP3를 올릴 수 있어요.";
+  return (
+    <ListeningAudioField
+      upload={
+        own && checkpoint
+          ? async (file) => {
+              const saved = await adminApi.uploadCheckpointAudio(lectureId, checkpoint.checkpoint_id, file);
+              return { audio_duration_ms: saved.quiz?.audio_duration_ms ?? 0 };
+            }
+          : null
+      }
+      notReady={notReady}
+      canWrite={canWrite}
+      missing={checkpoint?.listening_audio === "missing" && !draft.sourceQuizId}
+      remove={own && checkpoint ? () => adminApi.removeCheckpointAudio(lectureId, checkpoint.checkpoint_id) : undefined}
+      onBusyChange={onBusyChange}
+      onUploaded={onChanged}
+      onRemoved={onChanged}
+    />
   );
 }
 

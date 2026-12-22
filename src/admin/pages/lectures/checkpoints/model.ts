@@ -67,6 +67,12 @@ export interface Draft {
    * content is not edited; editing it makes the lecture its own copy.
    */
   linkedId: string | null;
+  /**
+   * The question the content was copied from — picked from the bank, or the
+   * linked one once edited — until saved: the server copies its listening
+   * MP3 to the checkpoint's own question.
+   */
+  sourceQuizId: string | null;
 }
 
 export const kindOf = (c: AdminCheckpoint): ContentKind => (c.sentence_id ? "sentence" : "quiz");
@@ -79,6 +85,7 @@ export function newDraft(kind: ContentKind, at: number): Draft {
     sentence: kind === "sentence" ? emptySentence() : null,
     quiz: kind === "quiz" ? emptyQuiz() : null,
     linkedId: null,
+    sourceQuizId: null,
   };
 }
 
@@ -95,6 +102,7 @@ export function draftFromCheckpoint(checkpoint: AdminCheckpoint, kind: ContentKi
     sentence: kind === "sentence" ? (sentence ?? emptySentence()) : null,
     quiz: kind === "quiz" ? (quiz ?? emptyQuiz()) : null,
     linkedId: fits && !checkpoint.content_owned ? (checkpoint.sentence_id ?? checkpoint.quiz_id ?? null) : null,
+    sourceQuizId: null,
   };
 }
 
@@ -106,7 +114,10 @@ export function draftBody(d: Draft, kind: ContentKind): AdminCheckpointWrite {
       : { quiz_id: d.linkedId }
     : kind === "sentence"
       ? { sentence: sentenceBody(d.sentence ?? emptySentence()) }
-      : { quiz: quizBody(d.quiz ?? emptyQuiz()) };
+      : {
+          quiz: quizBody(d.quiz ?? emptyQuiz()),
+          ...(d.sourceQuizId ? { source_quiz_id: d.sourceQuizId } : {}),
+        };
   return { at_second: d.at, ...content };
 }
 

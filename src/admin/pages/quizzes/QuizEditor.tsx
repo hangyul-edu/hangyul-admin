@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import { X } from "lucide-react";
 import { TOPIK_GRADES } from "../../../lib/levels";
@@ -7,6 +8,7 @@ import { TopikTypeSelect } from "../../components/TopikTypeSelect";
 import { TOPIK_SECTIONS, typeForSection } from "../../lib/topik";
 import { criteriaGraded, FORMATS, type QuizDraft } from "./draft";
 import { ListeningAudioField } from "./ListeningAudioField";
+import { adminApi } from "../../api";
 import { overLimit } from "../../lib/textLimit";
 
 /** The API's limit on the image URL (AdminCreateQuizRequest / update image_url). */
@@ -18,6 +20,8 @@ interface QuizEditorProps {
   draft: QuizDraft | null;
   setDraft: SetDraft;
   editingId: string | null;
+  /** The material kind the question is stored with (null while it is new). */
+  savedKind: string | null;
   canWrite: boolean;
   saving: boolean;
   onSave: (draft: QuizDraft) => void;
@@ -35,13 +39,17 @@ function OpenQuizEditor({
   draft,
   setDraft,
   editingId,
+  savedKind,
   canWrite,
   saving,
   onSave,
   onAudioUploaded,
 }: QuizEditorProps & { draft: QuizDraft }) {
-  const { dirty } = useDirtyBaseline(draft);
+  // A new question, once saved, stays open as the stored one (to take its MP3).
+  const { dirty } = useDirtyBaseline(draft, { key: editingId ?? "new" });
   const guard = useGuardedClose(dirty, () => setDraft(null));
+  // An MP3 going up: saving now would send the length from before it.
+  const [uploading, setUploading] = useState(false);
   return (
     <>
       <Modal
@@ -59,6 +67,7 @@ function OpenQuizEditor({
               loading={saving}
               // The image URL is sent only with an image material.
               disabled={
+                uploading ||
                 !draft.prompt.trim() ||
                 (draft.material_kind === "image" && overLimit(draft.image_url, IMAGE_URL_MAX_LENGTH, { trimmed: true }))
               }
@@ -73,8 +82,10 @@ function OpenQuizEditor({
           draft={draft}
           setDraft={setDraft}
           editingId={editingId}
+          savedKind={savedKind}
           canWrite={canWrite}
           onAudioUploaded={onAudioUploaded}
+          onUploading={setUploading}
         />
       </Modal>
       {guard.dialog}
@@ -86,14 +97,18 @@ function EditorFields({
   draft,
   setDraft,
   editingId,
+  savedKind,
   canWrite,
   onAudioUploaded,
+  onUploading,
 }: {
   draft: QuizDraft;
   setDraft: SetDraft;
   editingId: string | null;
+  savedKind: string | null;
   canWrite: boolean;
   onAudioUploaded: () => void;
+  onUploading: (busy: boolean) => void;
 }) {
   const patch = (changes: Partial<QuizDraft>) => setDraft({ ...draft, ...changes });
   return (
@@ -152,7 +167,11 @@ function EditorFields({
         </Field>
         {draft.material_kind === "audio" && (
           <>
-            <Field label="오디오 길이 (ms)" required hint="MP3를 올리면 실제 오디오 길이로 자동으로 채워져요.">
+            <Field
+              label="오디오 길이 (ms)"
+              required
+              hint="MP3를 올리면 서버가 잰 길이로 채워져요. MP3가 올라가 있으면 저장해도 그 길이가 유지돼요."
+            >
               <Input
                 type="number"
                 min={0}
@@ -161,8 +180,17 @@ function EditorFields({
               />
             </Field>
             <ListeningAudioField
-              quizId={editingId}
+              // The server takes a file only for a question stored as a
+              // listening question: a new one, or one just switched to 듣기,
+              // is saved first.
+              upload={editingId && savedKind === "audio" ? (file) => adminApi.uploadQuizAudio(editingId, file) : null}
+              notReady={
+                editingId
+                  ? "듣기 자료로 저장한 뒤 MP3를 올릴 수 있어요."
+                  : "듣기 문제로 저장하면 이 창에서 바로 MP3를 올릴 수 있어요."
+              }
               canWrite={canWrite}
+              onBusyChange={onUploading}
               onUploaded={(durationMs) => {
                 setDraft((d) => (d ? { ...d, audio_duration_ms: String(durationMs) } : d));
                 onAudioUploaded();

@@ -60,7 +60,7 @@ function useCheckpointMutations(
     },
     onError: toastError,
   });
-  return { save, remove };
+  return { save, remove, refresh };
 }
 
 /**
@@ -105,7 +105,7 @@ export function CheckpointEditor({ lecture, canWrite }: { lecture: AdminLecture;
   const duration = list.data?.duration_seconds ?? 0;
   const items = list.data?.items ?? [];
   const { videoRef, ...player } = usePreviewPlayer(duration, preview);
-  const { save, remove } = useCheckpointMutations(lecture, kind, {
+  const { save, remove, refresh } = useCheckpointMutations(lecture, kind, {
     onSaved: () => setDraft(null),
     onDeleted: () => {
       setDeleting(null);
@@ -163,6 +163,7 @@ export function CheckpointEditor({ lecture, canWrite }: { lecture: AdminLecture;
   }
 
   const review = items.filter((c) => c.needs_review || c.out_of_range || kindOf(c) !== kind).length;
+  const silent = items.filter((c) => c.listening_audio === "missing").length;
 
   return (
     <div className="hgadm-cpe">
@@ -170,6 +171,11 @@ export function CheckpointEditor({ lecture, canWrite }: { lecture: AdminLecture;
         <div className="hgadm-cpe__warn" role="alert">
           확인이 필요한 체크포인트가 {review}개 있어요. 영상이 바뀌었거나 강의 종류와 맞지 않는 항목이에요 — 눌러서
           시점과 내용을 확인하고 저장해 주세요.
+        </div>
+      )}
+      {silent > 0 && (
+        <div className="hgadm-cpe__warn" role="alert">
+          듣기 음원이 없는 체크포인트가 {silent}개 있어요. 학습자가 들을 소리가 없어요. 눌러서 MP3를 올려 주세요.
         </div>
       )}
 
@@ -230,6 +236,8 @@ export function CheckpointEditor({ lecture, canWrite }: { lecture: AdminLecture;
             <DraftPanel
               draft={draft}
               kind={kind}
+              lectureId={lecture.lecture_id}
+              checkpoint={items.find((c) => c.checkpoint_id === draft.checkpointId)}
               now={roundTime(player.now)}
               duration={duration}
               clash={clash}
@@ -242,6 +250,7 @@ export function CheckpointEditor({ lecture, canWrite }: { lecture: AdminLecture;
               onPreview={() => player.previewTo(draft.at)}
               onSave={() => save.mutate(draft)}
               onCancel={guard.requestClose}
+              onAudioChanged={refresh}
               onDelete={
                 draft.checkpointId
                   ? () => setDeleting(items.find((c) => c.checkpoint_id === draft.checkpointId) ?? null)

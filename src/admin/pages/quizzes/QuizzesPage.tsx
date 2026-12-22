@@ -33,6 +33,7 @@ export function QuizzesPage() {
   const filters = useUrlFilters();
   const [draft, setDraft] = useState<QuizDraft | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [savedKind, setSavedKind] = useState<string | null>(null);
   const [viewing, setViewing] = useState<AdminQuiz | null>(null);
   const [deleting, setDeleting] = useState<AdminQuiz | null>(null);
 
@@ -52,15 +53,25 @@ export function QuizzesPage() {
   const page = filters.number("page", 1);
   const query = useQuizList({ q, format, section, level, aiOnly, page });
   const { save, remove, refresh } = useQuizMutations({
-    onSaved: () => {
+    onSaved: (quiz, created) => {
+      if (created && quiz.material_kind === "audio") {
+        // Create, then upload: a new listening question stays open as the
+        // stored one, so its MP3 can go up right away.
+        setEditingId(quiz.quiz_id);
+        setSavedKind(quiz.material_kind);
+        setDraft(draftFromQuiz(quiz));
+        return;
+      }
       setDraft(null);
       setEditingId(null);
+      setSavedKind(null);
     },
     onDeleted: () => setDeleting(null),
   });
 
   const startEdit = (quiz: AdminQuiz) => {
     setEditingId(quiz.quiz_id);
+    setSavedKind(quiz.material_kind);
     setDraft(draftFromQuiz(quiz));
   };
 
@@ -165,6 +176,7 @@ export function QuizzesPage() {
               variant="primary"
               onClick={() => {
                 setEditingId(null);
+                setSavedKind(null);
                 setDraft(emptyDraft());
               }}
             >
@@ -244,6 +256,7 @@ export function QuizzesPage() {
         draft={draft}
         setDraft={setDraft}
         editingId={editingId}
+        savedKind={savedKind}
         canWrite={canWrite}
         saving={save.isPending}
         onSave={(d) => save.mutate({ id: editingId, draft: d })}
