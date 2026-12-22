@@ -2,6 +2,10 @@ node_modules/
 dist/
 .env
 .env.local
+# Any other local env file (.env.production, .env.staging.local, …); only the
+# placeholder template is tracked. native/env/ keeps its own public build files.
+/.env.*
+!/.env.example
 *.local
 .vite/
 .DS_Store
