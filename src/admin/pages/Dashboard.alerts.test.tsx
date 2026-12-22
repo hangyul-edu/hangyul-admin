@@ -263,3 +263,26 @@ describe("dashboard sections behind other scopes", () => {
     expect(screen.queryByText("최근 관리자 활동")).not.toBeInTheDocument();
   });
 });
+
+describe("the contact-lookup lockout alert", () => {
+  const LOCKOUTS = {
+    ...OVERVIEW,
+    alerts: [{ code: "contact_lookup_lockouts", severity: "warning", count: 3, message: "친구 찾기 잠금 3건" }],
+  } as MetricsOverview;
+
+  it("opens the activity history filtered to the lockouts", async () => {
+    scopes = ["users:read", "audit:read"];
+    renderPage(LOCKOUTS);
+    expect((await screen.findByText("친구 찾기 잠금 3건")).closest("a")).toHaveAttribute(
+      "href",
+      "/audit-logs?action=social.contact_lookup_locked",
+    );
+  });
+
+  it("is not offered to an admin who cannot read the activity history", async () => {
+    scopes = ["users:read", "content:read", "commerce:read"];
+    renderPage(LOCKOUTS);
+    expect(await screen.findByText("전체 사용자")).toBeInTheDocument();
+    expect(screen.queryByText("친구 찾기 잠금 3건")).not.toBeInTheDocument();
+  });
+});

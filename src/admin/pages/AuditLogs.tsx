@@ -38,10 +38,12 @@ function actorTypeLabel(type: string): string {
   return ACTOR_TYPE_LABEL[type] ?? type;
 }
 
-/** What `actor_id` names on a `system` row: the billing job that wrote it. */
+/** What `actor_id` names on a `system` row: the job or guard that wrote it. */
 const SYSTEM_ACTOR_LABEL: Record<string, string> = {
   billing: "결제 처리",
   dunning: "결제 실패 안내",
+  // A lockout of the phone-number friend lookups (suspected enumeration).
+  contact_lookup: "전화번호 친구 찾기 보호",
 };
 
 /**

@@ -44,6 +44,9 @@ const ALERT_ROUTES: Record<string, { to: string; scope: string }> = {
   // the suspended subscriptions themselves, each with its renewal still owed.
   invoices_overdue: { to: "/subscriptions?status=suspended", scope: "commerce:read" },
   generated_pending_review: { to: "/ai-content", scope: "content:read" },
+  // Phone-number friend lookups locked after a suspected enumeration sweep:
+  // each lockout is a system row in 관리자 활동 내역, filtered to them here.
+  contact_lookup_lockouts: { to: "/audit-logs?action=social.contact_lookup_locked", scope: "audit:read" },
 };
 
 const SEVERITY_TONE: Record<string, "danger" | "warning" | "info"> = { critical: "danger", warning: "warning" };

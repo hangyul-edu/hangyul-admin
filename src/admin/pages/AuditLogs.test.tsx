@@ -214,6 +214,22 @@ describe("rows the billing code writes", () => {
     expect(screen.queryByText("(이름 없는 계정)")).not.toBeInTheDocument();
   });
 
+  it("names a contact-lookup lockout and the guard that wrote it", async () => {
+    renderPage([
+      entry({
+        id: 4,
+        actor_type: "system",
+        actor_id: "contact_lookup",
+        actor_name: null,
+        actor_email: null,
+        action: "social.contact_lookup_locked",
+        object_type: "user",
+      }),
+    ]);
+    expect(await screen.findByText("전화번호 친구 찾기 잠금 (의심스러운 대량 조회)")).toBeInTheDocument();
+    expect(screen.getByText("전화번호 친구 찾기 보호")).toBeInTheDocument();
+  });
+
   it("can be filtered to members' own actions", async () => {
     renderPage([memberRetry]);
     await screen.findByText("청구서 결제 재시도");
