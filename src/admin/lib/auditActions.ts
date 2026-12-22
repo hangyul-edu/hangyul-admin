@@ -117,6 +117,14 @@ const ACTION_COPY: Record<string, ActionCopy> = {
     ko: "체크포인트 삭제",
     en: "Deleted a lecture checkpoint",
   },
+  "PUT /admin/lectures/{lecture_id}/checkpoints/{cp_id}/audio": {
+    ko: "체크포인트 듣기 음원 업로드",
+    en: "Uploaded a checkpoint question's listening audio",
+  },
+  "DELETE /admin/lectures/{lecture_id}/checkpoints/{cp_id}/audio": {
+    ko: "체크포인트 듣기 음원 삭제",
+    en: "Removed a checkpoint question's listening audio",
+  },
 
   // ---- AI-generated content ----------------------------------------------
   "POST /admin/generated-content/{content_id}/review": {
@@ -177,6 +185,10 @@ const ACTION_COPY: Record<string, ActionCopy> = {
     ko: "결제 환불",
     en: "Refunded a payment",
   },
+  "POST /admin/commerce/payments/{payment_id}/refund/reconcile": {
+    ko: "환불 결과 결제사와 확인",
+    en: "Checked a refund's outcome with the provider",
+  },
   "POST /admin/commerce/invoices/{invoice_id}/retry": {
     ko: "청구서 결제 재시도",
     en: "Retried an open invoice",
@@ -197,6 +209,18 @@ const ACTION_COPY: Record<string, ActionCopy> = {
   "POST /admin/notifications/marketing-push": {
     ko: "마케팅 푸시 발송",
     en: "Sent a marketing push",
+  },
+  "POST /admin/notifications/broadcasts": {
+    ko: "알림 발송 작업 등록",
+    en: "Queued a broadcast",
+  },
+  "POST /admin/notifications/broadcasts/{job_id}/cancel": {
+    ko: "알림 발송 작업 취소",
+    en: "Cancelled a broadcast",
+  },
+  "POST /admin/notifications/broadcasts/{job_id}/retry": {
+    ko: "알림 발송 작업 재시도",
+    en: "Retried a broadcast",
   },
   "PUT /admin/notifications/daily-reminder": {
     ko: "일일 학습 알림 시간 설정",
@@ -498,6 +522,19 @@ const CLI_ACTION_COPY: Record<string, ActionCopy> = {
  */
 const SYSTEM_ACTION_COPY: Record<string, ActionCopy> = {
   "payment.refund": { ko: "환불 기록 (결제사 취소 확인)", en: "Recorded a refund the provider confirmed" },
+  "payment.refund_requested": {
+    ko: "환불 요청 기록 (결제사 전송 전)",
+    en: "Recorded a refund request before sending it",
+  },
+  "payment.refund_failed": { ko: "환불 거절 (결제사)", en: "The provider refused a refund" },
+  "payment.refund_unknown": {
+    ko: "환불 결과 미확인 (결제사 응답 없음)",
+    en: "A refund's outcome is unknown (no answer from the provider)",
+  },
+  "payment.refund_reconciled": {
+    ko: "환불 결과 결제사와 대조",
+    en: "Settled a refund's outcome with the provider",
+  },
   "payment.refunded_at_provider": {
     ko: "결제사에서 처리된 환불 기록",
     en: "Recorded a refund made at the provider",
@@ -516,6 +553,10 @@ const SYSTEM_ACTION_COPY: Record<string, ActionCopy> = {
     en: "Recorded a payment for an already settled invoice",
   },
   "dunning.sent": { ko: "결제 실패 안내 발송", en: "Sent a failed-payment notice" },
+  "social.contact_lookup_locked": {
+    ko: "전화번호 친구 찾기 잠금 (의심스러운 대량 조회)",
+    en: "Locked phone-number friend lookups (suspected sweep)",
+  },
 };
 
 /**

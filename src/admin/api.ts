@@ -269,10 +269,18 @@ interface Page<T> {
 export interface AdminUserDetail {
   user_id: string;
   email: string;
+  /** `false` when `email` is an address the API no longer accepts (an older
+   *  account's, e.g. `user@localhost`). Older servers don't send it. */
+  email_valid?: boolean;
   name: string;
   nickname: string | null;
   phone_masked: string | null;
   phone_verified: boolean;
+  /** ISO region picked with the phone number at sign-up: the account's fixed
+   *  country (a new number keeps its calling code). */
+  phone_country: string | null;
+  /** The member's own, optional nationality (set in their profile) —
+   *  independent of the phone country. */
   nationality: string | null;
   role: string;
   admin_role: string | null;
@@ -628,6 +636,31 @@ export interface AdminPaymentRow {
   failure_reason: string | null;
   paid_at: string | null;
   created_at: string;
+  /** The payment's refund still waiting on the provider (`pending` = being
+   *  sent, `unknown` = its answer was lost). While set, no other refund of
+   *  the payment is sent: settle it ("Toss와 확인") or re-send it as is. */
+  pending_refund?: AdminRefundRequestView | null;
+}
+
+/** One refund asked of the provider (server `refund_requests`), stored
+ *  before it is sent. */
+export interface AdminRefundRequestView {
+  refund_request_id: string;
+  payment_id: string;
+  /** The id the refund was sent with; re-send it (same amount and reason)
+   *  to retry that very refund. Null when the caller sent none. */
+  request_id: string | null;
+  amount_cents: number;
+  /** What the request named; null when it asked for everything left. */
+  requested_amount_cents: number | null;
+  currency: string;
+  reason: string;
+  requested_by: string | null;
+  status: "pending" | "unknown" | "succeeded" | "failed";
+  error_code: string | null;
+  created_at: string;
+  resolved_at: string | null;
+  last_checked_at: string | null;
 }
 
 /** POST /admin/commerce/payments/{payment_id}/refund. Omit `amount_cents` to
@@ -635,18 +668,32 @@ export interface AdminPaymentRow {
 interface AdminRefundRequest {
   amount_cents?: number;
   reason: string;
-  /** New for each refund the admin starts, re-sent unchanged when retrying
-   *  one whose outcome was unknown (502): the provider then never refunds twice. */
+  /** New for each refund the admin starts; the server stores the refund under
+   *  it before calling the provider, and the same id with the same body
+   *  answers with that refund's outcome — never a second refund. */
   request_id?: string;
 }
 
-interface AdminRefundResult {
+export interface AdminRefundResult {
   payment_id: string;
   status: string;
   amount_cents: number;
   refunded_amount_cents: number;
   refund_amount_cents: number;
   currency: string;
+  invoice_status: string;
+  request_id?: string | null;
+  /** True when this answered a retry of a refund already recorded. */
+  replayed?: boolean;
+}
+
+/** POST /admin/commerce/payments/{payment_id}/refund/reconcile ("Toss와 확인"). */
+export interface AdminRefundReconcileResult {
+  payment_id: string;
+  verdict: "refunded" | "not_refunded" | "in_progress" | "nothing_pending";
+  request: AdminRefundRequestView | null;
+  payment_status: string;
+  refunded_amount_cents: number;
   invoice_status: string;
 }
 
@@ -954,6 +1001,11 @@ export interface AdminCheckpoint {
   /** The full sentence / question, for editing in place. */
   sentence?: AdminSentence | null;
   quiz?: AdminQuiz | null;
+  /**
+   * A listening question's MP3 in storage: "missing" means learners have
+   * nothing to play; "unknown" when storage could not say. Null otherwise.
+   */
+  listening_audio?: "uploaded" | "missing" | "unknown" | null;
 }
 
 interface AdminCheckpointList {
@@ -975,6 +1027,8 @@ export interface AdminCheckpointWrite {
   quiz?: Record<string, unknown>;
   sentence_id?: string;
   quiz_id?: string;
+  /** With `quiz`: the question it was copied from; its listening MP3 is copied too. */
+  source_quiz_id?: string;
 }
 
 export interface AdminLectureVideo {
@@ -1139,6 +1193,54 @@ export interface AdminNotice {
  * app syncs (UTC until one is synced) — never a UTC instant and never derived
  * from their phone number or app language.
  */
+export type BroadcastKind = "marketing_push" | "marketing_notice" | "announcement";
+export type BroadcastStatus = "queued" | "running" | "retrying" | "completed" | "failed" | "cancelled";
+
+export interface BroadcastJobCreate {
+  kind: BroadcastKind;
+  /** Generated once per draft and resent with every retry of it: the server answers with the job it already made. */
+  idempotency_key: string;
+  title: string;
+  body?: string;
+  deep_link?: string;
+  /** Marketing push only. */
+  image_url?: string;
+  /** Inbox kinds only: the campaign key. */
+  dedup_key?: string;
+}
+
+export interface BroadcastJob {
+  job_id: string;
+  kind: BroadcastKind;
+  status: BroadcastStatus;
+  title: string;
+  body: string | null;
+  deep_link: string | null;
+  image_url: string | null;
+  dedup_key: string | null;
+  total_recipients: number;
+  processed_count: number;
+  sent_count: number;
+  skipped_count: number;
+  failed_count: number;
+  unknown_count: number;
+  in_flight_count: number;
+  inbox_created_count: number;
+  retry_pending: boolean;
+  attempts: number;
+  next_attempt_at: string | null;
+  last_error: string | null;
+  created_by_admin_id: string | null;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+  cancelled_at: string | null;
+}
+
+export interface BroadcastJobDetail extends BroadcastJob {
+  outcomes: { status: "pending" | "sent" | "skipped" | "failed" | "unknown"; detail: string | null; count: number }[];
+}
+
 interface DailyReminderSettings {
   daily_reminder_time: string;
   /** When an admin last changed it; null while it is still the default. */
@@ -1366,6 +1468,8 @@ export const adminApi = {
   listPayments: (params: Query) => http.get<Page<AdminPaymentRow>>("/admin/commerce/payments", params),
   refundPayment: (paymentId: string, body: AdminRefundRequest) =>
     http.post<AdminRefundResult>(`/admin/commerce/payments/${encodeURIComponent(paymentId)}/refund`, body),
+  reconcileRefund: (paymentId: string) =>
+    http.post<AdminRefundReconcileResult>(`/admin/commerce/payments/${encodeURIComponent(paymentId)}/refund/reconcile`),
   invoiceRetryEligibility: (invoiceId: string) =>
     http.get<AdminRetryEligibility>(`/admin/commerce/invoices/${encodeURIComponent(invoiceId)}/retry-eligibility`),
   retryInvoice: (invoiceId: string) =>
@@ -1446,6 +1550,16 @@ export const adminApi = {
     http.put<AdminCheckpoint>(`/admin/lectures/${lectureId}/checkpoints/${checkpointId}`, body),
   deleteCheckpoint: (lectureId: string, checkpointId: string) =>
     http.del<void>(`/admin/lectures/${lectureId}/checkpoints/${checkpointId}`),
+  /** The MP3 of a checkpoint's own listening question; checked and measured like a bank question's. */
+  uploadCheckpointAudio: (lectureId: string, checkpointId: string, file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return http.upload<AdminCheckpoint>(`/admin/lectures/${lectureId}/checkpoints/${checkpointId}/audio`, form, {
+      method: "PUT",
+    });
+  },
+  removeCheckpointAudio: (lectureId: string, checkpointId: string) =>
+    http.del<AdminCheckpoint>(`/admin/lectures/${lectureId}/checkpoints/${checkpointId}/audio`),
   listLectureVideos: (lectureId: string) =>
     http.get<{ lecture_id: string; items: AdminLectureVideo[] }>(`/admin/lectures/${lectureId}/videos`),
   // Provision a direct (browser → Cloudflare) resumable upload session. The
@@ -1563,12 +1677,16 @@ export const adminApi = {
     http.del<AdminNotice>(`/admin/support/notices/${noticeId}/translations/${locale}`),
 
   // Notifications
-  sendMarketingPush: (body: { title: string; body?: string; image_url?: string; deep_link?: string }) =>
-    http.post<{ sent_count: number }>("/admin/notifications/marketing-push", body),
-  sendMarketingNotice: (body: { title: string; body?: string; deep_link?: string; dedup_key?: string }) =>
-    http.post<{ created: number }>("/admin/notifications/marketing-notice", body),
-  sendAnnouncement: (body: { title: string; body?: string; deep_link?: string; dedup_key?: string }) =>
-    http.post<{ created: number }>("/admin/notifications/announcement", body),
+  /** Queues a broadcast; the server delivers it in the background (202, or 200 for a key it already has). */
+  createBroadcast: (body: BroadcastJobCreate) => http.post<BroadcastJob>("/admin/notifications/broadcasts", body),
+  listBroadcasts: (params: { limit?: number; offset?: number }) =>
+    http.get<{ items: BroadcastJob[]; total: number }>("/admin/notifications/broadcasts", params),
+  getBroadcast: (jobId: string) =>
+    http.get<BroadcastJobDetail>(`/admin/notifications/broadcasts/${encodeURIComponent(jobId)}`),
+  cancelBroadcast: (jobId: string) =>
+    http.post<BroadcastJob>(`/admin/notifications/broadcasts/${encodeURIComponent(jobId)}/cancel`),
+  retryBroadcast: (jobId: string) =>
+    http.post<BroadcastJob>(`/admin/notifications/broadcasts/${encodeURIComponent(jobId)}/retry`),
   getDailyReminder: () => http.get<DailyReminderSettings>("/admin/notifications/daily-reminder"),
   updateDailyReminder: (body: { daily_reminder_time: string }) =>
     http.put<DailyReminderSettings>("/admin/notifications/daily-reminder", body),

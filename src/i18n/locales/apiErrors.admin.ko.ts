@@ -20,9 +20,20 @@ export const apiErrorsAdminKo = {
       "이 버전의 정답을 이미 보았거나 직접 작성한 버전이에요. 다른 검토자에게 블라인드 풀이를 부탁해 주세요.",
     "content.publication_blocked": "아직 게시할 수 없어요. 게시 전 확인 항목을 먼저 해결해 주세요.",
     "content.issue_status": "알 수 없는 이슈 상태예요.",
+    "content.version_stale":
+      "그사이 다른 검수자가 이 버전을 바꿨어요. 최신 내용을 불러왔으니 확인한 뒤 다시 시도해 주세요.",
+    "content.version_outdated":
+      "이 항목의 더 새로운 버전(v{newer_version_no})이 이미 게시됐어요. 이전 버전은 게시할 수 없어요.",
     "factory.job_not_found": "생성 작업을 찾을 수 없어요.",
     "factory.job_running": "작업이 진행 중이에요. 이번 시도가 끝난 뒤 취소해 주세요.",
     "factory.not_retryable": "실패한 작업만 다시 시도할 수 있어요.",
+
+    // Notification broadcasts (알림 발송)
+    "broadcast.job_not_found": "발송 작업을 찾을 수 없어요.",
+    "broadcast.idempotency_conflict":
+      "이 초안은 이미 다른 내용으로 발송 요청되었어요. 새로고침한 뒤 다시 작성해 주세요.",
+    "broadcast.not_cancellable": "이미 끝난 발송 작업은 취소할 수 없어요.",
+    "broadcast.not_retryable": "실패한 작업이나 발송에 실패한 대상이 있는 작업만 다시 시도할 수 있어요.",
 
     // Learning analytics
     "analytics.bad_window": "기간을 다시 확인해 주세요. 끝나는 날이 시작하는 날보다 앞설 수 없어요.",
@@ -42,6 +53,16 @@ export const apiErrorsAdminKo = {
 
     // Coupons
     coupon_batch_not_found: "쿠폰 묶음을 찾을 수 없어요.",
+
+    // Refunds (결제 환불)
+    "billing.refund_request_conflict":
+      "같은 환불 요청을 다른 금액이나 사유로 다시 보낼 수 없어요. 새 환불은 창을 닫고 새로 시작해 주세요.",
+    "billing.refund_in_progress":
+      "이 결제의 이전 환불이 아직 결제사에서 처리 중이에요. 잠시 후 'Toss와 확인'으로 결과를 확인해 주세요.",
+    "billing.refund_already_made":
+      "앞서 보낸 환불이 결제사에서 처리된 것으로 확인되어 기록했어요. 새 환불은 보내지 않았어요. 환불 내역을 확인한 뒤 필요하면 다시 요청해 주세요.",
+    "billing.refund_reconciliation_unavailable":
+      "결과를 알 수 없는 이전 환불이 있는데 결제사에 연결할 수 없어 확인하지 못했어요. 중복 환불을 막기 위해 새 환불은 보내지 않았어요. 잠시 후 다시 시도해 주세요.",
 
     // System settings
     "settings.integration_not_found": "설정 항목을 찾을 수 없어요.",
@@ -137,6 +158,9 @@ export const apiErrorsAdminKo = {
     unknown_topik_question_type: "알 수 없는 TOPIK 문항 유형이에요. 목록에서 유형을 골라 주세요.",
     listening_audio_too_large: "듣기 음원은 {max_mb}MB까지 올릴 수 있어요.",
     audio_file_invalid: "{problem}",
+    checkpoint_audio_needs_own_question:
+      "공용 문제가 연결된 체크포인트예요. 먼저 체크포인트를 저장해 이 강의 전용 문제로 만든 뒤 음원을 올려 주세요.",
+    listening_audio_copy_failed: "원본 문제의 듣기 음원을 복사하지 못해 저장하지 않았어요. 잠시 후 다시 저장해 주세요.",
     content_not_found: "콘텐츠를 찾을 수 없어요.",
 
     // Lecture videos
