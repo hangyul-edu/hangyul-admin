@@ -408,6 +408,8 @@ export interface ContentVersionSummary {
   validation_passed: boolean | null;
   preview: string;
   created_at: string;
+  /** Bumped by every review-state change; sent back as `expected_revision`. */
+  revision: number;
 }
 
 export interface ContentVersionDetail extends ContentVersionSummary {
@@ -455,6 +457,10 @@ export interface ContentVersionDetail extends ContentVersionSummary {
   retirement_reason: string | null;
   retirement_severity: string | null;
   publication_check: { policy: string; allowed: boolean; blockers: string[] };
+  /** The item's version learners get now; null when none is published (learners see nothing). */
+  item_published_version_no: number | null;
+  /** The item's newest version: only it can still be published. */
+  latest_version_no: number;
 }
 
 interface CoverageBand {
@@ -661,13 +667,23 @@ export const learningApi = {
   // Content catalogue
   versions: (params: Query) => http.get<PageOf<ContentVersionSummary>>(`${CC}/versions`, params),
   version: (versionId: string) => http.get<ContentVersionDetail>(`${CC}/versions/${versionId}`),
-  submitVersion: (versionId: string) => http.post<ContentVersionDetail>(`${CC}/versions/${versionId}/submit`),
-  reviewVersion: (versionId: string, body: { decision: string; checklist: Record<string, boolean>; note?: string }) =>
-    http.post<ContentVersionDetail>(`${CC}/versions/${versionId}/reviews`, body),
-  publishVersion: (versionId: string, reason?: string) =>
-    http.post<ContentVersionDetail>(`${CC}/versions/${versionId}/publish`, { reason }),
-  retireVersion: (versionId: string, body: { reason: string; severity: "normal" | "critical" }) =>
-    http.post<ContentVersionDetail>(`${CC}/versions/${versionId}/retire`, body),
+  // Each action sends the revision the reviewer was looking at: when another
+  // reviewer changed the version since, the server answers 409 content.version_stale.
+  submitVersion: (versionId: string, expectedRevision: number) =>
+    http.post<ContentVersionDetail>(`${CC}/versions/${versionId}/submit`, { expected_revision: expectedRevision }),
+  reviewVersion: (
+    versionId: string,
+    body: { decision: string; checklist: Record<string, boolean>; note?: string; expected_revision: number },
+  ) => http.post<ContentVersionDetail>(`${CC}/versions/${versionId}/reviews`, body),
+  publishVersion: (versionId: string, expectedRevision: number, reason?: string) =>
+    http.post<ContentVersionDetail>(`${CC}/versions/${versionId}/publish`, {
+      reason,
+      expected_revision: expectedRevision,
+    }),
+  retireVersion: (
+    versionId: string,
+    body: { reason: string; severity: "normal" | "critical"; expected_revision: number },
+  ) => http.post<ContentVersionDetail>(`${CC}/versions/${versionId}/retire`, body),
   blindView: (versionId: string) =>
     http.get<{
       version_id: string;

@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../../hooks/ToastProvider";
 import { expectTextLimit } from "../../../test/expectTextLimit";
 import { ContentQualityPage } from "./ContentQuality";
+import { ApiError } from "../../../lib/http";
 import { learningApi } from "../../learningApi";
 import type { ContentVersionDetail } from "../../learningApi";
 
@@ -19,6 +20,7 @@ vi.mock("../../learningApi", async () => {
       content: vi.fn(),
       versions: vi.fn(),
       version: vi.fn(),
+      submitVersion: vi.fn(),
       publishVersion: vi.fn(),
       reviewVersion: vi.fn(),
       retireVersion: vi.fn(),
@@ -70,6 +72,7 @@ const SUMMARY = {
   validation_passed: true,
   preview: "( ) 비가 와서 집에 있었어요.",
   created_at: "2026-09-26T00:00:00Z",
+  revision: 4,
 };
 
 const DETAIL: ContentVersionDetail = {
@@ -90,6 +93,8 @@ const DETAIL: ContentVersionDetail = {
   retirement_reason: null,
   retirement_severity: null,
   publication_check: { policy: "pub-v1", allowed: false, blockers: ["blind_solve_missing"] },
+  item_published_version_no: null,
+  latest_version_no: 1,
 };
 
 describe("ContentQualityPage", () => {
@@ -338,7 +343,7 @@ describe("ContentQualityPage", () => {
     await userEvent.click(confirm);
     expect(confirm).toBeDisabled();
     expect(api.publishVersion).toHaveBeenCalledTimes(1);
-    expect(api.publishVersion).toHaveBeenCalledWith("cv_1", "검수 완료");
+    expect(api.publishVersion).toHaveBeenCalledWith("cv_1", 4, "검수 완료");
     finish({ ...DETAIL, lifecycle: "published" });
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "버전 게시" })).not.toBeInTheDocument());
     expect(api.publishVersion).toHaveBeenCalledTimes(1);
@@ -370,6 +375,7 @@ describe("ContentQualityPage", () => {
       decision: "rejected",
       checklist: {},
       note: "정답이 둘이에요",
+      expected_revision: 4,
     });
     finish({ ...DETAIL, lifecycle: "rejected" });
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "버전 반려" })).not.toBeInTheDocument());
@@ -415,11 +421,84 @@ describe("ContentQualityPage", () => {
     renderAt("/learning/content?tab=queue");
     await userEvent.click(await screen.findByRole("button", { name: "블라인드 풀이" }));
     await userEvent.type(await screen.findByLabelText("내 답"), "1");
+    const listReads = () => api.versions.mock.calls.filter(([params]) => params.page === 1).length;
+    expect(listReads()).toBe(1);
     await userEvent.click(screen.getByRole("button", { name: "제출" }));
     await waitFor(() => expect(api.blindSolve).toHaveBeenCalledWith("cv_1", { answer: "1" }));
     expect(api.version).not.toHaveBeenCalled();
     // A solve can open an issue, so the queue is re-read rather than left stale.
-    await waitFor(() => expect(api.versions).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(listReads()).toBe(2));
+  });
+});
+
+describe("ContentQualityPage review conflicts and learner exposure", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    scopes = ["content:read", "content:write", "content:publish", "content:review"];
+    api.metricDefinitions.mockResolvedValue({ reporting_timezone: "Asia/Seoul", metrics: [] });
+    api.versions.mockResolvedValue({ items: [SUMMARY], total: 1, page: 1, page_size: 25 });
+    api.version.mockResolvedValue(DETAIL);
+  });
+
+  it("sends the revision on screen when asking for review", async () => {
+    api.version.mockResolvedValue({ ...DETAIL, lifecycle: "draft", revision: 7 });
+    api.submitVersion.mockResolvedValue({ ...DETAIL, lifecycle: "in_review", revision: 8 });
+    renderAt("/learning/content?tab=queue");
+    await userEvent.click(await screen.findByText(SUMMARY.preview));
+    await userEvent.click(await screen.findByRole("button", { name: "검수 요청" }));
+    await waitFor(() => expect(api.submitVersion).toHaveBeenCalledWith("cv_1", 7));
+  });
+
+  it("reloads the version and says why when another reviewer changed it first", async () => {
+    api.version.mockResolvedValue({
+      ...DETAIL,
+      publication_check: { policy: "pub-v1", allowed: true, blockers: [] },
+    });
+    api.publishVersion.mockRejectedValue(
+      new ApiError(409, "content.version_stale", "changed", { current_revision: 6, lifecycle: "draft" }),
+    );
+    renderAt("/learning/content?tab=queue");
+    await userEvent.click(await screen.findByText(SUMMARY.preview));
+    await userEvent.click(await screen.findByRole("button", { name: "게시" }));
+    const dialog = screen.getByRole("dialog", { name: "버전 게시" });
+    expect(api.version).toHaveBeenCalledTimes(1);
+    await userEvent.click(within(dialog).getByRole("button", { name: "게시" }));
+    expect(await screen.findByText(/다른 검수자가 이 버전을 바꿨어요/)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "버전 게시" })).not.toBeInTheDocument());
+    await waitFor(() => expect(api.version).toHaveBeenCalledTimes(2));
+  });
+
+  it("says whether learners see the item, and points to a newer version", async () => {
+    api.version.mockResolvedValue({ ...DETAIL, item_published_version_no: null, latest_version_no: 3 });
+    renderAt("/learning/content?tab=queue");
+    await userEvent.click(await screen.findByText(SUMMARY.preview));
+    expect(await screen.findByText("게시된 버전이 없어 학습자에게 보이지 않아요")).toBeInTheDocument();
+    expect(screen.getByText("더 새로운 버전 v3이 있어요")).toBeInTheDocument();
+  });
+
+  it("names the version learners get when it is another one", async () => {
+    api.version.mockResolvedValue({ ...DETAIL, version_no: 2, item_published_version_no: 1, latest_version_no: 2 });
+    renderAt("/learning/content?tab=queue");
+    await userEvent.click(await screen.findByText(SUMMARY.preview));
+    expect(await screen.findByText("학습자에게는 v1이 보여요")).toBeInTheDocument();
+    expect(screen.queryByText(/더 새로운 버전/)).not.toBeInTheDocument();
+  });
+
+  it("counts what waits for a reviewer and filters to it", async () => {
+    api.versions.mockImplementation(async (params) => {
+      if (params.page_size === 1 && params.lifecycle === "in_review")
+        return { items: [], total: 12, page: 1, page_size: 1 };
+      if (params.page_size === 1 && params.lifecycle === "draft") return { items: [], total: 5, page: 1, page_size: 1 };
+      return { items: [SUMMARY], total: 1, page: 1, page_size: 25 };
+    });
+    renderAt("/learning/content?tab=queue");
+    expect(await screen.findByRole("button", { name: "검수 중 12건" })).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: "검수 요청 전 초안 5건" }));
+    await waitFor(() =>
+      expect(api.versions).toHaveBeenCalledWith(
+        expect.objectContaining({ lifecycle: "draft", review_status: "pending", page_size: 25 }),
+      ),
+    );
   });
 });
 

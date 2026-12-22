@@ -20,7 +20,7 @@ import {
   Textarea,
   Timestamp,
 } from "../../components/kit";
-import type { Column } from "../../components/kit";
+import type { BadgeTone, Column } from "../../components/kit";
 import { ListChecks } from "lucide-react";
 import { Notice, PageHero, Panel } from "../../components/insights";
 import { useUrlFilters } from "../../lib/urlFilters";
@@ -29,6 +29,7 @@ import { useToast, useToastError } from "../../../hooks/toast";
 import { formatDateTime } from "../../lib/format";
 import { topikTypeLabel } from "../../lib/topik";
 import { overLimit } from "../../lib/textLimit";
+import { ApiError } from "../../../lib/http";
 
 /** The API's limits, in code points (ReasonRequest, ReviewRequest, RetireRequest, BlindSolveRequest). */
 const LIMIT = { answer: 200, note: 2000, publishReason: 300, retireReason: 200 } as const;
@@ -55,6 +56,16 @@ const LIFECYCLE_LABEL: Record<string, string> = {
   superseded: "대체됨",
   retired: "회수됨",
   rejected: "반려됨",
+};
+
+/** Published reads as live, the open states as waiting on someone, the closed ones as done. */
+const LIFECYCLE_TONE: Record<string, BadgeTone> = {
+  draft: "warning",
+  in_review: "warning",
+  published: "success",
+  superseded: "neutral",
+  retired: "neutral",
+  rejected: "neutral",
 };
 
 const REVIEW_STATUS_LABEL: Record<string, string> = {
@@ -386,6 +397,17 @@ function QueueTab() {
         page_size: 25,
       }),
   });
+  // What is waiting for a person: versions in review, and drafts the automated
+  // checks held back (or every new draft, when auto-publishing is off).
+  // Neither reaches a learner until it is published.
+  const inReview = useQuery({
+    queryKey: ["admin", "learning", "versions", "waiting", "in_review"],
+    queryFn: () => learningApi.versions({ lifecycle: "in_review", page_size: 1 }),
+  });
+  const heldDrafts = useQuery({
+    queryKey: ["admin", "learning", "versions", "waiting", "draft"],
+    queryFn: () => learningApi.versions({ lifecycle: "draft", review_status: "pending", page_size: 1 }),
+  });
   const columns: Column<ContentVersionSummary>[] = [
     {
       key: "preview",
@@ -401,7 +423,9 @@ function QueueTab() {
     {
       key: "life",
       header: "단계",
-      render: (v) => <Badge tone="info">{LIFECYCLE_LABEL[v.lifecycle] ?? v.lifecycle}</Badge>,
+      render: (v) => (
+        <Badge tone={LIFECYCLE_TONE[v.lifecycle] ?? "neutral"}>{LIFECYCLE_LABEL[v.lifecycle] ?? v.lifecycle}</Badge>
+      ),
     },
     { key: "review", header: "검수", render: (v) => REVIEW_STATUS_LABEL[v.review_status] ?? v.review_status },
     {
@@ -438,6 +462,23 @@ function QueueTab() {
       title="검수할 콘텐츠"
       description="공개 전에 사람이 확인해야 하는 콘텐츠예요. 행을 누르면 내용·정답·검수 기록을 보고 승인하거나 게시할 수 있어요."
     >
+      <div className="hgadm-toolbar hgadm-mb-8" aria-label="검수 대기">
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => f.patch({ lifecycle: "in_review", review_status: null, page: null })}
+        >
+          검수 중 {inReview.data ? `${inReview.data.total.toLocaleString()}건` : "…"}
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => f.patch({ lifecycle: "draft", review_status: "pending", page: null })}
+        >
+          검수 요청 전 초안 {heldDrafts.data ? `${heldDrafts.data.total.toLocaleString()}건` : "…"}
+        </Button>
+        <span className="hgadm-cell-sub">게시되기 전에는 학습자에게 보이지 않아요.</span>
+      </div>
       <Notice tone="info" title="채점형 문항은 정답을 보기 전에 먼저 풀어 보세요">
         상세를 열면 정답이 보여요. &quot;블라인드 풀이&quot;로 먼저 풀어 정답 키가 맞는지 확인하면 게시 조건이 채워져요.
       </Notice>
@@ -602,6 +643,13 @@ const DECISION_CONFIRM: Record<ReviewDecision, { title: string; consequence: str
   },
 };
 
+/** Whether learners see this item, and which version of it. */
+function learnerExposure(v: ContentVersionDetail): string {
+  if (v.item_published_version_no === null) return "게시된 버전이 없어 학습자에게 보이지 않아요";
+  if (v.item_published_version_no === v.version_no) return "이 버전이 학습자에게 보여요";
+  return `학습자에게는 v${v.item_published_version_no}이 보여요`;
+}
+
 /** The version as the confirmations name it: its text (shortened) and number. */
 function versionName(v: ContentVersionDetail): string {
   const text = v.preview?.trim() || "(내용 없음)";
@@ -633,36 +681,55 @@ function VersionModal({ versionId, onClose }: { versionId: string; onClose: () =
     toast.success(message);
     void qc.invalidateQueries({ queryKey: ["admin", "learning"] });
   }
+  // Every action carries the revision on screen. A 409 means the version is
+  // no longer what the reviewer is looking at (another reviewer acted, a newer
+  // version was opened or published): close the dialog, reload, and say why.
+  const revision = () => q.data?.revision ?? 1;
+  function failed(error: unknown) {
+    if (error instanceof ApiError && error.status === 409) {
+      setPublishOpen(false);
+      setDecision(null);
+      setRetireOpen(false);
+      void qc.invalidateQueries({ queryKey: ["admin", "learning"] });
+    }
+    toastError(error);
+  }
   const submit = useMutation({
-    mutationFn: () => learningApi.submitVersion(versionId),
+    mutationFn: () => learningApi.submitVersion(versionId, revision()),
     onSuccess: () => done("검수를 요청했습니다."),
-    onError: toastError,
+    onError: failed,
   });
   const review = useMutation({
     mutationFn: (decision: ReviewDecision) =>
-      learningApi.reviewVersion(versionId, { decision, checklist, note: note || undefined }),
+      learningApi.reviewVersion(versionId, {
+        decision,
+        checklist,
+        note: note || undefined,
+        expected_revision: revision(),
+      }),
     onSuccess: () => {
       setDecision(null);
       done("검수 결과를 기록했습니다.");
     },
-    onError: toastError,
+    onError: failed,
   });
   const publish = useMutation({
-    mutationFn: () => learningApi.publishVersion(versionId, publishReason.trim() || undefined),
+    mutationFn: () => learningApi.publishVersion(versionId, revision(), publishReason.trim() || undefined),
     onSuccess: () => {
       setPublishOpen(false);
       setPublishReason("");
       done("게시했습니다.");
     },
-    onError: toastError,
+    onError: failed,
   });
   const retire = useMutation({
-    mutationFn: () => learningApi.retireVersion(versionId, { reason: retireReason, severity }),
+    mutationFn: () =>
+      learningApi.retireVersion(versionId, { reason: retireReason, severity, expected_revision: revision() }),
     onSuccess: () => {
       setRetireOpen(false);
       done("회수했습니다.");
     },
-    onError: toastError,
+    onError: failed,
   });
 
   const v: ContentVersionDetail | undefined = q.data;
@@ -682,6 +749,7 @@ function VersionModal({ versionId, onClose }: { versionId: string; onClose: () =
                 "상태",
                 `${LIFECYCLE_LABEL[v.lifecycle] ?? v.lifecycle} · ${REVIEW_STATUS_LABEL[v.review_status] ?? v.review_status}`,
               ],
+              ["학습자 노출", learnerExposure(v)],
               ["트랙·수준·유형", `${TRACK_LABEL[v.track] ?? v.track} ${v.band} · ${taskTypeLabel(v.task_type)}`],
               [
                 "작성 방식·출처",
@@ -696,6 +764,12 @@ function VersionModal({ versionId, onClose }: { versionId: string; onClose: () =
               ],
             ]}
           />
+          {v.latest_version_no > v.version_no && (
+            <Notice tone="warn" title={`더 새로운 버전 v${v.latest_version_no}이 있어요`}>
+              이 항목의 최신 내용은 v{v.latest_version_no}에 있어요. 이전 버전은 게시할 수 없으니 최신 버전을 검수해
+              주세요.
+            </Notice>
+          )}
           <h3>학습자에게 보이는 내용</h3>
           {renderPayload(v.public_payload)}
           <h3>정답</h3>
