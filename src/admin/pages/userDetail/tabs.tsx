@@ -71,9 +71,25 @@ export function OverviewTab({ user, back }: { user: User; back: BackTarget }) {
                  rather than repeated per account. */
               ["이름", user.name],
               ["닉네임", user.nickname],
-              ["이메일", user.email],
+              [
+                "이메일",
+                /* An older account's address the API no longer accepts: it
+                   still signs in, but mail may not reach it; the member app
+                   asks them to replace it. */
+                user.email_valid === false ? (
+                  <span key="email">
+                    {user.email} <Badge tone="danger">유효하지 않은 이메일</Badge>
+                  </span>
+                ) : (
+                  user.email
+                ),
+              ],
               ["전화번호", user.phone_masked ?? "—"],
               ["전화 인증", user.phone_verified ? "완료" : "미인증"],
+              /* Two different things: the phone number's country (picked
+                 with it at sign-up, fixed) and the nationality the member
+                 chose in their profile (optional). */
+              ["전화번호 국가", user.phone_country],
               ["국적", user.nationality],
               ["가입일시", <Timestamp key="created" at={user.created_at} />],
               ["로그인 수단", signInMethods(user.has_password, user.social_providers).join(", ") || "—"],

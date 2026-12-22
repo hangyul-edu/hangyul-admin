@@ -61,6 +61,7 @@ function member(overrides: Record<string, unknown> = {}) {
     nickname: "target",
     phone_masked: null,
     phone_verified: false,
+    phone_country: "KR",
     nationality: "KR",
     role: "member",
     admin_role: null,

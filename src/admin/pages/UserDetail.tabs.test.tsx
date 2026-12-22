@@ -42,6 +42,7 @@ function member(overrides: Record<string, unknown> = {}) {
     nickname: "t",
     phone_masked: null,
     phone_verified: false,
+    phone_country: "KR",
     nationality: "KR",
     role: "member",
     admin_role: null,
@@ -170,6 +171,22 @@ describe("개요", () => {
     expect(screen.getByText("Google")).toBeInTheDocument(); // by name, not "google"
     expect(screen.getByText("3,400P")).toBeInTheDocument();
     expect(screen.getByText("현재 보는 계정")).toBeInTheDocument();
+  });
+
+  it("shows the phone number's country and the nationality apart", async () => {
+    userDetail.mockResolvedValue(member({ phone_country: "CA", nationality: "VN" }));
+    renderPage();
+    const phoneCountry = await screen.findByText("전화번호 국가");
+    expect(phoneCountry.nextElementSibling).toHaveTextContent("CA");
+    expect(screen.getByText("국적").nextElementSibling).toHaveTextContent("VN");
+  });
+
+  it("shows a nationality the member did not give as —", async () => {
+    userDetail.mockResolvedValue(member({ phone_country: "KR", nationality: null }));
+    renderPage();
+    const nationality = await screen.findByText("국적");
+    expect(nationality.nextElementSibling).toHaveTextContent("—");
+    expect(screen.getByText("전화번호 국가").nextElementSibling).toHaveTextContent("KR");
   });
 
   it("has no account history for a person with a single account", async () => {
