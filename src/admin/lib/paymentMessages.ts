@@ -32,7 +32,15 @@ export function refundErrorMessage(error: unknown): string {
       case "payment_method.refund_refused":
         return "결제사가 환불을 거절했습니다. 환불된 금액은 없습니다.";
       case "payment_method.provider_unavailable":
-        return "결제사의 응답을 확인하지 못했습니다. 기록된 환불은 없습니다. 같은 금액으로 다시 시도하면 중복 환불 없이 처리됩니다.";
+        return "결제사의 응답을 확인하지 못했습니다. 환불 요청은 '결과 미확인'으로 저장되었습니다. 같은 금액으로 다시 시도하거나 'Toss와 확인'으로 결과를 확인하면 중복 환불 없이 처리됩니다.";
+      case "billing.refund_in_progress":
+        return "이 결제의 이전 환불이 아직 결제사에서 처리 중입니다. 새 환불은 보내지 않았습니다. 잠시 뒤 'Toss와 확인'으로 결과를 확인해 주세요.";
+      case "billing.refund_already_made":
+        return "앞서 보낸 환불이 결제사에서 처리된 것으로 확인되어 기록했습니다. 새 환불은 보내지 않았습니다. 환불 내역을 확인한 뒤 필요하면 다시 요청해 주세요.";
+      case "billing.refund_reconciliation_unavailable":
+        return "결과를 알 수 없는 이전 환불이 있는데 결제사에 연결하지 못해 확인하지 못했습니다. 중복 환불을 막기 위해 새 환불은 보내지 않았습니다. 잠시 뒤 다시 시도해 주세요.";
+      case "billing.refund_request_conflict":
+        return "같은 환불 요청을 다른 금액이나 사유로 보낼 수 없습니다. 창을 닫고 새로 시작해 주세요.";
       case "payment_method.provider_not_configured":
         return "이 결제사의 연동 정보가 설정되어 있지 않아 환불할 수 없습니다.";
       case "billing.refund_exceeds_invoice":
@@ -47,6 +55,41 @@ export function refundErrorMessage(error: unknown): string {
     return "응답을 받지 못해 환불이 처리되었는지 알 수 없습니다. 같은 금액으로 다시 시도하면 중복 환불 없이 처리 결과를 확인합니다.";
   }
   return errorMessage(error);
+}
+
+/**
+ * Whether a refund error means the payment has a refund still waiting on the
+ * provider: the server then holds it (`pending_refund` on the payment row),
+ * and the dialog should show that refund — reloaded from the server — rather
+ * than offer a new one.
+ */
+export function refundLeftUnresolved(error: unknown): boolean {
+  if (refundOutcomeUnknown(error)) return true;
+  return (
+    error instanceof ApiError &&
+    (error.code === "billing.refund_in_progress" ||
+      error.code === "billing.refund_already_made" ||
+      error.code === "billing.refund_reconciliation_unavailable")
+  );
+}
+
+/** A stored refund's state, in a word or two. */
+export function pendingRefundLabel(status: string): string {
+  return status === "pending" ? "처리 중" : "결과 미확인";
+}
+
+/** What "Toss와 확인" found, in the operator's words. */
+export function reconcileOutcomeMessage(verdict: string): string {
+  switch (verdict) {
+    case "refunded":
+      return "Toss에서 환불된 것으로 확인되어 기록했습니다.";
+    case "not_refunded":
+      return "Toss에 이 환불이 없어 요청을 종료했습니다. 필요하면 새로 환불할 수 있습니다.";
+    case "in_progress":
+      return "Toss에서 아직 처리 중이거나 방금 보낸 요청입니다. 몇 분 뒤 다시 확인해 주세요.";
+    default:
+      return "확인할 환불 요청이 없습니다.";
+  }
 }
 
 /**

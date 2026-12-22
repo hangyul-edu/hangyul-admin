@@ -2,8 +2,14 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { adminApi } from "../api";
-import type { AdminInvoiceRow, AdminPaymentRow, AdminRetryResult } from "../api";
-import { errorMessage } from "../../lib/http";
+import type {
+  AdminInvoiceRow,
+  AdminPaymentRow,
+  AdminRefundRequestView,
+  AdminRefundResult,
+  AdminRetryResult,
+} from "../api";
+import { ApiError, errorMessage } from "../../lib/http";
 import { randomUuid } from "../../lib/uuid";
 import { PAYMENT_FAILURE_LABEL, PAYMENT_PROVIDER_LABEL, codeLabel } from "../lib/codeLabels";
 import { useToast } from "../../hooks/toast";
@@ -29,7 +35,10 @@ import { statusLabel, statusTone } from "../lib/statusLabels";
 import { formatMoney, isZeroDecimal, toMajorUnits } from "../lib/format";
 import {
   parseRefundAmount,
+  pendingRefundLabel,
+  reconcileOutcomeMessage,
   refundErrorMessage,
+  refundLeftUnresolved,
   refundOutcomeUnknown,
   retryBlockedMessage,
   retryErrorMessage,
@@ -47,21 +56,47 @@ function refundableCents(p: AdminPaymentRow): number {
 }
 
 function RefundDialog({ payment, onClose }: { payment: AdminPaymentRow; onClose: () => void }) {
+  // A refund still waiting on the provider comes from the server, so it is the
+  // same refund — same request_id, amount and reason — however often the
+  // dialog is closed and reopened, and whoever opens it.
+  const pending = payment.pending_refund ?? null;
+  return pending ? (
+    <UnresolvedRefundDialog payment={payment} pending={pending} onClose={onClose} />
+  ) : (
+    <NewRefundDialog payment={payment} onClose={onClose} />
+  );
+}
+
+function useRefreshPayments() {
   const qc = useQueryClient();
+  return () => {
+    void qc.invalidateQueries({ queryKey: ["admin", "payments"] });
+    void qc.invalidateQueries({ queryKey: ["admin", "invoices"] });
+  };
+}
+
+function refundedToast(result: AdminRefundResult): string {
+  const amount = formatMoney(result.refund_amount_cents, result.currency);
+  return result.replayed ? `이미 처리된 환불입니다 (${amount}).` : `${amount}을 환불했습니다.`;
+}
+
+function NewRefundDialog({ payment, onClose }: { payment: AdminPaymentRow; onClose: () => void }) {
+  const refresh = useRefreshPayments();
   const toast = useToast();
   const remaining = refundableCents(payment);
   const [amount, setAmount] = useState(String(toMajorUnits(remaining, payment.currency)));
   const [reason, setReason] = useState("");
   const [confirming, setConfirming] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
-  // One id for this refund dialog: a retry after an unknown outcome
-  // re-sends it, so Toss answers the first request instead of refunding twice.
-  const [requestId] = useState(() => randomUuid());
-  // The server's idempotency key is that id plus the amount, so once the
-  // outcome is unknown (the provider's answer lost, a 5xx, no response at
-  // all: refundOutcomeUnknown) the amount and reason are frozen: a retry
-  // with another amount would be a second refund, not the first one re-asked.
-  // A different amount is a new refund — close the dialog and start again.
+  // One id for this refund. The server stores the refund under it before
+  // calling Toss, so re-sending it answers with that refund's outcome instead
+  // of refunding twice. A refusal is final for the id: a new attempt gets a
+  // new one.
+  const [requestId, setRequestId] = useState(() => randomUuid());
+  // Once the outcome is unknown (the provider's answer lost, a 5xx, no
+  // response at all: refundOutcomeUnknown) the amount and reason are frozen
+  // until the server's copy of the refund arrives (the list is reloaded and
+  // this dialog then shows it): the same id with another body is refused.
   const [locked, setLocked] = useState(false);
 
   const amountCents = parseRefundAmount(amount, payment.currency);
@@ -89,15 +124,17 @@ function RefundDialog({ payment, onClose }: { payment: AdminPaymentRow; onClose:
         request_id: requestId,
       }),
     onSuccess: (result) => {
-      toast.success(`${formatMoney(result.refund_amount_cents, result.currency)}을 환불했습니다.`);
-      void qc.invalidateQueries({ queryKey: ["admin", "payments"] });
-      void qc.invalidateQueries({ queryKey: ["admin", "invoices"] });
+      toast.success(refundedToast(result));
+      refresh();
       onClose();
     },
     onError: (error) => {
       setConfirming(false);
       setFailure(refundErrorMessage(error));
       if (refundOutcomeUnknown(error)) setLocked(true);
+      if (error instanceof ApiError && error.code === "payment_method.refund_refused") setRequestId(randomUuid());
+      // The server now holds a refund of this payment to settle first.
+      if (refundLeftUnresolved(error)) refresh();
     },
   });
 
@@ -139,7 +176,7 @@ function RefundDialog({ payment, onClose }: { payment: AdminPaymentRow; onClose:
           required
           hint={
             locked
-              ? "결제사의 답을 받지 못한 요청과 같은 금액으로만 다시 보낼 수 있어요. 다른 금액으로 환불하려면 창을 닫고 새로 시작하세요."
+              ? "결제사의 답을 받지 못한 요청과 같은 금액으로만 다시 보낼 수 있어요. 다른 금액으로 환불하려면 먼저 이 요청의 결과를 확인하세요."
               : "일부만 환불하려면 금액을 줄이세요."
           }
           error={amountError}
@@ -183,6 +220,120 @@ function RefundDialog({ payment, onClose }: { payment: AdminPaymentRow; onClose:
         onCancel={() => setConfirming(false)}
       />
     </>
+  );
+}
+
+/**
+ * A refund of this payment whose outcome the server does not know yet. No new
+ * refund is offered: the operator checks it with Toss ("Toss와 확인"), or
+ * re-sends that same refund — its own request_id, amount and reason, as the
+ * server stored them — which Toss answers without refunding twice.
+ */
+function UnresolvedRefundDialog({
+  payment,
+  pending,
+  onClose,
+}: {
+  payment: AdminPaymentRow;
+  pending: AdminRefundRequestView;
+  onClose: () => void;
+}) {
+  const refresh = useRefreshPayments();
+  const toast = useToast();
+  const [notice, setNotice] = useState<string | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
+
+  const reconcile = useMutation({
+    mutationFn: () => adminApi.reconcileRefund(payment.payment_id),
+    onSuccess: (result) => {
+      setFailure(null);
+      const message = reconcileOutcomeMessage(result.verdict);
+      refresh();
+      if (result.verdict === "refunded") {
+        toast.success(message);
+        onClose();
+      } else {
+        setNotice(message);
+      }
+    },
+    onError: (error) => {
+      setNotice(null);
+      setFailure(refundErrorMessage(error));
+    },
+  });
+
+  const resend = useMutation({
+    mutationFn: () =>
+      adminApi.refundPayment(payment.payment_id, {
+        amount_cents: pending.requested_amount_cents ?? undefined,
+        reason: pending.reason,
+        request_id: pending.request_id ?? undefined,
+      }),
+    onSuccess: (result) => {
+      toast.success(refundedToast(result));
+      refresh();
+      onClose();
+    },
+    onError: (error) => {
+      setNotice(null);
+      setFailure(refundErrorMessage(error));
+      refresh();
+    },
+  });
+
+  const busy = reconcile.isPending || resend.isPending;
+  return (
+    <Modal
+      open
+      title="결제 환불"
+      onClose={busy ? () => {} : onClose}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose} disabled={busy}>
+            닫기
+          </Button>
+          {pending.request_id && (
+            <Button variant="secondary" disabled={busy} loading={resend.isPending} onClick={() => resend.mutate()}>
+              같은 요청 다시 보내기
+            </Button>
+          )}
+          <Button variant="primary" disabled={busy} loading={reconcile.isPending} onClick={() => reconcile.mutate()}>
+            Toss와 확인
+          </Button>
+        </>
+      }
+    >
+      <Dl
+        items={[
+          ["회원", payment.user_email ?? "(탈퇴한 사용자)"],
+          ["결제사", codeLabel(PAYMENT_PROVIDER_LABEL, payment.provider)],
+          ["결제 금액", formatMoney(payment.amount_cents, payment.currency)],
+          ["환불된 금액", formatMoney(payment.refunded_amount_cents, payment.currency)],
+        ]}
+      />
+      <p className="hgadm-retry__blocked" role="status">
+        결제사의 결과를 아직 확인하지 못한 환불이 있습니다. 중복 환불을 막기 위해 이 환불이 확인될 때까지 새 환불은 보낼
+        수 없습니다.
+      </p>
+      <Dl
+        items={[
+          ["상태", pendingRefundLabel(pending.status)],
+          ["환불 금액", formatMoney(pending.amount_cents, pending.currency)],
+          ["환불 사유", pending.reason],
+          ["요청 시각", <Timestamp at={pending.created_at} />],
+        ]}
+      />
+      {notice && (
+        <p className="hgadm-retry__outcome" role="status">
+          {notice}
+        </p>
+      )}
+      {failure && (
+        <span className="hgadm-field__error" role="alert">
+          {failure}
+        </span>
+      )}
+    </Modal>
   );
 }
 
@@ -379,6 +530,12 @@ function PaymentsTab() {
       render: (p) => (
         <div>
           <Badge tone={statusTone(p.status)}>{statusLabel(p.status)}</Badge>
+          {p.pending_refund && (
+            <div className="hgadm-cell-sub">
+              환불 {pendingRefundLabel(p.pending_refund.status)} ·{" "}
+              {formatMoney(p.pending_refund.amount_cents, p.pending_refund.currency)}
+            </div>
+          )}
           {p.failure_class && (
             // The provider's own words stay in the tooltip: they are for a developer, not the operator.
             <div className="hgadm-cell-sub" title={p.failure_reason ?? undefined}>
@@ -395,7 +552,19 @@ function PaymentsTab() {
       key: "actions",
       header: "",
       render: (p) =>
-        p.status === "succeeded" && refundableCents(p) > 0 ? (
+        p.pending_refund ? (
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={(e) => {
+              // The row itself opens the member.
+              e.stopPropagation();
+              setRefunding(p);
+            }}
+          >
+            환불 확인
+          </Button>
+        ) : p.status === "succeeded" && refundableCents(p) > 0 ? (
           <Button
             size="sm"
             variant="danger-soft"
@@ -413,7 +582,14 @@ function PaymentsTab() {
 
   return (
     <div className="hgadm-card">
-      {refunding && <RefundDialog payment={refunding} onClose={() => setRefunding(null)} />}
+      {refunding && (
+        <RefundDialog
+          // The row as the server now has it: a refund left unresolved shows up
+          // here once the list reloads, whatever this dialog remembered.
+          payment={query.data?.items.find((p) => p.payment_id === refunding.payment_id) ?? refunding}
+          onClose={() => setRefunding(null)}
+        />
+      )}
       <div className="hgadm-toolbar">
         <SearchBox
           value={q}

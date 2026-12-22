@@ -11,10 +11,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../hooks/ToastProvider";
 import { ApiError, NetworkError } from "../../lib/http";
 import { expectTextLimit } from "../../test/expectTextLimit";
-import type { AdminInvoiceRow, AdminPaymentRow } from "../api";
+import type { AdminInvoiceRow, AdminPaymentRow, AdminRefundRequestView } from "../api";
 
 const listPayments = vi.fn();
 const refundPayment = vi.fn();
+const reconcileRefund = vi.fn();
 const listInvoices = vi.fn();
 const invoiceRetryEligibility = vi.fn();
 const retryInvoice = vi.fn();
@@ -28,6 +29,7 @@ vi.mock("../api", async () => {
       ...actual.adminApi,
       listPayments: (q: unknown) => listPayments(q),
       refundPayment: (id: string, body: unknown) => refundPayment(id, body),
+      reconcileRefund: (id: string) => reconcileRefund(id),
       listInvoices: (q: unknown) => listInvoices(q),
       invoiceRetryEligibility: (id: string) => invoiceRetryEligibility(id),
       retryInvoice: (id: string) => retryInvoice(id),
@@ -80,6 +82,7 @@ function renderPage(path = "/payments") {
 beforeEach(() => {
   listPayments.mockReset();
   refundPayment.mockReset();
+  reconcileRefund.mockReset();
   listInvoices.mockReset();
   invoiceRetryEligibility.mockReset();
   retryInvoice.mockReset();
@@ -339,6 +342,144 @@ describe("retrying after the provider's answer was lost", () => {
   });
 });
 
+function unresolved(overrides: Partial<AdminRefundRequestView> = {}): AdminRefundRequestView {
+  return {
+    refund_request_id: "rfr_0a1b2c3d4e",
+    payment_id: "pay_7f3a9c2e1b",
+    request_id: "rq-server-kept-1",
+    amount_cents: 5000,
+    requested_amount_cents: 5000,
+    currency: "KRW",
+    reason: "일부 환불",
+    requested_by: "usr_admin_01",
+    status: "unknown",
+    error_code: "provider_unavailable",
+    created_at: "2026-12-23T00:00:00Z",
+    resolved_at: null,
+    last_checked_at: "2026-12-23T00:00:01Z",
+    ...overrides,
+  };
+}
+
+function reconciled(verdict: string, request: AdminRefundRequestView | null = null) {
+  return {
+    payment_id: "pay_7f3a9c2e1b",
+    verdict,
+    request,
+    payment_status: "succeeded",
+    refunded_amount_cents: verdict === "refunded" ? 5000 : 0,
+    invoice_status: "paid",
+  };
+}
+
+describe("a refund whose outcome the server does not know yet", () => {
+  it("is shown on the row, and its dialog offers 'Toss와 확인' instead of a new refund", async () => {
+    listPayments.mockResolvedValue(page([row({ pending_refund: unresolved() })]));
+    reconcileRefund.mockResolvedValue(reconciled("in_progress", unresolved()));
+    const user = userEvent.setup();
+    renderPage();
+
+    expect(await screen.findByText(/환불 결과 미확인/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "환불" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "환불 확인" }));
+    const dialog = screen.getByRole("dialog", { name: "결제 환불" });
+    // No new refund can be typed in: the stored one is shown as the server has it.
+    expect(within(dialog).queryByLabelText("환불 금액")).toBeNull();
+    expect(within(dialog).queryByRole("button", { name: "환불하기" })).toBeNull();
+    expect(within(dialog).getByText("₩5,000")).toBeInTheDocument();
+    expect(within(dialog).getByText("일부 환불")).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole("button", { name: "Toss와 확인" }));
+    await waitFor(() => expect(reconcileRefund).toHaveBeenCalledWith("pay_7f3a9c2e1b"));
+    expect(await within(dialog).findByText(/아직 처리 중이거나 방금 보낸 요청/)).toBeInTheDocument();
+    expect(refundPayment).not.toHaveBeenCalled();
+  });
+
+  it("closes once Toss shows it refunded", async () => {
+    listPayments.mockResolvedValue(page([row({ pending_refund: unresolved() })]));
+    reconcileRefund.mockResolvedValue(reconciled("refunded", unresolved({ status: "succeeded" })));
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await screen.findByRole("button", { name: "환불 확인" }));
+    await user.click(screen.getByRole("button", { name: "Toss와 확인" }));
+    expect(await screen.findByText("Toss에서 환불된 것으로 확인되어 기록했습니다.")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "결제 환불" })).toBeNull());
+  });
+
+  it("re-sends that same refund — the server's request_id, amount and reason — after closing and reopening", async () => {
+    listPayments.mockResolvedValue(page([row({ pending_refund: unresolved({ requested_amount_cents: null }) })]));
+    refundPayment.mockResolvedValue({
+      payment_id: "pay_7f3a9c2e1b",
+      status: "succeeded",
+      amount_cents: 15000,
+      refunded_amount_cents: 5000,
+      refund_amount_cents: 5000,
+      currency: "KRW",
+      invoice_status: "paid",
+      request_id: "rq-server-kept-1",
+      replayed: true,
+    });
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await screen.findByRole("button", { name: "환불 확인" }));
+    await user.click(screen.getAllByRole("button", { name: "닫기" })[0]);
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "결제 환불" })).toBeNull());
+    await user.click(screen.getByRole("button", { name: "환불 확인" }));
+    await user.click(screen.getByRole("button", { name: "같은 요청 다시 보내기" }));
+
+    await waitFor(() =>
+      expect(refundPayment).toHaveBeenCalledWith("pay_7f3a9c2e1b", {
+        amount_cents: undefined, // it asked for everything left: re-sent as it was
+        reason: "일부 환불",
+        request_id: "rq-server-kept-1",
+      }),
+    );
+    expect(await screen.findByText("이미 처리된 환불입니다 (₩5,000).")).toBeInTheDocument();
+  });
+
+  it("takes over the dialog once the list reloads after an unknown outcome", async () => {
+    // First load: nothing pending. After the 502 the list is reloaded and the
+    // server reports the refund it stored for that request.
+    let stored: AdminRefundRequestView | null = null;
+    listPayments.mockImplementation(() => Promise.resolve(page([row({ pending_refund: stored })])));
+    refundPayment.mockImplementation((_id: string, body: { request_id: string; amount_cents: number }) => {
+      stored = unresolved({ request_id: body.request_id, amount_cents: body.amount_cents });
+      return Promise.reject(new ApiError(502, "payment_method.provider_unavailable", "Toss did not answer"));
+    });
+    reconcileRefund.mockResolvedValue(reconciled("not_refunded", unresolved({ status: "failed" })));
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await screen.findByRole("button", { name: "환불" }));
+    const amount = screen.getByLabelText("환불 금액");
+    await user.clear(amount);
+    await user.type(amount, "5000");
+    await user.type(screen.getByLabelText("환불 사유"), "일부 환불");
+    await user.click(screen.getByRole("button", { name: "환불하기" }));
+    await user.click(within(screen.getByRole("dialog", { name: "환불할까요?" })).getByRole("button", { name: "환불" }));
+
+    const dialog = await screen.findByRole("dialog", { name: "결제 환불" });
+    expect(await within(dialog).findByRole("button", { name: "Toss와 확인" })).toBeInTheDocument();
+    expect(within(dialog).queryByLabelText("환불 금액")).toBeNull();
+    await user.click(within(dialog).getByRole("button", { name: "Toss와 확인" }));
+    expect(await within(dialog).findByText(/Toss에 이 환불이 없어 요청을 종료했습니다/)).toBeInTheDocument();
+  });
+
+  it("explains a refund refused because another is unresolved", async () => {
+    listPayments.mockResolvedValue(page([row()]));
+    refundPayment.mockRejectedValue(new ApiError(409, "billing.refund_already_made", "made"));
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await screen.findByRole("button", { name: "환불" }));
+    await user.type(screen.getByLabelText("환불 사유"), "고객 요청");
+    await user.click(screen.getByRole("button", { name: "환불하기" }));
+    await user.click(within(screen.getByRole("dialog", { name: "환불할까요?" })).getByRole("button", { name: "환불" }));
+    const dialog = await screen.findByRole("dialog", { name: "결제 환불" });
+    expect(within(dialog).getByRole("alert")).toHaveTextContent("새 환불은 보내지 않았습니다");
+    // The list is reloaded to show what the server now holds.
+    await waitFor(() => expect(listPayments).toHaveBeenCalledTimes(2));
+  });
+});
+
 describe("the payments list", () => {
   it("names the provider and filters by it", async () => {
     listPayments.mockResolvedValue(page([row({ provider: "toss_intl_card", currency: "USD", amount_cents: 1299 })]));
@@ -378,6 +519,19 @@ describe("helpers", () => {
       "환불 가능한 금액을 넘었습니다",
     );
     expect(refundErrorMessage(new ApiError(404, "billing.payment_not_found", "x"))).toBe("결제를 찾을 수 없습니다.");
+  });
+
+  it("words each way a refund can be held back while another is unresolved", () => {
+    for (const code of [
+      "billing.refund_in_progress",
+      "billing.refund_already_made",
+      "billing.refund_reconciliation_unavailable",
+    ]) {
+      expect(refundErrorMessage(new ApiError(409, code, "x"))).toContain("새 환불은 보내지 않았습니다");
+    }
+    expect(refundErrorMessage(new ApiError(409, "billing.refund_request_conflict", "x"))).toContain(
+      "다른 금액이나 사유",
+    );
   });
 });
 
