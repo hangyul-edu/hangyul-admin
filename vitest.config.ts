@@ -17,6 +17,9 @@ export default defineConfig({
     // defaults, whatever the build they run in (Vercel) or the developer sets.
     env: { VITE_API_BASE_URL: "", VITE_MEMBER_APP_URL: "" },
     css: false,
+    // Vercel builds on two cores, where the default (cores - 1) runs the files
+    // one at a time: eight minutes of a deployment.
+    maxWorkers: process.env.VERCEL ? 2 : undefined,
     // Not vitest's 5 s: a full run on a busy machine slows the longest tests
     // tenfold (a chart sweep, a modal dismissed four ways), and only a test
     // that hangs should fail on time.
