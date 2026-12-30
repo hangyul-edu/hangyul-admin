@@ -105,7 +105,7 @@ function refreshTokens(refreshToken: string): Promise<RefreshOutcome> {
           return { kind: "unavailable", error: new ApiError(res.status, `http_${res.status}`, "httpError.server") };
         }
         if (!res.ok) return { kind: "rejected" };
-        const data = await res.json();
+        const data = (await res.json()) as { access_token: string; refresh_token: string; expires_in?: number };
         handlers?.onRefreshed(data.access_token, data.refresh_token, data.expires_in ?? 1800);
         return { kind: "refreshed" };
       } finally {
@@ -160,6 +160,7 @@ async function apiFetch<T = unknown>(path: string, opts: RequestOptions = {}): P
 
   let res: Response;
   try {
+    // api-contract-ignore: the client itself; each http.* call is checked where it is made
     res = await fetch(buildUrl(path, query), { method, headers, body: payload, signal });
   } catch (e) {
     if ((e as Error).name === "AbortError") throw e;

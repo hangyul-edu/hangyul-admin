@@ -9,8 +9,6 @@
  * coordinates. The allowance below names those, so a new literal one fails
  * here, and so does a class name no stylesheet defines.
  */
-// @ts-expect-error - @types/node is not a dependency of this project; the test
-// runner is Node, so the module is really there.
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 

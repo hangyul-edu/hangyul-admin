@@ -1,6 +1,6 @@
 // The checkpoint content forms' data: drafts from saved content, request bodies
 // and the problem that blocks a save. The fields are in CheckpointContent.tsx.
-import type { AdminSentence } from "../../api";
+import type { AdminSentence, AdminSentenceCreate } from "../../api";
 import type { QuizDraft } from "../quizzes/draft";
 import { criteriaGraded, draftFromQuiz, draftToBody, emptyDraft } from "../quizzes/draft";
 import { blanksFitText, maskedText, tooManyBlanks, type Blank } from "../sentences/blanks";
@@ -89,7 +89,7 @@ export function blankTrouble(f: SentenceForm): "text_changed" | "stale" | null {
  */
 export const koreanSentAsStored = (f: SentenceForm) => f.keep !== null && f.korean === f.keptKorean;
 
-export function sentenceBody(f: SentenceForm): Record<string, unknown> {
+export function sentenceBody(f: SentenceForm): AdminSentenceCreate {
   // Blanks are offsets into the Korean text; once it changes they no longer fit.
   const blanksFit = koreanSentAsStored(f);
   return {
@@ -120,11 +120,11 @@ export function sentenceProblem(f: SentenceForm): string | null {
   const body = sentenceBody(f);
   if (
     anyOverLimit([
-      [body.korean as string, SENTENCE_LIMIT.korean],
-      [body.translation as string, SENTENCE_LIMIT.translation],
-      [body.romanization as string | null, SENTENCE_LIMIT.romanization],
-      [body.display_text as string | null, SENTENCE_LIMIT.display_text],
-      [body.topic as string | null, SENTENCE_LIMIT.topic],
+      [body.korean, SENTENCE_LIMIT.korean],
+      [body.translation, SENTENCE_LIMIT.translation],
+      [body.romanization, SENTENCE_LIMIT.romanization],
+      [body.display_text, SENTENCE_LIMIT.display_text],
+      [body.topic, SENTENCE_LIMIT.topic],
     ])
   )
     return "글자 수가 넘친 칸이 있어요. 표시된 칸을 줄인 뒤 저장하세요.";

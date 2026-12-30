@@ -1,4 +1,4 @@
-import type { AdminQuiz } from "../../api";
+import type { AdminQuiz, AdminQuizWrite } from "../../api";
 
 /** Answer formats, as the API names them and as the portal labels them. */
 export const FORMATS = [
@@ -105,7 +105,7 @@ export function draftFromQuiz(quiz: AdminQuiz): QuizDraft {
  * carries has to round-trip through the draft, including ones the form only
  * shows for some formats.
  */
-export function draftToBody(d: QuizDraft): Record<string, unknown> {
+export function draftToBody(d: QuizDraft): AdminQuizWrite {
   const isChoice = d.answer_format === "single_choice";
   const isShort = d.answer_format === "short_answer";
   const criteria = d.scoring_criteria

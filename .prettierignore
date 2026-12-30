@@ -2,3 +2,7 @@ node_modules
 dist
 coverage
 package-lock.json
+contract/api-contract.json
+dist-e2e
+playwright-report
+test-results

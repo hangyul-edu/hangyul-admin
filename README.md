@@ -67,8 +67,31 @@ npm test              # vitest + Testing Library (jsdom); the API layer is mocke
 npm run typecheck
 npm run lint          # ESLint
 npm run format:check  # Prettier (.prettierrc.json: defaults + 120 columns); `npm run format` rewrites
-npm run check         # all four, in that order (typecheck, lint, format, tests)
+npm run contract:check  # every API call in src/ matches contract/api-contract.json
+npm run check         # all of the above
+npm run test:e2e      # Playwright; first time: npx playwright install chromium
 ```
+
+**API contract.** `contract/api-contract.json` holds only the endpoints and
+fields this app uses (this repository is public; the API's OpenAPI is not).
+After changing an API call, regenerate it from the API's OpenAPI, dumped in a
+`hangyul-api` checkout:
+
+```bash
+APP_ENV=test python -c 'import json; from apps.api.main import app; print(json.dumps(app.openapi()))' > /tmp/openapi.json
+npm run contract:update -- /tmp/openapi.json                    # in this repository
+node scripts/api-contract.mjs --against /tmp/openapi.json       # does that API still satisfy this app?
+```
+
+**End to end.** `e2e/` drives the production build, served with the headers in
+`vercel.json`, against a mocked API whose answers are checked against the
+contract. An unmocked call, an uncaught error or a CSP violation fails the test.
+
+**CI and deployment.** GitHub Actions (`.github/workflows/ci.yml`) runs all of
+this on every push. Vercel deploys on push without waiting for it, so its own
+build (`npm run build:vercel`) runs the contract check and `npm test` first and
+inspects the bundle (`scripts/check-build.mjs`): when one fails, the previous
+deployment stays live. End-to-end tests run in GitHub Actions only.
 
 ## 5. Build and deploy
 
@@ -96,7 +119,7 @@ is a current address and is never rewritten.
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Git repository        | `hangyul-edu/hangyul-admin`                                                                                                                                                                            |
 | Root Directory        | the repository root                                                                                                                                                                                    |
-| Framework preset      | Vite — `vercel.json` sets build `npm run build`, output `dist`, every route → `index.html` (real files such as `/assets/*` are served first), and the `/admin/…` redirects above                       |
+| Framework preset      | Vite — `vercel.json` sets build `npm run build:vercel` (§4), output `dist`, every route → `index.html` (real files such as `/assets/*` are served first), and the `/admin/…` redirects above           |
 | Node.js               | 22.x — Vercel takes it from `engines` in `package.json` (`^22.22.0`)                                                                                                                                   |
 | `VITE_API_BASE_URL`   | **Required.** The API's https URL, no `/api` suffix, e.g. `https://api.talkhangyul.com`. A Vercel build without an https value fails on purpose: the `/api` default would call the portal's own domain |
 | `VITE_MEMBER_APP_URL` | Optional — the member app's address, e.g. `https://talkhangyul.com` (the access-denied screen links to it)                                                                                             |

@@ -10,7 +10,6 @@
  * report and the size the tooltip would take — and the assertions are about
  * what the component does with them.
  */
-// @ts-expect-error - @types/node is not a dependency; the runner is Node.
 import { readFileSync } from "node:fs";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";

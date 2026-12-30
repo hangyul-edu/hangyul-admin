@@ -27,13 +27,18 @@ export function isoDate(value: string): string | undefined {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value ? value : undefined;
 }
 
+type WindowParams = { current_start?: string; current_end?: string };
+type ComparisonParams = { comparison_start?: string; comparison_end?: string };
+
 /**
  * The period in the URL, as the API's date parameters. A value that is not a
  * calendar date (a hand-edited link) is left out — the server's default for
  * that end — rather than sent on and answered with a 422.
  */
+export function windowParams(f: ReturnType<typeof useUrlFilters>, withComparison: false): WindowParams;
+export function windowParams(f: ReturnType<typeof useUrlFilters>): WindowParams & ComparisonParams;
 export function windowParams(f: ReturnType<typeof useUrlFilters>, withComparison = true) {
-  const out: Record<string, string | undefined> = {
+  const out: WindowParams & ComparisonParams = {
     current_start: isoDate(f.value("current_start")),
     current_end: isoDate(f.value("current_end")),
   };

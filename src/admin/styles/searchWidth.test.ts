@@ -6,8 +6,6 @@
  * the stylesheet rather than pinning one page, so adding a longer placeholder
  * later fails here instead of silently clipping in the UI.
  */
-// @ts-expect-error - @types/node is not a dependency of this project; the test
-// runner is Node, so the module is really there.
 import { readFileSync, readdirSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 

@@ -9,8 +9,6 @@
  * element that declares it; the elements that must INHERIT are checked to have
  * no override of their own.
  */
-// @ts-expect-error - @types/node is not a dependency of this project; the test
-// runner is Node, so the module is really there.
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 

@@ -12,8 +12,6 @@
  * to text length. Each is the fix for a specific way this list used to go
  * crooked, and each would be easy to undo by accident.
  */
-// @ts-expect-error - @types/node is not a dependency; the runner is Node, so
-// the module is really there. Same escape hatch as styles/wrapping.test.ts.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";

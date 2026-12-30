@@ -195,3 +195,107 @@ describe("apiFetch upload refusals", () => {
     expect(errorMessage(error)).toBe("영상은 2048MB보다 작아야 해요.");
   });
 });
+
+describe("apiFetch session edges", () => {
+  let fetchMock: ReturnType<typeof vi.fn>;
+  beforeEach(() => {
+    fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+  });
+  afterEach(() => vi.unstubAllGlobals());
+  const refreshes = () => fetchMock.mock.calls.filter(([url]) => isRefresh(url));
+
+  it("shares one refresh between requests that expire together", async () => {
+    // Refresh tokens are single-use: a second rotation would end the session.
+    const s = session("a1", "r1");
+    fetchMock.mockImplementation(async (url: string, init: RequestInit) => {
+      if (isRefresh(url)) return res(200, { access_token: "a2", refresh_token: "r2", expires_in: 1800 });
+      return bearer(init) === "Bearer a2" ? res(200, { url }) : unauthorized();
+    });
+    await Promise.all([http.get("/admin/me"), http.get("/admin/users"), http.post("/admin/media", {})]);
+    expect(refreshes()).toHaveLength(1);
+    expect(JSON.parse((refreshes()[0][1] as RequestInit).body as string)).toEqual({ refresh_token: "r1" });
+    expect(s.onRefreshed).toHaveBeenCalledTimes(1);
+    expect(s.onExpired).not.toHaveBeenCalled();
+  });
+
+  it("gives up after one retry when the new token is refused too", async () => {
+    session("a1", "r1");
+    fetchMock.mockImplementation(async (url: string) =>
+      isRefresh(url) ? res(200, { access_token: "a2", refresh_token: "r2" }) : unauthorized(),
+    );
+    await expect(http.get("/admin/me")).rejects.toMatchObject({ status: 401, code: "invalid_token" });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("neither sends nor refreshes the session on a call made without it", async () => {
+    // A wrong password is a 401 as well.
+    session("a1", "r1");
+    fetchMock.mockResolvedValue(res(401, { code: "invalid_credentials" }));
+    await expect(http.post("/auth/login/email", {}, { auth: false })).rejects.toMatchObject({
+      code: "invalid_credentials",
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(bearer(fetchMock.mock.calls[0][1])).toBeUndefined();
+  });
+
+  it("repeats the refused request unchanged after a refresh", async () => {
+    session("a1", "r1");
+    fetchMock.mockImplementation(async (url: string, init: RequestInit) => {
+      if (isRefresh(url)) return res(200, { access_token: "a2", refresh_token: "r2" });
+      return bearer(init) === "Bearer a2" ? res(200, {}) : unauthorized();
+    });
+    await http.patch("/admin/users/u1", { status: "suspended" });
+    const sent = fetchMock.mock.calls
+      .filter(([url]) => !isRefresh(url))
+      .map(([url, init]) => [url, init.method, init.body]);
+    expect(sent).toHaveLength(2);
+    expect(sent[1]).toEqual(sent[0]);
+  });
+});
+
+describe("apiFetch answers", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const answering = (response: unknown) => {
+    session("a1", "r1");
+    const fetchMock = vi.fn(async () => response);
+    vi.stubGlobal("fetch", fetchMock);
+    return fetchMock;
+  };
+
+  it("leaves empty query values out and keeps false and 0", async () => {
+    const fetchMock = answering(res(200, {}));
+    await http.get("/admin/users", { q: "", role: undefined, status: null, active: false, page: 0 });
+    const [url] = fetchMock.mock.calls[0] as unknown as [string];
+    expect(new URL(url).search).toBe("?active=false&page=0");
+  });
+
+  it("reads a 204 as nothing and a text answer as it came", async () => {
+    answering(res(204));
+    await expect(http.del("/admin/users/u1")).resolves.toBeUndefined();
+    answering({ ...res(200), text: async () => "a,b\n1,2" });
+    await expect(http.get("/export", undefined, { responseType: "text" })).resolves.toBe("a,b\n1,2");
+  });
+
+  it("passes a cancelled request on as cancelled, not as a network failure", async () => {
+    session("a1", "r1");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new DOMException("cancelled", "AbortError");
+      }),
+    );
+    await expect(http.get("/admin/me")).rejects.toMatchObject({ name: "AbortError" });
+  });
+
+  it("keeps where a field error is, never the value", async () => {
+    answering(
+      res(422, {
+        code: "validation_error",
+        errors: [{ loc: ["body", "email"], type: "value_error", msg: "bad", input: "secret" }, "junk"],
+      }),
+    );
+    const error = (await http.post("/admin/admins", {}).catch((e: unknown) => e)) as ApiError;
+    expect(error.fieldErrors).toEqual([{ loc: ["body", "email"], type: "value_error", msg: "bad" }]);
+  });
+});

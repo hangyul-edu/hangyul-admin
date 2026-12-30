@@ -847,6 +847,9 @@ export interface AdminBanner {
   updated_at: string;
 }
 
+/** What a banner save may send; its id, order and dates are the server's. */
+type AdminBannerWrite = Partial<Omit<AdminBanner, "banner_id" | "created_at" | "updated_at">>;
+
 /**
  * A non-English version of a catalogue item's title and description. English
  * is the base (the item's own `title` / `description`); members whose app runs
@@ -1023,8 +1026,8 @@ interface AdminCheckpointList {
  */
 export interface AdminCheckpointWrite {
   at_second: number;
-  sentence?: Record<string, unknown>;
-  quiz?: Record<string, unknown>;
+  sentence?: AdminSentenceCreate;
+  quiz?: AdminQuizWrite;
   sentence_id?: string;
   quiz_id?: string;
   /** With `quiz`: the question it was copied from; its listening MP3 is copied too. */
@@ -1077,6 +1080,16 @@ export interface AdminSentence {
   is_ai_generated: boolean;
 }
 
+/** What a sentence save may send; the rest (id, audio, origin) is the server's. */
+type AdminSentenceWrite = Partial<
+  Omit<AdminSentence, "sentence_id" | "translation_language" | "has_audio" | "audio_voice" | "is_ai_generated">
+>;
+export type AdminSentenceCreate = AdminSentenceWrite & {
+  korean: string;
+  translation: string;
+  translation_language?: string;
+};
+
 interface AdminQuizChoice {
   key: string;
   text: string;
@@ -1085,6 +1098,29 @@ interface AdminQuizChoice {
 interface AdminQuizBlank {
   label: string;
   answer: string | null;
+}
+
+/** A question as saved (POST, and PUT which replaces it whole). */
+export interface AdminQuizWrite {
+  answer_format: string;
+  material_kind: string;
+  topik_section: string | null;
+  topik_question_type: string | null;
+  prompt: string;
+  prompt_translation: string | null;
+  content_html: string | null;
+  level: number;
+  choices: AdminQuizChoice[] | null;
+  correct_choice: string | null;
+  blanks: AdminQuizBlank[] | null;
+  hint: string | null;
+  explanation: string | null;
+  audio_duration_ms: number;
+  image_url: string | null;
+  answer_max_length: number | null;
+  answer_min_length: number | null;
+  scoring_criteria: string[] | null;
+  max_score: number | null;
 }
 
 export interface AdminQuiz {
@@ -1493,8 +1529,8 @@ export const adminApi = {
   // Banners — served at /admin/home-cards: ad blockers block request URLs
   // that say "banner".
   listBanners: () => http.get<{ items: AdminBanner[] }>("/admin/home-cards"),
-  createBanner: (body: Partial<AdminBanner>) => http.post<AdminBanner>("/admin/home-cards", body),
-  updateBanner: (bannerId: string, body: Partial<AdminBanner>) =>
+  createBanner: (body: AdminBannerWrite & { image_url: string }) => http.post<AdminBanner>("/admin/home-cards", body),
+  updateBanner: (bannerId: string, body: AdminBannerWrite) =>
     http.patch<AdminBanner>(`/admin/home-cards/${bannerId}`, body),
   reorderBanners: (bannerIds: string[]) =>
     http.post<{ items: AdminBanner[] }>("/admin/home-cards/reorder", {
@@ -1593,8 +1629,7 @@ export const adminApi = {
   listSentences: (params: Query) => http.get<Page<AdminSentence>>("/admin/sentences", params),
   /** `labels`: Korean names of the topics the curriculum defines; others show as their code. */
   sentenceTopics: () => http.get<{ topics: string[]; labels?: Record<string, string> }>("/admin/sentences/topics"),
-  createSentence: (body: Partial<AdminSentence> & { korean: string; translation: string }) =>
-    http.post<AdminSentence>("/admin/sentences", body),
+  createSentence: (body: AdminSentenceCreate) => http.post<AdminSentence>("/admin/sentences", body),
   createSentencesBatch: (items: Record<string, unknown>[]) =>
     http.post<{ created: number; items: AdminSentence[] }>("/admin/sentences/batch", {
       items,
@@ -1602,14 +1637,14 @@ export const adminApi = {
   /** Per-row check of an upload; saves nothing. */
   checkSentencesBatch: (items: Record<string, unknown>[]) =>
     http.post<BulkCheckResult>("/admin/sentences/batch/check", { items }),
-  updateSentence: (sentenceId: string, body: Partial<AdminSentence>) =>
+  updateSentence: (sentenceId: string, body: AdminSentenceWrite) =>
     http.patch<AdminSentence>(`/admin/sentences/${sentenceId}`, body),
   deleteSentence: (sentenceId: string) => http.del<void>(`/admin/sentences/${sentenceId}`),
 
   // Quizzes
   listQuizzes: (params: Query) =>
     http.get<{ items: AdminQuiz[]; total: number; limit: number; offset: number }>("/admin/quizzes", params),
-  createQuiz: (body: Record<string, unknown>) => http.post<AdminQuiz>("/admin/quizzes", body),
+  createQuiz: (body: AdminQuizWrite) => http.post<AdminQuiz>("/admin/quizzes", body),
   createQuizzesBatch: (items: Record<string, unknown>[]) =>
     http.post<{ created: number; items: AdminQuiz[] }>("/admin/quizzes/batch", {
       items,
@@ -1617,7 +1652,7 @@ export const adminApi = {
   /** Per-row check of an upload; saves nothing. */
   checkQuizzesBatch: (items: Record<string, unknown>[]) =>
     http.post<BulkCheckResult>("/admin/quizzes/batch/check", { items }),
-  replaceQuiz: (quizId: string, body: Record<string, unknown>) => http.put<AdminQuiz>(`/admin/quizzes/${quizId}`, body),
+  replaceQuiz: (quizId: string, body: AdminQuizWrite) => http.put<AdminQuiz>(`/admin/quizzes/${quizId}`, body),
   /** A listening question's MP3 (what members hear). */
   // The server checks the file is a decodable MP3 and sets the audio length
   // from the decoded audio; a rejected file comes back as a 422 message.

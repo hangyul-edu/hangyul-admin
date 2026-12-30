@@ -1,0 +1,5692 @@
+{
+ "endpoints": {
+  "DELETE /admin/admins/{user_id}": {"query":{},"request":null,"response":null,"status":[204]},
+  "DELETE /admin/content/sentences": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {"properties":{"confirmation":{"type":"string"}},"required":["confirmation"],"type":"object"}
+   },
+   "response": {
+    "properties": {
+     "deleted": {
+      "properties": {
+       "generated_sentences": {"type":"integer"},
+       "saved_sentences_preserved": {"type":"integer"},
+       "sentence_histories_preserved": {"type":"integer"},
+       "sentences_archived": {"type":"integer"},
+       "speech_attempts_preserved": {"type":"integer"}
+      },
+      "type": "object"
+     },
+     "success": {"type":"boolean"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "DELETE /admin/content/topik-questions": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {"properties":{"confirmation":{"type":"string"}},"required":["confirmation"],"type":"object"}
+   },
+   "response": {
+    "properties": {
+     "deleted": {
+      "properties": {
+       "generated_questions": {"type":"integer"},
+       "practice_sets": {"type":"integer"},
+       "questions_archived": {"type":"integer"},
+       "quiz_attempts_preserved": {"type":"integer"},
+       "quiz_histories_preserved": {"type":"integer"},
+       "saved_quizzes_preserved": {"type":"integer"}
+      },
+      "type": "object"
+     },
+     "success": {"type":"boolean"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "DELETE /admin/courses/{course_id}": {"query":{},"request":null,"response":null,"status":[204]},
+  "DELETE /admin/generated-content/{content_id}": {"query":{},"request":null,"response":null,"status":[204]},
+  "DELETE /admin/home-cards/{banner_id}": {"query":{},"request":null,"response":null,"status":[204]},
+  "DELETE /admin/lectures/videos/{video_id}": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "deleted_at": {"nullable":true,"type":"string"},
+     "duration_seconds": {"type":"integer"},
+     "failed_at": {"nullable":true,"type":"string"},
+     "failure_reason": {"nullable":true,"type":"string"},
+     "file_size_bytes": {"type":"integer"},
+     "is_primary": {"type":"boolean"},
+     "lecture_id": {"type":"string"},
+     "mime_type": {"nullable":true,"type":"string"},
+     "original_file_name": {"nullable":true,"type":"string"},
+     "preview_url": {"nullable":true,"type":"string"},
+     "processed_at": {"nullable":true,"type":"string"},
+     "provider": {"type":"string"},
+     "provider_video_id": {"nullable":true,"type":"string"},
+     "thumbnail_url": {"nullable":true,"type":"string"},
+     "upload_status": {"type":"string"},
+     "uploaded_at": {"nullable":true,"type":"string"},
+     "uploaded_by_admin_id": {"nullable":true,"type":"string"},
+     "video_id": {"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "DELETE /admin/lectures/{lecture_id}": {"query":{},"request":null,"response":null,"status":[204]},
+  "DELETE /admin/lectures/{lecture_id}/checkpoints/{checkpoint_id}": {"query":{},"request":null,"response":null,"status":[204]},
+  "DELETE /admin/lectures/{lecture_id}/checkpoints/{cp_id}/audio": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "at_second": {"type":"number"},
+     "checkpoint_id": {"type":"string"},
+     "content_archived": {"type":"boolean"},
+     "content_detail": {"nullable":true,"type":"string"},
+     "content_label": {"nullable":true,"type":"string"},
+     "content_owned": {"type":"boolean"},
+     "interaction_type": {"enum":["multiple_choice","short_answer","speaking_exercise"],"type":"string"},
+     "lecture_id": {"type":"string"},
+     "listening_audio": {"enum":["missing","unknown","uploaded"],"nullable":true,"type":"string"},
+     "needs_review": {"type":"boolean"},
+     "out_of_range": {"type":"boolean"},
+     "quiz": {
+      "nullable": true,
+      "properties": {
+       "answer_format": {"enum":["free_response","short_answer","single_choice"],"type":"string"},
+       "answer_max_length": {"nullable":true,"type":"integer"},
+       "answer_min_length": {"nullable":true,"type":"integer"},
+       "audio_duration_ms": {"type":"integer"},
+       "blanks": {
+        "items": {"properties":{"answer":{"nullable":true,"type":"string"},"label":{"type":"string"}},"type":"object"},
+        "type": "array"
+       },
+       "choices": {
+        "items": {"properties":{"key":{"type":"string"},"text":{"type":"string"}},"type":"object"},
+        "type": "array"
+       },
+       "content_html": {"nullable":true,"type":"string"},
+       "correct_choice": {"nullable":true,"type":"string"},
+       "explanation": {"nullable":true,"type":"string"},
+       "has_listening_audio": {"type":"boolean"},
+       "hint": {"nullable":true,"type":"string"},
+       "image_url": {"nullable":true,"type":"string"},
+       "is_ai_generated": {"type":"boolean"},
+       "level": {"type":"integer"},
+       "material_kind": {"enum":["audio","image","table","text"],"type":"string"},
+       "max_score": {"nullable":true,"type":"integer"},
+       "prompt": {"type":"string"},
+       "prompt_translation": {"nullable":true,"type":"string"},
+       "quiz_id": {"type":"string"},
+       "scoring_criteria": {"items":{"type":"string"},"type":"array"},
+       "topik_question_type": {"nullable":true,"type":"string"},
+       "topik_section": {"enum":["listening","reading","writing"],"nullable":true,"type":"string"}
+      },
+      "type": "object"
+     },
+     "quiz_id": {"nullable":true,"type":"string"},
+     "sentence": {
+      "nullable": true,
+      "properties": {
+       "audio_voice": {"type":"string"},
+       "blanks_json": {"items":{"type":"map","values":{"type":"any"}},"nullable":true,"type":"array"},
+       "display_text": {"nullable":true,"type":"string"},
+       "grammar_points": {"items":{"type":"string"},"type":"array"},
+       "has_audio": {"type":"boolean"},
+       "is_ai_generated": {"type":"boolean"},
+       "korean": {"type":"string"},
+       "level": {"type":"integer"},
+       "romanization": {"nullable":true,"type":"string"},
+       "sentence_id": {"type":"string"},
+       "topic": {"nullable":true,"type":"string"},
+       "translation": {"type":"string"},
+       "translation_language": {"type":"string"}
+      },
+      "type": "object"
+     },
+     "sentence_id": {"nullable":true,"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "DELETE /admin/quizzes/{quiz_id}": {"query":{},"request":null,"response":null,"status":[204]},
+  "DELETE /admin/sentences/{sentence_id}": {"query":{},"request":null,"response":null,"status":[204]},
+  "DELETE /admin/series/{series_id}": {"query":{},"request":null,"response":null,"status":[204]},
+  "DELETE /admin/support/faqs/{faq_id}": {"query":{},"request":null,"response":null,"status":[204]},
+  "DELETE /admin/support/faqs/{faq_id}/translations/{locale}": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "category": {
+      "enum": [
+       "account_settings",
+       "errors_troubleshooting",
+       "getting_started",
+       "learning_features",
+       "other",
+       "payments_subscriptions_refunds"
+      ],
+      "type": "string"
+     },
+     "faq_id": {"type":"string"},
+     "order": {"type":"integer"},
+     "published": {"type":"boolean"},
+     "translations": {
+      "items": {
+       "properties": {"answer":{"type":"string"},"locale":{"type":"string"},"question":{"type":"string"}},
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "DELETE /admin/support/notices/{notice_id}": {"query":{},"request":null,"response":null,"status":[204]},
+  "DELETE /admin/support/notices/{notice_id}/translations/{locale}": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "notice_id": {"type":"string"},
+     "pinned": {"type":"boolean"},
+     "published": {"type":"boolean"},
+     "published_at": {"nullable":true,"type":"string"},
+     "translations": {
+      "items": {
+       "properties": {"body":{"type":"string"},"locale":{"type":"string"},"title":{"type":"string"}},
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/admins": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "admin_role": {"type":"string"},
+        "email": {"type":"string"},
+        "granted_at": {"nullable":true,"type":"string"},
+        "name": {"type":"string"},
+        "nickname": {"nullable":true,"type":"string"},
+        "note": {"nullable":true,"type":"string"},
+        "user_id": {"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/ai/features": {"query":{},"request":null,"response":{"type":"map","values":{"type":"any"}},"status":[200]},
+  "GET /admin/ai/tutor/reliability": {"query":{},"request":null,"response":{"type":"map","values":{"type":"any"}},"status":[200]},
+  "GET /admin/ai/tutor/turns": {
+   "query": {
+    "flagged": {"nullable":true,"type":"boolean"},
+    "page": {"type":"integer"},
+    "page_size": {"type":"integer"},
+    "route": {"nullable":true,"type":"string"},
+    "unreviewed": {"nullable":true,"type":"boolean"}
+   },
+   "request": null,
+   "response": {"type":"map","values":{"type":"any"}},
+   "status": [200]
+  },
+  "GET /admin/ai/usage": {
+   "query": {"days":{"type":"integer"}},
+   "request": null,
+   "response": {"type":"map","values":{"type":"any"}},
+   "status": [200]
+  },
+  "GET /admin/audit-logs": {
+   "query": {
+    "action": {"nullable":true,"type":"string"},
+    "actor_type": {"nullable":true,"type":"string"},
+    "object_type": {"nullable":true,"type":"string"},
+    "page": {"type":"integer"},
+    "page_size": {"type":"integer"}
+   },
+   "request": null,
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "action": {"type":"string"},
+        "actor_email": {"nullable":true,"type":"string"},
+        "actor_id": {"nullable":true,"type":"string"},
+        "actor_name": {"nullable":true,"type":"string"},
+        "actor_type": {"type":"string"},
+        "after": {"nullable":true,"type":"map","values":{"type":"any"}},
+        "before": {"nullable":true,"type":"map","values":{"type":"any"}},
+        "id": {"type":"integer"},
+        "ip_address": {"nullable":true,"type":"string"},
+        "object_id": {"type":"string"},
+        "object_type": {"type":"string"},
+        "occurred_at": {"type":"string"},
+        "request_id": {"nullable":true,"type":"string"},
+        "user_id": {"nullable":true,"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "page": {"type":"integer"},
+     "page_size": {"type":"integer"},
+     "total": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/commerce/invoices": {
+   "query": {
+    "page": {"type":"integer"},
+    "page_size": {"type":"integer"},
+    "q": {"nullable":true,"type":"string"},
+    "status": {"nullable":true,"type":"string"}
+   },
+   "request": null,
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "coupon_code": {"nullable":true,"type":"string"},
+        "created_at": {"type":"string"},
+        "currency": {"type":"string"},
+        "discount_cents": {"type":"integer"},
+        "invoice_id": {"type":"string"},
+        "paid_at": {"nullable":true,"type":"string"},
+        "plan_name": {"type":"string"},
+        "refunded_cents": {"type":"integer"},
+        "status": {"type":"string"},
+        "subscription_id": {"type":"string"},
+        "total_cents": {"type":"integer"},
+        "user_email": {"nullable":true,"type":"string"},
+        "user_id": {"nullable":true,"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "page": {"type":"integer"},
+     "page_size": {"type":"integer"},
+     "total": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/commerce/invoices/{invoice_id}/retry-eligibility": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "allowed": {"type":"boolean"},
+     "attempts": {"type":"integer"},
+     "error_code": {"nullable":true,"type":"string"},
+     "invoice_id": {"type":"string"},
+     "manual_retries_today": {"type":"integer"},
+     "manual_retry_limit": {"type":"integer"},
+     "max_attempts": {"type":"integer"},
+     "message": {"type":"string"},
+     "reason": {
+      "enum": [
+       "attempt_cap",
+       "cancelled",
+       "closed",
+       "cooldown",
+       "daily_limit",
+       "in_progress",
+       "method_unusable",
+       "no_payment_method",
+       "obsolete",
+       "paid"
+      ],
+      "nullable": true,
+      "type": "string"
+     },
+     "replays_pending": {"type":"boolean"},
+     "retry_after": {"nullable":true,"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/commerce/payments": {
+   "query": {
+    "page": {"type":"integer"},
+    "page_size": {"type":"integer"},
+    "provider": {"nullable":true,"type":"string"},
+    "q": {"nullable":true,"type":"string"},
+    "status": {"nullable":true,"type":"string"}
+   },
+   "request": null,
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "amount_cents": {"type":"integer"},
+        "created_at": {"type":"string"},
+        "currency": {"type":"string"},
+        "failure_class": {"nullable":true,"type":"string"},
+        "failure_reason": {"nullable":true,"type":"string"},
+        "invoice_id": {"type":"string"},
+        "paid_at": {"nullable":true,"type":"string"},
+        "payment_id": {"type":"string"},
+        "pending_refund": {
+         "nullable": true,
+         "properties": {
+          "amount_cents": {"type":"integer"},
+          "created_at": {"type":"string"},
+          "currency": {"type":"string"},
+          "error_code": {"nullable":true,"type":"string"},
+          "last_checked_at": {"nullable":true,"type":"string"},
+          "payment_id": {"type":"string"},
+          "reason": {"type":"string"},
+          "refund_request_id": {"type":"string"},
+          "request_id": {"nullable":true,"type":"string"},
+          "requested_amount_cents": {"nullable":true,"type":"integer"},
+          "requested_by": {"nullable":true,"type":"string"},
+          "resolved_at": {"nullable":true,"type":"string"},
+          "status": {"enum":["failed","pending","succeeded","unknown"],"type":"string"}
+         },
+         "type": "object"
+        },
+        "provider": {"type":"string"},
+        "refunded_amount_cents": {"type":"integer"},
+        "status": {"type":"string"},
+        "user_email": {"nullable":true,"type":"string"},
+        "user_id": {"nullable":true,"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "page": {"type":"integer"},
+     "page_size": {"type":"integer"},
+     "total": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/commerce/subscriptions": {
+   "query": {
+    "page": {"type":"integer"},
+    "page_size": {"type":"integer"},
+    "plan_id": {"nullable":true,"type":"string"},
+    "q": {"nullable":true,"type":"string"},
+    "status": {"nullable":true,"type":"string"}
+   },
+   "request": null,
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "cancel_at_period_end": {"type":"boolean"},
+        "created_at": {"type":"string"},
+        "current_period_end": {"nullable":true,"type":"string"},
+        "next_billing_at": {"nullable":true,"type":"string"},
+        "plan_id": {"nullable":true,"type":"string"},
+        "plan_name": {"nullable":true,"type":"string"},
+        "provider": {"nullable":true,"type":"string"},
+        "status": {"type":"string"},
+        "subscription_id": {"type":"string"},
+        "trial_expires_at": {"nullable":true,"type":"string"},
+        "user_email": {"nullable":true,"type":"string"},
+        "user_id": {"nullable":true,"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "page": {"type":"integer"},
+     "page_size": {"type":"integer"},
+     "plan_options": {
+      "items": {
+       "properties": {"name":{"type":"string"},"on_sale":{"type":"boolean"},"plan_id":{"type":"string"}},
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "total": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/content-catalog/coverage": {"query":{},"request":null,"response":{"type":"map","values":{"type":"any"}},"status":[200]},
+  "GET /admin/content-catalog/package-import": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "active_job": {
+      "nullable": true,
+      "properties": {
+       "created_at": {"type":"string"},
+       "database_name": {"type":"string"},
+       "error": {"nullable":true,"type":"string"},
+       "finished_at": {"nullable":true,"type":"string"},
+       "import_id": {"nullable":true,"type":"string"},
+       "job_id": {"type":"string"},
+       "kind": {"type":"string"},
+       "package": {"type":"map","values":{"type":"any"}},
+       "plan_job_id": {"nullable":true,"type":"string"},
+       "requested_by_email": {"nullable":true,"type":"string"},
+       "result": {"type":"map","values":{"type":"any"}},
+       "started_at": {"nullable":true,"type":"string"},
+       "status": {"type":"string"},
+       "step": {"nullable":true,"type":"string"}
+      },
+      "type": "object"
+     },
+     "auto_publish": {"type":"boolean"},
+     "database": {"type":"map","values":{"type":"any"}},
+     "jobs": {
+      "items": {
+       "properties": {
+        "created_at": {"type":"string"},
+        "database_name": {"type":"string"},
+        "error": {"nullable":true,"type":"string"},
+        "finished_at": {"nullable":true,"type":"string"},
+        "import_id": {"nullable":true,"type":"string"},
+        "job_id": {"type":"string"},
+        "kind": {"type":"string"},
+        "package": {"type":"map","values":{"type":"any"}},
+        "plan_job_id": {"nullable":true,"type":"string"},
+        "requested_by_email": {"nullable":true,"type":"string"},
+        "result": {"type":"map","values":{"type":"any"}},
+        "started_at": {"nullable":true,"type":"string"},
+        "status": {"type":"string"},
+        "step": {"nullable":true,"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "package": {"type":"map","values":{"type":"any"}},
+     "package_error": {"nullable":true,"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/content-catalog/versions": {
+   "query": {
+    "lifecycle": {"nullable":true,"type":"string"},
+    "page": {"type":"integer"},
+    "page_size": {"type":"integer"},
+    "review_status": {"nullable":true,"type":"string"},
+    "track": {"enum":["conversation","topik"],"nullable":true,"type":"string"}
+   },
+   "request": null,
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "band": {"type":"integer"},
+        "created_at": {"type":"string"},
+        "is_scored_objective": {"type":"boolean"},
+        "item_key": {"type":"string"},
+        "item_kind": {"type":"string"},
+        "lifecycle": {"type":"string"},
+        "preview": {"type":"string"},
+        "review_status": {"type":"string"},
+        "revision": {"type":"integer"},
+        "task_type": {"type":"string"},
+        "topic_id": {"nullable":true,"type":"string"},
+        "track": {"type":"string"},
+        "validation_passed": {"nullable":true,"type":"boolean"},
+        "version_id": {"type":"string"},
+        "version_no": {"type":"integer"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "page": {"type":"integer"},
+     "page_size": {"type":"integer"},
+     "total": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/content-catalog/versions/{version_id}": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "actions": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+     "answer_key": {"type":"map","values":{"type":"any"}},
+     "authoring_method": {"type":"string"},
+     "band": {"type":"integer"},
+     "created_at": {"type":"string"},
+     "difficulty_estimate": {"nullable":true,"type":"number"},
+     "difficulty_method": {"type":"string"},
+     "explanations": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+     "is_scored_objective": {"type":"boolean"},
+     "issues": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+     "item_key": {"type":"string"},
+     "item_kind": {"type":"string"},
+     "item_published_version_no": {"nullable":true,"type":"integer"},
+     "latest_version_no": {"type":"integer"},
+     "lifecycle": {"type":"string"},
+     "preview": {"type":"string"},
+     "provenance": {"type":"map","values":{"type":"any"}},
+     "public_payload": {"type":"map","values":{"type":"any"}},
+     "publication_check": {"type":"map","values":{"type":"any"}},
+     "retirement_reason": {"nullable":true,"type":"string"},
+     "retirement_severity": {"nullable":true,"type":"string"},
+     "review_status": {"type":"string"},
+     "reviews": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+     "revision": {"type":"integer"},
+     "skills": {
+      "items": {
+       "properties": {
+        "dimension": {"type":"string"},
+        "name_ko": {"nullable":true,"type":"string"},
+        "role": {"type":"string"},
+        "skill_id": {"type":"string"},
+        "source": {"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "source_use": {"type":"string"},
+     "task_type": {"type":"string"},
+     "topic_id": {"nullable":true,"type":"string"},
+     "track": {"type":"string"},
+     "validation": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+     "validation_passed": {"nullable":true,"type":"boolean"},
+     "version_id": {"type":"string"},
+     "version_no": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/content-catalog/versions/{version_id}/blind": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "answer_format_hint": {"type":"string"},
+     "band": {"type":"integer"},
+     "item_kind": {"type":"string"},
+     "public_payload": {"type":"map","values":{"type":"any"}},
+     "task_type": {"type":"string"},
+     "version_id": {"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/content/sentences/cleanup-preview": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "generated_sentences": {"type":"integer"},
+     "saved_sentences_preserved": {"type":"integer"},
+     "sentence_histories_preserved": {"type":"integer"},
+     "sentences_archived": {"type":"integer"},
+     "speech_attempts_preserved": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/content/topik-questions/cleanup-preview": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "generated_questions": {"type":"integer"},
+     "practice_sets": {"type":"integer"},
+     "questions_archived": {"type":"integer"},
+     "quiz_attempts_preserved": {"type":"integer"},
+     "quiz_histories_preserved": {"type":"integer"},
+     "saved_quizzes_preserved": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/coupons": {
+   "query": {
+    "batch_id": {"nullable":true,"type":"string"},
+    "code_starts_with": {"nullable":true,"type":"string"},
+    "limit": {"type":"integer"},
+    "offset": {"type":"integer"},
+    "status": {"nullable":true,"type":"string"}
+   },
+   "request": null,
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "batch_id": {"type":"string"},
+        "batch_name": {"nullable":true,"type":"string"},
+        "code": {"type":"string"},
+        "coupon_id": {"type":"string"},
+        "created_at": {"type":"string"},
+        "duration_days": {"type":"integer"},
+        "redeemed_at": {"nullable":true,"type":"string"},
+        "redeemed_by_user_id": {"nullable":true,"type":"string"},
+        "status": {"enum":["redeemed","revoked","unused"],"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "limit": {"type":"integer"},
+     "offset": {"type":"integer"},
+     "total": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/coupons/batches": {
+   "query": {"limit":{"type":"integer"},"name_contains":{"nullable":true,"type":"string"},"offset":{"type":"integer"}},
+   "request": null,
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "batch_id": {"type":"string"},
+        "created_at": {"type":"string"},
+        "duration_days": {"type":"integer"},
+        "name": {"type":"string"},
+        "quantity": {"type":"integer"},
+        "status": {"enum":["active","revoked"],"type":"string"},
+        "valid_until": {"nullable":true,"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "limit": {"type":"integer"},
+     "offset": {"type":"integer"},
+     "total": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/courses": {
+   "query": {"track_id":{"nullable":true,"type":"string"}},
+   "request": null,
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "course_id": {"type":"string"},
+        "cover_image_url": {"nullable":true,"type":"string"},
+        "description": {"type":"string"},
+        "lecture_count": {"type":"integer"},
+        "sequence": {"type":"integer"},
+        "series_count": {"type":"integer"},
+        "title": {"type":"string"},
+        "track_id": {"type":"string"},
+        "translations": {
+         "items": {
+          "properties": {"description":{"type":"string"},"locale":{"type":"string"},"title":{"type":"string"}},
+          "type": "object"
+         },
+         "type": "array"
+        }
+       },
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/courses/{course_id}/series": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "course_id": {"type":"string"},
+        "description": {"type":"string"},
+        "lecture_count": {"type":"integer"},
+        "level": {"enum":["advanced","beginner","intermediate"],"nullable":true,"type":"string"},
+        "sequence": {"type":"integer"},
+        "series_id": {"type":"string"},
+        "thumbnail_url": {"nullable":true,"type":"string"},
+        "title": {"type":"string"},
+        "translations": {
+         "items": {
+          "properties": {"description":{"type":"string"},"locale":{"type":"string"},"title":{"type":"string"}},
+          "type": "object"
+         },
+         "type": "array"
+        }
+       },
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/generated-content": {
+   "query": {
+    "content_kind": {"nullable":true,"type":"string"},
+    "level": {"nullable":true,"type":"integer"},
+    "page": {"type":"integer"},
+    "page_size": {"type":"integer"},
+    "q": {"nullable":true,"type":"string"},
+    "review_status": {"nullable":true,"type":"string"}
+   },
+   "request": null,
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "content_id": {"type":"string"},
+        "content_kind": {"type":"string"},
+        "created_at": {"type":"string"},
+        "level": {"type":"integer"},
+        "model": {"type":"string"},
+        "preview": {"type":"string"},
+        "review_status": {"type":"string"},
+        "topic": {"nullable":true,"type":"string"},
+        "topik_question_type": {"nullable":true,"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "page": {"type":"integer"},
+     "page_size": {"type":"integer"},
+     "total": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/generated-content/{content_id}": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "content_id": {"type":"string"},
+     "content_kind": {"type":"string"},
+     "created_at": {"type":"string"},
+     "created_by_user_id": {"nullable":true,"type":"string"},
+     "fingerprint": {"type":"string"},
+     "language": {"nullable":true,"type":"string"},
+     "level": {"type":"integer"},
+     "materialized_item_id": {"nullable":true,"type":"string"},
+     "model": {"type":"string"},
+     "payload": {"type":"map","values":{"type":"any"}},
+     "review_note": {"nullable":true,"type":"string"},
+     "review_status": {"type":"string"},
+     "reviewed_at": {"nullable":true,"type":"string"},
+     "reviewed_by": {"nullable":true,"type":"string"},
+     "source": {"type":"string"},
+     "topic": {"nullable":true,"type":"string"},
+     "topik_question_type": {"nullable":true,"type":"string"},
+     "topik_section": {"nullable":true,"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/home-cards": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "action_url": {"nullable":true,"type":"string"},
+        "alt_text": {"type":"string"},
+        "banner_id": {"type":"string"},
+        "created_at": {"type":"string"},
+        "ends_at": {"nullable":true,"type":"string"},
+        "image_crop": {
+         "nullable": true,
+         "properties": {"height":{"type":"number"},"width":{"type":"number"},"x":{"type":"number"},"y":{"type":"number"}},
+         "type": "object"
+        },
+        "image_url": {"type":"string"},
+        "is_active": {"type":"boolean"},
+        "starts_at": {"nullable":true,"type":"string"},
+        "updated_at": {"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/leagues": {
+   "query": {"page":{"type":"integer"},"page_size":{"type":"integer"},"tier":{"nullable":true,"type":"string"}},
+   "request": null,
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "capacity": {"type":"integer"},
+        "demote_cutoff_rank": {"type":"integer"},
+        "ends_at": {"type":"string"},
+        "group_id": {"type":"string"},
+        "group_ordinal": {"type":"integer"},
+        "participants": {"type":"integer"},
+        "promote_cutoff_rank": {"type":"integer"},
+        "season_id": {"type":"string"},
+        "season_name": {"type":"string"},
+        "starts_at": {"type":"string"},
+        "status": {"type":"string"},
+        "tier": {"type":"string"},
+        "tier_label": {"type":"string"},
+        "top_points": {"type":"integer"},
+        "total_points": {"type":"integer"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "page": {"type":"integer"},
+     "page_size": {"type":"integer"},
+     "seasons": {
+      "items": {
+       "properties": {
+        "ends_at": {"type":"string"},
+        "league_count": {"type":"integer"},
+        "name": {"type":"string"},
+        "participant_count": {"type":"integer"},
+        "season_id": {"type":"string"},
+        "starts_at": {"type":"string"},
+        "unassigned_count": {"type":"integer"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "total": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/leagues/member-lookup": {
+   "query": {"q":{"required":true,"type":"string"}},
+   "request": null,
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "assignment": {
+         "nullable": true,
+         "properties": {
+          "band": {"type":"string"},
+          "ends_at": {"type":"string"},
+          "group_id": {"type":"string"},
+          "group_ordinal": {"type":"integer"},
+          "participants": {"type":"integer"},
+          "points": {"type":"integer"},
+          "rank": {"type":"integer"},
+          "season_id": {"type":"string"},
+          "season_name": {"type":"string"},
+          "starts_at": {"type":"string"},
+          "tier": {"type":"string"}
+         },
+         "type": "object"
+        },
+        "email": {"type":"string"},
+        "name": {"nullable":true,"type":"string"},
+        "nickname": {"nullable":true,"type":"string"},
+        "role": {"type":"string"},
+        "status": {"type":"string"},
+        "user_id": {"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "seasons": {
+      "items": {
+       "properties": {
+        "ends_at": {"type":"string"},
+        "league_count": {"type":"integer"},
+        "name": {"type":"string"},
+        "participant_count": {"type":"integer"},
+        "season_id": {"type":"string"},
+        "starts_at": {"type":"string"},
+        "unassigned_count": {"type":"integer"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "total": {"type":"integer"},
+     "truncated": {"type":"boolean"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/leagues/unassigned": {
+   "query": {
+    "idle_last_week": {"type":"boolean"},
+    "page": {"type":"integer"},
+    "page_size": {"type":"integer"},
+    "q": {"nullable":true,"type":"string"},
+    "state": {"enum":["DORMANT","WAITING_FOR_ALLOCATION"],"nullable":true,"type":"string"}
+   },
+   "request": null,
+   "response": {
+    "properties": {
+     "dormant_total": {"type":"integer"},
+     "idle_last_week_total": {"type":"integer"},
+     "items": {
+      "items": {
+       "properties": {
+        "created_at": {"type":"string"},
+        "days_since_signup": {"type":"integer"},
+        "email": {"type":"string"},
+        "idle_days": {"type":"integer"},
+        "last_activity_at": {"nullable":true,"type":"string"},
+        "last_season_points": {"nullable":true,"type":"integer"},
+        "last_tier": {"nullable":true,"type":"string"},
+        "name": {"nullable":true,"type":"string"},
+        "never_studied": {"type":"boolean"},
+        "nickname": {"nullable":true,"type":"string"},
+        "role": {"type":"string"},
+        "state": {"enum":["DORMANT","WAITING_FOR_ALLOCATION"],"type":"string"},
+        "status": {"type":"string"},
+        "studied_last_week": {"type":"boolean"},
+        "user_id": {"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "page": {"type":"integer"},
+     "page_size": {"type":"integer"},
+     "previous_season_id": {"nullable":true,"type":"string"},
+     "seasons": {
+      "items": {
+       "properties": {
+        "ends_at": {"type":"string"},
+        "league_count": {"type":"integer"},
+        "name": {"type":"string"},
+        "participant_count": {"type":"integer"},
+        "season_id": {"type":"string"},
+        "starts_at": {"type":"string"},
+        "unassigned_count": {"type":"integer"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "total": {"type":"integer"},
+     "waiting_total": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/leagues/{season_id}/{group_id}": {
+   "query": {"q":{"nullable":true,"type":"string"}},
+   "request": null,
+   "response": {
+    "properties": {
+     "demote_count": {"type":"integer"},
+     "demote_cutoff_rank": {"type":"integer"},
+     "league": {
+      "properties": {
+       "capacity": {"type":"integer"},
+       "demote_cutoff_rank": {"type":"integer"},
+       "ends_at": {"type":"string"},
+       "group_id": {"type":"string"},
+       "group_ordinal": {"type":"integer"},
+       "participants": {"type":"integer"},
+       "promote_cutoff_rank": {"type":"integer"},
+       "season_id": {"type":"string"},
+       "season_name": {"type":"string"},
+       "starts_at": {"type":"string"},
+       "status": {"type":"string"},
+       "tier": {"type":"string"},
+       "tier_label": {"type":"string"},
+       "top_points": {"type":"integer"},
+       "total_points": {"type":"integer"}
+      },
+      "type": "object"
+     },
+     "member_total": {"type":"integer"},
+     "members": {
+      "items": {
+       "properties": {
+        "account_status": {"nullable":true,"type":"string"},
+        "band": {"type":"string"},
+        "email": {"nullable":true,"type":"string"},
+        "last_activity_at": {"nullable":true,"type":"string"},
+        "name": {"nullable":true,"type":"string"},
+        "nickname": {"nullable":true,"type":"string"},
+        "outcome": {"nullable":true,"type":"string"},
+        "points": {"type":"integer"},
+        "rank": {"type":"integer"},
+        "role": {"nullable":true,"type":"string"},
+        "user_id": {"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "promote_count": {"type":"integer"},
+     "promote_cutoff_rank": {"type":"integer"},
+     "season": {
+      "properties": {
+       "ends_at": {"type":"string"},
+       "league_count": {"type":"integer"},
+       "name": {"type":"string"},
+       "participant_count": {"type":"integer"},
+       "season_id": {"type":"string"},
+       "starts_at": {"type":"string"},
+       "unassigned_count": {"type":"integer"}
+      },
+      "type": "object"
+     }
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/learning-analytics/cohorts": {
+   "query": {
+    "end": {"nullable":true,"type":"string"},
+    "granularity": {"enum":["month","week"],"type":"string"},
+    "start": {"nullable":true,"type":"string"}
+   },
+   "request": null,
+   "response": {"type":"map","values":{"type":"any"}},
+   "status": [200]
+  },
+  "GET /admin/learning-analytics/content": {
+   "query": {
+    "min_exposures": {"type":"integer"},
+    "page": {"type":"integer"},
+    "page_size": {"type":"integer"},
+    "sort": {"enum":["band","exposures"],"type":"string"},
+    "track": {"enum":["conversation","topik"],"nullable":true,"type":"string"}
+   },
+   "request": null,
+   "response": {"type":"map","values":{"type":"any"}},
+   "status": [200]
+  },
+  "GET /admin/learning-analytics/data-health": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "consumers": {
+      "items": {
+       "properties": {
+        "consumer": {"type":"string"},
+        "duplicates_suppressed": {"type":"integer"},
+        "error_count": {"type":"integer"},
+        "events_processed": {"type":"integer"},
+        "lag_events": {"type":"integer"},
+        "last_error": {"nullable":true,"type":"string"},
+        "last_seq": {"type":"integer"},
+        "last_success_at": {"nullable":true,"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "failed_runs_24h": {"type":"integer"},
+     "generated_at": {"type":"string"},
+     "ingestion": {
+      "properties": {
+       "events_24h": {"type":"integer"},
+       "last_received_at": {"nullable":true,"type":"string"},
+       "max_seq": {"type":"integer"}
+      },
+      "type": "object"
+     },
+     "pending_erasures": {"type":"integer"},
+     "recent_runs": {
+      "items": {
+       "properties": {
+        "discrepancies": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+        "dry_run": {"type":"boolean"},
+        "error": {"nullable":true,"type":"string"},
+        "finished_at": {"nullable":true,"type":"string"},
+        "job": {"type":"string"},
+        "kind": {"type":"string"},
+        "processed": {"type":"integer"},
+        "run_id": {"type":"string"},
+        "started_at": {"type":"string"},
+        "status": {"type":"string"},
+        "watermark_seq": {"nullable":true,"type":"integer"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/learning-analytics/exports/{export_id}": {"query":{},"request":null,"response":{"type":"any"},"status":[200]},
+  "GET /admin/learning-analytics/learners": {
+   "query": {
+    "active_since_days": {"nullable":true,"type":"integer"},
+    "band": {"nullable":true,"type":"integer"},
+    "page": {"type":"integer"},
+    "page_size": {"type":"integer"},
+    "q": {"nullable":true,"type":"string"},
+    "review_overdue": {"nullable":true,"type":"boolean"},
+    "track": {"enum":["conversation","topik"],"nullable":true,"type":"string"}
+   },
+   "request": null,
+   "response": {"type":"map","values":{"type":"any"}},
+   "status": [200]
+  },
+  "GET /admin/learning-analytics/learners/{user_id}": {"query":{},"request":null,"response":{"type":"map","values":{"type":"any"}},"status":[200]},
+  "GET /admin/learning-analytics/learners/{user_id}/evidence": {
+   "query": {
+    "before": {"nullable":true,"type":"string"},
+    "limit": {"type":"integer"},
+    "skill_id": {"nullable":true,"type":"string"},
+    "track": {"enum":["conversation","topik"],"required":true,"type":"string"}
+   },
+   "request": null,
+   "response": {"type":"map","values":{"type":"any"}},
+   "status": [200]
+  },
+  "GET /admin/learning-analytics/learners/{user_id}/growth": {
+   "query": {
+    "baseline_end": {"nullable":true,"type":"string"},
+    "baseline_start": {"nullable":true,"type":"string"},
+    "current_end": {"nullable":true,"type":"string"},
+    "current_start": {"nullable":true,"type":"string"},
+    "track": {"enum":["conversation","topik"],"required":true,"type":"string"}
+   },
+   "request": null,
+   "response": {"type":"map","values":{"type":"any"}},
+   "status": [200]
+  },
+  "GET /admin/learning-analytics/learners/{user_id}/sessions/{session_id}": {"query":{},"request":null,"response":{"type":"map","values":{"type":"any"}},"status":[200]},
+  "GET /admin/learning-analytics/learners/{user_id}/timeline": {
+   "query": {"before_seq":{"nullable":true,"type":"integer"},"limit":{"type":"integer"}},
+   "request": null,
+   "response": {"type":"map","values":{"type":"any"}},
+   "status": [200]
+  },
+  "GET /admin/learning-analytics/metric-definitions": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "metrics": {
+      "items": {
+       "properties": {
+        "denominator": {"nullable":true,"type":"string"},
+        "dimensions": {"items":{"type":"string"},"type":"array"},
+        "exclusion": {"type":"string"},
+        "freshness": {"type":"string"},
+        "inclusion": {"type":"string"},
+        "label_ko": {"type":"string"},
+        "limitations": {"type":"string"},
+        "metric_id": {"type":"string"},
+        "null_behavior": {"type":"string"},
+        "numerator": {"type":"string"},
+        "source": {"type":"string"},
+        "timezone": {"type":"string"},
+        "unit": {"type":"string"},
+        "version": {"type":"integer"},
+        "window": {"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "reporting_timezone": {"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/learning-analytics/overview": {
+   "query": {
+    "comparison_end": {"nullable":true,"type":"string"},
+    "comparison_start": {"nullable":true,"type":"string"},
+    "current_end": {"nullable":true,"type":"string"},
+    "current_start": {"nullable":true,"type":"string"}
+   },
+   "request": null,
+   "response": {"type":"map","values":{"type":"any"}},
+   "status": [200]
+  },
+  "GET /admin/learning-analytics/recommendations": {
+   "query": {"current_end":{"nullable":true,"type":"string"},"current_start":{"nullable":true,"type":"string"}},
+   "request": null,
+   "response": {"type":"map","values":{"type":"any"}},
+   "status": [200]
+  },
+  "GET /admin/learning-analytics/topics": {"query":{},"request":null,"response":{"type":"map","values":{"type":"any"}},"status":[200]},
+  "GET /admin/learning-analytics/traces": {
+   "query": {
+    "kind": {"enum":["assembly","customization","simulation"],"nullable":true,"type":"string"},
+    "limit": {"type":"integer"}
+   },
+   "request": null,
+   "response": {"type":"map","values":{"type":"any"}},
+   "status": [200]
+  },
+  "GET /admin/lectures": {
+   "query": {
+    "access": {"nullable":true,"type":"string"},
+    "course_id": {"nullable":true,"type":"string"},
+    "page": {"type":"integer"},
+    "page_size": {"type":"integer"},
+    "q": {"nullable":true,"type":"string"},
+    "series_id": {"nullable":true,"type":"string"},
+    "track_id": {"nullable":true,"type":"string"}
+   },
+   "request": null,
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "access": {"type":"string"},
+        "checkpoint_count": {"type":"integer"},
+        "course_id": {"nullable":true,"type":"string"},
+        "course_title": {"nullable":true,"type":"string"},
+        "description": {"type":"string"},
+        "duration_seconds": {"type":"integer"},
+        "kind": {"type":"string"},
+        "lecture_id": {"type":"string"},
+        "sequence": {"type":"integer"},
+        "series_id": {"nullable":true,"type":"string"},
+        "series_title": {"nullable":true,"type":"string"},
+        "thumbnail_url": {"nullable":true,"type":"string"},
+        "title": {"type":"string"},
+        "topik_question_type": {"nullable":true,"type":"string"},
+        "track_id": {"type":"string"},
+        "translations": {
+         "items": {
+          "properties": {"description":{"type":"string"},"locale":{"type":"string"},"title":{"type":"string"}},
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "video_status": {"nullable":true,"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "page": {"type":"integer"},
+     "page_size": {"type":"integer"},
+     "total": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/lectures/{lecture_id}": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "access": {"type":"string"},
+     "checkpoint_count": {"type":"integer"},
+     "course_id": {"nullable":true,"type":"string"},
+     "course_title": {"nullable":true,"type":"string"},
+     "description": {"type":"string"},
+     "duration_seconds": {"type":"integer"},
+     "kind": {"type":"string"},
+     "lecture_id": {"type":"string"},
+     "sequence": {"type":"integer"},
+     "series_id": {"nullable":true,"type":"string"},
+     "series_lecture_count": {"nullable":true,"type":"integer"},
+     "series_position": {"nullable":true,"type":"integer"},
+     "series_title": {"nullable":true,"type":"string"},
+     "thumbnail_url": {"nullable":true,"type":"string"},
+     "title": {"type":"string"},
+     "topik_question_type": {"nullable":true,"type":"string"},
+     "track_id": {"type":"string"},
+     "translations": {
+      "items": {
+       "properties": {"description":{"type":"string"},"locale":{"type":"string"},"title":{"type":"string"}},
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "video_status": {"nullable":true,"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/lectures/{lecture_id}/checkpoints": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "duration_seconds": {"type":"integer"},
+     "items": {
+      "items": {
+       "properties": {
+        "at_second": {"type":"number"},
+        "checkpoint_id": {"type":"string"},
+        "content_archived": {"type":"boolean"},
+        "content_detail": {"nullable":true,"type":"string"},
+        "content_label": {"nullable":true,"type":"string"},
+        "content_owned": {"type":"boolean"},
+        "interaction_type": {"enum":["multiple_choice","short_answer","speaking_exercise"],"type":"string"},
+        "lecture_id": {"type":"string"},
+        "listening_audio": {"enum":["missing","unknown","uploaded"],"nullable":true,"type":"string"},
+        "needs_review": {"type":"boolean"},
+        "out_of_range": {"type":"boolean"},
+        "quiz": {
+         "nullable": true,
+         "properties": {
+          "answer_format": {"enum":["free_response","short_answer","single_choice"],"type":"string"},
+          "answer_max_length": {"nullable":true,"type":"integer"},
+          "answer_min_length": {"nullable":true,"type":"integer"},
+          "audio_duration_ms": {"type":"integer"},
+          "blanks": {
+           "items": {
+            "properties": {"answer":{"nullable":true,"type":"string"},"label":{"type":"string"}},
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "choices": {
+           "items": {"properties":{"key":{"type":"string"},"text":{"type":"string"}},"type":"object"},
+           "type": "array"
+          },
+          "content_html": {"nullable":true,"type":"string"},
+          "correct_choice": {"nullable":true,"type":"string"},
+          "explanation": {"nullable":true,"type":"string"},
+          "has_listening_audio": {"type":"boolean"},
+          "hint": {"nullable":true,"type":"string"},
+          "image_url": {"nullable":true,"type":"string"},
+          "is_ai_generated": {"type":"boolean"},
+          "level": {"type":"integer"},
+          "material_kind": {"enum":["audio","image","table","text"],"type":"string"},
+          "max_score": {"nullable":true,"type":"integer"},
+          "prompt": {"type":"string"},
+          "prompt_translation": {"nullable":true,"type":"string"},
+          "quiz_id": {"type":"string"},
+          "scoring_criteria": {"items":{"type":"string"},"type":"array"},
+          "topik_question_type": {"nullable":true,"type":"string"},
+          "topik_section": {"enum":["listening","reading","writing"],"nullable":true,"type":"string"}
+         },
+         "type": "object"
+        },
+        "quiz_id": {"nullable":true,"type":"string"},
+        "sentence": {
+         "nullable": true,
+         "properties": {
+          "audio_voice": {"type":"string"},
+          "blanks_json": {"items":{"type":"map","values":{"type":"any"}},"nullable":true,"type":"array"},
+          "display_text": {"nullable":true,"type":"string"},
+          "grammar_points": {"items":{"type":"string"},"type":"array"},
+          "has_audio": {"type":"boolean"},
+          "is_ai_generated": {"type":"boolean"},
+          "korean": {"type":"string"},
+          "level": {"type":"integer"},
+          "romanization": {"nullable":true,"type":"string"},
+          "sentence_id": {"type":"string"},
+          "topic": {"nullable":true,"type":"string"},
+          "translation": {"type":"string"},
+          "translation_language": {"type":"string"}
+         },
+         "type": "object"
+        },
+        "sentence_id": {"nullable":true,"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "lecture_id": {"type":"string"},
+     "video_id": {"nullable":true,"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/lectures/{lecture_id}/video/playback": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "duration_seconds": {"type":"integer"},
+     "expires_at": {"type":"string"},
+     "url": {"type":"string"},
+     "video_id": {"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/lectures/{lecture_id}/videos": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "deleted_at": {"nullable":true,"type":"string"},
+        "duration_seconds": {"type":"integer"},
+        "failed_at": {"nullable":true,"type":"string"},
+        "failure_reason": {"nullable":true,"type":"string"},
+        "file_size_bytes": {"type":"integer"},
+        "is_primary": {"type":"boolean"},
+        "lecture_id": {"type":"string"},
+        "mime_type": {"nullable":true,"type":"string"},
+        "original_file_name": {"nullable":true,"type":"string"},
+        "preview_url": {"nullable":true,"type":"string"},
+        "processed_at": {"nullable":true,"type":"string"},
+        "provider": {"type":"string"},
+        "provider_video_id": {"nullable":true,"type":"string"},
+        "thumbnail_url": {"nullable":true,"type":"string"},
+        "upload_status": {"type":"string"},
+        "uploaded_at": {"nullable":true,"type":"string"},
+        "uploaded_by_admin_id": {"nullable":true,"type":"string"},
+        "video_id": {"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "lecture_id": {"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/me": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "admin_role": {"type":"string"},
+     "email": {"type":"string"},
+     "name": {"type":"string"},
+     "nickname": {"nullable":true,"type":"string"},
+     "scopes": {"items":{"type":"string"},"type":"array"},
+     "user_id": {"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/metrics/monthly-revenue": {
+   "query": {"months":{"type":"integer"}},
+   "request": null,
+   "response": {
+    "properties": {
+     "current_month": {"type":"string"},
+     "months": {"type":"integer"},
+     "series": {
+      "items": {
+       "properties": {
+        "currency": {"type":"string"},
+        "points": {
+         "items": {"properties":{"month":{"type":"string"},"value_cents":{"type":"integer"}},"type":"object"},
+         "type": "array"
+        }
+       },
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/metrics/overview": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "ai": {
+      "properties": {
+       "generated_pending_review": {"type":"integer"},
+       "generated_total": {"type":"integer"},
+       "llm_calls_30d": {"type":"integer"},
+       "llm_cost_month_calls_cent_rounded": {"type":"integer"},
+       "llm_cost_month_usd": {"type":"string"}
+      },
+      "type": "object"
+     },
+     "alerts": {
+      "items": {
+       "properties": {
+        "code": {"type":"string"},
+        "count": {"type":"integer"},
+        "message": {"type":"string"},
+        "severity": {"enum":["critical","info","warning"],"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "content": {
+      "properties": {
+       "courses": {"type":"integer"},
+       "lectures": {"type":"integer"},
+       "quizzes": {"type":"integer"},
+       "sentences": {"type":"integer"}
+      },
+      "type": "object"
+     },
+     "generated_at": {"type":"string"},
+     "learning": {
+      "properties": {
+       "active_learners_today": {"type":"integer"},
+       "minutes_today": {"type":"integer"},
+       "sessions_today": {"type":"integer"}
+      },
+      "type": "object"
+     },
+     "recent_admin_actions": {
+      "items": {
+       "properties": {
+        "action": {"type":"string"},
+        "actor_email": {"nullable":true,"type":"string"},
+        "actor_id": {"nullable":true,"type":"string"},
+        "actor_name": {"nullable":true,"type":"string"},
+        "after": {"nullable":true,"type":"map","values":{"type":"any"}},
+        "before": {"nullable":true,"type":"map","values":{"type":"any"}},
+        "id": {"type":"integer"},
+        "object_id": {"type":"string"},
+        "object_type": {"type":"string"},
+        "occurred_at": {"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "recent_payments": {
+      "items": {
+       "properties": {
+        "amount_cents": {"type":"integer"},
+        "created_at": {"type":"string"},
+        "currency": {"type":"string"},
+        "paid_at": {"nullable":true,"type":"string"},
+        "payment_id": {"type":"string"},
+        "plan_name": {"nullable":true,"type":"string"},
+        "status": {"type":"string"},
+        "user_email": {"nullable":true,"type":"string"},
+        "user_id": {"nullable":true,"type":"string"},
+        "user_name": {"nullable":true,"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "recent_signups": {
+      "items": {
+       "properties": {
+        "created_at": {"type":"string"},
+        "email": {"type":"string"},
+        "name": {"type":"string"},
+        "nickname": {"nullable":true,"type":"string"},
+        "user_id": {"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "revenue": {
+      "nullable": true,
+      "properties": {
+       "by_currency": {
+        "items": {
+         "properties": {
+          "currency": {"type":"string"},
+          "refunded_30d_cents": {"type":"integer"},
+          "this_month_cents": {"type":"integer"},
+          "today_cents": {"type":"integer"}
+         },
+         "type": "object"
+        },
+        "type": "array"
+       },
+       "failed_payments_24h": {"type":"integer"},
+       "this_month": {"type":"string"}
+      },
+      "type": "object"
+     },
+     "subscriptions": {
+      "properties": {
+       "active": {"type":"integer"},
+       "canceling": {"type":"integer"},
+       "suspended": {"type":"integer"},
+       "trialing": {"type":"integer"}
+      },
+      "type": "object"
+     },
+     "users": {
+      "properties": {
+       "active": {"type":"integer"},
+       "deactivated": {"type":"integer"},
+       "new_7d": {"type":"integer"},
+       "new_today": {"type":"integer"},
+       "suspended": {"type":"integer"},
+       "total": {"type":"integer"}
+      },
+      "type": "object"
+     }
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/metrics/timeseries": {
+   "query": {"days":{"type":"integer"},"metric":{"type":"string"}},
+   "request": null,
+   "response": {
+    "properties": {
+     "days": {"type":"integer"},
+     "metric": {"type":"string"},
+     "points": {
+      "items": {"properties":{"date":{"type":"string"},"value":{"type":"integer"}},"type":"object"},
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/notifications/broadcasts": {
+   "query": {"limit":{"type":"integer"},"offset":{"type":"integer"}},
+   "request": null,
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "attempts": {"type":"integer"},
+        "body": {"nullable":true,"type":"string"},
+        "cancelled_at": {"nullable":true,"type":"string"},
+        "created_at": {"type":"string"},
+        "created_by_admin_id": {"nullable":true,"type":"string"},
+        "dedup_key": {"nullable":true,"type":"string"},
+        "deep_link": {"nullable":true,"type":"string"},
+        "failed_count": {"type":"integer"},
+        "finished_at": {"nullable":true,"type":"string"},
+        "image_url": {"nullable":true,"type":"string"},
+        "in_flight_count": {"type":"integer"},
+        "inbox_created_count": {"type":"integer"},
+        "job_id": {"type":"string"},
+        "kind": {"enum":["announcement","marketing_notice","marketing_push"],"type":"string"},
+        "last_error": {"nullable":true,"type":"string"},
+        "next_attempt_at": {"nullable":true,"type":"string"},
+        "processed_count": {"type":"integer"},
+        "retry_pending": {"type":"boolean"},
+        "sent_count": {"type":"integer"},
+        "skipped_count": {"type":"integer"},
+        "started_at": {"nullable":true,"type":"string"},
+        "status": {"enum":["cancelled","completed","failed","queued","retrying","running"],"type":"string"},
+        "title": {"type":"string"},
+        "total_recipients": {"type":"integer"},
+        "unknown_count": {"type":"integer"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "total": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/notifications/broadcasts/{job_id}": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "attempts": {"type":"integer"},
+     "body": {"nullable":true,"type":"string"},
+     "cancelled_at": {"nullable":true,"type":"string"},
+     "created_at": {"type":"string"},
+     "created_by_admin_id": {"nullable":true,"type":"string"},
+     "dedup_key": {"nullable":true,"type":"string"},
+     "deep_link": {"nullable":true,"type":"string"},
+     "failed_count": {"type":"integer"},
+     "finished_at": {"nullable":true,"type":"string"},
+     "image_url": {"nullable":true,"type":"string"},
+     "in_flight_count": {"type":"integer"},
+     "inbox_created_count": {"type":"integer"},
+     "job_id": {"type":"string"},
+     "kind": {"enum":["announcement","marketing_notice","marketing_push"],"type":"string"},
+     "last_error": {"nullable":true,"type":"string"},
+     "next_attempt_at": {"nullable":true,"type":"string"},
+     "outcomes": {
+      "items": {
+       "properties": {
+        "count": {"type":"integer"},
+        "detail": {"nullable":true,"type":"string"},
+        "status": {"enum":["failed","pending","sent","skipped","unknown"],"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "processed_count": {"type":"integer"},
+     "retry_pending": {"type":"boolean"},
+     "sent_count": {"type":"integer"},
+     "skipped_count": {"type":"integer"},
+     "started_at": {"nullable":true,"type":"string"},
+     "status": {"enum":["cancelled","completed","failed","queued","retrying","running"],"type":"string"},
+     "title": {"type":"string"},
+     "total_recipients": {"type":"integer"},
+     "unknown_count": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/notifications/daily-reminder": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "daily_reminder_time": {"type":"string"},
+     "updated_at": {"nullable":true,"type":"string"},
+     "updated_by_admin_email": {"nullable":true,"type":"string"},
+     "updated_by_admin_id": {"nullable":true,"type":"string"},
+     "updated_by_admin_name": {"nullable":true,"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/operations/outbox": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "exhausted": {"type":"integer"},
+     "items": {
+      "items": {
+       "properties": {
+        "aggregate_id": {"type":"string"},
+        "aggregate_type": {"type":"string"},
+        "attempts": {"type":"integer"},
+        "created_at": {"type":"string"},
+        "event_id": {"type":"string"},
+        "event_type": {"type":"string"},
+        "exhausted": {"type":"boolean"},
+        "last_error": {"nullable":true,"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "max_attempts": {"type":"integer"},
+     "total": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/operations/webhooks": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "attempts": {"type":"integer"},
+        "dlq_at": {"type":"string"},
+        "event_id": {"type":"string"},
+        "event_type": {"type":"string"},
+        "processing_error": {"nullable":true,"type":"string"},
+        "provider": {"type":"string"},
+        "received_at": {"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "total": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/proficiency/cohort": {
+   "query": {"track":{"enum":["conversation","topik"],"type":"string"}},
+   "request": null,
+   "response": {"type":"map","values":{"type":"any"}},
+   "status": [200]
+  },
+  "GET /admin/proficiency/learners": {
+   "query": {
+    "flag": {"enum":["errors","insufficient","provisional","stalled"],"nullable":true,"type":"string"},
+    "level": {"nullable":true,"type":"integer"},
+    "page": {"type":"integer"},
+    "page_size": {"type":"integer"},
+    "period": {"type":"integer"},
+    "q": {"nullable":true,"type":"string"},
+    "status": {"enum":["confirmed","insufficient_evidence","provisional","unassessed"],"nullable":true,"type":"string"},
+    "track": {"enum":["conversation","topik"],"type":"string"}
+   },
+   "request": null,
+   "response": {"type":"map","values":{"type":"any"}},
+   "status": [200]
+  },
+  "GET /admin/proficiency/learners/{user_id}": {"query":{},"request":null,"response":{"type":"map","values":{"type":"any"}},"status":[200]},
+  "GET /admin/proficiency/learners/{user_id}/evidence": {
+   "query": {"before":{"nullable":true,"type":"string"},"track":{"enum":["conversation","topik"],"type":"string"}},
+   "request": null,
+   "response": {"type":"map","values":{"type":"any"}},
+   "status": [200]
+  },
+  "GET /admin/proficiency/learners/{user_id}/growth": {
+   "query": {"period":{"type":"integer"},"track":{"enum":["conversation","topik"],"type":"string"}},
+   "request": null,
+   "response": {"type":"map","values":{"type":"any"}},
+   "status": [200]
+  },
+  "GET /admin/proficiency/policy": {"query":{},"request":null,"response":{"type":"map","values":{"type":"any"}},"status":[200]},
+  "GET /admin/proficiency/scoring-queue": {"query":{},"request":null,"response":{"type":"map","values":{"type":"any"}},"status":[200]},
+  "GET /admin/proficiency/validation": {"query":{},"request":null,"response":{"type":"map","values":{"type":"any"}},"status":[200]},
+  "GET /admin/quizzes": {
+   "query": {
+    "answer_format": {"enum":["free_response","short_answer","single_choice"],"nullable":true,"type":"string"},
+    "is_ai_generated": {"nullable":true,"type":"boolean"},
+    "level": {"nullable":true,"type":"integer"},
+    "limit": {"type":"integer"},
+    "offset": {"type":"integer"},
+    "q": {"nullable":true,"type":"string"},
+    "topik_section": {"enum":["listening","reading","writing"],"nullable":true,"type":"string"}
+   },
+   "request": null,
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "answer_format": {"enum":["free_response","short_answer","single_choice"],"type":"string"},
+        "answer_max_length": {"nullable":true,"type":"integer"},
+        "answer_min_length": {"nullable":true,"type":"integer"},
+        "audio_duration_ms": {"type":"integer"},
+        "blanks": {
+         "items": {"properties":{"answer":{"nullable":true,"type":"string"},"label":{"type":"string"}},"type":"object"},
+         "type": "array"
+        },
+        "choices": {
+         "items": {"properties":{"key":{"type":"string"},"text":{"type":"string"}},"type":"object"},
+         "type": "array"
+        },
+        "content_html": {"nullable":true,"type":"string"},
+        "correct_choice": {"nullable":true,"type":"string"},
+        "explanation": {"nullable":true,"type":"string"},
+        "has_listening_audio": {"type":"boolean"},
+        "hint": {"nullable":true,"type":"string"},
+        "image_url": {"nullable":true,"type":"string"},
+        "is_ai_generated": {"type":"boolean"},
+        "level": {"type":"integer"},
+        "material_kind": {"enum":["audio","image","table","text"],"type":"string"},
+        "max_score": {"nullable":true,"type":"integer"},
+        "prompt": {"type":"string"},
+        "prompt_translation": {"nullable":true,"type":"string"},
+        "quiz_id": {"type":"string"},
+        "scoring_criteria": {"items":{"type":"string"},"type":"array"},
+        "topik_question_type": {"nullable":true,"type":"string"},
+        "topik_section": {"enum":["listening","reading","writing"],"nullable":true,"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "limit": {"type":"integer"},
+     "offset": {"type":"integer"},
+     "total": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/sentences": {
+   "query": {
+    "is_ai_generated": {"nullable":true,"type":"boolean"},
+    "level": {"nullable":true,"type":"integer"},
+    "page": {"type":"integer"},
+    "page_size": {"type":"integer"},
+    "q": {"nullable":true,"type":"string"},
+    "topic": {"nullable":true,"type":"string"}
+   },
+   "request": null,
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "audio_voice": {"type":"string"},
+        "blanks_json": {"items":{"type":"map","values":{"type":"any"}},"nullable":true,"type":"array"},
+        "display_text": {"nullable":true,"type":"string"},
+        "grammar_points": {"items":{"type":"string"},"type":"array"},
+        "has_audio": {"type":"boolean"},
+        "is_ai_generated": {"type":"boolean"},
+        "korean": {"type":"string"},
+        "level": {"type":"integer"},
+        "romanization": {"nullable":true,"type":"string"},
+        "sentence_id": {"type":"string"},
+        "topic": {"nullable":true,"type":"string"},
+        "translation": {"type":"string"},
+        "translation_language": {"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "page": {"type":"integer"},
+     "page_size": {"type":"integer"},
+     "total": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/sentences/topics": {
+   "query": {},
+   "request": null,
+   "response": {
+    "type": "map",
+    "values": {
+     "of": [{"items":{"type":"string"},"type":"array"},{"type":"map","values":{"type":"string"}}],
+     "type": "union"
+    }
+   },
+   "status": [200]
+  },
+  "GET /admin/speech/status": {"query":{},"request":null,"response":{"type":"map","values":{"type":"any"}},"status":[200]},
+  "GET /admin/subscriptions/plans": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "badge_presets": {
+      "items": {
+       "properties": {
+        "key": {"type":"string"},
+        "text": {"properties":{"en":{"type":"string"},"ko":{"type":"string"}},"type":"object"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "plans": {
+      "items": {
+       "properties": {
+        "active_subscribers": {"type":"integer"},
+        "badge_published": {"type":"boolean"},
+        "badge_text": {"properties":{"en":{"type":"string"},"ko":{"type":"string"}},"type":"object"},
+        "interval": {"enum":["month","year"],"type":"string"},
+        "name": {"type":"string"},
+        "plan_id": {"type":"string"},
+        "prices": {
+         "items": {
+          "properties": {
+           "currency": {"type":"string"},
+           "current_monthly_cents": {"type":"integer"},
+           "current_total_cents": {"type":"integer"},
+           "discount_percent": {"type":"integer"},
+           "new_member_price_cents": {"nullable":true,"type":"integer"},
+           "original_monthly_cents": {"type":"integer"},
+           "price_cents": {"type":"integer"},
+           "promo_price_cents": {"nullable":true,"type":"integer"},
+           "version": {"type":"integer"}
+          },
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "slot": {"nullable":true,"properties":{"interval":{"enum":["month","year"],"type":"string"}},"type":"object"},
+        "status": {"enum":["active","archived"],"type":"string"},
+        "total_subscribers": {"type":"integer"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "price_currencies": {"items":{"type":"string"},"type":"array"},
+     "trial_days": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/support/faqs": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "category": {
+         "enum": [
+          "account_settings",
+          "errors_troubleshooting",
+          "getting_started",
+          "learning_features",
+          "other",
+          "payments_subscriptions_refunds"
+         ],
+         "type": "string"
+        },
+        "faq_id": {"type":"string"},
+        "order": {"type":"integer"},
+        "published": {"type":"boolean"},
+        "translations": {
+         "items": {
+          "properties": {"answer":{"type":"string"},"locale":{"type":"string"},"question":{"type":"string"}},
+          "type": "object"
+         },
+         "type": "array"
+        }
+       },
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/support/notices": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "notice_id": {"type":"string"},
+        "pinned": {"type":"boolean"},
+        "published": {"type":"boolean"},
+        "published_at": {"nullable":true,"type":"string"},
+        "translations": {
+         "items": {
+          "properties": {"body":{"type":"string"},"locale":{"type":"string"},"title":{"type":"string"}},
+          "type": "object"
+         },
+         "type": "array"
+        }
+       },
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/system-settings": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "encryption_key_source": {"enum":["derived","env"],"type":"string"},
+     "environment": {"type":"map","values":{"type":"string"}},
+     "groups": {
+      "items": {
+       "properties": {
+        "description": {"type":"string"},
+        "id": {"type":"string"},
+        "integrations": {
+         "items": {
+          "properties": {
+           "description": {"type":"string"},
+           "facts": {
+            "items": {
+             "properties": {
+              "label": {"type":"string"},
+              "tone": {"enum":["danger","neutral","ok","warning"],"type":"string"},
+              "value": {"type":"string"}
+             },
+             "type": "object"
+            },
+            "type": "array"
+           },
+           "fields": {
+            "items": {
+             "properties": {
+              "choices": {"items":{"type":"map","values":{"type":"string"}},"type":"array"},
+              "cleared": {"type":"boolean"},
+              "env_var": {"type":"string"},
+              "help": {"type":"string"},
+              "key": {"type":"string"},
+              "kind": {"type":"string"},
+              "label": {"type":"string"},
+              "placeholder": {"type":"string"},
+              "required": {"type":"boolean"},
+              "restart_required": {"type":"boolean"},
+              "secret": {
+               "nullable": true,
+               "properties": {"hint":{"nullable":true,"type":"string"},"is_set":{"type":"boolean"}},
+               "type": "object"
+              },
+              "source": {"enum":["admin","default","env","unreadable"],"type":"string"},
+              "updated_at": {"nullable":true,"type":"string"},
+              "value": {"type":"any"}
+             },
+             "type": "object"
+            },
+            "type": "array"
+           },
+           "group": {"type":"string"},
+           "id": {"type":"string"},
+           "kind": {"type":"string"},
+           "last_check": {
+            "nullable": true,
+            "properties": {
+             "checked_at": {"type":"string"},
+             "checked_by": {"nullable":true,"type":"string"},
+             "details": {"items":{"type":"map","values":{"type":"any"}},"nullable":true,"type":"array"},
+             "latency_ms": {"nullable":true,"type":"integer"},
+             "message": {"type":"string"},
+             "ok": {"type":"boolean"},
+             "used_unsaved_values": {"type":"boolean"}
+            },
+            "type": "object"
+           },
+           "name": {"type":"string"},
+           "note": {"type":"string"},
+           "restart_pending": {"items":{"type":"string"},"type":"array"},
+           "status": {"enum":["active","incomplete","not_configured","off","settings"],"type":"string"},
+           "status_label": {"type":"string"},
+           "testable": {"type":"boolean"},
+           "toggle": {
+            "nullable": true,
+            "properties": {"enabled":{"type":"boolean"},"source":{"enum":["admin","env"],"type":"string"}},
+            "type": "object"
+           }
+          },
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "label": {"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "restart_pending": {"items":{"type":"map","values":{"type":"string"}},"type":"array"},
+     "revision": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/system-settings/models": {
+   "query": {"refresh":{"type":"boolean"}},
+   "request": null,
+   "response": {
+    "properties": {
+     "models": {
+      "items": {
+       "properties": {
+        "compatible": {"type":"boolean"},
+        "display_name": {"type":"string"},
+        "id": {"type":"string"},
+        "incompatible_reason": {"nullable":true,"type":"string"},
+        "priced": {"type":"boolean"},
+        "provider": {"type":"string"},
+        "provider_name": {"type":"string"},
+        "recommended_for": {"items":{"type":"string"},"type":"array"},
+        "source": {"enum":["live","suggested"],"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "providers": {
+      "items": {
+       "properties": {
+        "enabled": {"type":"boolean"},
+        "id": {"type":"string"},
+        "key_configured": {"type":"boolean"},
+        "listing": {"enum":["error","live","no_key","unsupported"],"type":"string"},
+        "message": {"type":"string"},
+        "name": {"type":"string"},
+        "supported": {"type":"boolean"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "tiers": {
+      "items": {
+       "properties": {
+        "key": {"type":"string"},
+        "key_configured": {"type":"boolean"},
+        "label": {"type":"string"},
+        "listed": {"nullable":true,"type":"boolean"},
+        "model": {"type":"string"},
+        "priced": {"type":"boolean"},
+        "problem": {"nullable":true,"type":"string"},
+        "provider": {"type":"string"},
+        "provider_enabled": {"type":"boolean"},
+        "provider_name": {"type":"string"},
+        "purpose": {"type":"string"},
+        "rate": {"type":"string"},
+        "supported": {"type":"boolean"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/users": {
+   "query": {
+    "order": {"type":"string"},
+    "page": {"type":"integer"},
+    "page_size": {"type":"integer"},
+    "q": {"nullable":true,"type":"string"},
+    "role": {"nullable":true,"type":"string"},
+    "sort": {"type":"string"},
+    "status": {"nullable":true,"type":"string"},
+    "subscription_status": {"nullable":true,"type":"string"}
+   },
+   "request": null,
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "created_at": {"type":"string"},
+        "deactivated_at": {"nullable":true,"type":"string"},
+        "email": {"type":"string"},
+        "has_password": {"type":"boolean"},
+        "name": {"type":"string"},
+        "nickname": {"nullable":true,"type":"string"},
+        "phone_masked": {"nullable":true,"type":"string"},
+        "plan_id": {"nullable":true,"type":"string"},
+        "plan_name": {"nullable":true,"type":"string"},
+        "reregistration_count": {"type":"integer"},
+        "role": {"type":"string"},
+        "social_providers": {"items":{"type":"string"},"type":"array"},
+        "status": {"type":"string"},
+        "subscription_status": {"nullable":true,"type":"string"},
+        "user_id": {"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "page": {"type":"integer"},
+     "page_size": {"type":"integer"},
+     "total": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /admin/users/{user_id}": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "accounts": {
+      "items": {
+       "properties": {
+        "created_at": {"type":"string"},
+        "deactivated_at": {"nullable":true,"type":"string"},
+        "email": {"type":"string"},
+        "is_this_account": {"type":"boolean"},
+        "nickname": {"nullable":true,"type":"string"},
+        "phone_masked": {"nullable":true,"type":"string"},
+        "points_total": {"type":"integer"},
+        "social_logins": {"items":{"type":"string"},"type":"array"},
+        "status": {"type":"string"},
+        "study_minutes": {"type":"integer"},
+        "user_id": {"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "admin_role": {"nullable":true,"type":"string"},
+     "coupons": {
+      "items": {
+       "properties": {
+        "batch_id": {"type":"string"},
+        "batch_name": {"nullable":true,"type":"string"},
+        "coupon_id": {"type":"string"},
+        "duration_days": {"type":"integer"},
+        "expires_at": {"nullable":true,"type":"string"},
+        "grant_id": {"type":"string"},
+        "status": {"type":"string"},
+        "void_reason": {"nullable":true,"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "created_at": {"type":"string"},
+     "deactivated_at": {"nullable":true,"type":"string"},
+     "devices": {
+      "items": {
+       "properties": {
+        "app_version": {"nullable":true,"type":"string"},
+        "is_active": {"type":"boolean"},
+        "last_seen_at": {"nullable":true,"type":"string"},
+        "locale": {"nullable":true,"type":"string"},
+        "platform": {"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "email": {"type":"string"},
+     "email_valid": {"type":"boolean"},
+     "free_trial": {
+      "properties": {
+       "available": {"type":"boolean"},
+       "ended_at": {"nullable":true,"type":"string"},
+       "new_member": {"type":"boolean"},
+       "started_at": {"nullable":true,"type":"string"}
+      },
+      "type": "object"
+     },
+     "friends_count": {"type":"integer"},
+     "gamification": {
+      "properties": {
+       "attendance_days_30d": {"type":"integer"},
+       "league_season_id": {"nullable":true,"type":"string"},
+       "league_tier": {"nullable":true,"type":"string"},
+       "points_total": {"type":"integer"},
+       "season_points": {"type":"integer"}
+      },
+      "type": "object"
+     },
+     "has_password": {"type":"boolean"},
+     "learning": {
+      "properties": {
+       "best_streak": {"type":"integer"},
+       "current_streak": {"type":"integer"},
+       "daily_question_goal": {"nullable":true,"type":"integer"},
+       "daily_sentence_goal": {"nullable":true,"type":"integer"},
+       "effective_daily_question_goal": {"nullable":true,"type":"integer"},
+       "effective_daily_sentence_goal": {"nullable":true,"type":"integer"},
+       "last_active_date": {"nullable":true,"type":"string"},
+       "sessions_30d": {"type":"integer"},
+       "total_minutes": {"type":"integer"},
+       "tracks": {"items":{"type":"map","values":{"type":"any"}},"type":"array"}
+      },
+      "type": "object"
+     },
+     "marketing_opt_in": {"type":"boolean"},
+     "name": {"type":"string"},
+     "nationality": {"nullable":true,"type":"string"},
+     "nickname": {"nullable":true,"type":"string"},
+     "notifications_unread": {"type":"integer"},
+     "onboarding": {"nullable":true,"type":"map","values":{"type":"any"}},
+     "phone_country": {"nullable":true,"type":"string"},
+     "phone_masked": {"nullable":true,"type":"string"},
+     "phone_verified": {"type":"boolean"},
+     "recent_invoices": {
+      "items": {
+       "properties": {
+        "created_at": {"type":"string"},
+        "currency": {"type":"string"},
+        "invoice_id": {"type":"string"},
+        "paid_at": {"nullable":true,"type":"string"},
+        "plan_name": {"type":"string"},
+        "refunded_cents": {"type":"integer"},
+        "status": {"type":"string"},
+        "total_cents": {"type":"integer"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "reregistration_count": {"type":"integer"},
+     "role": {"type":"string"},
+     "social_providers": {"items":{"type":"string"},"type":"array"},
+     "status": {"type":"string"},
+     "subscription": {
+      "nullable": true,
+      "properties": {
+       "cancel_at_period_end": {"type":"boolean"},
+       "canceled_at": {"nullable":true,"type":"string"},
+       "created_at": {"type":"string"},
+       "current_period_end": {"nullable":true,"type":"string"},
+       "next_billing_at": {"nullable":true,"type":"string"},
+       "plan_id": {"nullable":true,"type":"string"},
+       "plan_name": {"nullable":true,"type":"string"},
+       "provider": {"nullable":true,"type":"string"},
+       "status": {"type":"string"},
+       "subscription_id": {"type":"string"},
+       "trial_expires_at": {"nullable":true,"type":"string"}
+      },
+      "type": "object"
+     },
+     "user_id": {"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /speech/sessions/{session_id}/transcripts": {
+   "query": {"after_seq":{"type":"integer"}},
+   "request": null,
+   "response": {
+    "properties": {
+     "last_seq": {"type":"integer"},
+     "session_id": {"type":"string"},
+     "transcripts": {
+      "items": {
+       "properties": {
+        "audio_duration_ms": {"type":"integer"},
+        "confidence": {"type":"number"},
+        "consumed_at": {"nullable":true,"type":"string"},
+        "consumed_purpose": {"nullable":true,"type":"string"},
+        "created_at": {"type":"string"},
+        "error": {"nullable":true,"type":"string"},
+        "language": {"type":"string"},
+        "latency_ms": {"type":"integer"},
+        "model": {"type":"string"},
+        "provider": {"type":"string"},
+        "seq": {"type":"integer"},
+        "session_id": {"type":"string"},
+        "speech_ms": {"type":"integer"},
+        "status": {"enum":["failed","no_speech","ok"],"type":"string"},
+        "take_id": {"nullable":true,"type":"string"},
+        "take_subject": {"nullable":true,"type":"string"},
+        "text": {"type":"string"},
+        "transcript_id": {"type":"string"},
+        "utterance_id": {"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "GET /users/me": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "email": {"nullable":true,"type":"string"},
+     "name": {"type":"string"},
+     "nickname": {"nullable":true,"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "PATCH /admin/admins/{user_id}": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "admin_role": {
+       "enum": [
+        "analyst",
+        "content_manager",
+        "content_publisher",
+        "educator",
+        "operator",
+        "super_admin",
+        "support_agent",
+        "viewer"
+       ],
+       "type": "string"
+      },
+      "note": {"nullable":true,"type":"string"}
+     },
+     "required": ["admin_role"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "admin_role": {"type":"string"},
+     "email": {"type":"string"},
+     "granted_at": {"nullable":true,"type":"string"},
+     "name": {"type":"string"},
+     "nickname": {"nullable":true,"type":"string"},
+     "note": {"nullable":true,"type":"string"},
+     "user_id": {"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "PATCH /admin/courses/{course_id}": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "cover_image_url": {"nullable":true,"type":"string"},
+      "description": {"nullable":true,"type":"string"},
+      "title": {"nullable":true,"type":"string"},
+      "translations": {
+       "items": {
+        "properties": {"description":{"type":"string"},"locale":{"type":"string"},"title":{"type":"string"}},
+        "required": ["locale"],
+        "type": "object"
+       },
+       "nullable": true,
+       "type": "array"
+      }
+     },
+     "required": [],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "course_id": {"type":"string"},
+     "cover_image_url": {"nullable":true,"type":"string"},
+     "description": {"type":"string"},
+     "lecture_count": {"type":"integer"},
+     "sequence": {"type":"integer"},
+     "series_count": {"type":"integer"},
+     "title": {"type":"string"},
+     "track_id": {"type":"string"},
+     "translations": {
+      "items": {
+       "properties": {"description":{"type":"string"},"locale":{"type":"string"},"title":{"type":"string"}},
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "PATCH /admin/home-cards/{banner_id}": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "action_url": {"nullable":true,"type":"string"},
+      "alt_text": {"nullable":true,"type":"string"},
+      "ends_at": {"nullable":true,"type":"string"},
+      "image_crop": {
+       "nullable": true,
+       "properties": {"height":{"type":"number"},"width":{"type":"number"},"x":{"type":"number"},"y":{"type":"number"}},
+       "required": ["height","width","x","y"],
+       "type": "object"
+      },
+      "image_url": {"nullable":true,"type":"string"},
+      "is_active": {"nullable":true,"type":"boolean"},
+      "starts_at": {"nullable":true,"type":"string"}
+     },
+     "required": [],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "action_url": {"nullable":true,"type":"string"},
+     "alt_text": {"type":"string"},
+     "banner_id": {"type":"string"},
+     "created_at": {"type":"string"},
+     "ends_at": {"nullable":true,"type":"string"},
+     "image_crop": {
+      "nullable": true,
+      "properties": {"height":{"type":"number"},"width":{"type":"number"},"x":{"type":"number"},"y":{"type":"number"}},
+      "type": "object"
+     },
+     "image_url": {"type":"string"},
+     "is_active": {"type":"boolean"},
+     "starts_at": {"nullable":true,"type":"string"},
+     "updated_at": {"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "PATCH /admin/lectures/{lecture_id}": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "access": {"nullable":true,"type":"string"},
+      "description": {"nullable":true,"type":"string"},
+      "series_id": {"nullable":true,"type":"string"},
+      "thumbnail_url": {"nullable":true,"type":"string"},
+      "title": {"nullable":true,"type":"string"},
+      "topik_question_type": {"nullable":true,"type":"string"},
+      "translations": {
+       "items": {
+        "properties": {"description":{"type":"string"},"locale":{"type":"string"},"title":{"type":"string"}},
+        "required": ["locale"],
+        "type": "object"
+       },
+       "nullable": true,
+       "type": "array"
+      }
+     },
+     "required": [],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "access": {"type":"string"},
+     "checkpoint_count": {"type":"integer"},
+     "course_id": {"nullable":true,"type":"string"},
+     "course_title": {"nullable":true,"type":"string"},
+     "description": {"type":"string"},
+     "duration_seconds": {"type":"integer"},
+     "kind": {"type":"string"},
+     "lecture_id": {"type":"string"},
+     "sequence": {"type":"integer"},
+     "series_id": {"nullable":true,"type":"string"},
+     "series_title": {"nullable":true,"type":"string"},
+     "thumbnail_url": {"nullable":true,"type":"string"},
+     "title": {"type":"string"},
+     "topik_question_type": {"nullable":true,"type":"string"},
+     "track_id": {"type":"string"},
+     "translations": {
+      "items": {
+       "properties": {"description":{"type":"string"},"locale":{"type":"string"},"title":{"type":"string"}},
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "video_status": {"nullable":true,"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "PATCH /admin/sentences/{sentence_id}": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "blanks_json": {"items":{"type":"map","values":{"type":"any"}},"nullable":true,"type":"array"},
+      "display_text": {"nullable":true,"type":"string"},
+      "grammar_points": {"items":{"type":"string"},"nullable":true,"type":"array"},
+      "korean": {"nullable":true,"type":"string"},
+      "level": {"nullable":true,"type":"integer"},
+      "romanization": {"nullable":true,"type":"string"},
+      "topic": {"nullable":true,"type":"string"},
+      "translation": {"nullable":true,"type":"string"}
+     },
+     "required": [],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "audio_voice": {"type":"string"},
+     "blanks_json": {"items":{"type":"map","values":{"type":"any"}},"nullable":true,"type":"array"},
+     "display_text": {"nullable":true,"type":"string"},
+     "grammar_points": {"items":{"type":"string"},"type":"array"},
+     "has_audio": {"type":"boolean"},
+     "is_ai_generated": {"type":"boolean"},
+     "korean": {"type":"string"},
+     "level": {"type":"integer"},
+     "romanization": {"nullable":true,"type":"string"},
+     "sentence_id": {"type":"string"},
+     "topic": {"nullable":true,"type":"string"},
+     "translation": {"type":"string"},
+     "translation_language": {"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "PATCH /admin/series/{series_id}": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "description": {"nullable":true,"type":"string"},
+      "level": {"enum":["advanced","beginner","intermediate"],"nullable":true,"type":"string"},
+      "thumbnail_url": {"nullable":true,"type":"string"},
+      "title": {"nullable":true,"type":"string"},
+      "translations": {
+       "items": {
+        "properties": {"description":{"type":"string"},"locale":{"type":"string"},"title":{"type":"string"}},
+        "required": ["locale"],
+        "type": "object"
+       },
+       "nullable": true,
+       "type": "array"
+      }
+     },
+     "required": [],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "course_id": {"type":"string"},
+     "description": {"type":"string"},
+     "lecture_count": {"type":"integer"},
+     "level": {"enum":["advanced","beginner","intermediate"],"nullable":true,"type":"string"},
+     "sequence": {"type":"integer"},
+     "series_id": {"type":"string"},
+     "thumbnail_url": {"nullable":true,"type":"string"},
+     "title": {"type":"string"},
+     "translations": {
+      "items": {
+       "properties": {"description":{"type":"string"},"locale":{"type":"string"},"title":{"type":"string"}},
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "PATCH /admin/subscriptions/plans/{plan_id}": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "badge_published": {"nullable":true,"type":"boolean"},
+      "badge_text": {
+       "nullable": true,
+       "properties": {"en":{"type":"string"},"ko":{"type":"string"}},
+       "required": [],
+       "type": "object"
+      },
+      "name": {"nullable":true,"type":"string"},
+      "prices": {
+       "nullable": true,
+       "type": "map",
+       "values": {
+        "nullable": true,
+        "properties": {
+         "new_member_price_cents": {"nullable":true,"type":"integer"},
+         "price_cents": {"type":"integer"},
+         "promo_price_cents": {"nullable":true,"type":"integer"}
+        },
+        "required": ["price_cents"],
+        "type": "object"
+       }
+      }
+     },
+     "required": [],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "active_subscribers": {"type":"integer"},
+     "badge_published": {"type":"boolean"},
+     "badge_text": {"properties":{"en":{"type":"string"},"ko":{"type":"string"}},"type":"object"},
+     "interval": {"enum":["month","year"],"type":"string"},
+     "name": {"type":"string"},
+     "plan_id": {"type":"string"},
+     "prices": {
+      "items": {
+       "properties": {
+        "currency": {"type":"string"},
+        "current_monthly_cents": {"type":"integer"},
+        "current_total_cents": {"type":"integer"},
+        "discount_percent": {"type":"integer"},
+        "new_member_price_cents": {"nullable":true,"type":"integer"},
+        "original_monthly_cents": {"type":"integer"},
+        "price_cents": {"type":"integer"},
+        "promo_price_cents": {"nullable":true,"type":"integer"},
+        "version": {"type":"integer"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "slot": {"nullable":true,"properties":{"interval":{"enum":["month","year"],"type":"string"}},"type":"object"},
+     "status": {"enum":["active","archived"],"type":"string"},
+     "total_subscribers": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "PATCH /admin/support/faqs/{faq_id}": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "category": {
+       "enum": [
+        "account_settings",
+        "errors_troubleshooting",
+        "getting_started",
+        "learning_features",
+        "other",
+        "payments_subscriptions_refunds"
+       ],
+       "nullable": true,
+       "type": "string"
+      },
+      "published": {"nullable":true,"type":"boolean"},
+      "translations": {
+       "items": {
+        "properties": {
+         "answer": {"type":"string"},
+         "locale": {"enum":["en","ko"],"type":"string"},
+         "question": {"type":"string"}
+        },
+        "required": ["answer","locale","question"],
+        "type": "object"
+       },
+       "nullable": true,
+       "type": "array"
+      }
+     },
+     "required": [],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "category": {
+      "enum": [
+       "account_settings",
+       "errors_troubleshooting",
+       "getting_started",
+       "learning_features",
+       "other",
+       "payments_subscriptions_refunds"
+      ],
+      "type": "string"
+     },
+     "faq_id": {"type":"string"},
+     "order": {"type":"integer"},
+     "published": {"type":"boolean"},
+     "translations": {
+      "items": {
+       "properties": {"answer":{"type":"string"},"locale":{"type":"string"},"question":{"type":"string"}},
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "PATCH /admin/support/notices/{notice_id}": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "pinned": {"nullable":true,"type":"boolean"},
+      "published": {"nullable":true,"type":"boolean"},
+      "translations": {
+       "items": {
+        "properties": {"body":{"type":"string"},"locale":{"enum":["en","ko"],"type":"string"},"title":{"type":"string"}},
+        "required": ["body","locale","title"],
+        "type": "object"
+       },
+       "nullable": true,
+       "type": "array"
+      }
+     },
+     "required": [],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "notice_id": {"type":"string"},
+     "pinned": {"type":"boolean"},
+     "published": {"type":"boolean"},
+     "published_at": {"nullable":true,"type":"string"},
+     "translations": {
+      "items": {
+       "properties": {"body":{"type":"string"},"locale":{"type":"string"},"title":{"type":"string"}},
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "PATCH /admin/users/{user_id}": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "nickname": {"nullable":true,"type":"string"},
+      "reason": {"nullable":true,"type":"string"},
+      "role": {"enum":["member","tester"],"nullable":true,"type":"string"},
+      "status": {"enum":["active","suspended"],"nullable":true,"type":"string"}
+     },
+     "required": [],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "created_at": {"type":"string"},
+     "deactivated_at": {"nullable":true,"type":"string"},
+     "email": {"type":"string"},
+     "has_password": {"type":"boolean"},
+     "name": {"type":"string"},
+     "nickname": {"nullable":true,"type":"string"},
+     "phone_masked": {"nullable":true,"type":"string"},
+     "plan_id": {"nullable":true,"type":"string"},
+     "plan_name": {"nullable":true,"type":"string"},
+     "reregistration_count": {"type":"integer"},
+     "role": {"type":"string"},
+     "social_providers": {"items":{"type":"string"},"type":"array"},
+     "status": {"type":"string"},
+     "subscription_status": {"nullable":true,"type":"string"},
+     "user_id": {"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /admin/admins": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "admin_role": {
+       "enum": [
+        "analyst",
+        "content_manager",
+        "content_publisher",
+        "educator",
+        "operator",
+        "super_admin",
+        "support_agent",
+        "viewer"
+       ],
+       "type": "string"
+      },
+      "email": {"type":"string"},
+      "note": {"nullable":true,"type":"string"}
+     },
+     "required": ["admin_role","email"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "admin_role": {"type":"string"},
+     "email": {"type":"string"},
+     "granted_at": {"nullable":true,"type":"string"},
+     "name": {"type":"string"},
+     "nickname": {"nullable":true,"type":"string"},
+     "note": {"nullable":true,"type":"string"},
+     "user_id": {"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [201]
+  },
+  "POST /admin/ai/tutor/turns/{turn_id}/reviews": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "correct": {"type":"boolean"},
+      "grounded": {"type":"boolean"},
+      "leaked_answer": {"type":"boolean"},
+      "note": {"nullable":true,"type":"string"}
+     },
+     "required": ["correct","grounded","leaked_answer"],
+     "type": "object"
+    }
+   },
+   "response": {"type":"map","values":{"type":"any"}},
+   "status": [200]
+  },
+  "POST /admin/commerce/invoices/{invoice_id}/retry": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "attempt_id": {"type":"string"},
+     "attempt_no": {"type":"integer"},
+     "attempt_status": {"enum":["failed","in_flight","pending","succeeded","timeout"],"type":"string"},
+     "failure_class": {"nullable":true,"type":"string"},
+     "failure_code": {"nullable":true,"type":"string"},
+     "invoice_id": {"type":"string"},
+     "invoice_status": {"enum":["open","paid","refunded","void"],"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /admin/commerce/payments/{payment_id}/refund": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "amount_cents": {"nullable":true,"type":"integer"},
+      "reason": {"type":"string"},
+      "request_id": {"nullable":true,"type":"string"}
+     },
+     "required": ["reason"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "amount_cents": {"type":"integer"},
+     "currency": {"type":"string"},
+     "invoice_status": {"enum":["open","paid","refunded","void"],"type":"string"},
+     "payment_id": {"type":"string"},
+     "refund_amount_cents": {"type":"integer"},
+     "refunded_amount_cents": {"type":"integer"},
+     "replayed": {"type":"boolean"},
+     "request_id": {"nullable":true,"type":"string"},
+     "status": {"enum":["failed","refunded","succeeded"],"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /admin/commerce/payments/{payment_id}/refund/reconcile": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "invoice_status": {"enum":["open","paid","refunded","void"],"type":"string"},
+     "payment_id": {"type":"string"},
+     "payment_status": {"enum":["failed","refunded","succeeded"],"type":"string"},
+     "refunded_amount_cents": {"type":"integer"},
+     "request": {
+      "nullable": true,
+      "properties": {
+       "amount_cents": {"type":"integer"},
+       "created_at": {"type":"string"},
+       "currency": {"type":"string"},
+       "error_code": {"nullable":true,"type":"string"},
+       "last_checked_at": {"nullable":true,"type":"string"},
+       "payment_id": {"type":"string"},
+       "reason": {"type":"string"},
+       "refund_request_id": {"type":"string"},
+       "request_id": {"nullable":true,"type":"string"},
+       "requested_amount_cents": {"nullable":true,"type":"integer"},
+       "requested_by": {"nullable":true,"type":"string"},
+       "resolved_at": {"nullable":true,"type":"string"},
+       "status": {"enum":["failed","pending","succeeded","unknown"],"type":"string"}
+      },
+      "type": "object"
+     },
+     "verdict": {"enum":["in_progress","not_refunded","nothing_pending","refunded"],"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /admin/content-catalog/package-import/import": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "backup_confirmed": {"type":"boolean"},
+      "confirm_database": {"type":"string"},
+      "plan_job_id": {"type":"string"},
+      "seed_curriculum": {"type":"boolean"}
+     },
+     "required": ["backup_confirmed","confirm_database","plan_job_id"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "created_at": {"type":"string"},
+     "database_name": {"type":"string"},
+     "error": {"nullable":true,"type":"string"},
+     "finished_at": {"nullable":true,"type":"string"},
+     "import_id": {"nullable":true,"type":"string"},
+     "job_id": {"type":"string"},
+     "kind": {"type":"string"},
+     "package": {"type":"map","values":{"type":"any"}},
+     "plan_job_id": {"nullable":true,"type":"string"},
+     "requested_by_email": {"nullable":true,"type":"string"},
+     "result": {"type":"map","values":{"type":"any"}},
+     "started_at": {"nullable":true,"type":"string"},
+     "status": {"type":"string"},
+     "step": {"nullable":true,"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [202]
+  },
+  "POST /admin/content-catalog/package-import/plan": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "created_at": {"type":"string"},
+     "database_name": {"type":"string"},
+     "error": {"nullable":true,"type":"string"},
+     "finished_at": {"nullable":true,"type":"string"},
+     "import_id": {"nullable":true,"type":"string"},
+     "job_id": {"type":"string"},
+     "kind": {"type":"string"},
+     "package": {"type":"map","values":{"type":"any"}},
+     "plan_job_id": {"nullable":true,"type":"string"},
+     "requested_by_email": {"nullable":true,"type":"string"},
+     "result": {"type":"map","values":{"type":"any"}},
+     "started_at": {"nullable":true,"type":"string"},
+     "status": {"type":"string"},
+     "step": {"nullable":true,"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [202]
+  },
+  "POST /admin/content-catalog/versions/{version_id}/blind-solve": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {"answer":{"type":"string"},"note":{"nullable":true,"type":"string"}},
+     "required": ["answer"],
+     "type": "object"
+    }
+   },
+   "response": {"type":"map","values":{"type":"any"}},
+   "status": [200]
+  },
+  "POST /admin/content-catalog/versions/{version_id}/publish": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {"expected_revision":{"nullable":true,"type":"integer"},"reason":{"nullable":true,"type":"string"}},
+     "required": [],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "actions": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+     "answer_key": {"type":"map","values":{"type":"any"}},
+     "authoring_method": {"type":"string"},
+     "band": {"type":"integer"},
+     "created_at": {"type":"string"},
+     "difficulty_estimate": {"nullable":true,"type":"number"},
+     "difficulty_method": {"type":"string"},
+     "explanations": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+     "is_scored_objective": {"type":"boolean"},
+     "issues": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+     "item_key": {"type":"string"},
+     "item_kind": {"type":"string"},
+     "item_published_version_no": {"nullable":true,"type":"integer"},
+     "latest_version_no": {"type":"integer"},
+     "lifecycle": {"type":"string"},
+     "preview": {"type":"string"},
+     "provenance": {"type":"map","values":{"type":"any"}},
+     "public_payload": {"type":"map","values":{"type":"any"}},
+     "publication_check": {"type":"map","values":{"type":"any"}},
+     "retirement_reason": {"nullable":true,"type":"string"},
+     "retirement_severity": {"nullable":true,"type":"string"},
+     "review_status": {"type":"string"},
+     "reviews": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+     "revision": {"type":"integer"},
+     "skills": {
+      "items": {
+       "properties": {
+        "dimension": {"type":"string"},
+        "name_ko": {"nullable":true,"type":"string"},
+        "role": {"type":"string"},
+        "skill_id": {"type":"string"},
+        "source": {"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "source_use": {"type":"string"},
+     "task_type": {"type":"string"},
+     "topic_id": {"nullable":true,"type":"string"},
+     "track": {"type":"string"},
+     "validation": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+     "validation_passed": {"nullable":true,"type":"boolean"},
+     "version_id": {"type":"string"},
+     "version_no": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /admin/content-catalog/versions/{version_id}/retire": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "expected_revision": {"nullable":true,"type":"integer"},
+      "reason": {"type":"string"},
+      "severity": {"enum":["critical","normal"],"type":"string"}
+     },
+     "required": ["reason","severity"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "actions": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+     "answer_key": {"type":"map","values":{"type":"any"}},
+     "authoring_method": {"type":"string"},
+     "band": {"type":"integer"},
+     "created_at": {"type":"string"},
+     "difficulty_estimate": {"nullable":true,"type":"number"},
+     "difficulty_method": {"type":"string"},
+     "explanations": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+     "is_scored_objective": {"type":"boolean"},
+     "issues": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+     "item_key": {"type":"string"},
+     "item_kind": {"type":"string"},
+     "item_published_version_no": {"nullable":true,"type":"integer"},
+     "latest_version_no": {"type":"integer"},
+     "lifecycle": {"type":"string"},
+     "preview": {"type":"string"},
+     "provenance": {"type":"map","values":{"type":"any"}},
+     "public_payload": {"type":"map","values":{"type":"any"}},
+     "publication_check": {"type":"map","values":{"type":"any"}},
+     "retirement_reason": {"nullable":true,"type":"string"},
+     "retirement_severity": {"nullable":true,"type":"string"},
+     "review_status": {"type":"string"},
+     "reviews": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+     "revision": {"type":"integer"},
+     "skills": {
+      "items": {
+       "properties": {
+        "dimension": {"type":"string"},
+        "name_ko": {"nullable":true,"type":"string"},
+        "role": {"type":"string"},
+        "skill_id": {"type":"string"},
+        "source": {"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "source_use": {"type":"string"},
+     "task_type": {"type":"string"},
+     "topic_id": {"nullable":true,"type":"string"},
+     "track": {"type":"string"},
+     "validation": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+     "validation_passed": {"nullable":true,"type":"boolean"},
+     "version_id": {"type":"string"},
+     "version_no": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /admin/content-catalog/versions/{version_id}/reviews": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "checklist": {"type":"map","values":{"type":"boolean"}},
+      "decision": {"enum":["approved","changes_requested","rejected"],"type":"string"},
+      "expected_revision": {"nullable":true,"type":"integer"},
+      "note": {"nullable":true,"type":"string"}
+     },
+     "required": ["decision"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "actions": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+     "answer_key": {"type":"map","values":{"type":"any"}},
+     "authoring_method": {"type":"string"},
+     "band": {"type":"integer"},
+     "created_at": {"type":"string"},
+     "difficulty_estimate": {"nullable":true,"type":"number"},
+     "difficulty_method": {"type":"string"},
+     "explanations": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+     "is_scored_objective": {"type":"boolean"},
+     "issues": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+     "item_key": {"type":"string"},
+     "item_kind": {"type":"string"},
+     "item_published_version_no": {"nullable":true,"type":"integer"},
+     "latest_version_no": {"type":"integer"},
+     "lifecycle": {"type":"string"},
+     "preview": {"type":"string"},
+     "provenance": {"type":"map","values":{"type":"any"}},
+     "public_payload": {"type":"map","values":{"type":"any"}},
+     "publication_check": {"type":"map","values":{"type":"any"}},
+     "retirement_reason": {"nullable":true,"type":"string"},
+     "retirement_severity": {"nullable":true,"type":"string"},
+     "review_status": {"type":"string"},
+     "reviews": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+     "revision": {"type":"integer"},
+     "skills": {
+      "items": {
+       "properties": {
+        "dimension": {"type":"string"},
+        "name_ko": {"nullable":true,"type":"string"},
+        "role": {"type":"string"},
+        "skill_id": {"type":"string"},
+        "source": {"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "source_use": {"type":"string"},
+     "task_type": {"type":"string"},
+     "topic_id": {"nullable":true,"type":"string"},
+     "track": {"type":"string"},
+     "validation": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+     "validation_passed": {"nullable":true,"type":"boolean"},
+     "version_id": {"type":"string"},
+     "version_no": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /admin/content-catalog/versions/{version_id}/submit": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": false,
+    "schema": {
+     "nullable": true,
+     "properties": {"expected_revision":{"nullable":true,"type":"integer"}},
+     "required": [],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "actions": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+     "answer_key": {"type":"map","values":{"type":"any"}},
+     "authoring_method": {"type":"string"},
+     "band": {"type":"integer"},
+     "created_at": {"type":"string"},
+     "difficulty_estimate": {"nullable":true,"type":"number"},
+     "difficulty_method": {"type":"string"},
+     "explanations": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+     "is_scored_objective": {"type":"boolean"},
+     "issues": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+     "item_key": {"type":"string"},
+     "item_kind": {"type":"string"},
+     "item_published_version_no": {"nullable":true,"type":"integer"},
+     "latest_version_no": {"type":"integer"},
+     "lifecycle": {"type":"string"},
+     "preview": {"type":"string"},
+     "provenance": {"type":"map","values":{"type":"any"}},
+     "public_payload": {"type":"map","values":{"type":"any"}},
+     "publication_check": {"type":"map","values":{"type":"any"}},
+     "retirement_reason": {"nullable":true,"type":"string"},
+     "retirement_severity": {"nullable":true,"type":"string"},
+     "review_status": {"type":"string"},
+     "reviews": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+     "revision": {"type":"integer"},
+     "skills": {
+      "items": {
+       "properties": {
+        "dimension": {"type":"string"},
+        "name_ko": {"nullable":true,"type":"string"},
+        "role": {"type":"string"},
+        "skill_id": {"type":"string"},
+        "source": {"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "source_use": {"type":"string"},
+     "task_type": {"type":"string"},
+     "topic_id": {"nullable":true,"type":"string"},
+     "track": {"type":"string"},
+     "validation": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+     "validation_passed": {"nullable":true,"type":"boolean"},
+     "version_id": {"type":"string"},
+     "version_no": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /admin/coupons/batches": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "duration_days": {"type":"integer"},
+      "name": {"type":"string"},
+      "quantity": {"type":"integer"},
+      "valid_until": {"nullable":true,"type":"string"}
+     },
+     "required": ["duration_days","name","quantity"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "batch": {
+      "properties": {
+       "batch_id": {"type":"string"},
+       "created_at": {"type":"string"},
+       "duration_days": {"type":"integer"},
+       "name": {"type":"string"},
+       "quantity": {"type":"integer"},
+       "status": {"enum":["active","revoked"],"type":"string"},
+       "valid_until": {"nullable":true,"type":"string"}
+      },
+      "type": "object"
+     },
+     "generated": {"type":"integer"},
+     "sample_codes": {"items":{"type":"string"},"type":"array"}
+    },
+    "type": "object"
+   },
+   "status": [201]
+  },
+  "POST /admin/coupons/batches/{batch_id}/revoke": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "batch_id": {"type":"string"},
+     "created_at": {"type":"string"},
+     "duration_days": {"type":"integer"},
+     "name": {"type":"string"},
+     "quantity": {"type":"integer"},
+     "status": {"enum":["active","revoked"],"type":"string"},
+     "valid_until": {"nullable":true,"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /admin/coupons/{coupon_id}/revoke": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "batch_id": {"type":"string"},
+     "batch_name": {"nullable":true,"type":"string"},
+     "code": {"type":"string"},
+     "coupon_id": {"type":"string"},
+     "created_at": {"type":"string"},
+     "duration_days": {"type":"integer"},
+     "redeemed_at": {"nullable":true,"type":"string"},
+     "redeemed_by_user_id": {"nullable":true,"type":"string"},
+     "status": {"enum":["redeemed","revoked","unused"],"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /admin/courses": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "cover_image_url": {"nullable":true,"type":"string"},
+      "description": {"type":"string"},
+      "title": {"type":"string"},
+      "track_id": {"type":"string"},
+      "translations": {
+       "items": {
+        "properties": {"description":{"type":"string"},"locale":{"type":"string"},"title":{"type":"string"}},
+        "required": ["locale"],
+        "type": "object"
+       },
+       "type": "array"
+      }
+     },
+     "required": ["title","track_id"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "course_id": {"type":"string"},
+     "cover_image_url": {"nullable":true,"type":"string"},
+     "description": {"type":"string"},
+     "lecture_count": {"type":"integer"},
+     "sequence": {"type":"integer"},
+     "series_count": {"type":"integer"},
+     "title": {"type":"string"},
+     "track_id": {"type":"string"},
+     "translations": {
+      "items": {
+       "properties": {"description":{"type":"string"},"locale":{"type":"string"},"title":{"type":"string"}},
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [201]
+  },
+  "POST /admin/courses/reorder": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {"course_ids":{"items":{"type":"string"},"type":"array"},"track_id":{"type":"string"}},
+     "required": ["course_ids","track_id"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "course_id": {"type":"string"},
+        "cover_image_url": {"nullable":true,"type":"string"},
+        "description": {"type":"string"},
+        "lecture_count": {"type":"integer"},
+        "sequence": {"type":"integer"},
+        "series_count": {"type":"integer"},
+        "title": {"type":"string"},
+        "track_id": {"type":"string"},
+        "translations": {
+         "items": {
+          "properties": {"description":{"type":"string"},"locale":{"type":"string"},"title":{"type":"string"}},
+          "type": "object"
+         },
+         "type": "array"
+        }
+       },
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /admin/courses/{course_id}/series": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "description": {"type":"string"},
+      "level": {"enum":["advanced","beginner","intermediate"],"nullable":true,"type":"string"},
+      "thumbnail_url": {"nullable":true,"type":"string"},
+      "title": {"type":"string"},
+      "translations": {
+       "items": {
+        "properties": {"description":{"type":"string"},"locale":{"type":"string"},"title":{"type":"string"}},
+        "required": ["locale"],
+        "type": "object"
+       },
+       "type": "array"
+      }
+     },
+     "required": ["title"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "course_id": {"type":"string"},
+     "description": {"type":"string"},
+     "lecture_count": {"type":"integer"},
+     "level": {"enum":["advanced","beginner","intermediate"],"nullable":true,"type":"string"},
+     "sequence": {"type":"integer"},
+     "series_id": {"type":"string"},
+     "thumbnail_url": {"nullable":true,"type":"string"},
+     "title": {"type":"string"},
+     "translations": {
+      "items": {
+       "properties": {"description":{"type":"string"},"locale":{"type":"string"},"title":{"type":"string"}},
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [201]
+  },
+  "POST /admin/courses/{course_id}/series/reorder": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {"series_ids":{"items":{"type":"string"},"type":"array"}},
+     "required": ["series_ids"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "course_id": {"type":"string"},
+        "description": {"type":"string"},
+        "lecture_count": {"type":"integer"},
+        "level": {"enum":["advanced","beginner","intermediate"],"nullable":true,"type":"string"},
+        "sequence": {"type":"integer"},
+        "series_id": {"type":"string"},
+        "thumbnail_url": {"nullable":true,"type":"string"},
+        "title": {"type":"string"},
+        "translations": {
+         "items": {
+          "properties": {"description":{"type":"string"},"locale":{"type":"string"},"title":{"type":"string"}},
+          "type": "object"
+         },
+         "type": "array"
+        }
+       },
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /admin/generated-content/{content_id}/review": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "note": {"nullable":true,"type":"string"},
+      "review_status": {"enum":["approved","pending","rejected"],"type":"string"}
+     },
+     "required": ["review_status"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "content_id": {"type":"string"},
+     "content_kind": {"type":"string"},
+     "created_at": {"type":"string"},
+     "created_by_user_id": {"nullable":true,"type":"string"},
+     "fingerprint": {"type":"string"},
+     "language": {"nullable":true,"type":"string"},
+     "level": {"type":"integer"},
+     "materialized_item_id": {"nullable":true,"type":"string"},
+     "model": {"type":"string"},
+     "payload": {"type":"map","values":{"type":"any"}},
+     "review_note": {"nullable":true,"type":"string"},
+     "review_status": {"type":"string"},
+     "reviewed_at": {"nullable":true,"type":"string"},
+     "reviewed_by": {"nullable":true,"type":"string"},
+     "source": {"type":"string"},
+     "topic": {"nullable":true,"type":"string"},
+     "topik_question_type": {"nullable":true,"type":"string"},
+     "topik_section": {"nullable":true,"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /admin/home-cards": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "action_url": {"nullable":true,"type":"string"},
+      "alt_text": {"type":"string"},
+      "ends_at": {"nullable":true,"type":"string"},
+      "image_crop": {
+       "nullable": true,
+       "properties": {"height":{"type":"number"},"width":{"type":"number"},"x":{"type":"number"},"y":{"type":"number"}},
+       "required": ["height","width","x","y"],
+       "type": "object"
+      },
+      "image_url": {"type":"string"},
+      "is_active": {"type":"boolean"},
+      "starts_at": {"nullable":true,"type":"string"}
+     },
+     "required": ["image_url"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "action_url": {"nullable":true,"type":"string"},
+     "alt_text": {"type":"string"},
+     "banner_id": {"type":"string"},
+     "created_at": {"type":"string"},
+     "ends_at": {"nullable":true,"type":"string"},
+     "image_crop": {
+      "nullable": true,
+      "properties": {"height":{"type":"number"},"width":{"type":"number"},"x":{"type":"number"},"y":{"type":"number"}},
+      "type": "object"
+     },
+     "image_url": {"type":"string"},
+     "is_active": {"type":"boolean"},
+     "starts_at": {"nullable":true,"type":"string"},
+     "updated_at": {"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [201]
+  },
+  "POST /admin/home-cards/reorder": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {"banner_ids":{"items":{"type":"string"},"type":"array"}},
+     "required": ["banner_ids"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "action_url": {"nullable":true,"type":"string"},
+        "alt_text": {"type":"string"},
+        "banner_id": {"type":"string"},
+        "created_at": {"type":"string"},
+        "ends_at": {"nullable":true,"type":"string"},
+        "image_crop": {
+         "nullable": true,
+         "properties": {"height":{"type":"number"},"width":{"type":"number"},"x":{"type":"number"},"y":{"type":"number"}},
+         "type": "object"
+        },
+        "image_url": {"type":"string"},
+        "is_active": {"type":"boolean"},
+        "starts_at": {"nullable":true,"type":"string"},
+        "updated_at": {"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /admin/learning-analytics/exports": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "filters": {"type":"map","values":{"type":"any"}},
+      "report": {"enum":["cohorts","content","proficiency"],"type":"string"}
+     },
+     "required": ["report"],
+     "type": "object"
+    }
+   },
+   "response": {"type":"map","values":{"type":"any"}},
+   "status": [200]
+  },
+  "POST /admin/learning-analytics/simulate": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "activity_count": {"type":"integer"},
+      "band_override": {"nullable":true,"type":"integer"},
+      "topic_preferences": {"items":{"type":"string"},"type":"array"},
+      "track": {"enum":["conversation","topik"],"type":"string"},
+      "user_id": {"type":"string"}
+     },
+     "required": ["track","user_id"],
+     "type": "object"
+    }
+   },
+   "response": {"type":"map","values":{"type":"any"}},
+   "status": [200]
+  },
+  "POST /admin/lectures": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "access": {"type":"string"},
+      "description": {"type":"string"},
+      "series_id": {"type":"string"},
+      "thumbnail_url": {"nullable":true,"type":"string"},
+      "title": {"type":"string"},
+      "topik_question_type": {"nullable":true,"type":"string"},
+      "translations": {
+       "items": {
+        "properties": {"description":{"type":"string"},"locale":{"type":"string"},"title":{"type":"string"}},
+        "required": ["locale"],
+        "type": "object"
+       },
+       "type": "array"
+      }
+     },
+     "required": ["series_id","title"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "access": {"type":"string"},
+     "checkpoint_count": {"type":"integer"},
+     "course_id": {"nullable":true,"type":"string"},
+     "course_title": {"nullable":true,"type":"string"},
+     "description": {"type":"string"},
+     "duration_seconds": {"type":"integer"},
+     "kind": {"type":"string"},
+     "lecture_id": {"type":"string"},
+     "sequence": {"type":"integer"},
+     "series_id": {"nullable":true,"type":"string"},
+     "series_title": {"nullable":true,"type":"string"},
+     "thumbnail_url": {"nullable":true,"type":"string"},
+     "title": {"type":"string"},
+     "topik_question_type": {"nullable":true,"type":"string"},
+     "track_id": {"type":"string"},
+     "translations": {
+      "items": {
+       "properties": {"description":{"type":"string"},"locale":{"type":"string"},"title":{"type":"string"}},
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "video_status": {"nullable":true,"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [201]
+  },
+  "POST /admin/lectures/videos/{video_id}/refresh": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "deleted_at": {"nullable":true,"type":"string"},
+     "duration_seconds": {"type":"integer"},
+     "failed_at": {"nullable":true,"type":"string"},
+     "failure_reason": {"nullable":true,"type":"string"},
+     "file_size_bytes": {"type":"integer"},
+     "is_primary": {"type":"boolean"},
+     "lecture_id": {"type":"string"},
+     "mime_type": {"nullable":true,"type":"string"},
+     "original_file_name": {"nullable":true,"type":"string"},
+     "preview_url": {"nullable":true,"type":"string"},
+     "processed_at": {"nullable":true,"type":"string"},
+     "provider": {"type":"string"},
+     "provider_video_id": {"nullable":true,"type":"string"},
+     "thumbnail_url": {"nullable":true,"type":"string"},
+     "upload_status": {"type":"string"},
+     "uploaded_at": {"nullable":true,"type":"string"},
+     "uploaded_by_admin_id": {"nullable":true,"type":"string"},
+     "video_id": {"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /admin/lectures/{lecture_id}/checkpoints": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "at_second": {"type":"number"},
+      "quiz": {
+       "nullable": true,
+       "properties": {
+        "answer_format": {"enum":["free_response","short_answer","single_choice"],"type":"string"},
+        "answer_max_length": {"nullable":true,"type":"integer"},
+        "answer_min_length": {"nullable":true,"type":"integer"},
+        "audio_duration_ms": {"type":"integer"},
+        "blanks": {
+         "items": {
+          "properties": {"answer":{"nullable":true,"type":"string"},"label":{"type":"string"}},
+          "required": ["label"],
+          "type": "object"
+         },
+         "nullable": true,
+         "type": "array"
+        },
+        "choices": {
+         "items": {
+          "properties": {"key":{"type":"string"},"text":{"type":"string"}},
+          "required": ["key","text"],
+          "type": "object"
+         },
+         "nullable": true,
+         "type": "array"
+        },
+        "content_html": {"nullable":true,"type":"string"},
+        "correct_choice": {"nullable":true,"type":"string"},
+        "explanation": {"nullable":true,"type":"string"},
+        "hint": {"nullable":true,"type":"string"},
+        "image_url": {"nullable":true,"type":"string"},
+        "level": {"type":"integer"},
+        "material_kind": {"enum":["audio","image","table","text"],"type":"string"},
+        "max_score": {"nullable":true,"type":"integer"},
+        "prompt": {"type":"string"},
+        "prompt_translation": {"nullable":true,"type":"string"},
+        "scoring_criteria": {"items":{"type":"string"},"nullable":true,"type":"array"},
+        "topik_question_type": {"nullable":true,"type":"string"},
+        "topik_section": {"enum":["listening","reading","writing"],"nullable":true,"type":"string"}
+       },
+       "required": ["answer_format","level","prompt"],
+       "type": "object"
+      },
+      "quiz_id": {"nullable":true,"type":"string"},
+      "sentence": {
+       "nullable": true,
+       "properties": {
+        "blanks_json": {"items":{"type":"map","values":{"type":"any"}},"nullable":true,"type":"array"},
+        "display_text": {"nullable":true,"type":"string"},
+        "grammar_points": {"items":{"type":"string"},"type":"array"},
+        "korean": {"type":"string"},
+        "level": {"type":"integer"},
+        "romanization": {"nullable":true,"type":"string"},
+        "topic": {"nullable":true,"type":"string"},
+        "translation": {"type":"string"},
+        "translation_language": {"type":"string"}
+       },
+       "required": ["korean","translation"],
+       "type": "object"
+      },
+      "sentence_id": {"nullable":true,"type":"string"},
+      "source_quiz_id": {"nullable":true,"type":"string"}
+     },
+     "required": ["at_second"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "at_second": {"type":"number"},
+     "checkpoint_id": {"type":"string"},
+     "content_archived": {"type":"boolean"},
+     "content_detail": {"nullable":true,"type":"string"},
+     "content_label": {"nullable":true,"type":"string"},
+     "content_owned": {"type":"boolean"},
+     "interaction_type": {"enum":["multiple_choice","short_answer","speaking_exercise"],"type":"string"},
+     "lecture_id": {"type":"string"},
+     "listening_audio": {"enum":["missing","unknown","uploaded"],"nullable":true,"type":"string"},
+     "needs_review": {"type":"boolean"},
+     "out_of_range": {"type":"boolean"},
+     "quiz": {
+      "nullable": true,
+      "properties": {
+       "answer_format": {"enum":["free_response","short_answer","single_choice"],"type":"string"},
+       "answer_max_length": {"nullable":true,"type":"integer"},
+       "answer_min_length": {"nullable":true,"type":"integer"},
+       "audio_duration_ms": {"type":"integer"},
+       "blanks": {
+        "items": {"properties":{"answer":{"nullable":true,"type":"string"},"label":{"type":"string"}},"type":"object"},
+        "type": "array"
+       },
+       "choices": {
+        "items": {"properties":{"key":{"type":"string"},"text":{"type":"string"}},"type":"object"},
+        "type": "array"
+       },
+       "content_html": {"nullable":true,"type":"string"},
+       "correct_choice": {"nullable":true,"type":"string"},
+       "explanation": {"nullable":true,"type":"string"},
+       "has_listening_audio": {"type":"boolean"},
+       "hint": {"nullable":true,"type":"string"},
+       "image_url": {"nullable":true,"type":"string"},
+       "is_ai_generated": {"type":"boolean"},
+       "level": {"type":"integer"},
+       "material_kind": {"enum":["audio","image","table","text"],"type":"string"},
+       "max_score": {"nullable":true,"type":"integer"},
+       "prompt": {"type":"string"},
+       "prompt_translation": {"nullable":true,"type":"string"},
+       "quiz_id": {"type":"string"},
+       "scoring_criteria": {"items":{"type":"string"},"type":"array"},
+       "topik_question_type": {"nullable":true,"type":"string"},
+       "topik_section": {"enum":["listening","reading","writing"],"nullable":true,"type":"string"}
+      },
+      "type": "object"
+     },
+     "quiz_id": {"nullable":true,"type":"string"},
+     "sentence": {
+      "nullable": true,
+      "properties": {
+       "audio_voice": {"type":"string"},
+       "blanks_json": {"items":{"type":"map","values":{"type":"any"}},"nullable":true,"type":"array"},
+       "display_text": {"nullable":true,"type":"string"},
+       "grammar_points": {"items":{"type":"string"},"type":"array"},
+       "has_audio": {"type":"boolean"},
+       "is_ai_generated": {"type":"boolean"},
+       "korean": {"type":"string"},
+       "level": {"type":"integer"},
+       "romanization": {"nullable":true,"type":"string"},
+       "sentence_id": {"type":"string"},
+       "topic": {"nullable":true,"type":"string"},
+       "translation": {"type":"string"},
+       "translation_language": {"type":"string"}
+      },
+      "type": "object"
+     },
+     "sentence_id": {"nullable":true,"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [201]
+  },
+  "POST /admin/lectures/{lecture_id}/video/upload-session": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "content_type": {"type":"string"},
+      "duration_seconds": {"nullable":true,"type":"integer"},
+      "file_size_bytes": {"type":"integer"},
+      "filename": {"type":"string"}
+     },
+     "required": ["file_size_bytes","filename"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "expires_at": {"type":"string"},
+     "provider": {"type":"string"},
+     "provider_video_id": {"type":"string"},
+     "upload_protocol": {"type":"string"},
+     "upload_url": {"type":"string"},
+     "video_id": {"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [201]
+  },
+  "POST /admin/media": {
+   "query": {},
+   "request": {
+    "contentType": "multipart/form-data",
+    "required": true,
+    "schema": {"properties":{"file":{"type":"string"}},"required":["file"],"type":"object"}
+   },
+   "response": {"properties":{"bytes":{"type":"integer"},"key":{"type":"string"},"url":{"type":"string"}},"type":"object"},
+   "status": [201]
+  },
+  "POST /admin/notifications/broadcasts": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "body": {"nullable":true,"type":"string"},
+      "dedup_key": {"nullable":true,"type":"string"},
+      "deep_link": {"nullable":true,"type":"string"},
+      "idempotency_key": {"type":"string"},
+      "image_url": {"nullable":true,"type":"string"},
+      "kind": {"enum":["announcement","marketing_notice","marketing_push"],"type":"string"},
+      "title": {"type":"string"}
+     },
+     "required": ["idempotency_key","kind","title"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "attempts": {"type":"integer"},
+     "body": {"nullable":true,"type":"string"},
+     "cancelled_at": {"nullable":true,"type":"string"},
+     "created_at": {"type":"string"},
+     "created_by_admin_id": {"nullable":true,"type":"string"},
+     "dedup_key": {"nullable":true,"type":"string"},
+     "deep_link": {"nullable":true,"type":"string"},
+     "failed_count": {"type":"integer"},
+     "finished_at": {"nullable":true,"type":"string"},
+     "image_url": {"nullable":true,"type":"string"},
+     "in_flight_count": {"type":"integer"},
+     "inbox_created_count": {"type":"integer"},
+     "job_id": {"type":"string"},
+     "kind": {"enum":["announcement","marketing_notice","marketing_push"],"type":"string"},
+     "last_error": {"nullable":true,"type":"string"},
+     "next_attempt_at": {"nullable":true,"type":"string"},
+     "processed_count": {"type":"integer"},
+     "retry_pending": {"type":"boolean"},
+     "sent_count": {"type":"integer"},
+     "skipped_count": {"type":"integer"},
+     "started_at": {"nullable":true,"type":"string"},
+     "status": {"enum":["cancelled","completed","failed","queued","retrying","running"],"type":"string"},
+     "title": {"type":"string"},
+     "total_recipients": {"type":"integer"},
+     "unknown_count": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [202]
+  },
+  "POST /admin/notifications/broadcasts/{job_id}/cancel": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "attempts": {"type":"integer"},
+     "body": {"nullable":true,"type":"string"},
+     "cancelled_at": {"nullable":true,"type":"string"},
+     "created_at": {"type":"string"},
+     "created_by_admin_id": {"nullable":true,"type":"string"},
+     "dedup_key": {"nullable":true,"type":"string"},
+     "deep_link": {"nullable":true,"type":"string"},
+     "failed_count": {"type":"integer"},
+     "finished_at": {"nullable":true,"type":"string"},
+     "image_url": {"nullable":true,"type":"string"},
+     "in_flight_count": {"type":"integer"},
+     "inbox_created_count": {"type":"integer"},
+     "job_id": {"type":"string"},
+     "kind": {"enum":["announcement","marketing_notice","marketing_push"],"type":"string"},
+     "last_error": {"nullable":true,"type":"string"},
+     "next_attempt_at": {"nullable":true,"type":"string"},
+     "processed_count": {"type":"integer"},
+     "retry_pending": {"type":"boolean"},
+     "sent_count": {"type":"integer"},
+     "skipped_count": {"type":"integer"},
+     "started_at": {"nullable":true,"type":"string"},
+     "status": {"enum":["cancelled","completed","failed","queued","retrying","running"],"type":"string"},
+     "title": {"type":"string"},
+     "total_recipients": {"type":"integer"},
+     "unknown_count": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /admin/notifications/broadcasts/{job_id}/retry": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "attempts": {"type":"integer"},
+     "body": {"nullable":true,"type":"string"},
+     "cancelled_at": {"nullable":true,"type":"string"},
+     "created_at": {"type":"string"},
+     "created_by_admin_id": {"nullable":true,"type":"string"},
+     "dedup_key": {"nullable":true,"type":"string"},
+     "deep_link": {"nullable":true,"type":"string"},
+     "failed_count": {"type":"integer"},
+     "finished_at": {"nullable":true,"type":"string"},
+     "image_url": {"nullable":true,"type":"string"},
+     "in_flight_count": {"type":"integer"},
+     "inbox_created_count": {"type":"integer"},
+     "job_id": {"type":"string"},
+     "kind": {"enum":["announcement","marketing_notice","marketing_push"],"type":"string"},
+     "last_error": {"nullable":true,"type":"string"},
+     "next_attempt_at": {"nullable":true,"type":"string"},
+     "processed_count": {"type":"integer"},
+     "retry_pending": {"type":"boolean"},
+     "sent_count": {"type":"integer"},
+     "skipped_count": {"type":"integer"},
+     "started_at": {"nullable":true,"type":"string"},
+     "status": {"enum":["cancelled","completed","failed","queued","retrying","running"],"type":"string"},
+     "title": {"type":"string"},
+     "total_recipients": {"type":"integer"},
+     "unknown_count": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /admin/operations/outbox/{event_id}/retry": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "attempts": {"type":"integer"},
+     "event_id": {"type":"string"},
+     "event_type": {"type":"string"},
+     "retry_within_seconds": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /admin/proficiency/learners/{user_id}/corrections": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "confirmed_level": {"nullable":true,"type":"integer"},
+      "provisional_level": {"nullable":true,"type":"integer"},
+      "reason": {"type":"string"},
+      "track": {"enum":["conversation","topik"],"type":"string"}
+     },
+     "required": ["reason","track"],
+     "type": "object"
+    }
+   },
+   "response": {"type":"map","values":{"type":"any"}},
+   "status": [200]
+  },
+  "POST /admin/proficiency/learners/{user_id}/reprocess": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {"reason":{"type":"string"},"track":{"enum":["conversation","topik"],"type":"string"}},
+     "required": ["reason","track"],
+     "type": "object"
+    }
+   },
+   "response": {"type":"map","values":{"type":"any"}},
+   "status": [200]
+  },
+  "POST /admin/proficiency/observations/{observation_id}/invalidate": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {"properties":{"reason":{"type":"string"}},"required":["reason"],"type":"object"}
+   },
+   "response": {"type":"map","values":{"type":"any"}},
+   "status": [200]
+  },
+  "POST /admin/proficiency/scoring-queue/{attempt_id}/retry": {"query":{},"request":null,"response":{"type":"map","values":{"type":"any"}},"status":[200]},
+  "POST /admin/quizzes": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "answer_format": {"enum":["free_response","short_answer","single_choice"],"type":"string"},
+      "answer_max_length": {"nullable":true,"type":"integer"},
+      "answer_min_length": {"nullable":true,"type":"integer"},
+      "audio_duration_ms": {"type":"integer"},
+      "blanks": {
+       "items": {
+        "properties": {"answer":{"nullable":true,"type":"string"},"label":{"type":"string"}},
+        "required": ["label"],
+        "type": "object"
+       },
+       "nullable": true,
+       "type": "array"
+      },
+      "choices": {
+       "items": {
+        "properties": {"key":{"type":"string"},"text":{"type":"string"}},
+        "required": ["key","text"],
+        "type": "object"
+       },
+       "nullable": true,
+       "type": "array"
+      },
+      "content_html": {"nullable":true,"type":"string"},
+      "correct_choice": {"nullable":true,"type":"string"},
+      "explanation": {"nullable":true,"type":"string"},
+      "hint": {"nullable":true,"type":"string"},
+      "image_url": {"nullable":true,"type":"string"},
+      "level": {"type":"integer"},
+      "material_kind": {"enum":["audio","image","table","text"],"type":"string"},
+      "max_score": {"nullable":true,"type":"integer"},
+      "prompt": {"type":"string"},
+      "prompt_translation": {"nullable":true,"type":"string"},
+      "scoring_criteria": {"items":{"type":"string"},"nullable":true,"type":"array"},
+      "topik_question_type": {"nullable":true,"type":"string"},
+      "topik_section": {"enum":["listening","reading","writing"],"nullable":true,"type":"string"}
+     },
+     "required": ["answer_format","level","prompt"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "answer_format": {"enum":["free_response","short_answer","single_choice"],"type":"string"},
+     "answer_max_length": {"nullable":true,"type":"integer"},
+     "answer_min_length": {"nullable":true,"type":"integer"},
+     "audio_duration_ms": {"type":"integer"},
+     "blanks": {
+      "items": {"properties":{"answer":{"nullable":true,"type":"string"},"label":{"type":"string"}},"type":"object"},
+      "type": "array"
+     },
+     "choices": {
+      "items": {"properties":{"key":{"type":"string"},"text":{"type":"string"}},"type":"object"},
+      "type": "array"
+     },
+     "content_html": {"nullable":true,"type":"string"},
+     "correct_choice": {"nullable":true,"type":"string"},
+     "explanation": {"nullable":true,"type":"string"},
+     "has_listening_audio": {"type":"boolean"},
+     "hint": {"nullable":true,"type":"string"},
+     "image_url": {"nullable":true,"type":"string"},
+     "is_ai_generated": {"type":"boolean"},
+     "level": {"type":"integer"},
+     "material_kind": {"enum":["audio","image","table","text"],"type":"string"},
+     "max_score": {"nullable":true,"type":"integer"},
+     "prompt": {"type":"string"},
+     "prompt_translation": {"nullable":true,"type":"string"},
+     "quiz_id": {"type":"string"},
+     "scoring_criteria": {"items":{"type":"string"},"type":"array"},
+     "topik_question_type": {"nullable":true,"type":"string"},
+     "topik_section": {"enum":["listening","reading","writing"],"nullable":true,"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [201]
+  },
+  "POST /admin/quizzes/batch": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "items": {
+       "items": {
+        "properties": {
+         "answer_format": {"enum":["free_response","short_answer","single_choice"],"type":"string"},
+         "level": {"type":"integer"},
+         "prompt": {"type":"string"}
+        },
+        "required": ["answer_format","level","prompt"],
+        "type": "object"
+       },
+       "type": "array"
+      }
+     },
+     "required": ["items"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "created": {"type":"integer"},
+     "items": {
+      "items": {
+       "properties": {
+        "answer_format": {"enum":["free_response","short_answer","single_choice"],"type":"string"},
+        "answer_max_length": {"nullable":true,"type":"integer"},
+        "answer_min_length": {"nullable":true,"type":"integer"},
+        "audio_duration_ms": {"type":"integer"},
+        "blanks": {
+         "items": {"properties":{"answer":{"nullable":true,"type":"string"},"label":{"type":"string"}},"type":"object"},
+         "type": "array"
+        },
+        "choices": {
+         "items": {"properties":{"key":{"type":"string"},"text":{"type":"string"}},"type":"object"},
+         "type": "array"
+        },
+        "content_html": {"nullable":true,"type":"string"},
+        "correct_choice": {"nullable":true,"type":"string"},
+        "explanation": {"nullable":true,"type":"string"},
+        "has_listening_audio": {"type":"boolean"},
+        "hint": {"nullable":true,"type":"string"},
+        "image_url": {"nullable":true,"type":"string"},
+        "is_ai_generated": {"type":"boolean"},
+        "level": {"type":"integer"},
+        "material_kind": {"enum":["audio","image","table","text"],"type":"string"},
+        "max_score": {"nullable":true,"type":"integer"},
+        "prompt": {"type":"string"},
+        "prompt_translation": {"nullable":true,"type":"string"},
+        "quiz_id": {"type":"string"},
+        "scoring_criteria": {"items":{"type":"string"},"type":"array"},
+        "topik_question_type": {"nullable":true,"type":"string"},
+        "topik_section": {"enum":["listening","reading","writing"],"nullable":true,"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [201]
+  },
+  "POST /admin/quizzes/batch/check": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {"items":{"items":{"type":"map","values":{"type":"any"}},"type":"array"}},
+     "required": ["items"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "duplicates": {"type":"integer"},
+     "invalid": {"type":"integer"},
+     "ready": {"type":"integer"},
+     "rows": {
+      "items": {
+       "properties": {
+        "duplicate": {"enum":["existing","in_file"],"nullable":true,"type":"string"},
+        "duplicate_of": {"nullable":true,"type":"integer"},
+        "errors": {"items":{"type":"string"},"type":"array"},
+        "index": {"type":"integer"},
+        "ok": {"type":"boolean"},
+        "summary": {"type":"string"},
+        "warnings": {"items":{"type":"string"},"type":"array"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "total": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /admin/sentences": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "blanks_json": {"items":{"type":"map","values":{"type":"any"}},"nullable":true,"type":"array"},
+      "display_text": {"nullable":true,"type":"string"},
+      "grammar_points": {"items":{"type":"string"},"type":"array"},
+      "korean": {"type":"string"},
+      "level": {"type":"integer"},
+      "romanization": {"nullable":true,"type":"string"},
+      "topic": {"nullable":true,"type":"string"},
+      "translation": {"type":"string"},
+      "translation_language": {"type":"string"}
+     },
+     "required": ["korean","translation"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "audio_voice": {"type":"string"},
+     "blanks_json": {"items":{"type":"map","values":{"type":"any"}},"nullable":true,"type":"array"},
+     "display_text": {"nullable":true,"type":"string"},
+     "grammar_points": {"items":{"type":"string"},"type":"array"},
+     "has_audio": {"type":"boolean"},
+     "is_ai_generated": {"type":"boolean"},
+     "korean": {"type":"string"},
+     "level": {"type":"integer"},
+     "romanization": {"nullable":true,"type":"string"},
+     "sentence_id": {"type":"string"},
+     "topic": {"nullable":true,"type":"string"},
+     "translation": {"type":"string"},
+     "translation_language": {"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [201]
+  },
+  "POST /admin/sentences/batch": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "items": {
+       "items": {
+        "properties": {"korean":{"type":"string"},"translation":{"type":"string"}},
+        "required": ["korean","translation"],
+        "type": "object"
+       },
+       "type": "array"
+      }
+     },
+     "required": ["items"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "created": {"type":"integer"},
+     "items": {
+      "items": {
+       "properties": {
+        "audio_voice": {"type":"string"},
+        "blanks_json": {"items":{"type":"map","values":{"type":"any"}},"nullable":true,"type":"array"},
+        "display_text": {"nullable":true,"type":"string"},
+        "grammar_points": {"items":{"type":"string"},"type":"array"},
+        "has_audio": {"type":"boolean"},
+        "is_ai_generated": {"type":"boolean"},
+        "korean": {"type":"string"},
+        "level": {"type":"integer"},
+        "romanization": {"nullable":true,"type":"string"},
+        "sentence_id": {"type":"string"},
+        "topic": {"nullable":true,"type":"string"},
+        "translation": {"type":"string"},
+        "translation_language": {"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [201]
+  },
+  "POST /admin/sentences/batch/check": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {"items":{"items":{"type":"map","values":{"type":"any"}},"type":"array"}},
+     "required": ["items"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "duplicates": {"type":"integer"},
+     "invalid": {"type":"integer"},
+     "ready": {"type":"integer"},
+     "rows": {
+      "items": {
+       "properties": {
+        "duplicate": {"enum":["existing","in_file"],"nullable":true,"type":"string"},
+        "duplicate_of": {"nullable":true,"type":"integer"},
+        "errors": {"items":{"type":"string"},"type":"array"},
+        "index": {"type":"integer"},
+        "ok": {"type":"boolean"},
+        "summary": {"type":"string"},
+        "warnings": {"items":{"type":"string"},"type":"array"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "total": {"type":"integer"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /admin/series/{series_id}/lectures/reorder": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {"lecture_ids":{"items":{"type":"string"},"type":"array"}},
+     "required": ["lecture_ids"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "access": {"type":"string"},
+        "checkpoint_count": {"type":"integer"},
+        "course_id": {"nullable":true,"type":"string"},
+        "course_title": {"nullable":true,"type":"string"},
+        "description": {"type":"string"},
+        "duration_seconds": {"type":"integer"},
+        "kind": {"type":"string"},
+        "lecture_id": {"type":"string"},
+        "sequence": {"type":"integer"},
+        "series_id": {"nullable":true,"type":"string"},
+        "series_title": {"nullable":true,"type":"string"},
+        "thumbnail_url": {"nullable":true,"type":"string"},
+        "title": {"type":"string"},
+        "topik_question_type": {"nullable":true,"type":"string"},
+        "track_id": {"type":"string"},
+        "translations": {
+         "items": {
+          "properties": {"description":{"type":"string"},"locale":{"type":"string"},"title":{"type":"string"}},
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "video_status": {"nullable":true,"type":"string"}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /admin/speech/grade": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "accepted": {"items":{"type":"string"},"type":"array"},
+      "expected": {"type":"string"},
+      "mode": {"enum":["exact","reading"],"type":"string"},
+      "transcript": {"type":"string"}
+     },
+     "required": ["expected","transcript"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "correct": {"type":"boolean"},
+     "explanation": {"type":"string"},
+     "mode": {"type":"string"},
+     "normalized_expected": {"items":{"type":"string"},"type":"array"},
+     "normalized_transcript": {"items":{"type":"string"},"type":"array"},
+     "pronunciation_score": {"nullable":true,"type":"integer"},
+     "similarity": {"nullable":true,"type":"number"},
+     "verdict": {"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /admin/speech/transcribe": {
+   "query": {},
+   "request": {
+    "contentType": "multipart/form-data",
+    "required": true,
+    "schema": {"properties":{"audio":{"type":"string"}},"required":["audio"],"type":"object"}
+   },
+   "response": {
+    "properties": {
+     "audio_duration_ms": {"type":"integer"},
+     "confidence": {"type":"number"},
+     "language": {"type":"string"},
+     "latency_ms": {"type":"integer"},
+     "model": {"type":"string"},
+     "no_speech": {"type":"boolean"},
+     "provider": {"type":"string"},
+     "source_container": {"type":"string"},
+     "text": {"type":"string"},
+     "voice_activity": {"nullable":true,"type":"map","values":{"type":"any"}}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /admin/support/faqs": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "category": {
+       "enum": [
+        "account_settings",
+        "errors_troubleshooting",
+        "getting_started",
+        "learning_features",
+        "other",
+        "payments_subscriptions_refunds"
+       ],
+       "type": "string"
+      },
+      "published": {"type":"boolean"},
+      "translations": {
+       "items": {
+        "properties": {
+         "answer": {"type":"string"},
+         "locale": {"enum":["en","ko"],"type":"string"},
+         "question": {"type":"string"}
+        },
+        "required": ["answer","locale","question"],
+        "type": "object"
+       },
+       "type": "array"
+      }
+     },
+     "required": ["category","translations"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "category": {
+      "enum": [
+       "account_settings",
+       "errors_troubleshooting",
+       "getting_started",
+       "learning_features",
+       "other",
+       "payments_subscriptions_refunds"
+      ],
+      "type": "string"
+     },
+     "faq_id": {"type":"string"},
+     "order": {"type":"integer"},
+     "published": {"type":"boolean"},
+     "translations": {
+      "items": {
+       "properties": {"answer":{"type":"string"},"locale":{"type":"string"},"question":{"type":"string"}},
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [201]
+  },
+  "POST /admin/support/faqs/reorder": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "category": {
+       "enum": [
+        "account_settings",
+        "errors_troubleshooting",
+        "getting_started",
+        "learning_features",
+        "other",
+        "payments_subscriptions_refunds"
+       ],
+       "type": "string"
+      },
+      "faq_ids": {"items":{"type":"string"},"type":"array"}
+     },
+     "required": ["category","faq_ids"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "category": {
+         "enum": [
+          "account_settings",
+          "errors_troubleshooting",
+          "getting_started",
+          "learning_features",
+          "other",
+          "payments_subscriptions_refunds"
+         ],
+         "type": "string"
+        },
+        "faq_id": {"type":"string"},
+        "order": {"type":"integer"},
+        "published": {"type":"boolean"},
+        "translations": {
+         "items": {
+          "properties": {"answer":{"type":"string"},"locale":{"type":"string"},"question":{"type":"string"}},
+          "type": "object"
+         },
+         "type": "array"
+        }
+       },
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /admin/support/notices": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "pinned": {"type":"boolean"},
+      "published": {"type":"boolean"},
+      "translations": {
+       "items": {
+        "properties": {"body":{"type":"string"},"locale":{"enum":["en","ko"],"type":"string"},"title":{"type":"string"}},
+        "required": ["body","locale","title"],
+        "type": "object"
+       },
+       "type": "array"
+      }
+     },
+     "required": ["translations"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "notice_id": {"type":"string"},
+     "pinned": {"type":"boolean"},
+     "published": {"type":"boolean"},
+     "published_at": {"nullable":true,"type":"string"},
+     "translations": {
+      "items": {
+       "properties": {"body":{"type":"string"},"locale":{"type":"string"},"title":{"type":"string"}},
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [201]
+  },
+  "POST /admin/support/notices/reorder": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {"notice_ids":{"items":{"type":"string"},"type":"array"}},
+     "required": ["notice_ids"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "notice_id": {"type":"string"},
+        "pinned": {"type":"boolean"},
+        "published": {"type":"boolean"},
+        "published_at": {"nullable":true,"type":"string"},
+        "translations": {
+         "items": {
+          "properties": {"body":{"type":"string"},"locale":{"type":"string"},"title":{"type":"string"}},
+          "type": "object"
+         },
+         "type": "array"
+        }
+       },
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /admin/system-settings/integrations/{integration_id}/test": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {"secrets":{"type":"map","values":{"type":"string"}},"values":{"type":"map","values":{"type":"any"}}},
+     "required": [],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "details": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+     "latency_ms": {"type":"integer"},
+     "message": {"type":"string"},
+     "ok": {"type":"boolean"},
+     "used_unsaved_values": {"type":"boolean"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /admin/users/testers": {
+   "query": {},
+   "request": null,
+   "response": {
+    "properties": {
+     "email": {"type":"string"},
+     "name": {"type":"string"},
+     "nickname": {"type":"string"},
+     "password": {"type":"string"},
+     "role": {"enum":["tester"],"type":"string"},
+     "user_id": {"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [201]
+  },
+  "POST /auth/login/email": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {"email":{"type":"string"},"password":{"type":"string"}},
+     "required": ["email","password"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {"access_token":{"type":"string"},"expires_in":{"type":"integer"},"refresh_token":{"type":"string"}},
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /auth/logout": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {"properties":{"refresh_token":{"type":"string"}},"required":["refresh_token"],"type":"object"}
+   },
+   "response": null,
+   "status": [204]
+  },
+  "POST /auth/token/refresh": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {"properties":{"refresh_token":{"type":"string"}},"required":["refresh_token"],"type":"object"}
+   },
+   "response": {
+    "properties": {"access_token":{"type":"string"},"expires_in":{"type":"integer"},"refresh_token":{"type":"string"}},
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "POST /speech/sessions": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "context": {"type":"map","values":{"type":"any"}},
+      "language": {"type":"string"},
+      "protocol": {"type":"integer"},
+      "purpose": {"enum":["admin_test","blank","conversation","sentence","study_session"],"type":"string"}
+     },
+     "required": ["purpose"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "agent_online": {"type":"boolean"},
+     "agents": {"items":{"type":"map","values":{"type":"any"}},"type":"array"},
+     "data_topic": {"type":"string"},
+     "expires_at": {"type":"string"},
+     "identity": {"type":"string"},
+     "protocol": {"type":"integer"},
+     "provider": {
+      "properties": {
+       "compute_type": {"nullable":true,"type":"string"},
+       "device": {"nullable":true,"type":"string"},
+       "is_fallback": {"type":"boolean"},
+       "loaded": {"nullable":true,"type":"boolean"},
+       "model": {"type":"string"},
+       "provider": {"type":"string"},
+       "reason": {"type":"string"},
+       "requested": {"type":"string"}
+      },
+      "type": "object"
+     },
+     "room": {"type":"string"},
+     "session_id": {"type":"string"},
+     "token": {"type":"string"},
+     "url": {"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [201]
+  },
+  "POST /speech/sessions/{session_id}/end": {"query":{},"request":null,"response":null,"status":[204]},
+  "PUT /admin/ai/features/{feature}": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "enabled": {"type":"boolean"},
+      "monthly_cents": {"nullable":true,"type":"integer"},
+      "per_user_daily_cents": {"nullable":true,"type":"integer"},
+      "reason": {"type":"string"}
+     },
+     "required": ["enabled","reason"],
+     "type": "object"
+    }
+   },
+   "response": {"type":"map","values":{"type":"any"}},
+   "status": [200]
+  },
+  "PUT /admin/lectures/videos/{video_id}/file": {
+   "query": {},
+   "request": {
+    "contentType": "multipart/form-data",
+    "required": true,
+    "schema": {"properties":{"file":{"type":"string"}},"required":["file"],"type":"object"}
+   },
+   "response": {
+    "properties": {
+     "deleted_at": {"nullable":true,"type":"string"},
+     "duration_seconds": {"type":"integer"},
+     "failed_at": {"nullable":true,"type":"string"},
+     "failure_reason": {"nullable":true,"type":"string"},
+     "file_size_bytes": {"type":"integer"},
+     "is_primary": {"type":"boolean"},
+     "lecture_id": {"type":"string"},
+     "mime_type": {"nullable":true,"type":"string"},
+     "original_file_name": {"nullable":true,"type":"string"},
+     "preview_url": {"nullable":true,"type":"string"},
+     "processed_at": {"nullable":true,"type":"string"},
+     "provider": {"type":"string"},
+     "provider_video_id": {"nullable":true,"type":"string"},
+     "thumbnail_url": {"nullable":true,"type":"string"},
+     "upload_status": {"type":"string"},
+     "uploaded_at": {"nullable":true,"type":"string"},
+     "uploaded_by_admin_id": {"nullable":true,"type":"string"},
+     "video_id": {"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "PUT /admin/lectures/{lecture_id}/checkpoints/{checkpoint_id}": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "at_second": {"type":"number"},
+      "quiz": {
+       "nullable": true,
+       "properties": {
+        "answer_format": {"enum":["free_response","short_answer","single_choice"],"type":"string"},
+        "answer_max_length": {"nullable":true,"type":"integer"},
+        "answer_min_length": {"nullable":true,"type":"integer"},
+        "audio_duration_ms": {"type":"integer"},
+        "blanks": {
+         "items": {
+          "properties": {"answer":{"nullable":true,"type":"string"},"label":{"type":"string"}},
+          "required": ["label"],
+          "type": "object"
+         },
+         "nullable": true,
+         "type": "array"
+        },
+        "choices": {
+         "items": {
+          "properties": {"key":{"type":"string"},"text":{"type":"string"}},
+          "required": ["key","text"],
+          "type": "object"
+         },
+         "nullable": true,
+         "type": "array"
+        },
+        "content_html": {"nullable":true,"type":"string"},
+        "correct_choice": {"nullable":true,"type":"string"},
+        "explanation": {"nullable":true,"type":"string"},
+        "hint": {"nullable":true,"type":"string"},
+        "image_url": {"nullable":true,"type":"string"},
+        "level": {"type":"integer"},
+        "material_kind": {"enum":["audio","image","table","text"],"type":"string"},
+        "max_score": {"nullable":true,"type":"integer"},
+        "prompt": {"type":"string"},
+        "prompt_translation": {"nullable":true,"type":"string"},
+        "scoring_criteria": {"items":{"type":"string"},"nullable":true,"type":"array"},
+        "topik_question_type": {"nullable":true,"type":"string"},
+        "topik_section": {"enum":["listening","reading","writing"],"nullable":true,"type":"string"}
+       },
+       "required": ["answer_format","level","prompt"],
+       "type": "object"
+      },
+      "quiz_id": {"nullable":true,"type":"string"},
+      "sentence": {
+       "nullable": true,
+       "properties": {
+        "blanks_json": {"items":{"type":"map","values":{"type":"any"}},"nullable":true,"type":"array"},
+        "display_text": {"nullable":true,"type":"string"},
+        "grammar_points": {"items":{"type":"string"},"type":"array"},
+        "korean": {"type":"string"},
+        "level": {"type":"integer"},
+        "romanization": {"nullable":true,"type":"string"},
+        "topic": {"nullable":true,"type":"string"},
+        "translation": {"type":"string"},
+        "translation_language": {"type":"string"}
+       },
+       "required": ["korean","translation"],
+       "type": "object"
+      },
+      "sentence_id": {"nullable":true,"type":"string"},
+      "source_quiz_id": {"nullable":true,"type":"string"}
+     },
+     "required": ["at_second"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "at_second": {"type":"number"},
+     "checkpoint_id": {"type":"string"},
+     "content_archived": {"type":"boolean"},
+     "content_detail": {"nullable":true,"type":"string"},
+     "content_label": {"nullable":true,"type":"string"},
+     "content_owned": {"type":"boolean"},
+     "interaction_type": {"enum":["multiple_choice","short_answer","speaking_exercise"],"type":"string"},
+     "lecture_id": {"type":"string"},
+     "listening_audio": {"enum":["missing","unknown","uploaded"],"nullable":true,"type":"string"},
+     "needs_review": {"type":"boolean"},
+     "out_of_range": {"type":"boolean"},
+     "quiz": {
+      "nullable": true,
+      "properties": {
+       "answer_format": {"enum":["free_response","short_answer","single_choice"],"type":"string"},
+       "answer_max_length": {"nullable":true,"type":"integer"},
+       "answer_min_length": {"nullable":true,"type":"integer"},
+       "audio_duration_ms": {"type":"integer"},
+       "blanks": {
+        "items": {"properties":{"answer":{"nullable":true,"type":"string"},"label":{"type":"string"}},"type":"object"},
+        "type": "array"
+       },
+       "choices": {
+        "items": {"properties":{"key":{"type":"string"},"text":{"type":"string"}},"type":"object"},
+        "type": "array"
+       },
+       "content_html": {"nullable":true,"type":"string"},
+       "correct_choice": {"nullable":true,"type":"string"},
+       "explanation": {"nullable":true,"type":"string"},
+       "has_listening_audio": {"type":"boolean"},
+       "hint": {"nullable":true,"type":"string"},
+       "image_url": {"nullable":true,"type":"string"},
+       "is_ai_generated": {"type":"boolean"},
+       "level": {"type":"integer"},
+       "material_kind": {"enum":["audio","image","table","text"],"type":"string"},
+       "max_score": {"nullable":true,"type":"integer"},
+       "prompt": {"type":"string"},
+       "prompt_translation": {"nullable":true,"type":"string"},
+       "quiz_id": {"type":"string"},
+       "scoring_criteria": {"items":{"type":"string"},"type":"array"},
+       "topik_question_type": {"nullable":true,"type":"string"},
+       "topik_section": {"enum":["listening","reading","writing"],"nullable":true,"type":"string"}
+      },
+      "type": "object"
+     },
+     "quiz_id": {"nullable":true,"type":"string"},
+     "sentence": {
+      "nullable": true,
+      "properties": {
+       "audio_voice": {"type":"string"},
+       "blanks_json": {"items":{"type":"map","values":{"type":"any"}},"nullable":true,"type":"array"},
+       "display_text": {"nullable":true,"type":"string"},
+       "grammar_points": {"items":{"type":"string"},"type":"array"},
+       "has_audio": {"type":"boolean"},
+       "is_ai_generated": {"type":"boolean"},
+       "korean": {"type":"string"},
+       "level": {"type":"integer"},
+       "romanization": {"nullable":true,"type":"string"},
+       "sentence_id": {"type":"string"},
+       "topic": {"nullable":true,"type":"string"},
+       "translation": {"type":"string"},
+       "translation_language": {"type":"string"}
+      },
+      "type": "object"
+     },
+     "sentence_id": {"nullable":true,"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "PUT /admin/lectures/{lecture_id}/checkpoints/{cp_id}/audio": {
+   "query": {},
+   "request": {
+    "contentType": "multipart/form-data",
+    "required": true,
+    "schema": {"properties":{"file":{"type":"string"}},"required":["file"],"type":"object"}
+   },
+   "response": {
+    "properties": {
+     "at_second": {"type":"number"},
+     "checkpoint_id": {"type":"string"},
+     "content_archived": {"type":"boolean"},
+     "content_detail": {"nullable":true,"type":"string"},
+     "content_label": {"nullable":true,"type":"string"},
+     "content_owned": {"type":"boolean"},
+     "interaction_type": {"enum":["multiple_choice","short_answer","speaking_exercise"],"type":"string"},
+     "lecture_id": {"type":"string"},
+     "listening_audio": {"enum":["missing","unknown","uploaded"],"nullable":true,"type":"string"},
+     "needs_review": {"type":"boolean"},
+     "out_of_range": {"type":"boolean"},
+     "quiz": {
+      "nullable": true,
+      "properties": {
+       "answer_format": {"enum":["free_response","short_answer","single_choice"],"type":"string"},
+       "answer_max_length": {"nullable":true,"type":"integer"},
+       "answer_min_length": {"nullable":true,"type":"integer"},
+       "audio_duration_ms": {"type":"integer"},
+       "blanks": {
+        "items": {"properties":{"answer":{"nullable":true,"type":"string"},"label":{"type":"string"}},"type":"object"},
+        "type": "array"
+       },
+       "choices": {
+        "items": {"properties":{"key":{"type":"string"},"text":{"type":"string"}},"type":"object"},
+        "type": "array"
+       },
+       "content_html": {"nullable":true,"type":"string"},
+       "correct_choice": {"nullable":true,"type":"string"},
+       "explanation": {"nullable":true,"type":"string"},
+       "has_listening_audio": {"type":"boolean"},
+       "hint": {"nullable":true,"type":"string"},
+       "image_url": {"nullable":true,"type":"string"},
+       "is_ai_generated": {"type":"boolean"},
+       "level": {"type":"integer"},
+       "material_kind": {"enum":["audio","image","table","text"],"type":"string"},
+       "max_score": {"nullable":true,"type":"integer"},
+       "prompt": {"type":"string"},
+       "prompt_translation": {"nullable":true,"type":"string"},
+       "quiz_id": {"type":"string"},
+       "scoring_criteria": {"items":{"type":"string"},"type":"array"},
+       "topik_question_type": {"nullable":true,"type":"string"},
+       "topik_section": {"enum":["listening","reading","writing"],"nullable":true,"type":"string"}
+      },
+      "type": "object"
+     },
+     "quiz_id": {"nullable":true,"type":"string"},
+     "sentence": {
+      "nullable": true,
+      "properties": {
+       "audio_voice": {"type":"string"},
+       "blanks_json": {"items":{"type":"map","values":{"type":"any"}},"nullable":true,"type":"array"},
+       "display_text": {"nullable":true,"type":"string"},
+       "grammar_points": {"items":{"type":"string"},"type":"array"},
+       "has_audio": {"type":"boolean"},
+       "is_ai_generated": {"type":"boolean"},
+       "korean": {"type":"string"},
+       "level": {"type":"integer"},
+       "romanization": {"nullable":true,"type":"string"},
+       "sentence_id": {"type":"string"},
+       "topic": {"nullable":true,"type":"string"},
+       "translation": {"type":"string"},
+       "translation_language": {"type":"string"}
+      },
+      "type": "object"
+     },
+     "sentence_id": {"nullable":true,"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "PUT /admin/notifications/daily-reminder": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {"properties":{"daily_reminder_time":{"type":"string"}},"required":[],"type":"object"}
+   },
+   "response": {
+    "properties": {
+     "daily_reminder_time": {"type":"string"},
+     "updated_at": {"nullable":true,"type":"string"},
+     "updated_by_admin_email": {"nullable":true,"type":"string"},
+     "updated_by_admin_id": {"nullable":true,"type":"string"},
+     "updated_by_admin_name": {"nullable":true,"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "PUT /admin/quizzes/{quiz_id}": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "answer_format": {"enum":["free_response","short_answer","single_choice"],"type":"string"},
+      "answer_max_length": {"nullable":true,"type":"integer"},
+      "answer_min_length": {"nullable":true,"type":"integer"},
+      "audio_duration_ms": {"type":"integer"},
+      "blanks": {
+       "items": {
+        "properties": {"answer":{"nullable":true,"type":"string"},"label":{"type":"string"}},
+        "required": ["label"],
+        "type": "object"
+       },
+       "nullable": true,
+       "type": "array"
+      },
+      "choices": {
+       "items": {
+        "properties": {"key":{"type":"string"},"text":{"type":"string"}},
+        "required": ["key","text"],
+        "type": "object"
+       },
+       "nullable": true,
+       "type": "array"
+      },
+      "content_html": {"nullable":true,"type":"string"},
+      "correct_choice": {"nullable":true,"type":"string"},
+      "explanation": {"nullable":true,"type":"string"},
+      "hint": {"nullable":true,"type":"string"},
+      "image_url": {"nullable":true,"type":"string"},
+      "level": {"type":"integer"},
+      "material_kind": {"enum":["audio","image","table","text"],"type":"string"},
+      "max_score": {"nullable":true,"type":"integer"},
+      "prompt": {"type":"string"},
+      "prompt_translation": {"nullable":true,"type":"string"},
+      "scoring_criteria": {"items":{"type":"string"},"nullable":true,"type":"array"},
+      "topik_question_type": {"nullable":true,"type":"string"},
+      "topik_section": {"enum":["listening","reading","writing"],"nullable":true,"type":"string"}
+     },
+     "required": ["answer_format","level","prompt"],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "answer_format": {"enum":["free_response","short_answer","single_choice"],"type":"string"},
+     "answer_max_length": {"nullable":true,"type":"integer"},
+     "answer_min_length": {"nullable":true,"type":"integer"},
+     "audio_duration_ms": {"type":"integer"},
+     "blanks": {
+      "items": {"properties":{"answer":{"nullable":true,"type":"string"},"label":{"type":"string"}},"type":"object"},
+      "type": "array"
+     },
+     "choices": {
+      "items": {"properties":{"key":{"type":"string"},"text":{"type":"string"}},"type":"object"},
+      "type": "array"
+     },
+     "content_html": {"nullable":true,"type":"string"},
+     "correct_choice": {"nullable":true,"type":"string"},
+     "explanation": {"nullable":true,"type":"string"},
+     "has_listening_audio": {"type":"boolean"},
+     "hint": {"nullable":true,"type":"string"},
+     "image_url": {"nullable":true,"type":"string"},
+     "is_ai_generated": {"type":"boolean"},
+     "level": {"type":"integer"},
+     "material_kind": {"enum":["audio","image","table","text"],"type":"string"},
+     "max_score": {"nullable":true,"type":"integer"},
+     "prompt": {"type":"string"},
+     "prompt_translation": {"nullable":true,"type":"string"},
+     "quiz_id": {"type":"string"},
+     "scoring_criteria": {"items":{"type":"string"},"type":"array"},
+     "topik_question_type": {"nullable":true,"type":"string"},
+     "topik_section": {"enum":["listening","reading","writing"],"nullable":true,"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "PUT /admin/quizzes/{quiz_id}/audio": {
+   "query": {},
+   "request": {
+    "contentType": "multipart/form-data",
+    "required": true,
+    "schema": {"properties":{"file":{"type":"string"}},"required":["file"],"type":"object"}
+   },
+   "response": {
+    "properties": {
+     "answer_format": {"enum":["free_response","short_answer","single_choice"],"type":"string"},
+     "answer_max_length": {"nullable":true,"type":"integer"},
+     "answer_min_length": {"nullable":true,"type":"integer"},
+     "audio_duration_ms": {"type":"integer"},
+     "blanks": {
+      "items": {"properties":{"answer":{"nullable":true,"type":"string"},"label":{"type":"string"}},"type":"object"},
+      "type": "array"
+     },
+     "choices": {
+      "items": {"properties":{"key":{"type":"string"},"text":{"type":"string"}},"type":"object"},
+      "type": "array"
+     },
+     "content_html": {"nullable":true,"type":"string"},
+     "correct_choice": {"nullable":true,"type":"string"},
+     "explanation": {"nullable":true,"type":"string"},
+     "has_listening_audio": {"type":"boolean"},
+     "hint": {"nullable":true,"type":"string"},
+     "image_url": {"nullable":true,"type":"string"},
+     "is_ai_generated": {"type":"boolean"},
+     "level": {"type":"integer"},
+     "material_kind": {"enum":["audio","image","table","text"],"type":"string"},
+     "max_score": {"nullable":true,"type":"integer"},
+     "prompt": {"type":"string"},
+     "prompt_translation": {"nullable":true,"type":"string"},
+     "quiz_id": {"type":"string"},
+     "scoring_criteria": {"items":{"type":"string"},"type":"array"},
+     "topik_question_type": {"nullable":true,"type":"string"},
+     "topik_section": {"enum":["listening","reading","writing"],"nullable":true,"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  },
+  "PUT /admin/system-settings/integrations/{integration_id}": {
+   "query": {},
+   "request": {
+    "contentType": "application/json",
+    "required": true,
+    "schema": {
+     "properties": {
+      "changes": {
+       "items": {
+        "properties": {
+         "action": {"enum":["clear","reset","set"],"type":"string"},
+         "key": {"type":"string"},
+         "secret": {"nullable":true,"type":"string"},
+         "value": {"type":"any"}
+        },
+        "required": ["action","key"],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "enabled": {"nullable":true,"type":"boolean"}
+     },
+     "required": [],
+     "type": "object"
+    }
+   },
+   "response": {
+    "properties": {
+     "applied": {"type":"map","values":{"enum":["live","restart"],"type":"string"}},
+     "integration": {
+      "properties": {
+       "description": {"type":"string"},
+       "facts": {
+        "items": {
+         "properties": {
+          "label": {"type":"string"},
+          "tone": {"enum":["danger","neutral","ok","warning"],"type":"string"},
+          "value": {"type":"string"}
+         },
+         "type": "object"
+        },
+        "type": "array"
+       },
+       "fields": {
+        "items": {
+         "properties": {
+          "choices": {"items":{"type":"map","values":{"type":"string"}},"type":"array"},
+          "cleared": {"type":"boolean"},
+          "env_var": {"type":"string"},
+          "help": {"type":"string"},
+          "key": {"type":"string"},
+          "kind": {"type":"string"},
+          "label": {"type":"string"},
+          "placeholder": {"type":"string"},
+          "required": {"type":"boolean"},
+          "restart_required": {"type":"boolean"},
+          "secret": {
+           "nullable": true,
+           "properties": {"hint":{"nullable":true,"type":"string"},"is_set":{"type":"boolean"}},
+           "type": "object"
+          },
+          "source": {"enum":["admin","default","env","unreadable"],"type":"string"},
+          "updated_at": {"nullable":true,"type":"string"},
+          "value": {"type":"any"}
+         },
+         "type": "object"
+        },
+        "type": "array"
+       },
+       "group": {"type":"string"},
+       "id": {"type":"string"},
+       "kind": {"type":"string"},
+       "last_check": {
+        "nullable": true,
+        "properties": {
+         "checked_at": {"type":"string"},
+         "checked_by": {"nullable":true,"type":"string"},
+         "details": {"items":{"type":"map","values":{"type":"any"}},"nullable":true,"type":"array"},
+         "latency_ms": {"nullable":true,"type":"integer"},
+         "message": {"type":"string"},
+         "ok": {"type":"boolean"},
+         "used_unsaved_values": {"type":"boolean"}
+        },
+        "type": "object"
+       },
+       "name": {"type":"string"},
+       "note": {"type":"string"},
+       "restart_pending": {"items":{"type":"string"},"type":"array"},
+       "status": {"enum":["active","incomplete","not_configured","off","settings"],"type":"string"},
+       "status_label": {"type":"string"},
+       "testable": {"type":"boolean"},
+       "toggle": {
+        "nullable": true,
+        "properties": {"enabled":{"type":"boolean"},"source":{"enum":["admin","env"],"type":"string"}},
+        "type": "object"
+       }
+      },
+      "type": "object"
+     },
+     "message": {"type":"string"}
+    },
+    "type": "object"
+   },
+   "status": [200]
+  }
+ },
+ "version": 1
+}

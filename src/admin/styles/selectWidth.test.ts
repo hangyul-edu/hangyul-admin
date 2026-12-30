@@ -9,8 +9,6 @@
  * not jump as the choice changes. These checks keep it that way: no fixed
  * widths creep back in, and the stylesheet keeps the rules that do the sizing.
  */
-// @ts-expect-error - @types/node is not a dependency of this project; the test
-// runner is Node, so the module is really there.
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 

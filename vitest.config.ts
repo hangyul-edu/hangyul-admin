@@ -11,7 +11,11 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
-    include: ["src/**/*.test.{ts,tsx}"],
+    // e2e/*.spec.ts are Playwright's; only its helpers' own tests run here.
+    include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.mjs", "e2e/support/**/*.test.ts"],
+    // Vitest copies VITE_* from the shell and .env files. Tests expect the
+    // defaults, whatever the build they run in (Vercel) or the developer sets.
+    env: { VITE_API_BASE_URL: "", VITE_MEMBER_APP_URL: "" },
     css: false,
     // Not vitest's 5 s: a full run on a busy machine slows the longest tests
     // tenfold (a chart sweep, a modal dismissed four ways), and only a test

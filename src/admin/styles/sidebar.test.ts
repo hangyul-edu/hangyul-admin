@@ -11,8 +11,6 @@
  * jsdom resolves custom properties but does not lay out, so this checks the
  * values that decide the layout rather than measured pixels.
  */
-// @ts-expect-error - @types/node is not a dependency of this project; the test
-// runner is Node, so the module is really there.
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 

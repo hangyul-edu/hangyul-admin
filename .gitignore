@@ -11,3 +11,6 @@ dist/
 .DS_Store
 npm-debug.log*
 *.tsbuildinfo
+dist-e2e/
+playwright-report/
+test-results/

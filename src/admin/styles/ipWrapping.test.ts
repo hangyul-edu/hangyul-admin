@@ -11,8 +11,6 @@
  * styles/wrapping.test.ts works on), so this asserts the computed values a
  * browser would use, not just the presence of a declaration.
  */
-// @ts-expect-error - @types/node is not a dependency of this project; the test
-// runner is Node, so the module is really there.
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 

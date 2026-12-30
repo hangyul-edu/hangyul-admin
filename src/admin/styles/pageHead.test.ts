@@ -7,8 +7,6 @@
  * lay out, so this checks the properties that decide clipping and wrapping,
  * which is exactly what the bug was about.
  */
-// @ts-expect-error - @types/node is not a dependency of this project; the test
-// runner is Node, so the module is really there.
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 

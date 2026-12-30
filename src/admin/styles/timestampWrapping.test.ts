@@ -11,8 +11,6 @@
  * jsdom does no layout but does resolve these properties, so this asserts the
  * computed values a browser would use — the same basis as ipWrapping.test.ts.
  */
-// @ts-expect-error - @types/node is not a dependency of this project; the test
-// runner is Node, so the module is really there.
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 
